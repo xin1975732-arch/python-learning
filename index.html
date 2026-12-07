@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 闯关学习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 鼓励型的训练营，短句、即时反馈、像游戏但不幼稚
+   IDEA: 一张会计复核用的“打卡底稿”+ 艾宾浩斯遗忘曲线
+   PICTURE: 顶部大幅遗忘曲线，每次复习把记忆拉回高点；右侧是今日目标环
+   COLOUR and TYPE: oxford blue 底带、白色面板、品红 #e0115f 作奖励色；Red Hat Display + Red Hat Text
+   LAYOUT: 蓝色顶带（曲线+目标）→ 标签页（今日 / 课程 / 错题本）→ 答题卡全屏接管 */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf7);
+--mute:light-dark(#56627f,#9aa6c4);--band:#0b1f4b;--acc:#e0115f;--ok:#0e9f6e;--line:light-dark(#d6dcea,#22325e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Red Hat Display","PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.top{background:var(--band);color:#fff}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:center}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;text-wrap:balance;font-weight:900}
+.sub{color:#b9c4e4;margin:8px 0 18px}
+.fig{position:relative;min-height:220px;background:#0a1a40;border-radius:14px;border:1px solid #1c2f66}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:#132a63;border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:900 26px/1.1 "Red Hat Display",sans-serif}
+.stat span{font-size:13px;color:#b9c4e4}
+.goal{display:grid;justify-items:center;gap:12px;text-align:center}
+.ring{width:190px;height:190px}
+.btn{font:700 17px "Red Hat Display",sans-serif;border:0;border-radius:12px;padding:14px 22px;min-height:48px;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 #9b0a41}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9b0a41}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible,.opt:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid #ffb4cd;outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{font:700 15px "Red Hat Display",sans-serif;border:0;background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer;border:1px solid var(--line)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.mute{color:var(--mute);font-size:14px}
+ul.pts{margin:10px 0 0;padding-left:20px}
+details summary{cursor:pointer;font-weight:700;margin-top:8px}
+.quiz{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:5}
+.quiz.on{display:block}
+.qhead{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.combo{font:900 20px "Red Hat Display",sans-serif;color:var(--acc);min-height:28px}
+.combo.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.qtext{font:700 clamp(20px,3vw,26px)/1.35 "Red Hat Display",sans-serif;margin:18px 0 12px}
+pre{background:#0b1f4b;color:#e8ecf7;border-radius:10px;padding:14px 16px;overflow-x:auto;font:15px/1.5 Consolas,"SF Mono",monospace}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:500 17px "Red Hat Text",sans-serif;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 16px;min-height:52px;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.opt.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--panel));animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;border-radius:12px;padding:14px 16px;display:none}
+.fb.on{display:block}.fb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.fb.no{background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.xpfly{position:fixed;font:900 28px "Red Hat Display",sans-serif;color:var(--acc);pointer-events:none;animation:fly 1s forwards;z-index:9}
+@keyframes fly{to{transform:translateY(-80px);opacity:0}}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.end{text-align:center;padding-top:30px}.end .big{font-size:clamp(40px,8vw,72px);color:var(--acc)}
+.reader{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:4}
+.reader.on{display:block}
+.rtop{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding:10px max(5vw,16px)}
+.rtop .in{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rnav{display:flex;gap:6px;overflow-x:auto;max-width:820px;margin:8px auto 0;padding-bottom:4px}
+.rnav a{flex:none;color:#d6ddf2;text-decoration:none;font-size:13px;padding:6px 10px;border-radius:999px;background:#132a63}
+.rnav a:hover{background:#1f3a80;color:#fff}
+.art{max-width:820px;margin:0 auto;padding:24px max(4vw,16px) 80px;font-size:17px}
+.art h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:8px 0 6px}
+.art h3{font-size:22px;margin:38px 0 10px;scroll-margin-top:120px;display:flex;gap:10px;align-items:baseline}
+.art h3 small{font:700 13px "Red Hat Text",sans-serif;color:#fff;background:var(--band);border-radius:6px;padding:2px 8px}
+:root[data-theme=dark] .art h3 small{background:#22325e}
+.art h4{font-size:18px;margin:22px 0 6px}
+.art p,.art li{max-width:68ch}
+.art strong{color:var(--ink);font-weight:700}
+.art mark{background:color-mix(in srgb,#ffd23f 55%,transparent);color:inherit;padding:0 3px;border-radius:3px}
+.art table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.art th,.art td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.art th{font-size:13px;color:var(--mute)}
+.box{border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--panel);border:1px solid var(--line)}
+.box>b:first-child{display:inline-block;font:700 13px "Red Hat Display",sans-serif;border-radius:6px;padding:2px 8px;margin-bottom:6px;color:#fff}
+.box.key{background:color-mix(in srgb,var(--acc) 9%,var(--panel));border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}.box.key>b:first-child{background:var(--acc)}
+.box.warn{background:color-mix(in srgb,#ffb020 12%,var(--panel))}.box.warn>b:first-child{background:#b26b00}
+.box.eg{background:color-mix(in srgb,var(--ok) 10%,var(--panel))}.box.eg>b:first-child{background:var(--ok)}
+.box p{margin:4px 0}
+.flow{display:grid;gap:0;margin:16px 0;justify-items:center}
+.flow div{background:var(--panel);border:2px solid var(--ink);border-radius:10px;padding:10px 16px;text-align:center;width:min(100%,460px);font-weight:700}
+.flow div small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.flow i{font-style:normal;color:var(--acc);font-size:14px;padding:4px 0}
+.flow i::before{content:"↓ "}
+.cmt{color:#8fd3a8}
+.done{margin-top:40px;text-align:center}
+.foot{font-size:13px;color:var(--mute);margin-top:24px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.ring{width:150px;height:150px}.lesson{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.art table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap hero">
+  <div>
+    <h1>Python 闯关学习</h1>
+    <p class="sub">按艾宾浩斯遗忘曲线安排复习：答对就把下次复习推后，答错就当天再练。</p>
+    <div class="fig" id="curve" aria-label="遗忘曲线与复习"><svg id="cs"></svg></div>
+    <div class="stats">
+      <div class="stat"><b id="sLv">Lv 1</b><span id="sXp">0 XP</span></div>
+      <div class="stat"><b id="sStreak">0 天</b><span>连续打卡</span></div>
+      <div class="stat"><b id="sMast">0</b><span>已掌握题目</span></div>
+    </div>
+  </div>
+  <div class="goal">
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#1c2f66" stroke-width="12"/>
+      <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#e0115f" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
+      <text id="ringTxt" x="60" y="58" text-anchor="middle" fill="#fff" font-family="Red Hat Display" font-weight="900" font-size="24">0/50</text>
+      <text x="60" y="80" text-anchor="middle" fill="#b9c4e4" font-size="11">今日 XP 目标</text>
+    </svg>
+    <div id="dueTxt" class="sub" style="margin:0"></div>
+    <button class="btn" id="go">开始今日学习</button>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="lessons" aria-selected="true">课程</button>
+    <button class="tab" role="tab" data-t="wrong" aria-selected="false">错题本</button>
+    <button class="tab" role="tab" data-t="how" aria-selected="false">复习规则</button>
+  </div>
+  <section id="v-lessons"></section>
+  <section id="v-wrong" hidden></section>
+  <section id="v-how" hidden>
+    <div class="card">
+      <h3>每道题都有自己的“记忆等级”</h3>
+      <p>答对一次升一级，下次复习间隔变长：<b>当天 → 1 天 → 2 天 → 4 天 → 7 天 → 15 天 → 30 天</b>。答对第 5 级就算“已掌握”，之后每 30 天抽查一次。</p>
+      <p>答错会降回 0 级，本轮几题后再出现一次，并记入错题本。这对应艾宾浩斯的发现：刚学完遗忘最快，在快忘之前复习，记忆会一次比一次牢。</p>
+      <p>每次答对 +10 XP，连击越多奖励越高（每连对 3 题额外 +5）。每天拿满 50 XP 算打卡成功。</p>
+    </div>
+  </section>
+  <p class="foot" id="saveTxt">正在连接存档…</p>
+</div></main>
+
+<template id="tpl-1.1">
+<h2>第 1 课：计算机如何理解和执行 Python 代码？</h2>
+<p class="mute">第一阶段 · Python 编程基础 · 约 40 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>知道计算机由哪几个<strong>核心部件</strong>组成，各自干什么。</li>
+<li>理解“<strong>计算机只认识 0 和 1</strong>”是什么意思。</li>
+<li>理解从你写下一行 Python，到屏幕上出现结果，<strong>中间发生了什么</strong>。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：把计算机想成一个财务部</h3>
+<table class="stack"><thead><tr><th>计算机部件</th><th>财务部里的对应</th><th>作用</th></tr></thead><tbody>
+<tr><td><strong>CPU</strong>（中央处理器）</td><td>一个算得极快、但只会做最简单动作的会计</td><td>执行指令：加减、比较、搬运数据</td></tr>
+<tr><td><strong>内存</strong>（RAM）</td><td>会计桌面上摊开的工作底稿</td><td>放<mark>正在用</mark>的数据，速度快，<strong>关机就清空</strong></td></tr>
+<tr><td><strong>硬盘</strong>（SSD）</td><td>档案室</td><td><mark>长期保存</mark>文件，速度慢，关机不丢</td></tr>
+<tr><td><strong>程序</strong></td><td>一份操作手册（SOP）</td><td>告诉会计一步步做什么</td></tr>
+</tbody></table>
+<div class="box key"><b>重点</b><p>CPU 非常<strong>死板</strong>：它不懂“帮我算一下增值税”这种话，只懂极细碎的指令，比如“把 5 号格子的数取出来”“乘以 6 号格子的数”“放进 7 号格子”。但它<strong>每秒能做几十亿次</strong>。编程，就是给它写一份足够细的 SOP。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理：计算机究竟如何执行</h3>
+<h4>1. 为什么只认识 0 和 1？</h4>
+<p>CPU 里有几十亿个微小的电子开关（<strong>晶体管</strong>），每个开关只有“通电 / 不通电”两种状态，记作 1 和 0，这就是<mark>二进制</mark>。</p>
+<div class="box key"><b>必背</b><p>1 个 0 或 1 = 1 <strong>位</strong>（bit）；<strong>8 位 = 1 字节</strong>（byte）。</p></div>
+<p>所有东西最终都被<strong>编码</strong>成 0/1：</p>
+<ul>
+<li>数字 65 → <code>01000001</code></li>
+<li>字母 <code>A</code> → 编码表规定它是 65 → <code>01000001</code></li>
+<li>汉字“财” → UTF-8 编码下占 <strong>3 个字节</strong>：<code>E8 B4 A2</code></li>
+</ul>
+<div class="box eg"><b>财务类比</b><p>就像会计科目编码：系统里存的是“6602”，人看到的是“管理费用”。<strong>编码表</strong>就是那张对照表。</p></div>
+
+<h4>2. CPU 怎么干活</h4>
+<p>CPU 一直重复一个循环：<mark>取指令 → 解码 → 执行</mark>，再取下一条。这些指令叫<strong>机器码</strong>，是一串 0/1，人几乎没法直接写。</p>
+
+<h4>3. 为什么需要 Python 这样的编程语言？</h4>
+<p>人写机器码太痛苦，所以人用接近英语的语言写，再由程序翻译成机器能执行的指令。翻译分两种：</p>
+<table class="stack"><thead><tr><th>类型</th><th>代表</th><th>比喻</th><th>优缺点</th></tr></thead><tbody>
+<tr><td><strong>编译型</strong></td><td>C++</td><td>把整本中文合同提前译成英文版</td><td>运行快；但每改一次要整本重新翻译</td></tr>
+<tr><td><strong>解释型</strong></td><td>Python</td><td>身边站一个同声传译，说一句翻一句</td><td>灵活好改，错误马上看到；比 C++ 慢</td></tr>
+</tbody></table>
+
+<h4>4. Python 的执行流程</h4>
+<div class="flow">
+<div>你写的 .py 文件<small>人能读懂的文字</small></div><i>Python 解释器读取并检查语法</i>
+<div>字节码<small>Python 自己的“中间指令”</small></div><i>Python 虚拟机逐条执行</i>
+<div>CPU 执行机器码<small>读写内存</small></div><i>输出</i>
+<div>屏幕上的结果</div>
+</div>
+<div class="box key"><b>重点</b><p><strong>Python 解释器本身就是一个程序</strong>（Windows 上是 <code>python.exe</code>）。它用 C 语言写成、已编译成机器码，所以 CPU 能直接运行它；再由它“替你”执行 Python 代码。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：一行 Python 变成了什么</h3>
+<pre>amount = 1000
+tax = amount * 0.13
+print(tax)</pre>
+<p>运行结果：<code>130.0</code></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>amount = 1000</code></td><td><code>amount</code> 是变量名。<mark><code>=</code> 不是数学等号</mark>，意思是“<strong>把右边的值放进内存，贴上左边这个标签</strong>”。</td></tr>
+<tr><td><code>tax = amount * 0.13</code></td><td><strong>先算右边</strong>：按标签找到 1000，<code>*</code> 是乘号，乘 0.13 得 130.0，再贴上 <code>tax</code> 标签。</td></tr>
+<tr><td><code>print(tax)</code></td><td><code>print</code> 是 Python 自带的<strong>函数</strong>（现成小工具），把括号里的内容显示到屏幕。</td></tr>
+</tbody></table>
+<p>解释器翻译出的<strong>字节码</strong>（用自带的 <code>dis</code> 工具看到的真实输出，节选）：</p>
+<pre>LOAD_CONST   1000     <span class="cmt"># 把常数 1000 拿出来</span>
+STORE_NAME   amount   <span class="cmt"># 存进内存，贴标签 amount</span>
+LOAD_NAME    amount   <span class="cmt"># 按标签取出 amount 的值</span>
+LOAD_CONST   0.13     <span class="cmt"># 拿出常数 0.13</span>
+BINARY_OP    *        <span class="cmt"># 两个数相乘</span>
+STORE_NAME   tax      <span class="cmt"># 结果存起来，贴标签 tax</span>
+LOAD_NAME    print    <span class="cmt"># 找到 print 这个工具</span>
+LOAD_NAME    tax      <span class="cmt"># 取出 tax 的值</span>
+CALL         1        <span class="cmt"># 调用 print，传入 1 个参数</span></pre>
+<div class="box key"><b>重点</b><p>你写了 3 行，计算机实际执行了约 <strong>10 步“取、存、算、调用”</strong>，每一步再变成更多 CPU 机器指令。这就是“计算机如何理解 Python”的全貌。</p></div>
+<div class="box warn"><b>易错 · 预告</b><p>结果是 <code>130.0</code> 而不是 <code>130</code>：因为 0.13 是小数。小数在计算机里有存储误差，<strong>对财务对账很重要</strong>，第 1.4 课专门讲。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景</b><p>你在 Excel 里写 <code>=B2*0.13</code>，背后做的事和上面一模一样：从内存取 B2，取 0.13，相乘，存到当前单元格。区别是 Excel 把写指令的方式限制在公式和菜单里；Python 让你自由组合成千上万步，比如“打开 200 个文件，逐个算税，汇总，再生成报表”。</p></div>
+<div class="box eg"><b>AI 智能眼镜场景</b><p>你对眼镜说“记一下，午饭 85 元”：声音先被麦克风变成一串数字，模型识别成文字，再解析出金额 85，存进内存或硬盘。每一步最终都是 CPU（或 GPU）在处理 0 和 1。以后做 WARM 的语音记忆，就是在设计这条链路。</p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><strong>CPU 计算，内存放正在用的数据，硬盘长期保存。</strong></li>
+<li>计算机只认识 <mark>0 和 1</mark>，文字、数字、声音、图片都要先<strong>编码</strong>。</li>
+<li>Python 是<strong>解释型</strong>语言：代码 → 字节码 → 虚拟机 → CPU。</li>
+<li><code>=</code> 是“<strong>存进内存并贴标签</strong>”，不是数学等号。</li>
+<li>写程序 = 给一个极快但死板的“会计”写 SOP。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用你自己的话说：内存和硬盘有什么区别？为什么 Excel 没保存就断电，数据会丢？
+<details><summary>点击查看参考答案</summary><p><strong>内存</strong>像办公桌桌面：速度快、容量小，<mark>断电就清空</mark>，存放正在用的数据。<strong>硬盘</strong>像档案柜：速度慢、容量大，<mark>断电不丢</mark>，长期保存文件。<br>Excel 打开后你改的内容只在内存里，"保存"这个动作才把它写进硬盘。没保存就断电，内存清空，改动就没了。</p></details></li>
+<li>为什么 CPU 只能识别 0 和 1？
+<details><summary>点击查看参考答案</summary><p>CPU 由几十亿个<strong>晶体管</strong>组成，每个晶体管本质是个电子开关，只有"通电/不通电"两种状态，分别记作 1 和 0。两种状态最容易用电路稳定地区分、不易出错，所以计算机里所有数据（数字、文字、图片）最终都要变成 0 和 1 的组合，CPU 才能处理。</p></details></li>
+<li>编译型和解释型语言的区别是什么？用一个财务工作中的比喻说明。
+<details><summary>点击查看参考答案</summary><p><strong>编译型</strong>（如 C++）：运行前先把整个程序一次性翻译成机器码，再运行，<mark>跑得快，但改一点就要重新整体编译</mark>。<strong>解释型</strong>（如 Python）：解释器边读一行、边翻译、边执行，<mark>修改方便、马上能看结果，但跑得慢</mark>。<br>财务比喻：编译型像<strong>年报</strong>，全部数据整理、审核完一次性出一本，出了就很快查阅；解释型像<strong>日常逐笔记账</strong>，来一笔处理一笔，灵活，但整体效率不如批量处理。</p></details></li>
+<li>读代码，屏幕上显示什么？第 2 行执行时内存里发生了什么？<pre>price = 200
+price = price * 2
+print(price)</pre>
+<details><summary>点击查看参考答案</summary><p>屏幕显示 <strong>400</strong>。<br>第 2 行执行顺序是<mark>先算右边、再赋值给左边</mark>：先从内存取出 price 当前的值 200，乘以 2 得到 400，把 400 放进内存，再让名字 price 指向 400（原来的 200 没人用了，之后会被自动回收）。注意 <code>=</code> 不是数学里的"等于"，而是"把右边的结果交给左边的名字"。</p></details></li>
+<li>思考题：Python 比 C++ 慢，为什么 AI 领域还是大量使用 Python？
+<details><summary>点击查看参考答案</summary><p>① <strong>写得快</strong>：语法简单，研究者能快速试想法，人的时间比机器时间贵。② <strong>真正算得重的部分不是 Python 在算</strong>：NumPy、PyTorch 等库底层是 C/C++/CUDA 写的，Python 只负责"下指令"，像财务BP提需求、系统去跑数。③ <strong>生态最全</strong>：数据处理、机器学习、大模型的库和教程几乎都以 Python 为主。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 1.2 课：Python 与 Java、C++、JavaScript 有什么区别？</strong>并在你的 Windows 电脑上安装 Python 和 VS Code，跑出第一个程序。</p>
+</template>
+<template id="tpl-1.2-1.4">
+<h2>周末合集（12 月 6 日）：第 1.2～1.4 课</h2>
+<p class="mute">第一阶段 · Python 速通 · 三课合一，约 2 小时 · 上方导航可跳到每一课</p>
+<div class="box key"><b>今天的路线</b><p>① 先刷 1.1 的复习题（10 分钟）→ ② 1.2 语言区别 + 跑出第一个程序 → ③ 1.3 变量与数据类型 → ④ 1.4 运算符与字符串 → ⑤ 读完点底部按钮，三课的题一起闯关。</p></div>
+<h3 id="L12" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.2 课：Python 和其他语言有什么区别？装好你的编程环境</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 40 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清 Python、C++、Java、JavaScript <strong>各自擅长什么</strong>，以及 AI 为什么选 Python。</li>
+<li>理解 <strong>解释器、编辑器、终端</strong> 这三样东西分别是什么。</li>
+<li>在你的电脑上用 <strong>VS Code 跑出第一个程序</strong>。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：语言就像不同的“工作语言”</h3>
+<p>编程语言都是给 CPU 写 SOP 的工具，区别在于<strong>写起来多费劲、跑起来多快、用在什么地方</strong>。</p>
+<table class="stack"><thead><tr><th>语言</th><th>像公司里的谁</th><th>擅长</th><th>在 AI 硬件公司的位置</th></tr></thead><tbody>
+<tr><td><strong>Python</strong></td><td>会用各种工具的财务BP：上手快，靠调系统干重活</td><td>数据分析、自动化、AI 模型训练</td><td>算法研究、模型训练、数据处理</td></tr>
+<tr><td><strong>C / C++</strong></td><td>工厂里的老技师：极快极精确，但学起来难</td><td>速度要求极高、贴近硬件的程序</td><td>眼镜里的固件、驱动、端侧推理引擎</td></tr>
+<tr><td><strong>Java / Kotlin</strong></td><td>大型 ERP 系统（像 SAP）：规范、稳定、适合大团队</td><td>企业后台、安卓 App</td><td>手机配套 App、公司后台系统</td></tr>
+<tr><td><strong>JavaScript</strong></td><td>前台接待：所有访客（浏览器）都能直接见到</td><td>网页和网页应用</td><td>官网、网页版控制台</td></tr>
+</tbody></table>
+<div class="box key"><b>重点</b><p>一台 AI 眼镜里<strong>几种语言是同时存在的</strong>：模型用 Python 训练好，再转换成用 C++ 写的推理引擎在眼镜芯片上跑，手机 App 用 Kotlin 或 Swift 写。你学 Python，站的是“模型和数据”这一层。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 区别的根源：翻译方式和“谁管内存”</h4>
+<table class="stack"><thead><tr><th></th><th>Python</th><th>C++</th><th>Java</th></tr></thead><tbody>
+<tr><td>怎么翻译成机器码</td><td>解释器边读边执行（字节码）</td><td>运行前整体编译成机器码</td><td>先编译成字节码，再由 JVM 运行，热点代码再编译成机器码</td></tr>
+<tr><td>变量要不要先写类型</td><td><mark>不用</mark>（动态类型）</td><td>要（静态类型）</td><td>要（静态类型）</td></tr>
+<tr><td>内存谁来管</td><td>自动回收</td><td><mark>程序员自己管</mark></td><td>自动回收</td></tr>
+<tr><td>同样任务的代码量</td><td>最少</td><td>最多</td><td>中等</td></tr>
+</tbody></table>
+<div class="box eg"><b>同一件事三种写法：打印含税金额</b></div>
+<pre><span class="cmt"># Python：1 行</span>
+print(1000 * 1.13)
+
+<span class="cmt">// C++：要先引入工具、写主函数、编译后才能运行</span>
+#include &lt;iostream&gt;
+int main() { std::cout &lt;&lt; 1000 * 1.13; return 0; }
+
+<span class="cmt">// Java：要写类和主方法</span>
+public class Main { public static void main(String[] a) { System.out.println(1000 * 1.13); } }</pre>
+
+<h4>2. 为什么 AI 选了 Python</h4>
+<ol>
+<li><strong>写得快</strong>：研究员一天要试很多想法，人的时间比机器时间贵。</li>
+<li><strong>重活不是 Python 在干</strong>：NumPy、PyTorch 的计算核心是 C/C++ 和 CUDA 写的。Python 只负责“下指令”，就像你在 SAP 里点一下“运行 MRP”，真正算的是 SAP 后台。</li>
+<li><strong>生态最全</strong>：几乎所有 AI 库、教程、论文代码都是 Python。</li>
+</ol>
+
+<h4>3. 写程序需要的三样东西</h4>
+<table class="stack"><thead><tr><th>东西</th><th>是什么</th><th>类比</th></tr></thead><tbody>
+<tr><td><strong>解释器</strong>（python.exe）</td><td>真正执行代码的程序</td><td>会计本人</td></tr>
+<tr><td><strong>编辑器</strong>（VS Code）</td><td>写代码的地方，带颜色提示、查错</td><td>带格式和检查功能的 Word</td></tr>
+<tr><td><strong>终端</strong>（PowerShell / 命令提示符）</td><td>用打字的方式给电脑下命令</td><td>SAP 里直接输事务码（比如 FB03），而不是点菜单</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p>VS Code <strong>不是</strong> Python。它只是编辑器，没装 Python 解释器的话，代码写了也跑不起来。两样都要装。</p></div>
+
+<h3><small>四</small>动手：检查环境，跑出第一个程序</h3>
+<p>你的电脑已经装好 Python，这里只做一次<strong>检查</strong>：</p>
+<ol>
+<li>按 <kbd>Win</kbd> 键，输入 <code>PowerShell</code> 打开终端。</li>
+<li>输入 <code>py list</code> 回车，能看到已安装的版本号（带 <code>*</code> 的是默认版本）。</li>
+<li>输入 <code>python</code> 回车，看到 <code>&gt;&gt;&gt;</code> 就进入了 Python。输入 <code>1000 * 1.13</code> 回车看结果，再输入 <code>exit()</code> 退出。</li>
+</ol>
+<div class="box key"><b>重点</b><p><strong>PATH</strong> 是 Windows 的“通讯录”：你在终端敲 <code>python</code>，Windows 去 PATH 里列的文件夹找 <code>python.exe</code>。不在通讯录里，就会报“找不到命令”。</p></div>
+
+<h4>第 1 步：安装 VS Code（已装可跳过）</h4>
+<ol>
+<li>去 <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a> 下载 Windows 版，一路“下一步”安装。建议勾选“添加到 PATH”和“通过 Code 打开”。</li>
+<li>打开 VS Code，点左侧<strong>扩展</strong>图标（四个方块），搜索 <code>Python</code>，安装 Microsoft 出品的那个。</li>
+<li>在 D 盘或桌面新建文件夹 <code>python-learning</code>，在 VS Code 里“文件 → 打开文件夹”打开它。</li>
+</ol>
+
+<h4>第 2 步：第一个程序</h4>
+<p>在文件夹里新建 <code>hello.py</code>，输入：</p>
+<pre>name = "Money"
+price = 1000
+print("你好，" + name)
+print("含税金额：", price * 1.13)</pre>
+<p>点右上角的 <strong>▶ 运行</strong>按钮，下方终端应显示：</p>
+<pre>你好，Money
+含税金额： 1130.0</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>name = "Money"</code></td><td>引号里的是<strong>文字</strong>（字符串），存进内存，贴上标签 name。</td></tr>
+<tr><td><code>price = 1000</code></td><td>没有引号的 1000 是<strong>数字</strong>，可以拿来算。</td></tr>
+<tr><td><code>print("你好，" + name)</code></td><td>两段文字用 <code>+</code> <strong>拼接</strong>成一段再显示。</td></tr>
+<tr><td><code>print("含税金额：", price * 1.13)</code></td><td>逗号隔开多个内容，print 会用空格把它们连起来显示。</td></tr>
+</tbody></table>
+<div class="box warn"><b>常见报错</b><p>① 终端提示“python 不是内部或外部命令”：PATH 没配好，关掉终端重开；还不行就用 <code>py</code> 代替 <code>python</code>。② 引号、括号、逗号必须是<strong>英文半角</strong>，中文全角符号会报 <code>SyntaxError</code>。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景</b><p>财务部做“发票批量核对”：用 Python + Pandas 写，20 行搞定；用 C++ 写可能要几百行，速度快的那几毫秒对你毫无意义。这就是“选对语言”。</p></div>
+<div class="box eg"><b>AI 眼镜场景</b><p>眼镜识别“你面前是一份菜单”这个功能：算法团队用 <strong>Python</strong> 训练模型 → 工程团队把模型压缩，交给 <strong>C++</strong> 写的推理引擎在眼镜的 NPU 上跑 → 手机 App 用 <strong>Kotlin/Swift</strong> 显示结果。做经营分析时，你会在研发费用里看到这几类人力，了解分工能帮你看懂成本。</p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>Python 写得快、库最全，适合<strong>数据和 AI</strong>；C++ 快且贴近硬件；Java 稳定适合大系统；JavaScript 做网页。</li>
+<li>AI 用 Python，是因为<mark>重活交给 C/C++/CUDA 写的底层库</mark>，Python 只负责调度。</li>
+<li>写程序需要三样：<strong>解释器</strong>（执行）、<strong>编辑器</strong>（写）、<strong>终端</strong>（下命令）。</li>
+<li>用 <code>py list</code> 查看已安装的 Python 版本。</li>
+<li>代码里的符号一律用<strong>英文半角</strong>。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己做，再点开参考答案；也可以在聊天里发给我批改）</h3>
+<ol>
+<li>装好后，在终端输入 <code>py list</code>，你看到的 Python 版本号是多少？把截图或文字发给我。
+<details><summary>点击查看参考答案</summary><p>应看到类似 <code>3.15</code> 的版本号，带 <code>*</code> 的是默认版本。如果提示找不到命令，按第四部分“常见报错”①处理，还不行就把报错截图发我。</p></details></li>
+<li>为什么 AI 眼镜里的推理引擎通常用 C++ 而不是 Python 写？
+<details><summary>点击查看参考答案</summary><p>眼镜的芯片算力和电池都很有限，推理要<strong>又快又省电</strong>。C++ 提前编译成机器码、自己管内存，没有解释器那一层开销，能直接调用 NPU 等硬件；Python 需要解释器，占内存、耗电，不适合跑在眼镜上。</p></details></li>
+<li>VS Code 和 Python 解释器是什么关系？只装 VS Code 能运行 Python 吗？
+<details><summary>点击查看参考答案</summary><p>VS Code 是<strong>编辑器</strong>，用来写代码；解释器（python.exe）才<strong>执行</strong>代码。点“运行”时，VS Code 其实是把文件交给解释器去跑。只装 VS Code 不能运行 Python。</p></details></li>
+<li>修改 hello.py，让它显示你某张发票的金额、税率 6% 下的税额。写出代码和运行结果。
+<details><summary>点击查看参考答案</summary><pre>amount = 5000
+tax = amount * 0.06
+print("发票金额：", amount)
+print("税额：", tax)</pre><p>显示：<code>发票金额： 5000</code> 和 <code>税额： 300.0</code>。</p></details></li>
+<li>下面代码哪里错了？<pre>print（"你好"）</pre>
+<details><summary>点击查看参考答案</summary><p>括号是<strong>中文全角</strong>的 <code>（）</code>，Python 只认英文半角 <code>()</code>，会报 <code>SyntaxError</code>。改成 <code>print("你好")</code>。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.3 课：变量与数据类型。</strong>变量在内存里到底是什么？整数、小数、文字有什么不同？为什么 <code>0.1 + 0.2</code> 不等于 <code>0.3</code>，以及财务算钱时怎么避开这个坑。</p>
+<h3 id="L13" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.3 课：变量与数据类型，以及为什么 0.1 + 0.2 ≠ 0.3</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 45 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解变量在内存里到底是什么：<strong>名字 → 对象</strong>。</li>
+<li>掌握 4 种基础类型：<strong>整数 int、小数 float、字符串 str、布尔 bool</strong>，会用 <code>type()</code> 查看、会互相转换。</li>
+<li>弄懂 <mark>0.1 + 0.2 ≠ 0.3</mark> 的原因，以及财务算钱时怎么避坑。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：变量是贴在凭证上的标签</h3>
+<p>内存像档案柜，里面放着一张张“凭证”（数据）。<strong>变量名是贴在凭证上的便利贴</strong>。<code>price = 1000</code> 的意思是：做一张写着 1000 的凭证放进柜子，再贴一张写着 price 的便利贴。</p>
+<p>每张凭证都有<strong>类型</strong>，就像 Excel 单元格有“数值、文本、日期”格式。类型决定了它能做什么运算：</p>
+<table class="stack"><thead><tr><th>类型</th><th>例子</th><th>Excel 里的对应</th><th>能做什么</th></tr></thead><tbody>
+<tr><td><strong>int</strong> 整数</td><td><code>1000</code>、<code>-5</code></td><td>没有小数的数值</td><td>加减乘除</td></tr>
+<tr><td><strong>float</strong> 小数</td><td><code>0.13</code>、<code>1130.0</code></td><td>有小数的数值</td><td>加减乘除，<mark>但有微小误差</mark></td></tr>
+<tr><td><strong>str</strong> 字符串</td><td><code>"6602"</code>、<code>"管理费用"</code></td><td>文本格式的单元格</td><td>拼接、截取、查找</td></tr>
+<tr><td><strong>bool</strong> 布尔</td><td><code>True</code>、<code>False</code></td><td>公式 <code>=A1&gt;100</code> 的结果 TRUE/FALSE</td><td>做判断</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p><code>"1000"</code>（带引号）是<strong>文本</strong>，不是数字。就像 Excel 里左上角带绿三角的“文本型数字”，SUM 会漏算它。从 SAP 导出的数据经常出现这个问题。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 变量 = 名字指向对象</h4>
+<p>Python 里每个数据都是一个<strong>对象</strong>，放在内存某个地址上，有三样属性：<strong>身份（地址）、类型、值</strong>。变量名只是指向它。</p>
+<pre>a = 1000
+b = a          <span class="cmt"># b 和 a 指向同一个对象，并没有复制一份</span>
+print(id(a), id(b))   <span class="cmt"># id() 看对象的身份编号，两个一样</span>
+a = 2000       <span class="cmt"># a 改为指向新对象 2000，b 还指着 1000</span>
+print(b)       <span class="cmt"># 1000</span></pre>
+<div class="box key"><b>重点</b><p><code>=</code> 是<strong>把便利贴贴到某个对象上</strong>。重新赋值是把便利贴揭下来贴到新对象上，<strong>不会改动旧对象</strong>。没有任何便利贴的对象，Python 会自动回收。</p></div>
+<p>Python 是<strong>动态类型</strong>：类型属于对象，不属于名字。同一个名字可以先指数字、后指文字（能这么做，但工作中别这么写，容易乱）。</p>
+
+<h4>2. 整数和小数在内存里怎么存</h4>
+<ul>
+<li><strong>int</strong>：直接用二进制精确存储。Python 的整数<strong>没有大小上限</strong>，算 2 的 1000 次方也不会溢出。</li>
+<li><strong>float</strong>：用<strong>二进制科学计数法</strong>（IEEE 754 标准，64 位）存储，约 15～17 位有效数字。</li>
+</ul>
+
+<h4>3. 为什么 0.1 + 0.2 ≠ 0.3</h4>
+<pre>&gt;&gt;&gt; 0.1 + 0.2
+0.30000000000000004
+&gt;&gt;&gt; 0.1 + 0.2 == 0.3
+False</pre>
+<p>原因：<mark>0.1 在二进制里是无限循环小数</mark>，就像 1/3 在十进制里是 0.3333… 写不完。计算机只能存 64 位，只好截断，存进去的其实是一个极接近 0.1 的数。两个“近似值”相加，误差就露出来了。</p>
+<div class="box eg"><b>财务类比</b><p>就像用“保留 2 位小数”的汇率逐笔折算再汇总，和先汇总再折算，结果会差几分钱。误差不是计算错了，是<strong>中间存储精度不够</strong>。</p></div>
+
+<h4>4. 财务算钱的正确姿势</h4>
+<pre>from decimal import Decimal      <span class="cmt"># 引入十进制精确小数工具</span>
+print(Decimal("0.1") + Decimal("0.2"))   <span class="cmt"># 0.3，精确</span>
+
+<span class="cmt"># 另一种：用“分”为单位存整数</span>
+amount_fen = 113000    <span class="cmt"># 1130.00 元</span>
+print(amount_fen / 100)   <span class="cmt"># 显示时再换算成元</span></pre>
+<div class="box warn"><b>易错</b><p><code>Decimal(0.1)</code>（不加引号）没用！0.1 在传进去之前已经是有误差的 float 了。一定要写 <code>Decimal("0.1")</code>。</p></div>
+
+<h4>5. 类型转换</h4>
+<table class="stack"><thead><tr><th>代码</th><th>结果</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>int("1000")</code></td><td><code>1000</code></td><td>文本转整数（像 Excel 的 VALUE）</td></tr>
+<tr><td><code>float("12.5")</code></td><td><code>12.5</code></td><td>文本转小数</td></tr>
+<tr><td><code>str(1000)</code></td><td><code>"1000"</code></td><td>数字转文本（像 Excel 的 TEXT）</td></tr>
+<tr><td><code>int(9.99)</code></td><td><code>9</code></td><td><mark>直接截掉小数，不是四舍五入</mark></td></tr>
+<tr><td><code>int("1,000")</code></td><td>报错 ValueError</td><td>带千分位逗号不能直接转，要先去掉逗号</td></tr>
+</tbody></table>
+
+<h3><small>四</small>代码实操：清洗一条 SAP 导出的金额</h3>
+<pre>raw = "1,234.50"                 <span class="cmt"># SAP 导出的金额，是带逗号的文本</span>
+print(type(raw))                 <span class="cmt"># &lt;class 'str'&gt;</span>
+clean = raw.replace(",", "")     <span class="cmt"># 去掉千分位逗号 → "1234.50"</span>
+amount = float(clean)            <span class="cmt"># 转成小数 → 1234.5</span>
+tax = round(amount * 0.13, 2)    <span class="cmt"># 算税并保留 2 位小数</span>
+is_big = amount &gt; 1000           <span class="cmt"># 比较结果是布尔值</span>
+print(amount, tax, is_big)       <span class="cmt"># 1234.5 160.49 True</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>raw = "1,234.50"</code></td><td>带引号，是 str。直接拿它乘 0.13 会报错。</td></tr>
+<tr><td><code>type(raw)</code></td><td>查看对象的类型，排查数据问题的第一步。</td></tr>
+<tr><td><code>raw.replace(",", "")</code></td><td>字符串自带的“替换”功能，把逗号换成空，和 Excel 的查找替换一样。</td></tr>
+<tr><td><code>float(clean)</code></td><td>文本转小数，转完才能计算。</td></tr>
+<tr><td><code>round(x, 2)</code></td><td>保留 2 位小数。注意它用的是<strong>银行家舍入</strong>（逢 5 取偶），和 Excel 的 ROUND 不完全一样，正式报表请用 Decimal。</td></tr>
+<tr><td><code>amount &gt; 1000</code></td><td>比较运算的结果是 <code>True</code> 或 <code>False</code>，即 bool。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景</b><p>月末对账发现 Python 汇总比 SAP 少了 0.01：多半是逐笔用 float 计算再四舍五入造成的。解决办法：读入后立刻转成 Decimal，或以“分”为单位用整数计算，最后一步再格式化显示。</p></div>
+<div class="box eg"><b>AI 场景</b><p>AI 模型里全是小数（参数、概率），而且故意用<strong>更低的精度</strong>：训练常用 16 位，AI 眼镜上的端侧模型甚至压到 8 位、4 位整数（叫“量化”，第 8.5 课讲）。精度换速度和电量，因为模型对微小误差不敏感；财务正相反，一分钱都不能差。</p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>变量是<strong>贴在对象上的名字</strong>；对象有身份（<code>id</code>）、类型（<code>type</code>）、值。</li>
+<li>4 种基础类型：<strong>int、float、str、bool</strong>。带引号的都是 str。</li>
+<li>float 是二进制近似存储，<mark>0.1 + 0.2 = 0.30000000000000004</mark>。</li>
+<li>算钱用 <code>Decimal("…")</code>（带引号）或以“分”为单位的整数。</li>
+<li>转换：<code>int()</code>、<code>float()</code>、<code>str()</code>；<code>int(9.99)</code> 是截断，得 9。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先在 VS Code 里自己跑，再点开参考答案）</h3>
+<ol>
+<li>运行下面代码，写出每行输出：<pre>print(type(1000))
+print(type("1000"))
+print(type(10.0))
+print(type(1000 &gt; 500))</pre>
+<details><summary>点击查看参考答案</summary><p><code>&lt;class 'int'&gt;</code>、<code>&lt;class 'str'&gt;</code>、<code>&lt;class 'float'&gt;</code>、<code>&lt;class 'bool'&gt;</code>。注意 10.0 虽然是整数值，但写了小数点就是 float。</p></details></li>
+<li>下面代码最后显示什么？为什么？<pre>a = 500
+b = a
+a = 800
+print(b)</pre>
+<details><summary>点击查看参考答案</summary><p>显示 <strong>500</strong>。<code>b = a</code> 让 b 指向 a 当时指的对象 500；之后 a 改贴到 800，b 不受影响。</p></details></li>
+<li>用自己的话解释为什么 <code>0.1 + 0.2 == 0.3</code> 是 False，并写出得到精确 0.3 的代码。
+<details><summary>点击查看参考答案</summary><p>0.1 和 0.2 在二进制里是无限循环小数，存储时被截断，只是近似值，相加后误差显现。精确写法：</p><pre>from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2"))</pre></details></li>
+<li>SAP 导出了三笔金额 <code>"2,500.00"</code>、<code>"1,200.50"</code>、<code>"300"</code>（都是文本），写代码把它们转成数字并求和。
+<details><summary>点击查看参考答案</summary><pre>a = float("2,500.00".replace(",", ""))
+b = float("1,200.50".replace(",", ""))
+c = float("300")
+print(a + b + c)   # 4000.5</pre><p>正式对账建议把 <code>float</code> 换成 <code>Decimal</code>。</p></details></li>
+<li><code>"100" * 3</code> 和 <code>100 * 3</code> 的结果分别是什么？
+<details><summary>点击查看参考答案</summary><p><code>"100" * 3</code> 得 <code>"100100100"</code>（文本重复 3 次）；<code>100 * 3</code> 得 <code>300</code>。类型不同，同一个符号的意思就不同。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.4 课：运算符与字符串处理。</strong>整除、取余、比较、逻辑运算；以及如何用字符串功能清洗科目编码、摘要文本，比如从“6602.01-管理费用-差旅费”里拆出科目号和明细。</p>
+<h3 id="L14" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.4 课：运算符与字符串处理</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 45 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>掌握 Python 的<strong>算术、比较、逻辑</strong>三类运算符，特别是 <code>//</code>、<code>%</code>、<code>**</code>、<code>==</code>。</li>
+<li>会用字符串的<strong>索引、切片、split、replace、strip</strong> 清洗财务文本。</li>
+<li>会用 <strong>f-string</strong> 把数字格式化成千分位、百分比。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：运算符就是 Excel 公式里的符号</h3>
+<table class="stack"><thead><tr><th>类型</th><th>Python</th><th>Excel 对应</th><th>例子 → 结果</th></tr></thead><tbody>
+<tr><td rowspan="1">算术</td><td><code>+ - * /</code></td><td>同</td><td><code>7 / 2</code> → <code>3.5</code>（<mark>除法永远得 float</mark>）</td></tr>
+<tr><td>整除</td><td><code>//</code></td><td>QUOTIENT</td><td><code>17 // 5</code> → <code>3</code></td></tr>
+<tr><td>取余</td><td><code>%</code></td><td>MOD</td><td><code>17 % 5</code> → <code>2</code></td></tr>
+<tr><td>乘方</td><td><code>**</code></td><td><code>^</code></td><td><code>2 ** 10</code> → <code>1024</code></td></tr>
+<tr><td>比较</td><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td><code>= &lt;&gt;</code> 等</td><td><code>3 == 3.0</code> → <code>True</code></td></tr>
+<tr><td>逻辑</td><td><code>and or not</code></td><td>AND / OR / NOT 函数</td><td><code>not True</code> → <code>False</code></td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p><code>=</code> 是<strong>赋值</strong>（贴标签），<code>==</code> 才是<strong>判断相等</strong>。Excel 里两者都写 <code>=</code>，Python 里分开了，初学者最容易写错。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 运算符其实是在调用对象的方法</h4>
+<p>同一个 <code>+</code>，数字做加法，字符串做拼接。因为 Python 执行 <code>a + b</code> 时，实际是问 a 的类型：“你的加法怎么做？”（底层调用 <code>a.__add__(b)</code>）。int 回答“数值相加”，str 回答“首尾拼接”。所以 <code>"100" + 5</code> 会报 <code>TypeError</code>：文字不知道怎么和数字相加。</p>
+<h4>2. 优先级</h4>
+<p>和数学一样：<code>**</code> 先于 <code>* / // %</code>，再到 <code>+ -</code>，再到比较，最后是 <code>not</code>、<code>and</code>、<code>or</code>。<mark>拿不准就加括号</mark>，可读性也更好。</p>
+<h4>3. and / or 的“短路”</h4>
+<p><code>A and B</code>：A 为假就不再看 B；<code>A or B</code>：A 为真就不再看 B。就像审批流：第一级驳回了，后面的审批人就不用看了。</p>
+<h4>4. 字符串是“不可修改的字符序列”</h4>
+<p>字符串在内存里是一排有编号的字符，编号从 <strong>0</strong> 开始，也可以从后往前用负数：</p>
+<pre>s = "6602.01-管理费用-差旅费"
+     0123...            <span class="cmt"># 正向从 0 数</span>
+s[0]     → "6"          <span class="cmt"># 第 1 个字符</span>
+s[-1]    → "费"         <span class="cmt"># 最后一个字符</span>
+s[:4]    → "6602"       <span class="cmt"># 切片：从开头取到第 4 个（不含编号 4）</span>
+s[-3:]   → "差旅费"     <span class="cmt"># 最后 3 个</span>
+len(s)   → 16           <span class="cmt"># 长度：汉字也算 1 个字符</span></pre>
+<div class="box key"><b>重点</b><p>切片 <code>s[a:b]</code> <strong>含头不含尾</strong>，取出 b−a 个字符。字符串<strong>不可修改</strong>：<code>replace</code>、<code>strip</code> 等方法都是<mark>返回一个新字符串</mark>，原字符串不变，所以要把结果赋给变量。</p></div>
+
+<h3><small>四</small>代码实操：拆解一条科目文本</h3>
+<pre>raw = "  6602.01-管理费用-差旅费 "
+s = raw.strip()                    <span class="cmt"># 去掉两头空格</span>
+parts = s.split("-")               <span class="cmt"># 按“-”拆开 → ['6602.01', '管理费用', '差旅费']</span>
+code = parts[0]                    <span class="cmt"># 科目编码 '6602.01'</span>
+first = code[:4]                   <span class="cmt"># 一级科目 '6602'</span>
+is_expense = code.startswith("66") <span class="cmt"># 以 66 开头 → 期间费用 → True</span>
+has_travel = "差旅" in s            <span class="cmt"># 是否含“差旅” → True</span>
+amount = 1234.5
+print(f"{first} {parts[2]}：{amount:,.2f} 元")   <span class="cmt"># 6602 差旅费：1,234.50 元</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>raw.strip()</code></td><td>去掉首尾空格、换行，相当于 Excel 的 TRIM。SAP 导出的文本经常带空格，<strong>不 strip 会导致匹配失败</strong>。</td></tr>
+<tr><td><code>s.split("-")</code></td><td>按分隔符拆成<strong>列表</strong>，相当于 Excel 的“分列”。列表下节课细讲。</td></tr>
+<tr><td><code>parts[0]</code></td><td>取列表第 1 项（编号 0）。</td></tr>
+<tr><td><code>code[:4]</code></td><td>切片取前 4 位，相当于 LEFT(code, 4)。</td></tr>
+<tr><td><code>startswith("66")</code></td><td>是否以某段文字开头，返回 bool。</td></tr>
+<tr><td><code>"差旅" in s</code></td><td>是否包含，返回 bool，相当于 ISNUMBER(SEARCH(...))。</td></tr>
+<tr><td><code>f"...{amount:,.2f}..."</code></td><td>f-string：引号前加 f，<code>{}</code> 里放变量；<code>:,.2f</code> 表示千分位 + 2 位小数。<code>{x:.1%}</code> 显示百分比。</td></tr>
+</tbody></table>
+<p>其他常用方法：<code>.replace(旧, 新)</code> 替换、<code>.upper()</code>/<code>.lower()</code> 大小写、<code>.find(子串)</code> 找位置（找不到返回 −1）。</p>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景</b><p>费用明细里有 3000 行摘要，要找出所有“差旅”且金额 &gt; 5000 的：<code>"差旅" in 摘要 and 金额 &gt; 5000</code>。再用 <code>凭证号 % 2</code> 之类的取余规则抽样，用 <code>//</code> 把天数换算成整周。下个阶段用 Pandas，一行就能对整列做这些操作。</p></div>
+<div class="box eg"><b>AI 场景</b><p>大模型读文字前的第一步就是字符串处理：清洗空格和乱码、切分成一个个 <strong>Token</strong>（第 6.1 课）。AI 眼镜把语音转成文字后，也要从“记一下，午饭 85 元”里切出金额和类别，靠的正是 split、find、in 这些操作（以及更聪明的模型）。</p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li><code>/</code> 得 float，<code>//</code> 整除，<code>%</code> 取余，<code>**</code> 乘方。</li>
+<li><code>=</code> 赋值，<code>==</code> 判断相等；比较和逻辑运算结果都是 bool。</li>
+<li>同一个运算符，作用取决于对象类型；<code>"100" + 5</code> 报 TypeError。</li>
+<li>字符串编号从 0 开始，负数从末尾数；切片<strong>含头不含尾</strong>。</li>
+<li>常用：<code>strip</code>、<code>split</code>、<code>replace</code>、<code>startswith</code>、<code>in</code>、f-string <code>{x:,.2f}</code>。字符串方法返回新字符串，原串不变。</li>
+</ol>
+
+<h3><small>七</small>课后练习（在 VS Code 里跑一遍，再点开参考答案）</h3>
+<ol>
+<li>写出结果：<code>17 // 5</code>、<code>17 % 5</code>、<code>7 / 2</code>、<code>2 ** 3</code>。
+<details><summary>点击查看参考答案</summary><p><code>3</code>、<code>2</code>、<code>3.5</code>、<code>8</code>。</p></details></li>
+<li>有 100 箱眼镜，每托盘放 12 箱，需要几个满托盘？剩几箱？用代码算出来。
+<details><summary>点击查看参考答案</summary><pre>print(100 // 12)   # 8 个满托盘
+print(100 % 12)    # 剩 4 箱</pre></details></li>
+<li><code>s = "INV-2026-00158"</code>，用切片取出年份 <code>2026</code> 和流水号 <code>00158</code>，再用 split 做一遍。
+<details><summary>点击查看参考答案</summary><pre>print(s[4:8], s[-5:])
+parts = s.split("-")
+print(parts[1], parts[2])</pre></details></li>
+<li>下面代码最后显示什么？为什么？<pre>name = "  管理费用 "
+name.strip()
+print(len(name))</pre>
+<details><summary>点击查看参考答案</summary><p>显示 <strong>7</strong>（2 个空格 + 4 个汉字 + 1 个空格）。<code>strip()</code> 返回新字符串，但没有赋值回 name，原字符串没变。正确写法：<code>name = name.strip()</code>，之后长度是 4。</p></details></li>
+<li>毛利 <code>gp = 2345678.9</code>，收入 <code>rev = 9876543.2</code>，用 f-string 显示成“毛利 2,345,678.90 元，毛利率 23.7%”。
+<details><summary>点击查看参考答案</summary><pre>print(f"毛利 {gp:,.2f} 元，毛利率 {gp/rev:.1%}")</pre></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.5 课：列表、元组、字典、集合。</strong>怎样把一整列数据、一张“科目编码 → 科目名称”对照表放进 Python？字典为什么查找这么快（哈希表原理）？</p>
+<h3 id="Lnews" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">本周前沿速递（截至 2026-12-06）</h3>
+<p class="mute">每个周末合集都会附上。先看懂和你今天学的哪些原理有关，不用记细节。</p>
+<div class="box eg"><b>1. Google × 三星 Gemini 智能眼镜 12 月 10 日开卖</b><p>在美国和韩国上市，Warby Parker 款 395 美元起，约 41 克，续航最长 9 小时，1200 万像素摄像头，<strong>没有显示屏</strong>，全靠语音回答；芯片是高通 AR1 Gen 1。眼镜本身只负责“看和听”，Gemini 大模型在手机和云端运行。<br><strong>关联原理：</strong>1.2 课的“多种语言分工”：眼镜芯片上跑的是 C/C++ 写的轻量程序，大模型在云端。为什么这样切分，第 8.6 课详细讲。<br>来源：<a href="https://www.sparknify.com/post/20261205-gemini-on-your-face-en" target="_blank" rel="noopener">Sparknify</a>、<a href="https://finance.biggo.com/news/f8d235af-99ef-48b8-8761-0d651185be04" target="_blank" rel="noopener">BigGo Finance</a></p></div>
+<div class="box eg"><b>2. 行业格局：Meta 占全球 AI 眼镜出货九成以上</b><p>据 Counterpoint 报告，2026 年上半年 Meta 占全球 AI 眼镜出货量 90% 以上，高通占 AI 眼镜芯片市场约 86%。Google 新品定价 395 美元，低于 Ray-Ban Meta 第三代的 449 美元，明显在用价格抢份额。<br><strong>关联原理：</strong>这是第 8.13～8.15 课（BOM、定价、行业格局）要分析的典型问题：芯片高度集中意味着整机厂对高通的议价能力弱。<br>来源：<a href="https://finance.biggo.com/news/f8d235af-99ef-48b8-8761-0d651185be04" target="_blank" rel="noopener">BigGo Finance</a></p></div>
+<div class="box eg"><b>3. 隐私设计：拍照前先模糊路人的脸</b><p>Google 称图像交给 Gemini 处理前会先模糊旁人面部，录像时有指示灯，灯被遮挡就停止录制；Meta 也有类似指示灯。批评者认为强光下指示灯不明显。<br><strong>关联原理：</strong>1.1 课说过，图片在计算机里就是一堆数字，“模糊人脸”就是先用检测模型找到人脸区域，再改写这些像素的数值（第 7.3 课、第 8.9 课）。<br>来源：<a href="https://www.sparknify.com/post/20261205-gemini-on-your-face-en" target="_blank" rel="noopener">Sparknify</a></p></div>
+<div class="box eg"><b>4. 小米新一代 AI 眼镜开放预约，12 月发布</b><p>小米已开始接受新一代 AI 眼镜预约，计划本月发布，有消息称可能带显示屏（<strong>尚未官方确认</strong>）。<br><strong>关联原理：</strong>“有屏还是无屏”是 AI 眼镜最大的产品分岔，牵涉光学、功耗、重量和成本，第 8.1、8.3 课讲。<br>来源：<a href="https://www.gizmochina.com/2026/12/03/xiaomi-is-already-taking-reservations-for-its-next-gen-ai-glasses/" target="_blank" rel="noopener">Gizmochina</a>、<a href="https://www.gsmgotech.com/2026/12/xiaomi-teases-next-gen-ai-glasses-for.html" target="_blank" rel="noopener">GSMGoTech</a></p></div>
+</template>
+
+
+
+<div class="reader" id="reader" role="dialog" aria-label="课程讲义">
+  <div class="rtop"><div class="in"><button class="btn ghost" id="rback" style="padding:8px 16px;min-height:44px;color:#fff">返回</button><b id="rtitle"></b><button class="btn" id="rquiz" style="padding:8px 16px;min-height:44px">去闯关</button></div>
+  <nav class="rnav" id="rnav"></nav></div>
+  <article class="art" id="art"></article>
+</div>
+<div class="quiz band" id="quiz" role="dialog" aria-label="答题"><div class="wrap" style="max-width:760px">
+  <div class="qhead">
+    <button class="btn ghost" id="quit" style="padding:8px 16px;min-height:44px">退出</button>
+    <div class="combo" id="combo"></div>
+    <div class="mute" id="qprog"></div>
+  </div>
+  <div class="bar"><i id="qbar" style="width:0"></i></div>
+  <div id="qbody"></div>
+</div></div>
+<canvas id="cf"></canvas>
+
+<script>
+{
+const LESSONS=[
+{id:"1.1",title:"第 1 课：计算机如何理解和执行 Python 代码？",
+ pts:["CPU 负责计算，内存放正在用的数据（断电清空），硬盘长期保存。","计算机只认识 0 和 1：晶体管只有通电/不通电两种状态。8 位 = 1 字节。","文字要靠编码表变成数字：A = 65 = 01000001；“财”在 UTF-8 里占 3 个字节。","CPU 不停循环：取指令 → 解码 → 执行。","Python 是解释型语言：.py 文本 → 字节码 → Python 虚拟机逐条执行 → CPU。","= 的意思是“把右边的值存进内存，贴上左边的标签”，不是数学等号。"],
+ qs:[
+ {id:"1.1-01",q:"在“计算机 = 财务部”的比喻里，CPU 最像什么？",o:["档案室","一个算得极快、但只会做最简单动作的会计","工作底稿","操作手册（SOP）"],a:1,e:"CPU 负责执行指令（加减、比较、搬运数据），速度极快但只懂最细碎的动作。档案室是硬盘，底稿是内存，SOP 是程序。"},
+ {id:"1.1-02",q:"Excel 还没保存时电脑突然断电，数据丢了。数据丢之前存在哪里？",o:["硬盘","内存","CPU","显示器"],a:1,e:"正在编辑的数据放在内存里，内存断电就清空；只有“保存”才写入硬盘。"},
+ {id:"1.1-03",q:"1 个字节（byte）等于多少位（bit）？",o:["2","4","8","16"],a:2,e:"8 个 0/1 组成 1 个字节，比如 01000001。"},
+ {id:"1.1-04",q:"计算机为什么用二进制（只用 0 和 1）？",o:["因为 0 和 1 写起来最简单","因为晶体管只有通电和不通电两种稳定状态","因为是美国人发明的","因为十进制太慢"],a:1,e:"芯片里几十亿个晶体管都是开关，只有两种状态，最适合用 0 和 1 表示。"},
+ {id:"1.1-05",q:"字母 A 在 ASCII 编码里是 65。它在计算机里存成什么？",o:["01000001","00000065","A","11111111"],a:0,e:"65 的二进制就是 01000001。编码表规定 A 对应 65，就像科目编码 6602 对应“管理费用”。"},
+ {id:"1.1-06",q:"汉字“财”用 UTF-8 编码，占几个字节？",o:["1 个","2 个","3 个","4 个"],a:2,e:"常见汉字在 UTF-8 里占 3 个字节，“财”是 E8 B4 A2。英文字母只占 1 个。这也是中文文件乱码问题的根源，后面文件读写课会再讲。"},
+ {id:"1.1-07",q:"CPU 工作时不断重复的循环是？",o:["执行 → 取指令 → 解码","解码 → 执行 → 保存","取指令 → 解码 → 执行","读取硬盘 → 计算 → 关机"],a:2,e:"先从内存取一条指令，看懂它（解码），再执行，然后取下一条。"},
+ {id:"1.1-08",q:"Python 属于哪种语言？",o:["编译型，像提前把整本合同译好","解释型，像同声传译，边翻译边执行","机器码，CPU 直接执行","不需要翻译"],a:1,e:"Python 由解释器边读边执行，灵活、改了立刻能跑；C++ 才是提前整体编译。"},
+ {id:"1.1-09",q:"判断：Python 一般比 C++ 运行得更快。",o:["对","错"],a:1,e:"错。解释执行多了一层“翻译”，所以通常比编译好的 C++ 慢。AI 领域用 Python，是因为它好写，而重活交给底层用 C/C++/CUDA 写好的库。"},
+ {id:"1.1-10",q:"一个 .py 文件被执行的正确顺序是？",o:[".py → CPU → 字节码 → 虚拟机",".py → 字节码 → Python 虚拟机 → CPU","字节码 → .py → CPU",".py 直接交给 CPU"],a:1,e:"解释器先把文本翻成字节码，Python 虚拟机逐条执行字节码，最终由 CPU 运行机器指令。"},
+ {id:"1.1-11",q:"在 Python 里，amount = 1000 中的 = 是什么意思？",o:["判断 amount 是否等于 1000","把 1000 存进内存，并贴上 amount 这个标签","数学等式，两边永远相等","打印 1000"],a:1,e:"= 是“赋值”。判断相等要用 ==，后面运算符课会讲。"},
+ {id:"1.1-12",q:"下面代码运行后屏幕显示什么？",c:"amount = 1000\ntax = amount * 0.13\nprint(tax)",o:["1000","0.13","130.0","tax"],a:2,e:"1000 × 0.13 = 130.0。因为 0.13 是小数，结果也是小数，所以带 .0。"},
+ {id:"1.1-13",q:"下面代码运行后屏幕显示什么？",c:"x = 5\nx = x + 3\nprint(x)",o:["5","8","x + 3","报错"],a:1,e:"先算右边 x + 3 = 8，再把标签 x 贴到新值 8 上。旧的 5 不再被使用。"},
+ {id:"1.1-14",q:"字节码 STORE_NAME tax 做的是什么？",o:["打印 tax","把刚算出的值存起来，贴上 tax 标签","删除 tax","从硬盘读取 tax"],a:1,e:"STORE 是“存”。对应的 LOAD_NAME 是“按标签取出值”。"},
+ {id:"1.1-15",q:"print 是什么？",o:["一个变量","Python 自带的函数（现成小工具），把内容显示到屏幕","打印机驱动","一种数据类型"],a:1,e:"print 是内置函数，括号里放要显示的内容。函数在第 1.11 课详细讲。"},
+ {id:"1.1-16",q:"Python 解释器（python.exe）本身主要是用什么语言写的？",o:["Python","Java","C 语言","Excel 公式"],a:2,e:"官方解释器 CPython 用 C 写成并已编译成机器码，所以 CPU 能直接运行它，再由它执行你的 Python 代码。"}
+ ]},
+{id:"1.2-1.4",title:"周末合集：第 1.2～1.4 课（语言区别、变量与类型、运算符与字符串）",
+ pts:["Python 写得快、库最全，适合数据和 AI；C++ 快且贴近硬件；Java 适合大型企业系统和安卓；JavaScript 做网页。","AI 用 Python，是因为重计算交给 C/C++/CUDA 写的底层库，Python 只负责调度。","写程序需要三样：解释器（执行）、编辑器 VS Code（写）、终端 PowerShell（下命令）。","py list 查看已装的 Python 版本。","PATH 是 Windows 找程序的“通讯录”。","代码里的符号必须用英文半角，否则 SyntaxError。","变量是贴在对象上的名字；对象有身份 id、类型 type、值。","b = a 让 b 指向同一个对象；a 重新赋值后 b 不变。","4 种基础类型：int 整数、float 小数、str 字符串（带引号）、bool（True/False）。","float 用二进制近似存储，0.1 + 0.2 = 0.30000000000000004。","算钱用 Decimal(\"0.1\")（必须带引号）或以“分”为单位的整数。","int(\"1000\")、float(\"12.5\")、str(1000) 互相转换；int(9.99) 截断得 9；带千分位逗号要先 replace 掉。","/ 结果永远是 float；// 整除；% 取余；** 乘方。","= 是赋值，== 是判断相等；比较、逻辑运算结果是 bool。","and 遇假即停，or 遇真即停（短路）。","同一运算符的含义取决于类型：数字 + 是加法，字符串 + 是拼接；\"100\" + 5 报 TypeError。","字符串编号从 0 开始，-1 是最后一个；切片 s[a:b] 含头不含尾。","strip 去空格、split 分列、replace 替换、startswith 判断开头、in 判断包含；方法返回新串，原串不变。","f-string：f\"{x:,.2f}\" 千分位两位小数，f\"{x:.1%}\" 百分比。"],
+ qs:[
+ {id:"1.2-01",q:"AI 眼镜里，在芯片上实时跑模型的推理引擎，最常用哪种语言写？",o:["Python","C/C++","JavaScript","Excel VBA"],a:1,e:"端侧推理要又快又省电，C/C++ 编译成机器码、能直接调用 NPU。模型本身通常是用 Python 训练出来的。"},
+ {id:"1.2-02",q:"AI 研究为什么主要用 Python，而不怕它慢？",o:["Python 其实比 C++ 快","重计算由 C/C++/CUDA 写的底层库完成，Python 只负责下指令","AI 不需要计算","因为 Python 是最新的语言"],a:1,e:"像在 SAP 里点“运行”，真正计算的是后台。NumPy、PyTorch 的核心都不是 Python 写的。"},
+ {id:"1.2-03",q:"下面哪项是 Python 的特点？",o:["变量必须先声明类型","需要程序员手动管理内存","动态类型，内存自动回收","必须先整体编译才能运行"],a:2,e:"Python 不用写类型、自动回收内存，所以写起来快。前两项是 C++ 的特点。"},
+ {id:"1.2-04",q:"VS Code 是什么？",o:["Python 解释器","代码编辑器","操作系统","数据库"],a:1,e:"VS Code 是写代码的编辑器，真正执行代码的是 Python 解释器 python.exe。"},
+ {id:"1.2-05",q:"判断：只装 VS Code、不装 Python，也能运行 .py 文件。",o:["对","错"],a:1,e:"错。VS Code 点运行时，是把文件交给 Python 解释器执行的，没有解释器就跑不了。"},
+ {id:"1.2-06",q:"终端（PowerShell）最像 SAP 里的什么操作？",o:["点菜单","直接输入事务码下命令","导出 Excel","打印报表"],a:1,e:"终端就是用打字的方式下命令，和直接输入 FB03 这类事务码一样。"},
+ {id:"1.2-08",q:"在终端输入哪个命令可以查看已安装的 Python 版本？",o:["py list","print version","pip show","dir python"],a:0,e:"py list 列出已装的 Python 运行时，带 * 的是默认版本。"},
+ {id:"1.2-10",q:"下面代码运行会怎样？",c:"print（\"你好\"）",o:["显示 你好","报 SyntaxError，因为用了中文全角括号","显示 print（你好）","什么也不显示"],a:1,e:"Python 只认英文半角符号 ()，全角（）会被当成非法字符。"},
+ {id:"1.2-11",q:"下面代码显示什么？",c:"name = \"Money\"\nprint(\"你好，\" + name)",o:["你好，name","你好，Money","你好， + name","报错"],a:1,e:"+ 把两段文字拼接起来。name 没有引号，表示取变量 name 的值 \"Money\"。"},
+ {id:"1.2-12",q:"下面代码显示什么？",c:"price = 1000\nprint(\"含税金额：\", price * 1.13)",o:["含税金额：1130","含税金额： 1130.0","含税金额： price * 1.13","1130.0"],a:1,e:"print 用逗号分隔多个内容时，中间自动加一个空格；1.13 是小数，所以结果是 1130.0。"},
+ {id:"1.2-13",q:"name = \"1000\" 和 price = 1000 有什么不同？",o:["没区别","前者是文字（字符串），后者是数字，只有数字能直接做数学计算","前者是数字，后者是文字","前者会报错"],a:1,e:"带引号的是字符串。\"1000\" * 2 得到的是 \"10001000\"（重复两次），下节课细讲。"},
+ {id:"1.2-14",q:"在 AI 眼镜公司，手机配套 App（安卓）常用什么语言？",o:["Kotlin / Java","CUDA","SQL","HTML"],a:0,e:"安卓 App 主要用 Kotlin 或 Java，苹果 App 用 Swift。"},
+ {id:"1.3-01",q:"type(\"1000\") 的结果是？",o:["int","float","str","bool"],a:2,e:"带引号就是字符串 str，哪怕里面全是数字。"},
+ {id:"1.3-02",q:"type(10.0) 的结果是？",o:["int","float","str","bool"],a:1,e:"写了小数点就是 float。"},
+ {id:"1.3-03",q:"1000 > 500 的结果是什么类型？",o:["int","str","bool","float"],a:2,e:"比较运算结果是 True 或 False，属于 bool。"},
+ {id:"1.3-04",q:"下面代码显示什么？",c:"a = 500\nb = a\na = 800\nprint(b)",o:["500","800","1300","报错"],a:0,e:"b 指向的是对象 500；a 改贴到 800 不影响 b。"},
+ {id:"1.3-05",q:"Python 里 0.1 + 0.2 == 0.3 的结果是？",o:["True","False","报错","0.3"],a:1,e:"0.1+0.2 实际得 0.30000000000000004，所以不相等。"},
+ {id:"1.3-06",q:"0.1 + 0.2 不等于 0.3 的根本原因是？",o:["Python 有 bug","0.1 在二进制里是无限循环小数，存储时被截断","CPU 太慢","没有安装 Decimal"],a:1,e:"就像 1/3 在十进制写不完，0.1 在二进制写不完，只能存近似值。"},
+ {id:"1.3-07",q:"财务计算要得到精确的 0.3，正确写法是？",o:["Decimal(0.1) + Decimal(0.2)","Decimal(\"0.1\") + Decimal(\"0.2\")","round(0.1 + 0.2)","int(0.1 + 0.2)"],a:1,e:"必须传字符串。Decimal(0.1) 收到的已经是有误差的 float。"},
+ {id:"1.3-08",q:"int(9.99) 的结果是？",o:["10","9","9.99","报错"],a:1,e:"int() 直接截掉小数部分，不四舍五入。"},
+ {id:"1.3-09",q:"int(\"1,000\") 会怎样？",o:["得到 1000","得到 1","报 ValueError","得到 \"1000\""],a:2,e:"千分位逗号不是数字字符，要先 .replace(\",\", \"\") 去掉。"},
+ {id:"1.3-10",q:"\"100\" * 3 的结果是？",o:["300","\"100100100\"","报错","\"300\""],a:1,e:"字符串乘以整数 = 重复拼接。"},
+ {id:"1.3-11",q:"下面代码显示什么？",c:"raw = \"1,234.50\"\namount = float(raw.replace(\",\", \"\"))\nprint(amount)",o:["1,234.50","1234.5","1234.50","报错"],a:1,e:"去掉逗号后转 float 得 1234.5，float 不保留末尾多余的 0。"},
+ {id:"1.3-12",q:"id(a) 显示的是什么？",o:["变量 a 的值","a 指向的对象的身份编号","a 的类型","a 的长度"],a:1,e:"id 是对象在内存中的身份标识，两个名字 id 相同说明指向同一个对象。"},
+ {id:"1.3-13",q:"AI 眼镜上的端侧模型常把参数从 32 位小数压到 8 位甚至 4 位，这叫？",o:["编译","量化","回收","编码"],a:1,e:"量化：用精度换速度和电量。模型容忍微小误差，财务计算则不行。"},
+ {id:"1.3-14",q:"str(1000) 的结果是？",o:["1000（整数）","\"1000\"（文本）","1000.0","报错"],a:1,e:"str() 把数字变成文本，类似 Excel 的 TEXT 函数。"},
+ {id:"1.4-01",q:"17 // 5 的结果是？",o:["3.4","3","2","4"],a:1,e:"// 是整除，只取商的整数部分。"},
+ {id:"1.4-02",q:"17 % 5 的结果是？",o:["3","2","3.4","0"],a:1,e:"% 取余数：17 = 5×3 + 2。"},
+ {id:"1.4-03",q:"6 / 2 的结果是？",o:["3","3.0","\"3\"","报错"],a:1,e:"/ 除法的结果永远是 float，哪怕能整除。"},
+ {id:"1.4-04",q:"判断 a 是否等于 100，正确写法是？",o:["a = 100","a == 100","a === 100","a := 100"],a:1,e:"= 是赋值，== 才是比较。"},
+ {id:"1.4-05",q:"\"100\" + 5 会怎样？",o:["105","\"1005\"","报 TypeError","\"100 5\""],a:2,e:"字符串不能和数字直接相加，要先转换：int(\"100\") + 5 或 \"100\" + str(5)。"},
+ {id:"1.4-06",q:"s = \"6602.01\"，s[:4] 是？",o:["\"6602\"","\"6602.\"","\"602.\"","\"01\""],a:0,e:"切片从编号 0 取到编号 4 之前，即前 4 个字符。"},
+ {id:"1.4-07",q:"s = \"差旅费\"，s[-1] 是？",o:["\"差\"","\"旅\"","\"费\"","报错"],a:2,e:"负数编号从末尾数，-1 是最后一个字符。"},
+ {id:"1.4-08",q:"\"6602-管理费用\".split(\"-\") 的结果是？",o:["\"6602管理费用\"","['6602', '管理费用']","('6602', '管理费用')","6602"],a:1,e:"split 按分隔符拆成列表，像 Excel 的分列。"},
+ {id:"1.4-09",q:"下面代码显示什么？",c:"name = \" 差旅 \"\nname.strip()\nprint(len(name))",o:["2","4","3","报错"],a:1,e:"strip 返回新字符串，没有赋值回 name，原串（含 2 个空格）长度仍是 4。"},
+ {id:"1.4-10",q:"\"差旅\" in \"6602-差旅费\" 的结果是？",o:["True","False","5","报错"],a:0,e:"in 判断是否包含，返回 bool。"},
+ {id:"1.4-11",q:"amount = 1234.5，f\"{amount:,.2f}\" 显示？",o:["1234.5","1,234.50","1,234.5","1234.50"],a:1,e:", 表示千分位，.2f 表示 2 位小数。"},
+ {id:"1.4-12",q:"f\"{0.237:.1%}\" 显示？",o:["0.237","23.7%","0.2%","24%"],a:1,e:".1% 把小数乘 100 并保留 1 位，加百分号。"},
+ {id:"1.4-13",q:"100 箱眼镜，每托盘 12 箱，剩几箱放不满一托盘？",o:["100 // 12 = 8","100 % 12 = 4","100 / 12 = 8.33","12 % 100 = 12"],a:1,e:"取余 % 得到余数 4。"},
+ {id:"1.4-14",q:"False and (1/0 > 1) 运行结果？",o:["报除零错误","False","True","None"],a:1,e:"短路：and 左边已是 False，右边根本不会执行，所以不会报错。"}
+ ]}
+];
+const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ALLQ={};LESSONS.forEach(l=>l.qs.forEach(q=>ALLQ[q.id]={...q,lesson:l.id}));
+let S={read:{},xp:0,streak:0,lastDay:"",today:"",todayXp:0,newToday:0,cards:{},log:[]};
+let db=null,docRef=null,saving=Promise.resolve();
+
+function fixDay(){const t=day();if(S.today!==t){S.today=t;S.todayXp=0;S.newToday=0}}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(docRef){const snap=JSON.parse(JSON.stringify(S));saving=saving.then(()=>docRef.set(snap)).then(()=>{$("#saveTxt").textContent="进度已云端保存，换设备打开也在。"}).catch(()=>{$("#saveTxt").textContent="云端保存失败，进度暂存在本浏览器。"})}
+}
+function level(xp){return Math.floor(Math.sqrt(xp/40))+1}
+function dueList(){const t=day();return Object.keys(ALLQ).filter(id=>S.cards[id]&&S.cards[id].due<=t)}
+function newList(){return Object.keys(ALLQ).filter(id=>!S.cards[id])}
+function mastered(id){return S.cards[id]&&S.cards[id].s>=5}
+
+function drawCurve(){
+  const s=$("#cs"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pad=28,x=d=>pad+d/31*(W-pad*2),y=r=>H-24-r*(H-54);
+  let p1="",p2="";
+  for(let d=0;d<=31;d+=.25)p1+=(d?"L":"M")+x(d).toFixed(1)+","+y(Math.exp(-d/1.3)*.8+.2).toFixed(1);
+  const rv=[0,1,3,7,14,29];let path="";
+  rv.forEach((r,i)=>{const end=rv[i+1]??31,k=1.3*Math.pow(2.3,i);for(let d=r;d<=end;d+=.25){const v=Math.exp(-(d-r)/k)*.45+.55;path+=(path?"L":"M")+x(d).toFixed(1)+","+y(Math.min(1,v)).toFixed(1)}});
+  const dots=rv.slice(1).map(r=>`<circle cx="${x(r)}" cy="${y(1)}" r="5" fill="#e0115f"/>`).join("");
+  s.innerHTML=`<line x1="${pad}" y1="${H-24}" x2="${W-pad}" y2="${H-24}" stroke="#2a3f7a"/>
+  <path d="${p1}" fill="none" stroke="#6f7fae" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="${path}" fill="none" stroke="#fff" stroke-width="3"/>${dots}
+  <text x="${W-pad}" y="${y(.24)-8}" text-anchor="end" fill="#9aa6c4" font-size="12">不复习：一个月后只剩约 2 成</text>
+  <text x="${x(14)}" y="${y(1)-12}" text-anchor="middle" fill="#fff" font-size="12">${W>480?"每个红点 = 一次复习，记忆被拉回高点":"红点 = 复习"}</text>
+  <text x="${pad}" y="${H-6}" fill="#9aa6c4" font-size="11">今天</text><text x="${W-pad}" y="${H-6}" text-anchor="end" fill="#9aa6c4" font-size="11">30 天</text>`;
+}
+const ro=new ResizeObserver(drawCurve);ro.observe($("#cs"));
+
+function render(){
+  fixDay();
+  $("#sLv").textContent="Lv "+level(S.xp);$("#sXp").textContent=S.xp+" XP";
+  $("#sStreak").textContent=S.streak+" 天";
+  $("#sMast").textContent=Object.keys(ALLQ).filter(mastered).length+" / "+Object.keys(ALLQ).length;
+  const f=Math.min(1,S.todayXp/GOAL);$("#ringArc").setAttribute("stroke-dashoffset",(314*(1-f)).toFixed(0));
+  $("#ringTxt").textContent=Math.min(S.todayXp,999)+"/"+GOAL;
+  const due=dueList().length,nw=Math.min(newList().length,Math.max(0,NEW_PER_DAY-S.newToday));
+  $("#dueTxt").textContent=due+nw?`今日待复习 ${due} 题，新题 ${nw} 题`:"今天的任务完成了，明天见！";
+  $("#go").textContent=due+nw?"开始今日刷题":"再练一轮（自由复习）";
+  $("#v-lessons").innerHTML=LESSONS.map(l=>{const ids=l.qs.map(q=>q.id),m=ids.filter(mastered).length,seen=ids.filter(i=>S.cards[i]).length;
+    return `<div class="card"><div class="lesson"><div><h3>${esc(l.title)}</h3><div class="mute">${S.read&&S.read[l.id]?"讲义已读 · ":"讲义未读 · "}已学 ${seen}/${ids.length} 题 · 已掌握 ${m} 题</div><div class="bar"><i style="width:${(m/ids.length*100).toFixed(0)}%"></i></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-r="${esc(l.id)}">${S.read&&S.read[l.id]?"复习讲义":"开始学习"}</button><button class="btn ghost" data-l="${esc(l.id)}">练这一课</button></div></div>
+    <details><summary>本课要点速记</summary><ul class="pts">${l.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></details></div>`}).join("")+
+    `<p class="mute">后续课程讲完后，题目会陆续加进来。</p>`;
+  const wr=Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0).sort((a,b)=>S.cards[b].w-S.cards[a].w);
+  $("#v-wrong").innerHTML=wr.length?`<button class="btn" id="goWrong" style="margin-bottom:14px">只练错题（${wr.length}）</button>`+wr.map(id=>{const q=ALLQ[id],c=S.cards[id];
+    return `<div class="card"><div class="mute">第 ${esc(q.lesson)} 课 · 错 ${c.w} 次 · 对 ${c.r} 次 · 下次复习 ${esc(c.due)}</div><p><b>${esc(q.q)}</b></p>${q.c?`<pre>${esc(q.c)}</pre>`:""}<p>正确答案：${esc(q.o[q.a])}</p><p class="mute">${esc(q.e)}</p></div>`}).join(""):`<div class="card">还没有错题。答错的题会自动收进这里。</div>`;
+}
+
+let curL=null;
+function labelStack(root){root.querySelectorAll("table.stack").forEach(tb=>{const h=[...tb.rows[0].cells].map(c=>c.textContent);[...tb.querySelectorAll("tbody tr")].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))})}
+function openReader(id){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
+  const a=$("#art");a.innerHTML="";a.appendChild(t.content.cloneNode(true));
+  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);
+  $("#rtitle").textContent="第 "+id+" 课";
+  $("#rnav").innerHTML=[...a.querySelectorAll("h3[id]")].map(h=>`<a href="#${h.id}" data-j="${h.id}">${esc(h.textContent.replace(/^[一二三四五六七八]/,""))}</a>`).join("");
+  $("#reader").classList.add("on");$("#reader").scrollTop=0;document.body.style.overflow="hidden";
+  try{history.replaceState(null,"","#lesson-"+id.replace(".","-"))}catch(e){}}
+function closeReader(){$("#reader").classList.remove("on");document.body.style.overflow="";try{history.replaceState(null,"","#")}catch(e){};render()}
+function markRead(){if(!curL)return;S.read=S.read||{};if(!S.read[curL]){S.read[curL]=day();S.xp+=20;S.todayXp+=20;save()}}
+let Q=[],qi=0,combo=0,gain=0,right=0,total=0;
+function start(ids){
+  if(!ids.length)return;
+  Q=ids.map(id=>({id}));qi=0;combo=0;gain=0;right=0;total=0;
+  $("#quiz").classList.add("on");document.body.style.overflow="hidden";show();
+}
+function startToday(){
+  fixDay();let ids=dueList();const n=newList().slice(0,Math.max(0,NEW_PER_DAY-S.newToday));ids=ids.concat(n);
+  if(!ids.length)ids=shuffle(Object.keys(ALLQ)).slice(0,8);
+  start(shuffle(ids));
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(){
+  if(qi>=Q.length)return finish();
+  const q=ALLQ[Q[qi].id],order=q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i));
+  $("#qprog").textContent=`${qi+1} / ${Q.length}`;$("#qbar").style.width=(qi/Q.length*100)+"%";
+  $("#combo").textContent=combo>=2?`连对 ×${combo}`:"";
+  const isNew=!S.cards[q.id];
+  $("#qbody").innerHTML=`<div class="qtext">${isNew?'<span class="mute" style="font-size:14px;display:block">新题</span>':""}${esc(q.q)}</div>${q.c?`<pre>${esc(q.c)}</pre>`:""}
+  <div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><div style="margin-top:16px;text-align:right"><button class="btn" id="next" hidden>下一题</button></div>`;
+}
+function answer(btn){
+  const q=ALLQ[Q[qi].id],i=+btn.dataset.i,ok=i===q.a,t=day();
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right")});
+  if(!ok)btn.classList.add("wrong");
+  let c=S.cards[q.id];if(!c){c=S.cards[q.id]={s:0,due:t,r:0,w:0};S.newToday++}
+  const first=!Q[qi].retry;total++;
+  if(ok){combo++;right++;let x=10+(combo%3===0?5:0);if(!first)x=5;gain+=x;S.xp+=x;S.todayXp+=x;
+    if(first){c.s=Math.min(c.s+1,IV.length-1);c.due=day(IV[c.s])}c.r++;
+    fly("+"+x,btn);ding(true);if(combo>=3&&combo%3===0)confetti(60);
+    const cb=$("#combo");cb.textContent=combo>=2?`连对 ×${combo}`:"";cb.classList.remove("pop");void cb.offsetWidth;cb.classList.add("pop");
+  }else{combo=0;c.s=0;c.due=t;c.w++;ding(false);Q.splice(Math.min(qi+3,Q.length),0,{id:q.id,retry:true});$("#combo").textContent=""}
+  if(S.todayXp>=GOAL&&S.lastDay!==t){S.streak=S.lastDay===day(-1)?S.streak+1:1;S.lastDay=t;setTimeout(()=>{confetti(160);fly("今日打卡成功！",$("#combo"))},400)}
+  const fb=$("#fb");fb.className="fb on "+(ok?"ok":"no");
+  fb.innerHTML=`<b>${ok?(combo>=3?"太强了，继续！":"答对了！"):"差一点。"}</b> ${ok&&first?`下次复习：${IV[c.s]} 天后。`:ok?"":"本轮稍后会再出现。"}<br>${esc(q.e)}`;
+  $("#next").hidden=false;$("#next").focus();save();render();
+}
+function finish(){
+  $("#qbar").style.width="100%";const acc=total?Math.round(right/total*100):0;
+  S.log.push({d:day(),xp:gain,acc});if(S.log.length>200)S.log.shift();save();
+  $("#qbody").innerHTML=`<div class="end"><div class="big">+${gain} XP</div><p style="font-size:20px">正确率 ${acc}% · 今日 ${S.todayXp}/${GOAL} XP · 连续 ${S.streak} 天</p>
+  <p class="mute">${acc>=90?"状态很好，记忆曲线又被拉高了一截。":acc>=60?"不错！错的题已放进错题本，明天会再出现。":"别灰心，刚学完忘得最快，这正是复习的意义。"}</p><button class="btn" id="done">回到主页</button></div>`;
+  confetti(acc>=80?200:80);
+}
+function close(){$("#quiz").classList.remove("on");document.body.style.overflow="";render()}
+
+function fly(txt,el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="xpfly";d.textContent=txt;d.style.left=(r.left+r.width/2-30)+"px";d.style.top=(r.top-10)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+let ac=null;function ding(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+  const t=ac.currentTime;o.type=ok?"triangle":"sine";o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(990,t+.08);
+  g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+const cv=$("#cf"),cx=cv.getContext("2d");let parts=[],raf=0;
+function confetti(n){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;cv.width=innerWidth;cv.height=innerHeight;
+  const cols=["#e0115f","#0e9f6e","#ffd23f","#3a86ff","#ffffff"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,c:cols[i%5],r:Math.random()*6+3,a:Math.random()*6,life:90});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button,a[data-j]");if(!t)return;
+  if(t.dataset.j){e.preventDefault();const h=document.getElementById(t.dataset.j);h&&h.scrollIntoView({behavior:"smooth"});return}
+  if(t.id==="go")startToday();
+  else if(t.dataset.r)openReader(t.dataset.r);
+  else if(t.id==="rback")closeReader();
+  else if(t.id==="rquiz"||t.id==="rfinish"){if(t.id==="rfinish")markRead();const id=curL;$("#reader").classList.remove("on");const l=LESSONS.find(x=>x.id===id);start(shuffle(l.qs.map(q=>q.id)))}
+  else if(t.dataset.l){const l=LESSONS.find(x=>x.id===t.dataset.l);start(shuffle(l.qs.map(q=>q.id)))}
+  else if(t.id==="goWrong")start(shuffle(Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0)));
+  else if(t.classList.contains("opt"))answer(t);
+  else if(t.id==="next"){qi++;show()}
+  else if(t.id==="quit"||t.id==="done")close();
+  else if(t.classList.contains("tab")){document.querySelectorAll(".tab").forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);$("#v-"+b.dataset.t).hidden=!on})}
+});
+document.addEventListener("keydown",e=>{if(!$("#quiz").classList.contains("on"))return;
+  const n=parseInt(e.key);const os=[...document.querySelectorAll(".opt:not(:disabled)")];
+  if(n>=1&&n<=os.length)answer(os[n-1]);else if(e.key==="Enter"&&!$("#next")?.hidden){e.preventDefault();qi++;show()}else if(e.key==="Escape")close()});
+
+{const m=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(m)setTimeout(()=>openReader(m[1]+"."+m[2]),0)}
+try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!docRef)$("#saveTxt").textContent="云端存档暂不可用，进度保存在本浏览器。"},10000);
+  try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;
+    if(!db){clearTimeout(timer);$("#saveTxt").textContent="云端存档暂不可用，进度保存在本浏览器。";return}
+    const ref=db.doc("progress/main");const got=await ref.get();clearTimeout(timer);
+    const remote=got&&got.exists?JSON.parse(JSON.stringify(got.data())):null;
+    if(remote&&typeof remote==="object"&&remote.cards){const r=remote.xp||0;if(r>=S.xp)S={...S,...remote}}
+    docRef=ref;$("#saveTxt").textContent="进度已连接云端存档。";render();save();
+  }catch(e){clearTimeout(timer);$("#saveTxt").textContent="云端存档暂不可用，进度保存在本浏览器。"}
+})();
+}
+</script>
+</body>
+</html>
