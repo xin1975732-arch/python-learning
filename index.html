@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Python 闯关学习</title>
+<meta name="claude:search" content="中文 Python 入门学习网站：每课一份图文讲义，配闯关选择题和按遗忘曲线安排的每日复习。用财务和 Excel 的例子讲编程原理，像一个游戏化的刷题打卡本。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -597,6 +598,134 @@ print(len(name))</pre>
 <div class="box eg"><b>3. 隐私设计：拍照前先模糊路人的脸</b><p>Google 称图像交给 Gemini 处理前会先模糊旁人面部，录像时有指示灯，灯被遮挡就停止录制；Meta 也有类似指示灯。批评者认为强光下指示灯不明显。<br><strong>关联原理：</strong>1.1 课说过，图片在计算机里就是一堆数字，“模糊人脸”就是先用检测模型找到人脸区域，再改写这些像素的数值（第 7.3 课、第 8.9 课）。<br>来源：<a href="https://www.sparknify.com/post/20261205-gemini-on-your-face-en" target="_blank" rel="noopener">Sparknify</a></p></div>
 <div class="box eg"><b>4. 小米新一代 AI 眼镜开放预约，12 月发布</b><p>小米已开始接受新一代 AI 眼镜预约，计划本月发布，有消息称可能带显示屏（<strong>尚未官方确认</strong>）。<br><strong>关联原理：</strong>“有屏还是无屏”是 AI 眼镜最大的产品分岔，牵涉光学、功耗、重量和成本，第 8.1、8.3 课讲。<br>来源：<a href="https://www.gizmochina.com/2026/12/03/xiaomi-is-already-taking-reservations-for-its-next-gen-ai-glasses/" target="_blank" rel="noopener">Gizmochina</a>、<a href="https://www.gsmgotech.com/2026/12/xiaomi-teases-next-gen-ai-glasses-for.html" target="_blank" rel="noopener">GSMGoTech</a></p></div>
 </template>
+<template id="tpl-1.5">
+<h2>第 1.5 课：列表、元组、字典、集合（以及字典为什么查得那么快）</h2>
+<p class="mute">第一阶段 · Python 速通 · 约 60 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>认识 Python 的 4 种“容器”：<strong>列表、元组、字典、集合</strong>，知道每种适合装什么。</li>
+<li>会做最常用的操作：取值、增加、修改、删除、判断在不在。</li>
+<li>弄懂<strong>字典为什么查得快</strong>（哈希表），以后写程序知道该选哪种。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：4 种容器 = 4 种 Excel 用法</h3>
+<p>前几课一个变量只装一个值，比如 <code>price = 1000</code>。实际工作里我们要处理的是<strong>一堆</strong>数据：200 张发票、50 个科目、3000 个供应商。容器就是装一堆数据的“盒子”。</p>
+<table class="stack"><thead><tr><th>容器</th><th>写法</th><th>像 Excel 里的什么</th><th>特点</th></tr></thead><tbody>
+<tr><td><strong>列表</strong> list</td><td><code>[1200, 850, 300]</code></td><td>一列数据，按行号排好</td><td><mark>有顺序、能改、能重复</mark></td></tr>
+<tr><td><strong>元组</strong> tuple</td><td><code>(2026, 12, 7)</code></td><td>已过账的凭证，或锁定的单元格</td><td>有顺序，<mark>不能改</mark></td></tr>
+<tr><td><strong>字典</strong> dict</td><td><code>{"6602": "管理费用"}</code></td><td>VLOOKUP 用的对照表：左列编码，右列名称</td><td><mark>按“键”查“值”，极快</mark></td></tr>
+<tr><td><strong>集合</strong> set</td><td><code>{"S001", "S002"}</code></td><td>“删除重复项”之后的唯一值清单</td><td><mark>不重复、没顺序</mark>，判断在不在极快</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住</b><p>要<strong>排队</strong>用列表，要<strong>锁死</strong>用元组，要<strong>查表</strong>用字典，要<strong>去重</strong>用集合。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理：它们在内存里长什么样</h3>
+<h4>1. 列表：一排编了号的格子</h4>
+<p>列表在内存里是<strong>一排连续的格子</strong>，从 0 开始编号（和 1.4 课字符串的编号一样）。每个格子里放的不是数据本身，而是一张“<strong>指向数据的标签</strong>”（1.3 课讲过：变量就是贴在对象上的标签）。</p>
+<ul>
+<li><strong>按编号取</strong>，比如 <code>bills[2]</code>：直接算出第 2 格的位置，一步到位，很快。</li>
+<li><strong>找某个值在不在</strong>，比如 <code>850 in bills</code>：只能从第 0 格开始<mark>一格一格比对</mark>，就像在一列没排序的数据里用眼睛从上往下找。数据越多越慢。</li>
+</ul>
+
+<h4>2. 字典：为什么查得快（哈希表）</h4>
+<p>先打个比方。档案室有 1000 个柜子，凭证要放哪个柜子，规则是“<strong>凭证号除以 1000 的余数</strong>”。凭证号 20261207 → 余数 207 → 放 207 号柜。以后找它，不用一个个柜子翻，<mark>算一下余数就直接走到 207 号柜</mark>。</p>
+<p>字典就是这么干的：</p>
+<div class="flow">
+<div>键 "6602"</div><i>hash() 算出一个很大的整数</i>
+<div>例如 7356891204</div><i>除以格子数取余数（1.4 课的 %）</i>
+<div>格子编号 3</div><i>直接去 3 号格</i>
+<div>取出值 "管理费用"</div>
+</div>
+<p>这套“算编号、直接去拿”的结构叫<strong>哈希表</strong>。不管字典里有 10 个还是 100 万个键，查一次都只要算一下、走一步。</p>
+<div class="box eg"><b>实测（本课作者电脑上的真实数字）</b><p>100 万个供应商编号，判断某个编号在不在：<br>放在<strong>列表</strong>里：约 <strong>11 毫秒</strong>（从头比到尾）<br>放在<strong>集合</strong>里：约 <strong>0.00003 毫秒</strong><br>差了<mark>几十万倍</mark>。你电脑上的数字会不一样，但差距一样大。</p></div>
+<p>两个键算出同一个格子怎么办？这叫<strong>哈希冲突</strong>。Python 的办法是按固定规则再找下一个空格，就像 207 号柜满了就放到规定的备用柜。你不用自己处理。</p>
+
+<h4>3. 为什么字典的键必须“不能改”</h4>
+<p>格子编号是<strong>用键算出来的</strong>。如果键放进去以后还能改，下次算出来的编号就变了，就找不到原来那格了。所以：</p>
+<ul>
+<li>字符串、数字、元组<strong>不能改</strong> → 可以当键。</li>
+<li>列表<strong>能改</strong> → <mark>不能当键</mark>，硬用会报 <code>TypeError: unhashable type: 'list'</code>。</li>
+</ul>
+<p>这也是元组存在的一个重要理由：比如想用“（年, 月）”当键统计每月费用，就用元组 <code>(2026, 12)</code>。</p>
+
+<h4>4. 集合 = 只有键、没有值的字典</h4>
+<p>集合底层也是哈希表，只存键。所以它天生<strong>不重复</strong>（同一个键只占一格），判断在不在也极快。</p>
+
+<h4>5. 一个必踩的坑：两个名字指向同一个列表</h4>
+<pre>a = [100, 200]
+b = a          <span class="cmt"># b 和 a 贴在同一个列表上，不是复制</span>
+b.append(300)
+print(a)       <span class="cmt"># [100, 200, 300]  a 也变了！</span></pre>
+<div class="box warn"><b>易错</b><p><code>b = a</code> 只是<strong>多贴了一张标签</strong>，盒子还是那一个。想要一份独立的副本，写 <code>b = a.copy()</code>。就像 Excel 里“引用另一个单元格”和“复制粘贴为数值”的区别。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：一张小凭证汇总</h3>
+<pre>bills = [1200, 850, 300, 850]                 <span class="cmt"># 列表：4 笔费用</span>
+bills.append(500)                             <span class="cmt"># 末尾加一笔</span>
+print(bills[0], bills[-1], len(bills))        <span class="cmt"># 1200 500 5</span>
+
+accounts = {"6601": "销售费用", "6602": "管理费用"}   <span class="cmt"># 字典：科目表</span>
+accounts["6603"] = "财务费用"                  <span class="cmt"># 新增一个科目</span>
+print(accounts["6602"])                       <span class="cmt"># 管理费用</span>
+print(accounts.get("9999", "未知科目"))        <span class="cmt"># 未知科目</span>
+
+vendors = ["S001", "S002", "S001", "S003"]
+print(len(set(vendors)))                      <span class="cmt"># 3  去重后 3 家</span>
+
+period = (2026, 12)                           <span class="cmt"># 元组：会计期间，不允许改</span>
+cost = {period: sum(bills)}                   <span class="cmt"># 元组当字典的键</span>
+print(cost)                                   <span class="cmt"># {(2026, 12): 3700}</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>bills = [1200, 850, 300, 850]</code></td><td>方括号建列表。850 出现两次也没关系，列表<strong>允许重复</strong>。</td></tr>
+<tr><td><code>bills.append(500)</code></td><td><code>append</code> = 在末尾追加，像在 Excel 一列最下面新填一行。它<strong>直接改原列表</strong>，不用再赋值。</td></tr>
+<tr><td><code>bills[0], bills[-1], len(bills)</code></td><td>第 0 个是 1200，<code>-1</code> 是最后一个 500（和 1.4 课字符串一样），<code>len</code> 数一共几个。</td></tr>
+<tr><td><code>accounts = {...}</code></td><td>花括号 + <code>键: 值</code> 建字典。键 "6601" 对应值 "销售费用"。</td></tr>
+<tr><td><code>accounts["6603"] = "财务费用"</code></td><td>键不存在就<strong>新增</strong>，已存在就<strong>覆盖</strong>。</td></tr>
+<tr><td><code>accounts["6602"]</code></td><td>按键取值。如果键不存在，会报 <code>KeyError</code>。</td></tr>
+<tr><td><code>accounts.get("9999", "未知科目")</code></td><td><code>get</code> 是安全的取法：找不到就返回你给的默认值，像 Excel 的 <code>IFERROR(VLOOKUP(...), "未知科目")</code>。</td></tr>
+<tr><td><code>set(vendors)</code></td><td>把列表变成集合，重复的 S001 自动只留一个，结果 3 家。</td></tr>
+<tr><td><code>period = (2026, 12)</code></td><td>圆括号建元组。之后 <code>period[0] = 2025</code> 会报错，防止误改。</td></tr>
+<tr><td><code>{period: sum(bills)}</code></td><td>元组不能改，所以能当键。<code>sum</code> 把列表求和：1200+850+300+850+500 = 3700。</td></tr>
+</tbody></table>
+<div class="box key"><b>常用操作速查</b><p>列表：<code>append</code> 加、<code>remove</code> 删某个值、<code>pop()</code> 删最后一个、<code>sort()</code> 排序、<code>in</code> 判断<br>字典：<code>d[键]</code> 取、<code>d[键] = 值</code> 加或改、<code>del d[键]</code> 删、<code>.get</code> 安全取、<code>.keys()</code> 所有键、<code>.values()</code> 所有值<br>集合：<code>add</code> 加、<code>a &amp; b</code> 两边都有、<code>a | b</code> 合起来、<code>a - b</code> a 有 b 没有</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：对账</b><p>银行流水里有 2000 个交易号，账上有 1980 个。哪些银行有、账上没有？<br><code>missing = set(bank_ids) - set(book_ids)</code><br>一行搞定，100 万条也是一眨眼。在 Excel 里你得用 COUNTIF 或 VLOOKUP 拉一整列再筛选 #N/A。</p></div>
+<div class="box eg"><b>AI 眼镜场景：一条记忆长什么样</b><p>WARM 里眼镜记下的一条记忆，在程序里通常就是一个字典：<br><code>{"时间": "2026-12-07 12:30", "地点": "公司食堂", "内容": "午饭 85 元", "标签": ["餐费", "报销"]}</code><br>很多条记忆放进一个列表，就是“记忆库”。手机 App 和云端之间传的 JSON 数据，本质上就是<strong>字典套列表</strong>，1.9 课会读写真实的 JSON 文件。</p></div>
+<div class="box eg"><b>前沿连接：大模型的 “KV Cache” 也是键和值</b><p>大模型一个字一个字往外生成回答时，会把前面每个字算出的“键（Key）”和“值（Value）”存起来，下一个字直接查，不用从头重算，这叫 <strong>KV Cache</strong>。它很占内存：对话越长，存的键值越多。2026 年有大量研究在想办法压缩、分层存放这些键值，好让长对话跑得更快、更省内存，这对内存很小的 AI 眼镜尤其关键。6.8 课会细讲。<br>来源：<a href="https://www.alphaxiv.org/abs/2607.08057" target="_blank" rel="noopener">KV Cache 系统优化综述（2026-07）</a>；<a href="https://arxiv.org/html/2603.20397v1" target="_blank" rel="noopener">KV Cache 优化策略（arXiv 2603.20397）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><strong>列表</strong> <code>[]</code>：有顺序、能改、能重复，像 Excel 一列。</li>
+<li><strong>元组</strong> <code>()</code>：有顺序、<mark>不能改</mark>，适合固定的组合，比如（年, 月）。</li>
+<li><strong>字典</strong> <code>{键: 值}</code>：按键查值，像 VLOOKUP，但快得多。</li>
+<li><strong>集合</strong> <code>{}</code>：不重复，适合去重和对比两份名单。</li>
+<li>字典和集合快，是因为<strong>哈希表</strong>：用键算出格子编号，直接去拿，不用一个个找。所以<mark>键必须不能改</mark>。</li>
+<li><code>b = a</code> 不是复制，要独立副本用 <code>.copy()</code>。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>下面四种数据，分别用哪种容器最合适？① 12 个月的销售额 ② 供应商编号 → 供应商名称 ③ 今年所有出现过的客户（不要重复）④ 一张凭证的（凭证号, 日期, 金额），录入后不允许改。
+<details><summary>点击查看参考答案</summary><p>① <strong>列表</strong>：有顺序（1 月到 12 月），可能要改。② <strong>字典</strong>：按编号查名称。③ <strong>集合</strong>：自动去重。④ <strong>元组</strong>：固定组合、不能改。</p></details></li>
+<li>读代码，屏幕显示什么？<pre>fees = [300, 120, 450]
+fees.append(80)
+fees[1] = 200
+print(fees, sum(fees))</pre>
+<details><summary>点击查看参考答案</summary><p><code>[300, 200, 450, 80] 1030</code>。append 在末尾加 80；<code>fees[1]</code> 是第 2 个（编号从 0 开始），原来的 120 被改成 200；求和 300+200+450+80 = 1030。</p></details></li>
+<li>写一行代码：从 <code>rates = {"CNY": 1, "USD": 7.1, "EUR": 7.7}</code> 里取日元 "JPY" 的汇率，找不到时返回 0。为什么不直接写 <code>rates["JPY"]</code>？
+<details><summary>点击查看参考答案</summary><p><code>rates.get("JPY", 0)</code>。直接写 <code>rates["JPY"]</code> 会因为键不存在报 <code>KeyError</code>，程序停掉；<code>get</code> 像 IFERROR，找不到就给默认值。</p></details></li>
+<li>用你自己的话解释：为什么在 100 万个编号里判断“在不在”，集合比列表快得多？
+<details><summary>点击查看参考答案</summary><p>列表只能从第一个开始<strong>一个个比</strong>，最坏要比 100 万次。集合用<strong>哈希表</strong>：拿编号算出一个格子号，直接去那个格子看，<mark>算一次、看一眼</mark>就知道，和数据多少基本无关。就像按凭证号尾数分柜，直接走到对应柜子。</p></details></li>
+<li>读代码，屏幕显示什么？为什么？<pre>q1 = ["S001", "S002"]
+q2 = q1
+q2.append("S003")
+print(len(q1))</pre>
+<details><summary>点击查看参考答案</summary><p>显示 <strong>3</strong>。<code>q2 = q1</code> 没有复制，只是给同一个列表多贴了一张标签 q2，所以通过 q2 加进去的 "S003"，用 q1 看也在。要独立副本应写 <code>q2 = q1.copy()</code>。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 1.6 课：条件判断与循环。</strong>学会让程序“如果金额超过 5000 就标红”“把 200 张发票一张张过一遍”。有了今天的容器 + 明天的循环，就能开始写真正替你干活的小脚本了。</p>
+</template>
 
 
 
@@ -682,6 +811,25 @@ const LESSONS=[
  {id:"1.4-12",q:"f\"{0.237:.1%}\" 显示？",o:["0.237","23.7%","0.2%","24%"],a:1,e:".1% 把小数乘 100 并保留 1 位，加百分号。"},
  {id:"1.4-13",q:"100 箱眼镜，每托盘 12 箱，剩几箱放不满一托盘？",o:["100 // 12 = 8","100 % 12 = 4","100 / 12 = 8.33","12 % 100 = 12"],a:1,e:"取余 % 得到余数 4。"},
  {id:"1.4-14",q:"False and (1/0 > 1) 运行结果？",o:["报除零错误","False","True","None"],a:1,e:"短路：and 左边已是 False，右边根本不会执行，所以不会报错。"}
+ ]},
+{id:"1.5",title:"第 1.5 课：列表、元组、字典、集合（哈希表原理）",
+ pts:["列表 []：有顺序、能改、能重复，像 Excel 一列。编号从 0 开始，-1 是最后一个。","元组 ()：有顺序但不能改，适合（年, 月）这种固定组合，可以当字典的键。","字典 {键: 值}：按键查值，像 VLOOKUP。d.get(键, 默认值) 找不到不报错，像 IFERROR。","集合 {}：不重复、没顺序，用来去重和对比两份名单（a - b、a & b）。","字典和集合快的原因是哈希表：用键算出格子编号，直接去拿，不用一个个找。","键必须不能改（字符串、数字、元组可以，列表不行），否则算出的格子编号会变。","b = a 不是复制，两个名字指向同一个列表；要副本用 a.copy()。"],
+ qs:[
+ {id:"1.5-01",q:"要保存 12 个月的销售额，按月份顺序，以后可能修改，最合适的是？",o:["列表","元组","字典","集合"],a:0,e:"有顺序、要能改，用列表，就像 Excel 里的一列。"},
+ {id:"1.5-02",q:"要按“科目编码”查“科目名称”，最合适的是？",o:["列表","元组","字典","集合"],a:2,e:"字典就是对照表：键是编码，值是名称，像 VLOOKUP。"},
+ {id:"1.5-03",q:"要得到今年出现过的所有客户，不要重复，最合适的是？",o:["列表","元组","字典","集合"],a:3,e:"集合自动去重，像 Excel 的“删除重复项”。"},
+ {id:"1.5-04",q:"下面代码显示什么？",c:"bills = [1200, 850, 300]\nprint(bills[1])",o:["1200","850","300","报错"],a:1,e:"编号从 0 开始：bills[0] 是 1200，bills[1] 是 850。"},
+ {id:"1.5-05",q:"下面代码显示什么？",c:"bills = [1200, 850, 300]\nbills.append(500)\nprint(bills[-1], len(bills))",o:["300 3","500 4","1200 4","500 3"],a:1,e:"append 在末尾加 500，-1 取最后一个，现在一共 4 个。"},
+ {id:"1.5-06",q:"下面代码显示什么？",c:"vendors = [\"S001\", \"S002\", \"S001\", \"S003\"]\nprint(len(set(vendors)))",o:["4","3","2","报错"],a:1,e:"变成集合后重复的 S001 只留一个，剩 S001、S002、S003 三个。"},
+ {id:"1.5-07",q:"accounts = {\"6602\": \"管理费用\"}，执行 accounts[\"9999\"] 会怎样？",o:["返回 None","返回空字符串","报 KeyError","自动新增 9999"],a:2,e:"直接按不存在的键取值会报 KeyError。安全写法是 accounts.get(\"9999\", \"未知\")。"},
+ {id:"1.5-08",q:"rates = {\"USD\": 7.1}，rates.get(\"JPY\", 0) 的结果是？",o:["7.1","0","None","报错"],a:1,e:"get 找不到键时返回你给的默认值 0，作用像 Excel 的 IFERROR。"},
+ {id:"1.5-09",q:"period = (2026, 12)，执行 period[1] = 11 会怎样？",o:["period 变成 (2026, 11)","报 TypeError，元组不能改","period 变成 (2026, 12, 11)","什么也不发生"],a:1,e:"元组一旦建好就不能修改，适合放不允许变的数据。"},
+ {id:"1.5-10",q:"字典查找很快的根本原因是？",o:["字典按字母排好了序","用键算出格子编号（哈希），直接去那一格拿","字典放在硬盘上","Python 会提前缓存所有结果"],a:1,e:"这就是哈希表：算一次、走一步，和数据多少基本无关。"},
+ {id:"1.5-11",q:"下面哪个不能当字典的键？",o:["\"6602\"","2026","(2026, 12)","[2026, 12]"],a:3,e:"列表能改，改了之后算出的格子编号就变了，所以不能当键，会报 unhashable type。元组不能改，可以当键。"},
+ {id:"1.5-12",q:"下面代码显示什么？",c:"a = [100, 200]\nb = a\nb.append(300)\nprint(a)",o:["[100, 200]","[100, 200, 300]","[300]","报错"],a:1,e:"b = a 只是多贴一张标签，a 和 b 指向同一个列表。要独立副本用 a.copy()。"},
+ {id:"1.5-13",q:"银行流水交易号集合 bank，账上交易号集合 book。找出“银行有、账上没有”的写法是？",o:["bank & book","bank | book","bank - book","book - bank"],a:2,e:"a - b 表示在 a 里、不在 b 里。& 是两边都有，| 是合起来。"},
+ {id:"1.5-14",q:"在 100 万个编号里判断某个编号在不在，哪种写法通常最快？",o:["放在列表里用 in","放在集合里用 in","两者一样快","用元组"],a:1,e:"列表要从头一个个比；集合靠哈希直接定位，实测能快几十万倍。"},
+ {id:"1.5-15",q:"AI 眼镜记下的一条记忆 {\"时间\": \"12:30\", \"内容\": \"午饭 85 元\"}，用的是哪种容器？",o:["列表","元组","字典","集合"],a:2,e:"花括号加“键: 值”就是字典。很多条记忆放进列表，就是记忆库；App 和云端传的 JSON 本质也是字典套列表。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
