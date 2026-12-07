@@ -481,7 +481,7 @@ print(type(1000 &gt; 500))</pre>
 b = a
 a = 800
 print(b)</pre>
-<details><summary>点击查看参考答案</summary><p>显示 <strong>500</strong>。<code>b = a</code> 让 b 指向 a 当时指的对象 500；之后 a 改贴到 800，b 不受影响。</p></details></li>
+<details><summary>点击查看参考答案</summary><p>显示 <strong>500</strong>。<code>b = a</code> 这一行先看右边：a 现在是 500，所以 b 也等于 500。之后 a 换成 800，b 不会跟着变，还是 500。就像 Excel 里把 A1 复制后「粘贴数值」到 B1，A1 再改，B1 不变。</p></details></li>
 <li>用自己的话解释为什么 <code>0.1 + 0.2 == 0.3</code> 是 False，并写出得到精确 0.3 的代码。
 <details><summary>点击查看参考答案</summary><p>0.1 和 0.2 在二进制里是无限循环小数，存储时被截断，只是近似值，相加后误差显现。精确写法：</p><pre>from decimal import Decimal
 print(Decimal("0.1") + Decimal("0.2"))</pre></details></li>
