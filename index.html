@@ -101,7 +101,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .done{margin-top:40px;text-align:center}
 .foot{font-size:13px;color:var(--mute);margin-top:24px}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.ring{width:150px;height:150px}.lesson{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.art table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}}
+@media(max-width:600px){.art table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:first-child{padding-inline-start:0;font-weight:700;font-size:15px}.stack td:first-child::before,.stack.two td::before{content:none}.stack.two td{padding-inline-start:0}.stack.two td+td{color:var(--ink)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -894,7 +894,7 @@ function render(){
 }
 
 let curL=null;
-function labelStack(root){root.querySelectorAll("table.stack").forEach(tb=>{const h=[...tb.rows[0].cells].map(c=>c.textContent);[...tb.querySelectorAll("tbody tr")].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))})}
+function labelStack(root){root.querySelectorAll("table.stack").forEach(tb=>{const h=[...tb.rows[0].cells].map(c=>c.textContent);tb.classList.toggle("two",h.length<=2);[...tb.querySelectorAll("tbody tr")].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))})}
 function openReader(id){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
   const a=$("#art");a.innerHTML="";a.appendChild(t.content.cloneNode(true));
   const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);
