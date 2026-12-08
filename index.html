@@ -721,6 +721,13 @@ q2 = q1
 q2.append("S003")
 print(len(q1))</pre>
 <details><summary>点击查看参考答案</summary><p>显示 <strong>3</strong>。<code>q2 = q1</code> 没有复制，只是给同一个列表多贴了一张标签 q2，所以通过 q2 加进去的 "S003"，用 q1 看也在。要独立副本应写 <code>q2 = q1.copy()</code>。</p></details></li>
+<li><strong>真实工作题（用在你本周的工作里）</strong>：从你们 ERP/SAP 导出一份物料清单或收货明细到 Excel。① 挑 5 个物料，手写一个字典 <code>{"物料编码": "物料名称"}</code>，用 <code>.get</code> 查一个存在的和一个不存在的编码；② 把明细里的供应商编号抄 10 个进一个列表，用 <code>set</code> 数一数其实有几家。做完把代码或结果发给我看。
+<details><summary>点击查看参考写法</summary><pre>materials = {"M1001": "镜框", "M1002": "镜片", "M1003": "电池"}
+print(materials.get("M1002", "查无此料"))   # 镜片
+print(materials.get("M9999", "查无此料"))   # 查无此料
+
+vendors = ["V01", "V02", "V01", "V03", "V02"]
+print(len(set(vendors)))                    # 3 家</pre><p>以后数据多了，不用手抄，1.9 课会直接读 Excel/CSV 文件。</p></details></li>
 </ol>
 
 <h3 id="p8"><small>八</small>下一节预告</h3>
