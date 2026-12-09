@@ -6361,6 +6361,993 @@ print((model(X_tr).argmax(1) == y_tr).float().mean())   <span class="cmt"># E</s
 <h3><small>八</small>下一节预告</h3>
 <p><strong>进入第六阶段：Transformer 与大语言模型。第 6.1 课：Token 与分词（BPE）。</strong>大模型并不是一个字一个字地读，而是一块块“词元”。为什么中文比英文更“贵”？按 token 计费的 API 账单怎么算？</p>
 </template>
+<template id="tpl-6.1-6.3">
+<h2>周末合集 · 1 月 10 日（周日）：第 6.1～6.3 课</h2>
+<p class="mute">计划学习日：1 月 10 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L61" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.1 课：Token 与分词：大模型是怎么“读字”的</h3>
+<p class="mute">第六阶段 · Transformer 与大语言模型 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>知道大模型读的不是“字”也不是“词”，而是 <strong>token（词元）</strong>：一块块常见的字符组合。</li>
+<li>理解 BPE 分词：从单个字符开始，反复把“最常一起出现的两块”合并成一块。</li>
+<li>会估算 API 账单：按 token 计费，输入、输出分开算。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：给常用科目编简码</h3>
+<p>记账时，“应付账款”“应收账款”天天出现，你会给它们编科目代码，一个代码代表一整串字。不常见的就拆开写。</p>
+<p>大模型也一样：它有一张<strong>词表</strong>（通常 5 万～20 万条），每条是一个常见的字符组合，编一个号码。一句话先被切成一块块（token），再换成号码，模型只看号码。</p>
+<ul>
+<li>常见的组合（“账款”“invoice”）→ 一个 token；</li>
+<li>罕见的词 → 拆成几个小块；</li>
+<li>实在没见过的字 → 拆到字节，保证<strong>任何文字都能表示</strong>。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>Token = 词表里的一块常见字符组合。模型读、写、计费、上下文长度，都按 token 算。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 为什么不直接按字或按词</h4>
+<table class="stack"><thead><tr><th>方案</th><th>问题</th></tr></thead><tbody>
+<tr><td>按“词”</td><td>词太多（还有新词、错别字、人名），词表装不下；没见过的词就无法表示。</td></tr>
+<tr><td>按“字符/字节”</td><td>每段文字变得很长，模型要处理的位置多，又慢又贵（下节课的注意力计算量随长度快速增长）。</td></tr>
+<tr><td>BPE 子词（折中）</td><td>常见组合合并成一块，罕见的拆开；词表大小可控，又不会遇到“不认识”的字。</td></tr>
+</tbody></table>
+<h4>2. 字节：一切文字的底层</h4>
+<p>计算机里文字按 UTF-8 编码存成字节（0～255 的数）。英文字母 1 个字节，<strong>汉字 3 个字节</strong>。所以现代分词器从“256 个字节”出发，任何语言、表情符号都能表示。</p>
+<h4>3. BPE（字节对编码）怎么造词表</h4>
+<ol>
+<li>把训练语料拆成最小单位（字节或字符）。</li>
+<li>数一数哪两个相邻单位一起出现最多，把它们合并成一个新单位，加进词表。</li>
+<li>重复第 2 步，直到词表达到目标大小（比如 10 万）。</li>
+</ol>
+<p>就像你整理科目：哪两个字最常连着出现，就给它们编一个代码。</p>
+<h4>4. 为什么要关心 token</h4>
+<ul>
+<li><strong>计费</strong>：API 按“每百万 token 多少美元”收费，输入和输出价格不同，输出通常更贵。</li>
+<li><strong>上下文长度</strong>：模型一次能看多少，比如“20 万 token”，是按 token 数，不是字数。</li>
+<li><strong>中文的 token 数</strong>：取决于词表里中文组合多不多。大致 1 个汉字约 1～2 个 token，各家模型不同；中文优化好的模型更省。</li>
+<li><strong>奇怪的错误</strong>：模型数不清单词里有几个字母、算错长数字，部分原因是它看到的是 token 块，而不是一个个字母或数字。</li>
+</ul>
+
+<h3><small>四</small>代码实操</h3>
+<pre><span class="cmt"># ① 字符和字节：汉字占 3 个字节</span>
+for s in ["invoice", "发票", "AI眼镜"]:
+    print(s, len(s), len(s.encode("utf-8")), list(s.encode("utf-8")))
+<span class="cmt"># invoice 7 7 [105, 110, 118, 111, 105, 99, 101]</span>
+<span class="cmt"># 发票 2 6 [229, 143, 145, 231, 165, 168]</span>
+<span class="cmt"># AI眼镜 4 8 [65, 73, 231, 156, 188, 233, 149, 156]</span>
+
+<span class="cmt"># ② 迷你 BPE：在会计科目上造词表</span>
+from collections import Counter
+text = "应付账款 应收账款 应付票据 应收票据 应付账款 应收账款 预付账款 预收账款"
+words = [list(w) for w in text.split()]         <span class="cmt"># 先拆成单字</span>
+print(sum(len(w) for w in words))               <span class="cmt"># 32 块</span>
+
+def most_common_pair(words):                    <span class="cmt"># 数相邻两块的出现次数</span>
+    pairs = Counter()
+    for w in words:
+        for a, b in zip(w, w[1:]):
+            pairs[(a, b)] += 1
+    return pairs.most_common(1)[0]
+
+def merge(words, pair):                         <span class="cmt"># 把这一对合并成一块</span>
+    new = []
+    for w in words:
+        out, i = [], 0
+        while i &lt; len(w):
+            if i &lt; len(w) - 1 and (w[i], w[i+1]) == pair:
+                out.append(w[i] + w[i+1]); i += 2
+            else:
+                out.append(w[i]); i += 1
+        new.append(out)
+    return new
+
+vocab = []
+for step in range(4):
+    pair, n = most_common_pair(words)
+    words = merge(words, pair)
+    vocab.append(pair[0] + pair[1])
+    print(step + 1, pair, n, sum(len(w) for w in words))
+<span class="cmt"># 1 ('账', '款') 6 26</span>
+<span class="cmt"># 2 ('应', '付') 3 23</span>
+<span class="cmt"># 3 ('应', '收') 3 20</span>
+<span class="cmt"># 4 ('应付', '账款') 2 18</span>
+print(vocab)        <span class="cmt"># ['账款', '应付', '应收', '应付账款']</span>
+print(words[:3])    <span class="cmt"># [['应付账款'], ['应收', '账款'], ['应付', '票', '据']]</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>s.encode("utf-8")</code></td><td>把文字变成字节。<code>len</code> 一个数字符，一个数字节。</td></tr>
+<tr><td><code>[list(w) for w in text.split()]</code></td><td>按空格切成词，每个词再拆成单字列表。</td></tr>
+<tr><td><code>zip(w, w[1:])</code></td><td>把列表和“错开一位的自己”配对，得到所有相邻的两块，如 (应,付)、(付,账)、(账,款)。</td></tr>
+<tr><td><code>Counter</code> / <code>most_common(1)</code></td><td>计数器，取出现最多的一对（3.4 课学过类似的统计）。</td></tr>
+<tr><td><code>merge</code></td><td>从左到右扫描，遇到这一对就拼成一块，否则原样保留。</td></tr>
+<tr><td>输出最后一列</td><td>总块数从 32 降到 18：常见组合被“编码”，同样的内容用更少的 token 表示。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>“上下文 20 万 token”不等于 20 万字。<mark>中文、代码、表格的 token 数要实际数一数</mark>；各家模型的分词器不同，同一段话的 token 数也不同。想在自己电脑上试真实分词器，可以安装 <code>tiktoken</code>（OpenAI）或用各家官网的 token 计数工具。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：估算 AI 项目的 API 成本</b><p>假设用大模型每月自动审核 2 万张报销单，每张输入（单据文字 + 规则说明）约 1500 token，输出约 200 token。假设价格为输入每百万 token 3 美元、输出每百万 15 美元：<br>输入：2 万 × 1500 = 3000 万 token → 90 美元；输出：2 万 × 200 = 400 万 token → 60 美元；每月约 150 美元。<br>财务 BP 要提醒的是：规则说明每次都重复发送，可以用“提示缓存”降价；以及要算人工复核的成本。</p></div>
+<div class="box eg"><b>AI 眼镜场景：语音也会变成 token</b><p>眼镜听到的语音、看到的画面，进入大模型前也要切成 token（音频 token、图像块 token，第七阶段会学）。对话越长、画面越多，token 越多，延迟和费用越高。所以眼镜产品要精打细算：哪些画面值得发给模型，哪些在本地先过滤掉。</p></div>
+<div class="box eg"><b>前沿连接：不要分词器了？</b><p>Meta 2024 年底提出的 Byte Latent Transformer（BLT）直接读字节，按“下一个字节有多难猜”动态切块：好猜的地方切大块，难猜的地方切小块。论文显示在同等算力下可以达到分词模型的水平，并且对错别字、少见语言更稳。分词器会不会被淘汰，是值得跟踪的问题。<br>来源：<a href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener">arXiv 2412.09871：Byte Latent Transformer</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>大模型按 token 读写；token 是词表里的常见字符组合，有编号。</li>
+<li>UTF-8 中英文字母 1 字节、汉字 3 字节；从字节出发，任何文字都能表示。</li>
+<li>BPE：反复合并最常见的相邻对，直到词表够大。</li>
+<li>计费、上下文长度都按 token 算；不同模型分词不同。</li>
+<li>分词带来的副作用：数字母、算长数字容易出错。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>“镜界科技”用 UTF-8 是几个字节？
+<details><summary>点击查看参考答案</summary><p>4 个汉字 × 3 = 12 个字节。</p></details></li>
+<li>把迷你 BPE 的合并次数从 4 改成 6，第 5、6 次会合并什么？先猜，再运行验证。
+<details><summary>点击查看参考答案</summary><p>运行后会看到第 5 次合并 ('应收','账款')，第 6 次合并 ('票','据')（各出现 2 次）。总块数降到 14。以运行结果为准。</p></details></li>
+<li>为什么大模型数不清 “strawberry” 里有几个 r？
+<details><summary>点击查看参考答案</summary><p>它看到的是几个 token 块（比如 “str”“aw”“berry”），不是一个个字母，要“数字母”就得从块里推断，容易出错。</p></details></li>
+<li>按本课案例的价格，如果输出从 200 token 增加到 600 token，每月费用变成多少？
+<details><summary>点击查看参考答案</summary><p>输入 90 美元不变；输出 2 万 × 600 = 1200 万 token → 180 美元；合计 270 美元。输出更贵，要求模型回答简洁可以省钱。</p></details></li>
+<li><strong>真实工作题</strong>：挑一份你每周都要看或写的文字材料（如物料异常说明、对账差异说明、月结邮件），统计它大约多少字。按 1 个汉字约 1.5 个 token 估算，如果每周用 AI 帮你处理 10 份，按本课的假设价格每月要花多少钱？和你节省的时间相比划算吗？
+<details><summary>点击查看提示</summary><p>例如 1000 字 ≈ 1500 token 输入，再加 300 token 输出：每份约 0.0045 + 0.0045 = 0.009 美元，每月 40 份约 0.36 美元。通常费用很低，真正的成本是数据安全和准确性复核。注意公司数据不要随意发给外部 AI 服务，先确认公司政策。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 6.2 课：Embedding：把词变成向量。</strong>token 只是编号，编号之间没有“意思”。模型怎么知道“应付”和“应收”是近亲，“发票”和“眼镜”毫不相干？</p>
+<h3 id="L62" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.2 课：Embedding：把词变成“有意思”的向量</h3>
+<p class="mute">第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 Embedding（嵌入向量）：给每个 token 一串数字，意思相近的词，数字也相近。</li>
+<li>会用<strong>余弦相似度</strong>衡量两个向量“像不像”。</li>
+<li>知道向量是怎么学出来的（“看一个词的邻居”），以及 PyTorch 的 <code>nn.Embedding</code>。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：给每个科目打一组“属性分”</h3>
+<p>上节课 token 变成了编号，比如“应付”= 17，“应收”= 523。但编号只是门牌号，17 和 18 没有“更像”的意思。</p>
+<p>想象给每个词打几个属性分：</p>
+<table class="stack"><thead><tr><th>词</th><th>和财务有关</th><th>钱流出（+）/流入（−）</th><th>和硬件有关</th></tr></thead><tbody>
+<tr><td>应付</td><td>0.9</td><td>0.5</td><td>0</td></tr>
+<tr><td>应收</td><td>0.9</td><td>−0.5</td><td>0</td></tr>
+<tr><td>眼镜</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table>
+<p>这一行数字就是这个词的<strong>向量</strong>。“应付”和“应收”在第一个属性上很像，第二个属性相反；“眼镜”和它们几乎没有共同点。</p>
+<p>真实模型里每个词有几百到几千个属性，而且这些属性<strong>不是人定的，是模型自己学出来的</strong>，人往往也说不清每一维代表什么。</p>
+<div class="box key"><b>一句话记住</b><p><mark>Embedding = 每个 token 一行向量（一张大查找表）。意思越近，向量方向越接近。这张表是训练学出来的。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 查找表</h4>
+<p>Embedding 就是一个矩阵：行数 = 词表大小，列数 = 向量长度。token 编号是几，就取第几行。像 Excel 的 VLOOKUP：按编号查出一整行属性分。</p>
+<p>词表 10 万、每个向量 4096 维，这张表就有 4 亿个参数，是大模型里不小的一块。</p>
+<h4>2. 余弦相似度：看方向</h4>
+<p>cos = (a·b) ÷ (|a| × |b|)，结果在 −1 到 1 之间：1 表示方向完全相同，0 表示无关，−1 表示相反。用的是 3.2 课的点积，只是除掉了长度，只比方向。</p>
+<h4>3. 怎么学出来：“看一个词交什么朋友”</h4>
+<p>语言学有句话：<strong>一个词的意思，由它周围的词决定。</strong>“供应商”经常和“发票”“付款”“发货”一起出现，“摄像头”经常和“拍照”“识别”一起出现。让模型从大量文本中学：出现在相似上下文里的词，给它们相似的向量。</p>
+<p>在大模型里，Embedding 表和其他参数一起，靠“预测下一个 token”的训练顺带学好（6.6 课会看到）。</p>
+<h4>4. 向量能做加减法</h4>
+<p>经典例子：国王 − 男人 + 女人 ≈ 女王。向量里的某些方向，对应“性别”“单复数”“国家—首都”之类的关系。</p>
+<h4>5. 不只是词：句子、图片都能变向量</h4>
+<p>把一整段话变成一个向量（句向量），就能按“意思”搜索文档：这就是 6.12 课 RAG 和向量数据库的基础。图片也能变成向量，和文字放到同一个空间里比较（7.4 课 CLIP）。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 余弦相似度</span>
+def cos(a, b): return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+v = {"应付": np.array([0.9, 0.5, 0.0]), "应收": np.array([0.9, -0.5, 0.0]),
+     "眼镜": np.array([0.0, 0.0, 1.0])}
+print(round(cos(v["应付"], v["应收"]), 2), round(cos(v["应付"], v["眼镜"]), 2))   <span class="cmt"># 0.53  0.0</span>
+
+<span class="cmt"># ② 从“邻居”学向量：统计每个词周围 2 个词以内出现了谁</span>
+sents = ["供应商 开 发票 我们 付款", "供应商 寄 发票 财务 付款", "客户 收到 发票 客户 回款",
+         "客户 下 订单 我们 发货", "供应商 收到 订单 供应商 发货", "财务 核对 发票 财务 付款",
+         "客户 付款 财务 收款", "眼镜 摄像头 拍照", "眼镜 麦克风 录音", "摄像头 拍照 识别", "麦克风 录音 识别"]
+words = sorted({w for s in sents for w in s.split()})
+idx = {w: i for i, w in enumerate(words)}
+C = np.zeros((len(words), len(words)))            <span class="cmt"># 共现表：行=词，列=邻居</span>
+for s in sents:
+    ws = s.split()
+    for i, w in enumerate(ws):
+        for j in range(max(0, i-2), min(len(ws), i+3)):
+            if i != j: C[idx[w], idx[ws[j]]] += 1
+U, S, Vt = np.linalg.svd(np.log1p(C))             <span class="cmt"># 用 SVD 把 21 列压缩成 3 列</span>
+E = U[:, :3] * S[:3]                              <span class="cmt"># 每个词一个 3 维向量</span>
+
+def nearest(w, k=3):
+    sims = [(round(float(cos(E[idx[w]], E[i])), 2), x) for x, i in idx.items() if x != w]
+    return sorted(sims, reverse=True)[:k]
+for w in ["供应商", "摄像头", "付款"]:
+    print(w, nearest(w))
+<span class="cmt"># 供应商 [(1.0, '收到'), (0.99, '我们'), (0.99, '下')]</span>
+<span class="cmt"># 摄像头 [(1.0, '麦克风'), (1.0, '识别'), (1.0, '眼镜')]</span>
+<span class="cmt"># 付款 [(1.0, '财务'), (0.98, '核对'), (0.97, '寄')]</span>
+
+<span class="cmt"># ③ PyTorch 的 Embedding 层</span>
+import torch
+emb = torch.nn.Embedding(num_embeddings=100000, embedding_dim=8)   <span class="cmt"># 10 万个词 × 8 维</span>
+ids = torch.tensor([17, 523, 17])
+out = emb(ids)
+print(out.shape, torch.equal(out[0], out[2]), sum(p.numel() for p in emb.parameters()))
+<span class="cmt"># torch.Size([3, 8]) True 800000</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.linalg.norm(a)</code></td><td>向量长度。除以长度后只比较方向。</td></tr>
+<tr><td><code>C[idx[w], idx[ws[j]]] += 1</code></td><td>词 w 附近（前后 2 个位置内）出现了词 ws[j]，计数加 1。像做一张“谁和谁一起出现”的透视表。</td></tr>
+<tr><td><code>np.log1p(C)</code></td><td>log(1+x)，把很大的计数压小，避免高频词主导。</td></tr>
+<tr><td><code>np.linalg.svd</code></td><td>奇异值分解：把 21 列的共现表压缩成最重要的 3 列（和 PCA 思想相同，3.3 课矩阵的延伸）。</td></tr>
+<tr><td><code>nearest</code></td><td>算这个词和所有其他词的余弦相似度，取最高的 k 个。</td></tr>
+<tr><td><code>nn.Embedding(100000, 8)</code></td><td>一张 10 万行 × 8 列的查找表，初始是随机数，训练中会被更新。</td></tr>
+<tr><td><code>torch.equal(out[0], out[2])</code></td><td>同一个编号（17）查出来的向量完全相同：查表而已。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>只有 11 句话、压到 3 维，模型只学会了“财务圈”和“眼镜圈”两大类：“摄像头”的邻居都是眼镜相关词，“付款”的邻居都是财务词。圈内的细分（“供应商”和“客户”的区别）还分不清。<mark>数据越多、维度越高，向量能表达的区别越细</mark>，大模型用的是万亿级 token 训练出的几千维向量。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：按“意思”找相似费用</b><p>报销说明写法千奇百怪：“打车回公司”“出租车费”“滴滴”“交通-市内”。按关键词搜索很难找全。把每条说明变成句向量，按余弦相似度找最相近的，就能把同一类费用归到一起，也能发现“说明是交通、科目却记在招待费”这种不一致。</p></div>
+<div class="box eg"><b>AI 眼镜场景：个人记忆检索</b><p>你在做的 WARM 产品，核心就在这里：每段语音转文字后变成向量存起来。以后问“上次和供应商聊的交期问题是哪天”，把问题也变成向量，去库里找方向最接近的几段记忆。这就是“语义搜索”，不需要关键词完全一致。</p></div>
+<div class="box eg"><b>前沿连接：大模型做的 Embedding 模型</b><p>2025 年阿里发布的 Qwen3 Embedding 系列，直接用大语言模型改造成向量模型，支持 100 多种语言，在多语言检索榜单 MTEB 上名列前茅，并且开源了 0.6B 到 8B 多个尺寸。小尺寸可以在本地电脑运行，适合处理不能出公司的数据。<br>来源：<a href="https://arxiv.org/abs/2506.05176" target="_blank" rel="noopener">arXiv 2506.05176：Qwen3 Embedding</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>Embedding 是一张查找表：token 编号 → 一行向量。</li>
+<li>余弦相似度看方向：1 相同、0 无关、−1 相反。</li>
+<li>向量靠“周围出现什么词”学出来；大模型里随预测下一个词一起训练。</li>
+<li>向量可做加减法，表达词之间的关系。</li>
+<li>句子、图片、语音都能变向量，是语义搜索、RAG、多模态的基础。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>计算 [1, 0] 和 [0, 1]、[1, 1] 和 [2, 2]、[1, 0] 和 [−1, 0] 的余弦相似度。
+<details><summary>点击查看参考答案</summary><p>0（垂直，无关）；1（方向相同，长度不影响）；−1（相反）。</p></details></li>
+<li>词表 15 万、向量 4096 维，Embedding 表有多少参数？按每个参数 2 字节存储，占多少内存？
+<details><summary>点击查看参考答案</summary><p>15 万 × 4096 ≈ 6.1 亿个参数；× 2 字节 ≈ 1.2 GB。</p></details></li>
+<li>在本课第 ② 段的句子里再加 3 句关于“客户”的话，看看“客户”和“供应商”的最近邻会不会变化。
+<details><summary>点击查看参考答案</summary><p>结果会随数据变化，这正说明向量是从数据里学出来的。可以试试把维度从 3 改成 5，再观察。</p></details></li>
+<li>为什么说“编号”不能直接当作模型输入的意思？
+<details><summary>点击查看参考答案</summary><p>编号只是门牌号，17 和 18 不代表意思相近，直接用会让模型误以为数值大小有意义。Embedding 把每个编号换成可学习的向量，意思才能被表达。</p></details></li>
+<li><strong>真实工作题</strong>：找出你们系统里同一物料或同一供应商被写成不同名字的例子（如“XX电子有限公司”和“XX电子”，“螺丝M3x8”和“M3*8螺钉”）。列 5 组。想一想：用“按意思相似”的方法能不能帮你自动发现这类重复主数据？
+<details><summary>点击查看提示</summary><p>主数据重复是工厂财务的常见痛点，会导致采购价格对比失真、对账困难。可以先用 Excel 的“删除空格、统一大小写、去掉‘有限公司’”做清洗，再用相似度找剩下的。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 6.3 课：Self-Attention（自注意力）：Q、K、V。</strong>“他把发票交给了财务，她核对后付了款”，模型怎么知道“她”指的是谁？Transformer 的核心机制登场。</p>
+<h3 id="L63" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.3 课：Self-Attention（自注意力）：Q、K、V</h3>
+<p class="mute">第六阶段 · Transformer 与大语言模型 · 约 90 分钟（难课，可分两天）</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解注意力要解决的问题：一个词的意思，要结合句子里的其他词才能确定。</li>
+<li>理解 Q（查询）、K（索引）、V（内容）三个角色，以及“打分 → softmax → 加权平均”三步。</li>
+<li>能用 NumPy 写出完整的注意力公式和“不许偷看后面”的因果遮罩。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：在档案柜里查资料</h3>
+<p>句子：“小王把发票交给李姐，<strong>她</strong>核对后付了款。”读到“她”时，要回头找“她”指谁。</p>
+<p>想象每个词都在档案柜里放了一份档案：</p>
+<ul>
+<li><strong>K（Key，标签）</strong>：档案袋外面的标签，说明“我是什么”。比如“李姐”的标签是“女性人名”。</li>
+<li><strong>V（Value，内容）</strong>：档案袋里的内容，说明“我能提供什么信息”。</li>
+<li><strong>Q（Query，查询）</strong>：当前这个词想找什么。“她”的查询是“我要找一个女性人名”。</li>
+</ul>
+<p>“她”拿着查询去和每个标签比对，打个匹配分；分数高的档案多看几眼，分数低的少看；最后把看到的内容按比例汇总，变成“她”的新理解：<mark>“她”≈ 李姐</mark>。</p>
+<p>每个词都同时做这件事（所以叫“自”注意力：句子内部互相看）。</p>
+<div class="box key"><b>一句话记住</b><p><mark>注意力 = 用 Q 和每个 K 打分 → softmax 变成比例 → 按比例加权平均 V。每个词都因此吸收了上下文的信息。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. Q、K、V 从哪来</h4>
+<p>每个 token 的向量 x（上节课的 Embedding）分别乘三个矩阵：Q = x·W<sub>Q</sub>，K = x·W<sub>K</sub>，V = x·W<sub>V</sub>。这三个矩阵是训练学出来的，模型自己学会“该问什么、该贴什么标签、该提供什么内容”。</p>
+<h4>2. 三步计算</h4>
+<table class="stack"><thead><tr><th>步骤</th><th>公式</th><th>Excel 类比</th></tr></thead><tbody>
+<tr><td>① 打分</td><td>分数 = Q·K<sup>T</sup> ÷ √d</td><td>每个词和每个词做点积，得到 T×T 的“匹配分表”</td></tr>
+<tr><td>② 归一化</td><td>权重 = softmax(分数)，每行加起来 = 1</td><td>把每行分数变成占比（像费用分摊比例）</td></tr>
+<tr><td>③ 汇总</td><td>输出 = 权重 · V</td><td>按占比加权求和（SUMPRODUCT）</td></tr>
+</tbody></table>
+<p>合起来就是著名的公式：<strong>Attention(Q, K, V) = softmax(QK<sup>T</sup>/√d) · V</strong></p>
+<h4>3. 为什么除以 √d</h4>
+<p>向量维度 d 越大，点积的数值越大，softmax 会变得极端（几乎 100% 给一个词），梯度很小学不动。除以 √d 把分数拉回正常范围。</p>
+<h4>4. 因果遮罩：不许偷看后面</h4>
+<p>GPT 类模型的任务是“预测下一个词”。训练时整句话一次性输入，如果第 3 个词能看到第 4 个词，就等于偷看答案。做法：把“后面位置”的分数设成 −∞，softmax 后权重就是 0。分数表变成一个下三角。</p>
+<h4>5. 为什么注意力比 RNN 强</h4>
+<ul>
+<li><strong>直接看</strong>：第 1 个词和第 1000 个词之间一步就连上，不用像 RNN 那样传 999 次（不会“记不住”）。</li>
+<li><strong>可并行</strong>：所有位置的打分是一次矩阵乘法，GPU 同时算（5.10 课）。</li>
+<li><strong>代价</strong>：分数表是 T×T，长度翻倍，计算量变 4 倍。这是长文本昂贵的根本原因（6.11 课）。</li>
+</ul>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+np.set_printoptions(precision=2, suppress=True)
+def softmax(x):
+    e = np.exp(x - x.max(-1, keepdims=True))     <span class="cmt"># 减最大值防溢出</span>
+    return e / e.sum(-1, keepdims=True)
+
+<span class="cmt"># ① 手算：“她”该看谁？K 的三列含义：男性人名、单据、女性人名</span>
+words = ["小王", "把", "发票", "交给", "李姐", "她"]
+K = np.array([[1, 0, 0], [0, 0, 0], [0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 0, 0]], float)
+V = np.array([[10, 0], [0, 0], [0, 5], [0, 0], [20, 0], [0, 0]], float)   <span class="cmt"># 每个词能提供的信息</span>
+q = np.array([0.5, 0, 3.0])               <span class="cmt"># “她”的查询：主要找女性人名</span>
+scores = K @ q                             <span class="cmt"># 和每个标签打分</span>
+w = softmax(scores)
+print(scores)          <span class="cmt"># [0.5 0.  0.  0.  3.  0. ]</span>
+print(w, w.sum())      <span class="cmt"># [0.06 0.04 0.04 0.04 0.78 0.04] 1.0  → 78% 看“李姐”</span>
+print(w @ V)           <span class="cmt"># [16.25  0.19]  吸收的信息主要来自李姐（20）</span>
+
+<span class="cmt"># ② 完整公式：6 个词，每个 4 维</span>
+np.random.seed(0)
+T, d = 6, 4
+X = np.random.randn(T, d)                         <span class="cmt"># 6 个词的向量</span>
+Wq, Wk, Wv = (np.random.randn(d, d) for _ in range(3))
+Q, K2, V2 = X @ Wq, X @ Wk, X @ Wv
+S = Q @ K2.T / np.sqrt(d)                         <span class="cmt"># 6×6 分数表</span>
+A = softmax(S)                                    <span class="cmt"># 每行变成比例</span>
+out = A @ V2                                      <span class="cmt"># 加权汇总</span>
+print(S.shape, A.shape, out.shape, A.sum(1))      <span class="cmt"># (6, 6) (6, 6) (6, 4) [1. 1. 1. 1. 1. 1.]</span>
+
+<span class="cmt"># ③ 因果遮罩：每个词只能看自己和前面</span>
+mask = np.triu(np.ones((T, T)), k=1).astype(bool) <span class="cmt"># 对角线以上为 True</span>
+S2 = np.where(mask, -np.inf, S)                   <span class="cmt"># 后面的位置设为 −∞</span>
+A2 = softmax(S2)
+print(A2)
+<span class="cmt"># [[1.   0.   0.   0.   0.   0.  ]</span>
+<span class="cmt">#  [1.   0.   0.   0.   0.   0.  ]</span>
+<span class="cmt">#  [0.   0.11 0.89 0.   0.   0.  ]</span>
+<span class="cmt">#  [0.21 0.12 0.45 0.23 0.   0.  ]</span>
+<span class="cmt">#  [0.96 0.01 0.02 0.01 0.   0.  ]</span>
+<span class="cmt">#  [0.97 0.02 0.   0.   0.   0.  ]]   右上角全是 0</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>x - x.max(...)</code></td><td>softmax 前减去最大值，结果不变，但避免 exp 溢出（3.10 课）。</td></tr>
+<tr><td><code>K @ q</code></td><td>查询和 6 个标签分别做点积，得到 6 个分数。</td></tr>
+<tr><td><code>w @ V</code></td><td>按权重加权平均 6 份内容，就是 SUMPRODUCT。</td></tr>
+<tr><td><code>X @ Wq</code></td><td>每个词的向量乘同一个矩阵，得到各自的 Q。</td></tr>
+<tr><td><code>Q @ K2.T / np.sqrt(d)</code></td><td>所有词两两打分，一次矩阵乘法完成，这就是“可并行”。</td></tr>
+<tr><td><code>np.triu(..., k=1)</code></td><td>取上三角（不含对角线），即“每个词后面的位置”。</td></tr>
+<tr><td><code>np.where(mask, -np.inf, S)</code></td><td>遮住的地方换成负无穷，exp(−∞) = 0，权重为 0。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>注意力权重是“每一行”加起来等于 1（每个词把自己的注意力分给所有词），不是每一列。<mark>第 1 个词在因果遮罩下只能看自己，所以权重永远是 1。</mark></p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：读懂合同条款</b><p>“若乙方延迟交货超过 15 日，甲方有权扣除<strong>其</strong>货款的 5%。”“其”指谁？“15 日”从哪天开始算？注意力让模型把“其”和“乙方”、“延迟”和“交货日期”连起来。这是大模型能做合同审阅、提取付款条款的基础。但别忘了：连错了也会说得很自信，关键条款要人工复核。</p></div>
+<div class="box eg"><b>AI 眼镜场景：画面里的“这个”</b><p>你看着货架说“<strong>这个</strong>多少钱？”，模型要把语音里的“这个”和画面里你注视的商品对上号。多模态模型的做法是：图像块和文字 token 放在同一个序列里，用注意力互相看（7.5 课）。眼动追踪（7.14 课）还能提供“你在看哪里”的额外线索。</p></div>
+<div class="box eg"><b>前沿连接：Transformer 的起点</b><p>2017 年谷歌论文《Attention Is All You Need》提出完全基于注意力的 Transformer，抛弃了 RNN。标题的意思就是：只要注意力就够了。今天的大语言模型、图像模型、语音模型，几乎都在这篇论文的结构上演进。<br>来源：<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">arXiv 1706.03762：Attention Is All You Need</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>Q 查询、K 标签、V 内容，都由词向量乘可学习矩阵得到。</li>
+<li>Attention = softmax(QK<sup>T</sup>/√d)·V：打分、变比例、加权汇总。</li>
+<li>除以 √d 防止 softmax 过于极端。</li>
+<li>因果遮罩：后面的位置设 −∞，防止偷看答案。</li>
+<li>优点：直接连接任意两个位置、可并行；代价：计算量随长度平方增长。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把手算例子里的查询改成 q = [3, 0, 0.5]（主要找男性人名），“小王”的权重大约是多少？先猜再运行。
+<details><summary>点击查看参考答案</summary><p>分数变成 [3, 0, 0, 0, 0.5, 0]，小王的权重约 0.78，输出主要来自小王的信息。</p></details></li>
+<li>一句话 1000 个 token，分数表有多少个格子？变成 2000 个 token 呢？
+<details><summary>点击查看参考答案</summary><p>100 万个；400 万个，是 4 倍。长度翻倍，计算量约变 4 倍。</p></details></li>
+<li>为什么 GPT 训练时需要因果遮罩，而读整篇文章做分类（如判断邮件是不是投诉）可以不用？
+<details><summary>点击查看参考答案</summary><p>GPT 要预测下一个词，看到后面就是作弊；分类任务一次看完整篇文章再给结论，没有“偷看答案”的问题，可以双向看（BERT 就是这样）。</p></details></li>
+<li>用 Excel 解释“权重 · V”这一步。
+<details><summary>点击查看参考答案</summary><p>一列是权重（加起来 = 1），一列是每个词的内容值，用 SUMPRODUCT(权重列, 内容列) 得到加权平均。每个维度都做一次。</p></details></li>
+<li><strong>真实工作题</strong>：找一份你们的采购合同或供应商协议（只在公司电脑上看），找出 3 处“代词或简称指代前文”的地方（如“该批货物”“上述款项”“其”），以及它们指的是什么。如果让 AI 提取付款条件，这些地方最容易出错，你会怎么设计人工复核？
+<details><summary>点击查看提示</summary><p>复核清单可包括：付款期限从哪天起算、币种、扣款比例对应的主体、违约条件。让 AI 输出时同时给出“原文出处”，方便核对。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 6.4 课：多头注意力与位置编码。</strong>一组 Q、K、V 只能关注一种关系，多准备几组会怎样？注意力本身不知道词的先后顺序，“我欠你”和“你欠我”怎么区分？</p>
+</template>
+<template id="tpl-6.4">
+<h2>第 6.4 课：多头注意力与位置编码</h2>
+<p class="mute">计划学习日：1 月 11 日（周一） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解多头注意力：同时准备好几组 Q、K、V，各自关注不同的关系。</li>
+<li>发现注意力的一个“盲点”：它本身不知道词的先后顺序。</li>
+<li>理解位置编码怎么补上这个盲点（正弦编码、RoPE）。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：一份报表，几位审核员分头看</h3>
+<p><strong>多头</strong>：月结报表交给几位同事一起审：一位看金额勾稽，一位看科目是否正确，一位看日期和期间。每人关注的角度不同，最后把意见汇总。多头注意力就是这样：每个“头”有自己的一组 Q、K、V，一个头可能专门找“代词指谁”，另一个头专门找“动词的宾语”，最后把各头的结果拼起来。</p>
+<p><strong>位置</strong>：上节课的注意力只看“内容像不像”，不看“谁在前谁在后”。把“我 欠 你”打乱成“你 欠 我”，每个词得到的结果一模一样，只是换了位置。对会计来说这是天大的区别，所以要给每个词再贴一个“座位号”。</p>
+<div class="box key"><b>一句话记住</b><p><mark>多头 = 多组 Q/K/V 从不同角度看关系；位置编码 = 给每个 token 加上“第几个”的信息，否则模型分不清词序。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 多头怎么算</h4>
+<ol>
+<li>把向量维度 d 平分给 h 个头，每个头 d/h 维（比如 4096 维、32 个头，每头 128 维）。</li>
+<li>每个头独立做一遍注意力：softmax(QK<sup>T</sup>/√(d/h))·V。</li>
+<li>把 h 个头的输出拼接回 d 维，再乘一个输出矩阵 W<sub>O</sub> 混合起来。</li>
+</ol>
+<p>参数量：W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>、W<sub>O</sub> 四个 d×d 矩阵（加偏置），和头数无关。分头不增加参数，只是让模型能同时看多种关系。</p>
+<h4>2. 为什么注意力不知道顺序</h4>
+<p>打分用的是点积，加权求和也不管顺序。把输入的顺序打乱，输出也只是同样打乱。数学上叫“置换等变”。代码 ① 会验证这一点。</p>
+<h4>3. 位置编码</h4>
+<table class="stack"><thead><tr><th>方法</th><th>做法</th><th>谁在用</th></tr></thead><tbody>
+<tr><td>正弦位置编码</td><td>按位置算一组 sin、cos 值，加到词向量上。不同维度用不同的“波长”，像钟表的秒针、分针、时针组合起来表示时间</td><td>原版 Transformer（2017）</td></tr>
+<tr><td>可学习位置向量</td><td>每个位置一行可学习的向量（像 Embedding 表）</td><td>GPT-2、BERT</td></tr>
+<tr><td>RoPE 旋转位置编码</td><td>不是加，而是把 Q、K 按位置“旋转”一个角度；两个词的点积只和它们的<strong>相对距离</strong>有关</td><td>今天的主流（Llama、Qwen、DeepSeek 等）</td></tr>
+</tbody></table>
+<p>RoPE 的直觉：比起“你是第 37 个词”，“你在我前面 3 个词”更有用。旋转让点积自然带上了相对距离。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np, torch
+from torch import nn
+torch.manual_seed(0)
+
+<span class="cmt"># ① 没有位置信息：打乱词序，输出只是跟着打乱</span>
+attn = nn.MultiheadAttention(embed_dim=8, num_heads=2, batch_first=True)
+x = torch.randn(1, 3, 8)                    <span class="cmt"># 1 句话、3 个词、每词 8 维</span>
+perm = [2, 1, 0]                            <span class="cmt"># “我 欠 你” → “你 欠 我”</span>
+y1, _ = attn(x, x, x)                       <span class="cmt"># 自注意力：Q、K、V 都来自 x</span>
+y2, _ = attn(x[:, perm], x[:, perm], x[:, perm])
+print(torch.allclose(y1[:, perm], y2, atol=1e-6))   <span class="cmt"># True：模型分不出两种语序</span>
+
+<span class="cmt"># ② 正弦位置编码</span>
+def pos_enc(T, d):
+    pos = np.arange(T)[:, None]             <span class="cmt"># 位置 0,1,2,... 竖着排</span>
+    i = np.arange(0, d, 2)
+    ang = pos / 10000 ** (i / d)            <span class="cmt"># 前面的维度转得快，后面的转得慢</span>
+    pe = np.zeros((T, d))
+    pe[:, 0::2] = np.sin(ang); pe[:, 1::2] = np.cos(ang)
+    return pe
+print(pos_enc(50, 8)[:3].round(2))
+<span class="cmt"># [[ 0.    1.    0.    1.    0.    1.    0.    1.  ]</span>
+<span class="cmt">#  [ 0.84  0.54  0.1   1.    0.01  1.    0.    1.  ]</span>
+<span class="cmt">#  [ 0.91 -0.42  0.2   0.98  0.02  1.    0.    1.  ]]</span>
+
+pe3 = torch.tensor(pos_enc(3, 8), dtype=torch.float32)
+xp = x + pe3                                <span class="cmt"># 词向量 + 座位号</span>
+xq = x[:, perm] + pe3
+y3, _ = attn(xp, xp, xp)
+y4, _ = attn(xq, xq, xq)
+print(torch.allclose(y3[:, perm], y4, atol=1e-6))   <span class="cmt"># False：现在能区分语序了</span>
+
+<span class="cmt"># ③ 多头的形状和参数</span>
+y, w = attn(x, x, x, average_attn_weights=False)
+print(y.shape, w.shape, sum(p.numel() for p in attn.parameters()))
+<span class="cmt"># torch.Size([1, 3, 8]) torch.Size([1, 2, 3, 3]) 288</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>nn.MultiheadAttention(8, 2)</code></td><td>8 维向量、2 个头，每头 4 维。</td></tr>
+<tr><td><code>attn(x, x, x)</code></td><td>三个参数分别是产生 Q、K、V 的输入；都用 x 就是“自注意力”。</td></tr>
+<tr><td><code>x[:, perm]</code></td><td>按新顺序重排 3 个词。</td></tr>
+<tr><td><code>torch.allclose(y1[:, perm], y2)</code></td><td>检查“先算再打乱”和“先打乱再算”是否一样。True 说明注意力对顺序“视而不见”。</td></tr>
+<tr><td><code>10000 ** (i / d)</code></td><td>每一维的“波长”不同：第 0 维每个位置转 1 弧度，后面的维度转得越来越慢，组合起来每个位置都独一无二。</td></tr>
+<tr><td><code>w.shape = [1, 2, 3, 3]</code></td><td>1 句话、2 个头、每个头一张 3×3 的注意力权重表。</td></tr>
+<tr><td>288 个参数</td><td>4 个 8×8 矩阵 + 4 组 8 个偏置 = 4×72 = 288，和头数无关。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>头数要能整除向量维度（8 维可以分 2 头、4 头，不能分 3 头）。<mark>多头不是多倍参数</mark>，是把同样的维度切开分头看。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：顺序决定意思</b><p>“A 公司欠 B 公司 100 万”和“B 公司欠 A 公司 100 万”，词完全相同，只是顺序不同，记账方向完全相反。“扣除运费后按 95% 付款”和“按 95% 付款后扣除运费”算出的金额也不同。位置编码让模型能区分这些，但用 AI 提取这类信息时，仍要抽查方向是否正确。</p></div>
+<div class="box eg"><b>AI 眼镜场景：图像也需要“座位号”</b><p>图片被切成一块块（7.2 课 ViT），每块就像一个 token。没有位置编码，模型不知道哪块在左上角、哪块在右下角，“人站在车前面”和“车在人前面”就分不清。眼镜做空间理解时，还要加上 3D 位置和时间位置。</p></div>
+<div class="box eg"><b>前沿连接：RoPE 与长上下文</b><p>RoPE（旋转位置编码）由 2021 年 RoFormer 论文提出，现在几乎是开源大模型的标配。把模型从 4K 上下文扩展到 128K 甚至更长，很多方法（如位置插值、YaRN）就是在调整 RoPE 的旋转频率，让模型适应没见过的长距离。<br>来源：<a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">arXiv 2104.09864：RoFormer（RoPE）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>多头：维度切成 h 份，每头独立做注意力，拼接后乘 W<sub>O</sub>；参数量与头数无关。</li>
+<li>注意力本身对顺序“置换等变”，分不清词序。</li>
+<li>位置编码补上顺序：正弦编码、可学习位置向量、RoPE（相对位置，当前主流）。</li>
+<li>长上下文扩展常通过调整 RoPE 实现。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>d = 4096、32 个头，每个头多少维？一层注意力的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>、W<sub>O</sub> 共多少参数（不算偏置）？
+<details><summary>点击查看参考答案</summary><p>4096 ÷ 32 = 128 维；4 × 4096 × 4096 ≈ 6700 万个参数。</p></details></li>
+<li>把代码 ① 的 num_heads 改成 3，会发生什么？
+<details><summary>点击查看参考答案</summary><p>报错：embed_dim 必须能被 num_heads 整除（8 不能被 3 整除）。</p></details></li>
+<li>正弦位置编码里，第 0 维和第 6 维哪个随位置变化更快？从输出里怎么看出来？
+<details><summary>点击查看参考答案</summary><p>第 0 维更快：位置 0、1、2 分别是 0、0.84、0.91；第 6 维几乎一直是 0（变化极慢），用来区分很远的位置。</p></details></li>
+<li>用自己的话解释：为什么相对位置（RoPE）比绝对位置更有用？
+<details><summary>点击查看参考答案</summary><p>语言里的关系大多取决于“相隔多远”（形容词紧挨着名词、代词指向前面不远处），而不是“在第几个位置”。相对位置让同样的规律在句子任何地方都适用，也更容易推广到更长的文本。</p></details></li>
+<li><strong>真实工作题</strong>：你们的对账或付款流程里，有没有“顺序不同、结果不同”的规则？（如先扣质保金再算税，还是先算税再扣；先冲红再开蓝。）写出 2 条，并用一个具体数字例子说明两种顺序算出的结果差多少。
+<details><summary>点击查看提示</summary><p>例如：货款 10000，先按 95% 付款再扣运费 200 = 9300；先扣运费再按 95% 付款 = 9310。规则写进系统前要明确顺序。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 6.5 课：Transformer 块：FFN、残差、LayerNorm。</strong>注意力负责“互相看”，那“自己想”在哪里完成？为什么能把 100 层叠起来还训练得动？</p>
+</template>
+<template id="tpl-6.5">
+<h2>第 6.5 课：Transformer 块：FFN、残差、LayerNorm</h2>
+<p class="mute">计划学习日：1 月 12 日（周二） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>认识 Transformer 块的四个零件：注意力、前馈网络（FFN）、残差连接、层归一化（LayerNorm）。</li>
+<li>理解残差连接为什么能让上百层的网络训练得动。</li>
+<li>用 PyTorch 写出一个完整的 Transformer 块，数清参数都在哪。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：开会讨论 + 各自消化 + 在原稿上批注</h3>
+<p>一个 Transformer 块像团队处理一份文件的一轮流程：</p>
+<ol>
+<li><strong>注意力 = 开会讨论</strong>：每个词向其他词“打听消息”（上两节课）。</li>
+<li><strong>FFN = 会后各自消化</strong>：每个词拿着打听来的信息，自己独立思考加工。这一步各词之间不交流。</li>
+<li><strong>残差 = 在原稿上加批注</strong>：不是把原稿扔掉重写，而是“原稿 + 修改意见”。原来的信息始终保留。</li>
+<li><strong>LayerNorm = 统一格式</strong>：每轮开始前把数字统一缩放到同样的尺度，防止越传越大或越小。</li>
+</ol>
+<p>大模型就是把这样的块叠几十到上百层。每一层都在原稿上再加一轮批注。</p>
+<div class="box key"><b>一句话记住</b><p><mark>Transformer 块 = x + 注意力(LN(x))，再 x + FFN(LN(x))。注意力负责“互相看”，FFN 负责“自己想”，残差保证信息和梯度畅通。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. FFN（前馈网络）</h4>
+<p>就是 5.1 课的两层全连接：先把 d 维放大到 4d 维，过激活函数（GELU，ReLU 的平滑版），再压回 d 维。每个位置单独做，权重共享。</p>
+<p>研究发现，模型学到的很多“知识”（比如“巴黎是法国的首都”）主要存在 FFN 的参数里，所以有人把 FFN 比作模型的“记忆库”。FFN 的参数大约占一个块的 2/3。</p>
+<h4>2. 残差连接：为什么能叠 100 层</h4>
+<p>5.9 课讲过：信号连乘很多次会消失。50 层网络，每层都把结果“替换”掉上一层，反向传播时梯度要连乘 50 次，前面的层几乎收不到梯度。</p>
+<p>残差写成 x + f(x)：就算 f 学得不好，x 也能原样传过去；梯度也有一条“直通高速路”直达前面的层。代码 ③ 里，50 层网络不加残差，第一层梯度只有 6×10<sup>−14</sup>（学不动）；加了残差，梯度正常。</p>
+<h4>3. LayerNorm</h4>
+<p>对每个 token 的向量单独做：减去自己的平均值，除以自己的标准差（像把一行数据做标准化，4.2 课），再乘一个可学习的缩放、加一个可学习的偏移。和 5.5 课的 BatchNorm 不同：BatchNorm 跨样本算，LayerNorm 只在一个 token 内部算，不受批量大小影响。</p>
+<p>现代模型把 LayerNorm 放在注意力和 FFN <strong>之前</strong>（Pre-LN），训练更稳定。很多模型用它的简化版 RMSNorm（只除标准差，不减平均）。</p>
+<h4>4. 一个块的参数账</h4>
+<table class="stack"><thead><tr><th>零件</th><th>参数（d 维）</th><th>d=64 时</th></tr></thead><tbody>
+<tr><td>注意力 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>、W<sub>O</sub></td><td>约 4d²</td><td>16,640</td></tr>
+<tr><td>FFN（d→4d→d）</td><td>约 8d²</td><td>33,088</td></tr>
+<tr><td>两个 LayerNorm</td><td>4d</td><td>256</td></tr>
+<tr><td>合计</td><td>约 12d²</td><td>49,984</td></tr>
+</tbody></table>
+<p>这个“12d²”很有用：d = 4096 时一个块约 2 亿参数，叠 32 层约 64 亿，再加上 Embedding，就是一个“7B 模型”的大致来历。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import torch
+from torch import nn
+torch.manual_seed(0)
+
+<span class="cmt"># ① LayerNorm：对一行数做标准化</span>
+x = torch.tensor([[100., 102., 98., 104.]])
+ln = nn.LayerNorm(4)
+print(ln(x).detach().round(decimals=2))     <span class="cmt"># [[-0.45  0.45 -1.34  1.34]] 平均 0，标准差 1</span>
+
+<span class="cmt"># ② 一个完整的 Transformer 块（Pre-LN）</span>
+class Block(nn.Module):
+    def __init__(self, d, h):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(d)
+        self.attn = nn.MultiheadAttention(d, h, batch_first=True)
+        self.ln2 = nn.LayerNorm(d)
+        self.ffn = nn.Sequential(nn.Linear(d, 4*d), nn.GELU(), nn.Linear(4*d, d))
+    def forward(self, x):
+        a = self.ln1(x)
+        x = x + self.attn(a, a, a, need_weights=False)[0]   <span class="cmt"># 残差：原稿 + 讨论结果</span>
+        x = x + self.ffn(self.ln2(x))                        <span class="cmt"># 残差：原稿 + 消化结果</span>
+        return x
+
+blk = Block(64, 4)
+x = torch.randn(2, 10, 64)                  <span class="cmt"># 2 句话、各 10 个 token、64 维</span>
+print(blk(x).shape)                         <span class="cmt"># torch.Size([2, 10, 64]) 形状不变，可以一直叠</span>
+n_attn = sum(p.numel() for p in blk.attn.parameters())
+n_ffn = sum(p.numel() for p in blk.ffn.parameters())
+print(n_attn, n_ffn, sum(p.numel() for p in blk.parameters()))   <span class="cmt"># 16640 33088 49984</span>
+
+<span class="cmt"># ③ 残差的作用：50 层网络，看第一层收到多大的梯度</span>
+def grad_first(residual):
+    torch.manual_seed(0)
+    layers = nn.ModuleList([nn.Sequential(nn.Linear(32, 32), nn.Tanh()) for _ in range(50)])
+    h = torch.randn(16, 32)
+    for f in layers:
+        h = h + f(h) if residual else f(h)
+    h.pow(2).mean().backward()
+    return layers[0][0].weight.grad.norm().item()
+print(f"{grad_first(False):.2e}", f"{grad_first(True):.2e}")   <span class="cmt"># 6.05e-14  2.54e+01</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>nn.LayerNorm(4)</code></td><td>对最后一维（4 个数）做标准化：100,102,98,104 的平均是 101。</td></tr>
+<tr><td><code>nn.Linear(d, 4*d), nn.GELU(), nn.Linear(4*d, d)</code></td><td>FFN：放大 4 倍、激活、再压回。</td></tr>
+<tr><td><code>need_weights=False</code></td><td>不返回注意力权重表，省内存。<code>[0]</code> 取输出。</td></tr>
+<tr><td><code>x = x + ...</code></td><td>残差连接，就这么一个加号。</td></tr>
+<tr><td><code>blk(x).shape</code></td><td>输入输出形状相同，所以块可以像积木一样任意叠。</td></tr>
+<tr><td><code>h = h + f(h) if residual else f(h)</code></td><td>同一个 50 层网络，一个有残差、一个没有。</td></tr>
+<tr><td><code>.grad.norm()</code></td><td>第一层权重梯度的大小。6×10<sup>−14</sup> 基本等于 0，学不动。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>残差要求 f(x) 和 x 形状相同才能相加，这就是 FFN 最后要压回 d 维的原因。<mark>注意力“互相看”，FFN“各自想”</mark>：FFN 里各 token 之间不交换信息。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：看懂“7B、70B”的成本含义</b><p>参数量决定了存储和计算成本。按“每个块约 12d²”估算，再乘层数，就能大致看懂模型规格表。7B 模型按 16 位存储约 14 GB 显存，一块消费级显卡放不下完整精度，要压缩（量化）；70B 约 140 GB，要多块数据中心 GPU。评估“自建私有化大模型”的预算时，这是第一笔账。</p></div>
+<div class="box eg"><b>AI 眼镜场景：模型要多小才能装进眼镜</b><p>眼镜芯片的内存通常只有几 GB 甚至更少，还要分给系统和其他应用。能在端侧运行的语言模型一般在 10 亿参数（1B）以下，并且要量化到 4 位甚至更低。层数、维度怎么取舍，就是“12d² × 层数”这道算术题。</p></div>
+<div class="box eg"><b>前沿连接：不用 LayerNorm 行不行？</b><p>Meta 等机构 2025 年的论文《Transformers without Normalization》发现，把 LayerNorm 换成一个简单的“动态 tanh”函数（DyT），效果基本不变，计算更省。这说明即使是用了 8 年的标准零件，仍有优化空间。<br>来源：<a href="https://arxiv.org/abs/2503.10622" target="_blank" rel="noopener">arXiv 2503.10622：Transformers without Normalization</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>Transformer 块 = 注意力（互相看）+ FFN（各自想），每个都包在“LN + 残差”里。</li>
+<li>FFN：d → 4d → d，占块内约 2/3 参数，存储大量知识。</li>
+<li>残差 x + f(x)：信息和梯度都有直通路，深层网络才能训练。</li>
+<li>LayerNorm 对每个 token 单独标准化；现代模型用 Pre-LN、RMSNorm。</li>
+<li>每块约 12d² 参数；输入输出形状相同，可叠很多层。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>d = 4096，一个块约多少参数？叠 32 层约多少？
+<details><summary>点击查看参考答案</summary><p>12 × 4096² ≈ 2.0 亿；× 32 ≈ 64 亿，加上 Embedding 等约 7B。</p></details></li>
+<li>把 ③ 里的层数从 50 改成 10，不加残差时第一层梯度会变大还是变小？运行验证。
+<details><summary>点击查看参考答案</summary><p>会大很多（连乘次数少了）。层数越多，不加残差越难训练。</p></details></li>
+<li>LayerNorm 和 BatchNorm 的区别？
+<details><summary>点击查看参考答案</summary><p>BatchNorm 在一批样本之间对同一个特征做标准化，受批量大小影响；LayerNorm 在一个 token 自己的所有维度上做标准化，和批量无关，更适合变长的文本。</p></details></li>
+<li>为什么说 FFN 是“各自想”？从代码上怎么看出来？
+<details><summary>点击查看参考答案</summary><p>FFN 是 nn.Linear，作用在最后一维上，每个 token 的向量单独计算，不涉及其他位置；只有注意力里才有 token 之间的交互。</p></details></li>
+<li><strong>真实工作题</strong>：你们的月结或报表流程里，有没有“每一步都在上一步基础上调整，而不是推倒重来”的环节（如试算平衡 → 调整分录 → 合并抵消 → 报表）？画出这个流程，标出哪些步骤像“残差”（保留原值 + 调整额）。思考：为什么财务一定要保留原始数据和每一步的调整，而不是直接覆盖？
+<details><summary>点击查看提示</summary><p>保留原值 + 调整额，出错时能追溯、能回退，审计也要求留痕。残差连接也是同样道理：原始信息不丢，每层只负责“增量修改”。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 6.6 课：从零实现一个迷你 GPT。</strong>把 Token、Embedding、注意力、Transformer 块全部拼起来，在你的电脑上训练一个会“写会计科目”的小模型。</p>
+</template>
+<template id="tpl-6.6">
+<h2>第 6.6 课：从零实现一个迷你 GPT</h2>
+<p class="mute">计划学习日：1 月 13 日（周三） · 第六阶段 · Transformer 与大语言模型 · 约 100 分钟（难课，可分两天）</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>把前五节课的零件拼成一个完整的 GPT：Token → Embedding + 位置 → 多个 Transformer 块 → 输出每个字的概率。</li>
+<li>理解 GPT 的训练目标只有一个：<strong>预测下一个 token</strong>。</li>
+<li>在自己电脑上 15 秒训练完，让它从“乱码”学会写记账摘要。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：一个只会“接龙”的实习生</h3>
+<p>GPT 只做一件事：<strong>看前面的字，猜下一个字</strong>。</p>
+<ul>
+<li>训练：给它看几千条记账摘要。每看到“支付供应商”，就考它下一个字是什么（“A”或“B”），猜错就调参数。</li>
+<li>使用：给它开头“支付”，它猜下一个字，把猜到的字接上，再猜下一个……一个字一个字“接龙”，就写出了完整的一句话。</li>
+</ul>
+<p>ChatGPT、Claude 这些大模型，最底层也是这个机制。区别只是：语料是整个互联网，模型大了几百万倍，后面还有微调（6.9 课）。</p>
+<div class="box key"><b>一句话记住</b><p><mark>GPT = 因果遮罩的 Transformer + 预测下一个 token。训练时一句话里每个位置同时出题；生成时一个一个往后接。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 整体结构（自下而上）</h4>
+<table class="stack"><thead><tr><th>步骤</th><th>做什么</th><th>对应课</th></tr></thead><tbody>
+<tr><td>分词</td><td>本课简化为“一个字一个 token”，词表 29 个字</td><td>6.1</td></tr>
+<tr><td>Embedding + 位置</td><td>token 向量 + 位置向量（可学习）</td><td>6.2、6.4</td></tr>
+<tr><td>2 个 Transformer 块</td><td>带因果遮罩的多头注意力 + FFN，残差 + LN</td><td>6.3～6.5</td></tr>
+<tr><td>输出层</td><td>LN 后乘一个 d×V 矩阵，得到每个字的分数（logits）</td><td>5.7</td></tr>
+<tr><td>损失</td><td>交叉熵：正确的下一个字概率越高越好</td><td>5.2</td></tr>
+</tbody></table>
+<h4>2. 一句话 = 很多道题</h4>
+<p>输入“支付供应商A货”，答案是“付供应商A货款”（整体往后错一位）。因为有因果遮罩，第 1 个位置只看到“支”，要猜“付”；第 2 个位置看到“支付”，要猜“供”……<mark>一句 16 个字的话，一次就出了 16 道题</mark>，而且同时计算。这就是 GPT 训练效率高的原因。</p>
+<h4>3. 生成：按概率抽签</h4>
+<p>模型输出的是下一个字的概率分布，比如“A”60%、“B”40%。生成时按概率抽签（而不是总选最大的），所以每次生成的结果不同。6.8 课会讲 Temperature 等参数怎么控制这种随机性。</p>
+<h4>4. 损失的下限</h4>
+<p>语料里“供应商 A 还是 B”本来就是随机的，模型再聪明也猜不准。所以损失降到某个值就降不动了，这是数据本身的不确定性，不是模型的问题。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import torch, random
+from torch import nn
+from torch.nn import functional as F
+torch.manual_seed(0); random.seed(0)
+
+<span class="cmt"># ① 造一份“记账摘要”语料（虚构）</span>
+who = ["供应商A", "供应商B", "客户甲", "客户乙"]
+tpl = ["支付{w}货款", "收到{w}回款", "计提{w}运费", "{w}开具发票", "核对{w}对账单"]
+text = "\n".join(random.choice(tpl).format(w=random.choice(who)) for _ in range(3000))
+chars = sorted(set(text)); V = len(chars)                 <span class="cmt"># 词表：所有出现过的字</span>
+stoi = {c: i for i, c in enumerate(chars)}; itos = {i: c for c, i in stoi.items()}
+data = torch.tensor([stoi[c] for c in text])              <span class="cmt"># 整份语料变成编号序列</span>
+print(len(text), V)                                       <span class="cmt"># 26125 29</span>
+
+<span class="cmt"># ② 模型：上下文 16 个字、64 维、4 头、2 层</span>
+T, d, H, L = 16, 64, 4, 2
+class Block(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.attn = nn.MultiheadAttention(d, H, batch_first=True)
+        self.ffn = nn.Sequential(nn.Linear(d, 4*d), nn.GELU(), nn.Linear(4*d, d))
+    def forward(self, x):
+        n = x.size(1)
+        mask = torch.triu(torch.ones(n, n, dtype=torch.bool), 1)    <span class="cmt"># 因果遮罩</span>
+        a = self.ln1(x)
+        x = x + self.attn(a, a, a, attn_mask=mask, need_weights=False)[0]
+        return x + self.ffn(self.ln2(x))
+
+class GPT(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.tok = nn.Embedding(V, d); self.pos = nn.Embedding(T, d)
+        self.blocks = nn.Sequential(*[Block() for _ in range(L)])
+        self.ln = nn.LayerNorm(d); self.head = nn.Linear(d, V)
+    def forward(self, idx):
+        x = self.tok(idx) + self.pos(torch.arange(idx.size(1)))     <span class="cmt"># 字向量 + 位置向量</span>
+        return self.head(self.ln(self.blocks(x)))                   <span class="cmt"># 每个位置输出 V 个分数</span>
+
+model = GPT()
+print(sum(p.numel() for p in model.parameters()))         <span class="cmt"># 104861 个参数</span>
+
+def batch(n=64):                                           <span class="cmt"># 随机截 64 段，答案错一位</span>
+    ix = torch.randint(len(data) - T - 1, (n,))
+    x = torch.stack([data[i:i+T] for i in ix]); y = torch.stack([data[i+1:i+T+1] for i in ix])
+    return x, y
+
+@torch.no_grad()
+def generate(start, n=40):                                 <span class="cmt"># 接龙</span>
+    model.eval()
+    idx = torch.tensor([[stoi[c] for c in start]])
+    for _ in range(n):
+        logits = model(idx[:, -T:])[:, -1]                 <span class="cmt"># 只要最后一个位置的预测</span>
+        nxt = torch.multinomial(F.softmax(logits, -1), 1)  <span class="cmt"># 按概率抽签</span>
+        idx = torch.cat([idx, nxt], 1)                     <span class="cmt"># 接到后面</span>
+    model.train()
+    return "".join(itos[int(i)] for i in idx[0])
+
+print(repr(generate("支付")))       <span class="cmt"># 训练前：'支付对货B支收户具对计支乙\n开款到收...' 乱码</span>
+
+<span class="cmt"># ③ 训练</span>
+opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+for step in range(1, 1501):
+    x, y = batch()
+    loss = F.cross_entropy(model(x).reshape(-1, V), y.reshape(-1))
+    opt.zero_grad(); loss.backward(); opt.step()
+    if step in (1, 500, 1500): print(step, round(loss.item(), 3))
+<span class="cmt"># 1 3.519   500 0.37   1500 0.392     （约 15 秒）</span>
+
+torch.manual_seed(1)
+print(generate("支付"))
+<span class="cmt"># 支付供应商B货款</span>
+<span class="cmt"># 支付客户甲货款</span>
+<span class="cmt"># 计提客户甲运费</span>
+<span class="cmt"># 收到供应商A回款</span>
+<span class="cmt"># 收到供应商A回款</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>stoi</code> / <code>itos</code></td><td>字 → 编号、编号 → 字两张对照表，就是最简单的分词器。</td></tr>
+<tr><td><code>self.pos = nn.Embedding(T, d)</code></td><td>可学习的位置向量，16 个位置各一行。</td></tr>
+<tr><td><code>attn_mask=mask</code></td><td>True 的位置不许看，即每个字只能看自己和前面。</td></tr>
+<tr><td><code>y = data[i+1:i+T+1]</code></td><td>答案就是输入往后错一位。</td></tr>
+<tr><td><code>model(x).reshape(-1, V)</code></td><td>(64, 16, 29) 拉成 (1024, 29)：64 段 × 16 个位置 = 1024 道题一起算交叉熵。</td></tr>
+<tr><td><code>idx[:, -T:]</code></td><td>只取最后 16 个字（模型最多看 16 个，这就是“上下文长度”）。</td></tr>
+<tr><td><code>torch.multinomial</code></td><td>按概率随机抽一个编号。</td></tr>
+</tbody></table>
+<div class="box warn"><b>注意看损失</b><p>第 500 步 0.37，第 1500 步 0.392，不再下降。因为语料里“A 还是 B、甲还是乙、哪种业务”本来就是随机抽的，<mark>这部分不确定性任何模型都猜不准</mark>。损失没到 0 不代表模型没学好，要看生成的内容合不合规则。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：这个小模型学会了什么、没学会什么</b><p>它学会了格式（“支付……货款”“收到……回款”），每行都是合法摘要。但它<strong>不懂业务</strong>：它可能写出“支付客户甲货款”（向客户付货款，业务上不常见），只因为训练语料里出现过。大模型也一样：<mark>它学的是“文字上像不像”，不是“业务上对不对”</mark>。这就是为什么 AI 写的分录、摘要需要会计规则校验。</p></div>
+<div class="box eg"><b>AI 眼镜场景：小模型也有用武之地</b><p>本课模型只有 10 万参数，眼镜上跑起来毫无压力。真实产品里，端侧小模型做“语音指令识别”“快捷回复建议”这类固定格式的任务就够了，复杂问题再交给云端大模型。“用最小的模型完成任务”是硬件产品的成本关键。</p></div>
+<div class="box eg"><b>前沿连接：100 美元训练一个自己的 ChatGPT</b><p>OpenAI 前研究员 Andrej Karpathy 在 2025 年 10 月开源了 nanochat：约 8000 行代码，从分词、预训练、微调到网页聊天界面全流程，在一台 8 卡 GPU 服务器上约 4 小时、花费约 100 美元，就能训练出一个能简单聊天的小模型。结构和本课一模一样，只是更大。学完本课，你已经能看懂它的核心代码。<br>来源：<a href="https://github.com/karpathy/nanochat/discussions/1" target="_blank" rel="noopener">GitHub：Introducing nanochat</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>GPT = 字向量 + 位置向量 → 多个带因果遮罩的 Transformer 块 → 输出层 → 下一个字的概率。</li>
+<li>训练目标只有“预测下一个 token”；答案是输入错一位；一段话同时出很多道题。</li>
+<li>生成：取最后一个位置的概率，抽签，接上，重复。</li>
+<li>上下文长度 = 模型一次最多看几个 token。</li>
+<li>损失有下限（数据本身的随机性）；模型学的是“像不像”，不是“对不对”。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>输入是“收到客户甲回”，对应的答案（y）是什么？
+<details><summary>点击查看参考答案</summary><p>“到客户甲回款”。每个位置的答案是它后面那个字。</p></details></li>
+<li>把 generate 里的 <code>torch.multinomial(...)</code> 换成 <code>logits.argmax(-1, keepdim=True)</code>（总选概率最大的），生成结果会有什么变化？
+<details><summary>点击查看参考答案</summary><p>每次生成都一样，而且容易反复写同一句（比如一直是概率最高的那种摘要），缺乏多样性。</p></details></li>
+<li>在 tpl 里加一个新模板“冲销{w}暂估”，重新训练，看模型能不能学会。
+<details><summary>点击查看参考答案</summary><p>能。新字会自动加入词表（V 变大），训练后会生成“冲销供应商A暂估”这类句子。</p></details></li>
+<li>为什么 generate 里要写 <code>idx[:, -T:]</code>？如果去掉会怎样？
+<details><summary>点击查看参考答案</summary><p>位置向量只有 16 行，超过 16 个字就没有对应的位置编号，会报错（索引越界）。所以只能看最近 16 个字，更早的被“忘掉”。</p></details></li>
+<li><strong>真实工作题</strong>：把你们 ERP 里常见的凭证摘要格式写出 5 种（如“付 XX 公司 X 月货款”“计提 X 月工资”），想一想：如果新员工写的摘要格式不统一，能不能用“格式是否像历史摘要”来自动提示？（不需要真的建模，写出思路即可。）
+<details><summary>点击查看提示</summary><p>思路：用历史规范摘要训练一个小模型（或者简单地统计常见模式），对新摘要算“像不像”的分数（困惑度），分数很低的提示修改。也可以先用正则表达式规则实现。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 6.7 课：预训练与 Scaling Law。</strong>本课模型 10 万参数、2.6 万字语料。把参数和数据放大 100 万倍会发生什么？训练一个大模型要花多少钱，怎么分配预算最划算？</p>
+</template>
+<template id="tpl-6.7">
+<h2>第 6.7 课：预训练与 Scaling Law：大模型的“规模经济”</h2>
+<p class="mute">计划学习日：1 月 14 日（周四） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解预训练：用海量文本做“预测下一个 token”，模型顺带学会语言、知识和一定的推理。</li>
+<li>会用“6 × 参数 × token 数”估算训练算力，并换算成 GPU 小时和费用。</li>
+<li>理解 Scaling Law（规模定律）：损失随参数和数据按幂律下降；固定预算下参数和数据怎么分配最划算。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：开店的规模定律</h3>
+<p>上节课的迷你 GPT 10 万参数、读了 150 万个字。真正的大模型参数是它的几十万倍，读的文本是几百万倍。</p>
+<p>研究人员发现一个很像“规模经济”的规律：</p>
+<ul>
+<li>模型越大、数据越多、算力越多，损失就越低，而且<strong>下降得很有规律</strong>（幂律：每投入翻 10 倍，损失下降一个大致固定的比例）。</li>
+<li>但也有“边际收益递减”：越往后，同样的提升要花越多的钱。</li>
+<li>预算固定时，参数和数据要<strong>按比例</strong>一起加。光把模型做大、不给够数据，就像开了大店却没有足够的货。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>训练算力 ≈ 6 × 参数量 N × 训练 token 数 D。预算固定时，“算力最优”的比例约为每个参数配 20 个 token（Chinchilla 规律）。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 预训练学到了什么</h4>
+<p>为了猜准下一个字，模型被迫学会：语法（“的”后面跟名词）、事实（“法国的首都是”→“巴黎”）、格式（“借：”后面是科目）、甚至简单推理（“3 加 5 等于”→“8”）。没有人教它这些，都是“预测下一个 token”顺带学出来的。</p>
+<h4>2. 算力怎么估：6ND</h4>
+<p>每个 token 前向传播约 2N 次运算（每个参数一次乘一次加），反向传播约 4N 次，合计约 6N。乘以训练的 token 数 D，就是总运算量 C ≈ 6ND。</p>
+<h4>3. Scaling Law 公式</h4>
+<p>DeepMind 2022 年的 Chinchilla 论文给出：损失 L(N, D) = E + A/N<sup>α</sup> + B/D<sup>β</sup></p>
+<ul>
+<li>E：不可消除的损失（语言本身的随机性，6.6 课讲过的“损失下限”）。</li>
+<li>A/N<sup>α</sup>：模型不够大造成的损失，参数越多越小。</li>
+<li>B/D<sup>β</sup>：数据不够多造成的损失，数据越多越小。</li>
+</ul>
+<p>算力 C 固定时，N 和 D 此消彼长（D = C ÷ 6N），在中间有一个最优点。</p>
+<h4>4. 现实中的偏离：为什么都“过度训练”小模型</h4>
+<p>Chinchilla 最优只考虑了训练成本。但模型训练一次、使用亿万次，<strong>推理成本</strong>和参数量成正比。所以厂商宁可多花训练费，让小模型读远超 20 倍的数据（比如 Llama 3 的 8B 模型训练了超过 15 万亿 token，约每参数 1800 个），换来更便宜的推理。这和财务上“固定成本 vs 变动成本”的权衡完全一样。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 训练算力和费用估算（粗估）</span>
+def train_cost(N, D, flops_per_gpu=1e15, util=0.4, price=3.0):
+    C = 6 * N * D                                        <span class="cmt"># 总运算次数</span>
+    gpu_hours = C / (flops_per_gpu * util) / 3600        <span class="cmt"># 每块 GPU 每秒 1e15 次，实际利用率 40%</span>
+    return C, gpu_hours, gpu_hours * price               <span class="cmt"># 每 GPU 小时 3 美元</span>
+
+for name, N, D in [("迷你GPT", 1.05e5, 1500*64*16), ("7B", 7e9, 2e12), ("70B", 70e9, 15e12)]:
+    C, h, usd = train_cost(N, D)
+    print(name, f"{C:.1e}", f"{h:,.0f}", f"{usd:,.0f}")
+<span class="cmt"># 迷你GPT 9.7e+11 0 0                  不到 1 秒的 GPU 时间</span>
+<span class="cmt"># 7B 8.4e+22 58,333 175,000            约 5.8 万 GPU 小时，17.5 万美元</span>
+<span class="cmt"># 70B 6.3e+24 4,375,000 13,125,000     约 438 万 GPU 小时，1300 万美元</span>
+
+<span class="cmt"># ② 固定算力，参数和数据怎么分最划算</span>
+E, A, B, a, b = 1.82, 482.01, 2085.43, 0.3478, 0.3658  <span class="cmt"># Chinchilla 规律的拟合系数（复现研究版本）</span>
+def loss(N, D): return E + A / N**a + B / D**b
+C = 1e23                                                 <span class="cmt"># 固定预算：1e23 次运算</span>
+Ns = np.logspace(8, 12, 400)                             <span class="cmt"># 试 1 亿 ～ 1 万亿参数</span>
+Ds = C / (6 * Ns)                                        <span class="cmt"># 参数越多，能读的数据越少</span>
+Ls = loss(Ns, Ds)
+i = Ls.argmin()
+print(f"{Ns[i]:.2e}", f"{Ds[i]:.2e}", round(Ds[i]/Ns[i], 1), round(Ls[i], 3))
+<span class="cmt"># 2.93e+10 5.70e+11 19.5 2.035   最优：约 290 亿参数、5700 亿 token，每参数约 20 token</span>
+for N in [1e9, 1e10, 1e11, 1e12]:
+    print(f"{N:.0e}", round(loss(N, C/(6*N)), 3))
+<span class="cmt"># 1e+09 2.208   模型太小</span>
+<span class="cmt"># 1e+10 2.051</span>
+<span class="cmt"># 1e+11 2.056</span>
+<span class="cmt"># 1e+12 2.233   模型太大、数据不够</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>6 * N * D</code></td><td>训练总运算量公式。</td></tr>
+<tr><td><code>util=0.4</code></td><td>GPU 实际利用率（MFU）通常 30%～50%，大量时间花在通信、等数据上。</td></tr>
+<tr><td><code>np.logspace(8, 12, 400)</code></td><td>在 10<sup>8</sup> 到 10<sup>12</sup> 之间按对数均匀取 400 个点（每个数量级取得一样密）。</td></tr>
+<tr><td><code>Ds = C / (6 * Ns)</code></td><td>预算约束：参数多了，能训练的 token 就少了。</td></tr>
+<tr><td><code>Ls.argmin()</code></td><td>找损失最低的那个点，就像在 Excel 里做模拟运算表找最优解。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>这里的费用只是“最后一次训练”的算力费。<mark>真实成本还包括：前期大量试验、数据采集清洗、人员工资、失败的训练、推理服务</mark>。媒体报道的“某模型训练只花了 X 百万美元”，通常只算了最后一次。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：AI 公司的成本结构</b><p>大模型公司的成本像“重资产 + 高变动成本”：训练是一次性的大额投入（类似研发资本化的争议：该费用化还是资本化？），推理是随用户量增长的变动成本。分析一家 AI 公司或评估自家 AI 项目时，要分开看“训练一次多少钱、服务一个用户每月多少钱、毛利率多少”。</p></div>
+<div class="box eg"><b>AI 眼镜场景：选“过度训练”的小模型</b><p>眼镜端侧只能放 1B 左右的模型。按 Chinchilla 最优，1B 模型只需 200 亿 token；但为了在小身材里塞进更多能力，厂商会让它读几万亿 token。对产品来说，<mark>训练贵一次，换来每台设备每天都省电、省算力</mark>，这笔账是划算的。</p></div>
+<div class="box eg"><b>前沿连接：Scaling Law 的复现与修正</b><p>Epoch AI 2024 年复现 Chinchilla 论文时发现原论文第三种方法的拟合有问题，修正后的系数（本课代码用的就是这组）与“每参数约 20 token”的结论一致。这提醒我们：再有名的结论也要能被复现。另外，2024 年起业界开始关注“推理时的 Scaling”：让模型回答时多想一会儿也能提升效果，6.10 课详讲。<br>来源：<a href="https://arxiv.org/abs/2404.10102" target="_blank" rel="noopener">arXiv 2404.10102：Chinchilla Scaling 复现</a>；原论文 <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">arXiv 2203.15556</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>预训练 = 海量文本上预测下一个 token，顺带学会语法、知识、格式和简单推理。</li>
+<li>训练算力 C ≈ 6ND；换算 GPU 小时要考虑利用率（30%～50%）。</li>
+<li>Scaling Law：L = E + A/N<sup>α</sup> + B/D<sup>β</sup>，幂律下降、边际递减。</li>
+<li>算力最优约每参数 20 token；考虑推理成本时，常“过度训练”小模型。</li>
+<li>报道的训练成本通常只是最后一次的算力费。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>一个 1B 参数模型训练 2 万亿 token，需要多少次运算？按本课假设要多少 GPU 小时、多少钱？
+<details><summary>点击查看参考答案</summary><p>6 × 1e9 × 2e12 = 1.2e22 次；1.2e22 ÷ (1e15 × 0.4) ÷ 3600 ≈ 8333 GPU 小时；约 2.5 万美元。</p></details></li>
+<li>按“每参数 20 token”，一个 70B 模型算力最优需要多少 token？
+<details><summary>点击查看参考答案</summary><p>70e9 × 20 = 1.4 万亿 token。</p></details></li>
+<li>把代码 ② 的预算 C 改成 1e24，最优参数量大约变成多少？比例还是 20 吗？
+<details><summary>点击查看参考答案</summary><p>运行可得最优参数约 9.7e10（约 970 亿，是原来的 3.3 倍），每参数约 18 个 token，仍在 20 附近。预算增加 10 倍，参数和数据大致各增加 √10 ≈ 3 倍。</p></details></li>
+<li>为什么厂商愿意“过度训练”小模型？用固定成本和变动成本解释。
+<details><summary>点击查看参考答案</summary><p>训练是一次性固定成本，推理是每次使用都发生的变动成本，与参数量成正比。用户量大时，多花训练费换来更小的模型，总成本更低。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有没有“前期投入多、单位成本低”和“前期投入少、单位成本高”两种方案的选择（如自动化设备 vs 人工、自制模具 vs 外采）？选一个例子，算出两种方案的盈亏平衡产量。这和 AI 的“训练 vs 推理”是同一道题。
+<details><summary>点击查看提示</summary><p>盈亏平衡产量 = (方案 A 固定成本 − 方案 B 固定成本) ÷ (方案 B 单位变动成本 − 方案 A 单位变动成本)。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 6.8 课：推理：KV Cache、采样与 Temperature。</strong>模型训练好之后，每回答你一句话，背后发生了什么？为什么输出比输入贵？Temperature 调高调低有什么区别？</p>
+</template>
+<template id="tpl-6.8">
+<h2>第 6.8 课：推理：KV Cache、采样与 Temperature</h2>
+<p class="mute">计划学习日：1 月 15 日（周五） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解模型回答问题的两个阶段：读题（预填充）和逐字输出（解码），以及为什么输出更贵、更慢。</li>
+<li>理解 KV Cache：把算过的 K、V 存起来，避免重复计算；以及它为什么吃内存。</li>
+<li>会用 Temperature、Top-p 控制回答的“稳”和“活”。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：写报告时的“草稿纸”</h3>
+<p>6.6 课的生成方式是：每写一个新字，就把整段话从头再算一遍。写第 1000 个字时，要重算前面 999 个字，很浪费。</p>
+<p><strong>KV Cache</strong> 就像草稿纸：每个字算出的 K（标签）和 V（内容）写在纸上保留下来。写新字时，只算这个新字的 Q、K、V，然后去草稿纸上查前面所有字的 K、V 做注意力。代价是草稿纸越写越厚（占内存）。</p>
+<p><strong>采样参数</strong>像给写手的风格指示：</p>
+<ul>
+<li><strong>Temperature 低</strong>（如 0.2）：几乎总选最可能的字，稳重、重复，适合财务数据提取、写代码。</li>
+<li><strong>Temperature 高</strong>（如 1.5）：小概率的字也有机会，更有创意但更容易胡说，适合头脑风暴、写文案。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>推理 = 一次性读完输入（快、可并行）+ 一个字一个字地输出（慢、串行）。KV Cache 用内存换速度；Temperature 控制随机性。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 两个阶段</h4>
+<table class="stack"><thead><tr><th>阶段</th><th>做什么</th><th>特点</th></tr></thead><tbody>
+<tr><td>预填充（Prefill）</td><td>把你的整段输入一次性算完，生成所有 K、V 存入缓存</td><td>所有位置同时算，GPU 利用率高，快</td></tr>
+<tr><td>解码（Decode）</td><td>每次生成 1 个 token，追加到缓存，再生成下一个</td><td>只能串行；每一步都要把整个模型参数从显存读一遍，卡在显存带宽（5.10 课）</td></tr>
+</tbody></table>
+<p>这解释了 API 定价：<mark>输出 token 通常比输入贵好几倍</mark>，因为输出要一个个串行生成，占用 GPU 的时间长得多。</p>
+<h4>2. KV Cache 省了多少</h4>
+<p>不用缓存：生成第 n 个字要重算 n 个位置，生成 1000 个字共算 1+2+…+1000 = 500,500 个位置。用缓存：每个字只算 1 个新位置，共 1000 个。</p>
+<h4>3. KV Cache 占多少内存</h4>
+<p>每个 token 每一层都要存一份 K 和一份 V：每 token 大小 = 2 × 层数 × 维度 × 每个数的字节数。一个 32 层、4096 维、16 位的 7B 模型，每 token 512 KB；8K 上下文 4 GB；12.8 万上下文 62.5 GB，比模型本身（14 GB）还大。<strong>长上下文贵，很大程度贵在这里。</strong></p>
+<h4>4. 采样参数</h4>
+<ul>
+<li><strong>Temperature</strong>：softmax 之前把分数除以 T。T &lt; 1 拉大差距（更确定），T &gt; 1 缩小差距（更随机）。T → 0 等于总选最大的（贪心）。</li>
+<li><strong>Top-p（核采样）</strong>：按概率从高到低累加，只保留累计到 p（如 0.9）的那些候选，其余直接排除。防止抽到“香蕉”这种离谱的字。</li>
+<li><strong>Top-k</strong>：只保留概率最高的 k 个候选。</li>
+</ul>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+np.set_printoptions(precision=3, suppress=True)
+<span class="cmt"># 模型对“支付供应商A___”下一个词的打分（logits）</span>
+words = ["货款", "回款", "运费", "发票", "香蕉"]
+logits = np.array([3.0, 2.5, 1.5, 1.0, -2.0])
+def softmax(x): e = np.exp(x - x.max()); return e / e.sum()
+
+<span class="cmt"># ① Temperature</span>
+for T in [0.2, 1.0, 2.0]:
+    print(T, softmax(logits / T))
+<span class="cmt"># 0.2 [0.924 0.076 0.001 0.    0.   ]   几乎只选“货款”</span>
+<span class="cmt"># 1.0 [0.507 0.308 0.113 0.069 0.003]</span>
+<span class="cmt"># 2.0 [0.37  0.288 0.175 0.136 0.03 ]   “香蕉”也有 3% 机会</span>
+
+<span class="cmt"># ② Top-p：只在累计概率 90% 的候选里抽</span>
+def top_p(p, thr=0.9):
+    order = np.argsort(-p)                       <span class="cmt"># 概率从大到小的下标</span>
+    cum = np.cumsum(p[order])                    <span class="cmt"># 累计概率：0.507, 0.815, 0.928, ...</span>
+    keep = order[: np.searchsorted(cum, thr) + 1]   <span class="cmt"># 刚好超过 0.9 为止</span>
+    q = np.zeros_like(p); q[keep] = p[keep]
+    return q / q.sum()                           <span class="cmt"># 重新归一化</span>
+print(top_p(softmax(logits)))                    <span class="cmt"># [0.547 0.331 0.122 0.    0.   ] 发票、香蕉被排除</span>
+
+rng = np.random.default_rng(0)
+print([words[rng.choice(5, p=softmax(logits))] for _ in range(8)])
+<span class="cmt"># ['回款', '货款', '货款', '货款', '回款', '运费', '回款', '回款']  同一题每次答案可能不同</span>
+
+<span class="cmt"># ③ KV Cache 的账</span>
+n = 1000
+print(n * (n + 1) // 2, n)                       <span class="cmt"># 500500 1000  不缓存 vs 缓存要算的位置数</span>
+L, d, bytes_ = 32, 4096, 2                       <span class="cmt"># 7B 模型：32 层、4096 维、16 位</span>
+per_tok = 2 * L * d * bytes_                     <span class="cmt"># K 和 V 两份</span>
+print(per_tok / 1024, per_tok * 8192 / 1024**3, per_tok * 128000 / 1024**3)
+<span class="cmt"># 512.0 4.0 62.5   每 token 512 KB；8K 上下文 4 GB；12.8 万上下文 62.5 GB</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>softmax(logits / T)</code></td><td>Temperature 就是这一个除法。</td></tr>
+<tr><td><code>np.argsort(-p)</code></td><td>按概率从大到小排序，返回下标（加负号实现降序）。</td></tr>
+<tr><td><code>np.cumsum</code></td><td>累计求和，像 Excel 里的“累计占比”列（帕累托分析）。</td></tr>
+<tr><td><code>np.searchsorted(cum, thr)</code></td><td>找 0.9 应该插在累计列的哪个位置，即“第几个候选累计超过 90%”。</td></tr>
+<tr><td><code>rng.choice(5, p=...)</code></td><td>按给定概率抽签。</td></tr>
+<tr><td><code>2 * L * d * bytes_</code></td><td>K、V 各一份 × 层数 × 维度 × 每个数 2 字节。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>Temperature = 0 也不保证每次结果完全一样（服务器并行计算的微小误差、批处理顺序等都会影响）。<mark>要可复现的财务结果，别指望模型参数，要靠规则校验和留存输出。</mark></p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：不同任务怎么设参数</b><p>从发票里提取金额、税号、日期：Temperature 设 0 或很低，并要求按固定格式（如 JSON）输出。写给客户的催款邮件草稿：0.7 左右，自然一些。头脑风暴降本点子：1.0 以上。另外，控制输出长度能直接省钱：要求“只输出表格，不要解释”。</p></div>
+<div class="box eg"><b>AI 眼镜场景：首字延迟</b><p>眼镜上的语音助手，用户最在意的是“说完话多久开始回答”（首 token 延迟，主要由预填充决定）和“回答的语速”（每秒生成多少 token，由解码决定）。工程上常用的办法：缩短系统提示、复用对话的 KV Cache、先在本地小模型给个快速回应。</p></div>
+<div class="box eg"><b>前沿连接：PagedAttention 与推测解码</b><p>vLLM 项目把操作系统“分页内存”的思路用到 KV Cache 上（PagedAttention），大幅减少内存浪费，让同一块 GPU 能同时服务更多用户，已成为开源推理服务的标准方案之一。另一种加速是“推测解码”：让一个小模型先快速猜几个字，大模型一次性验证，猜对的直接采用。<br>来源：<a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">arXiv 2309.06180：PagedAttention（vLLM）</a>；<a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">arXiv 2211.17192：推测解码</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>推理分预填充（一次读完输入，快）和解码（逐个输出，慢、受显存带宽限制）。</li>
+<li>输出 token 比输入贵，因为生成是串行的。</li>
+<li>KV Cache：保存算过的 K、V，计算从 n²/2 降到 n；内存 = 2 × 层数 × 维度 × 字节 × token 数。</li>
+<li>Temperature 控制随机性；Top-p / Top-k 排除离谱候选。</li>
+<li>即使 T = 0 也不保证完全可复现。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>把 Temperature 设成 0.5，“货款”的概率大约是多少？先估计，再运行。
+<details><summary>点击查看参考答案</summary><p>分数变成 [6, 5, 3, 2, −4]，“货款”约 0.70。T 越小，第一名越突出。</p></details></li>
+<li>Top-p 设成 0.5，会保留几个候选？
+<details><summary>点击查看参考答案</summary><p>只保留“货款”一个（它自己就 0.507，已超过 0.5）。</p></details></li>
+<li>一个 80 层、8192 维、16 位的模型，每 token 的 KV Cache 多大？3.2 万 token 呢？
+<details><summary>点击查看参考答案</summary><p>2 × 80 × 8192 × 2 = 2.6 MB（2560 KB）；× 32000 ≈ 78 GB。实际很多模型用“分组查询注意力（GQA）”等技巧把这个数降到几分之一。</p></details></li>
+<li>为什么说“长对话越聊越贵、越聊越慢”？
+<details><summary>点击查看参考答案</summary><p>每轮都要把之前的对话作为输入（token 越来越多，按输入计费）；KV Cache 越来越大，占内存、注意力计算也越来越多。</p></details></li>
+<li><strong>真实工作题</strong>：列出你工作中可能交给 AI 的 3 件事（如提取供应商对账单金额、写差异说明、整理会议纪要），分别给出你会设的 Temperature（低 / 中 / 高），并写一句理由。对“提取金额”这类任务，你会设计什么检查来保证结果正确？
+<details><summary>点击查看提示</summary><p>提取类：低温 + 固定格式 + 与系统数据自动核对（合计数、借贷平衡、税额 = 金额 × 税率）。写作类：中温。创意类：高温。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 6.9 课：微调与对齐：SFT、RLHF、DPO、LoRA。</strong>预训练模型只会“接龙”，怎么变成听话的助手？怎么用很少的成本让模型学会你们公司的业务格式？</p>
+</template>
 
 
 
@@ -7206,6 +8193,126 @@ const LESSONS=[
  {id:"5.13-11",q:"无标签数据找异常凭证，适合？",o:["CNN 分类","自编码器（还原误差）","扩散模型生成","线性回归"],a:1,e:"只用正常数据训练。"},
  {id:"5.13-12",q:"扩散模型生成图片的方式？",o:["一步解码","从纯噪声出发，逐步减去网络猜出的噪声","复制训练图","随机拼接"],a:1,e:"训练时学猜噪声。"},
  {id:"5.13-13",q:"眼镜上做手势/物体识别，常用？",o:["大型扩散模型","轻量 CNN（MobileNet）跑在 NPU 上","决策树","SQL"],a:1,e:"低功耗。"}
+ ]},
+{id:"6.1-6.3",title:"周末合集：第 6.1～6.3 课（Token 与分词：大模型是怎么“读字”的、Embedding：把词变成“有意思”的向量、Self-Attention（自注意力）：Q、K、V）",
+ pts:["大模型按 token（词元）读写：词表里的常见字符组合，每个有编号；词表通常 5 万～20 万。", "UTF-8：英文字母 1 字节、汉字 3 字节；从字节出发任何文字都能表示。", "BPE：从最小单位开始，反复合并出现最多的相邻对，直到词表够大。", "按词：词表爆炸、遇生词；按字节：序列太长；BPE 子词是折中。", "API 计费、上下文长度都按 token；输出通常比输入贵；不同模型分词不同。", "分词副作用：数字母、长数字运算容易错。前沿：BLT 直接读字节、动态切块。", "Embedding 是查找表：行数=词表大小，列数=向量维度；按 token 编号取一行。", "余弦相似度 = 点积 ÷ 两个长度之积，范围 −1～1，只看方向。", "一个词的意思由周围的词决定；共现统计 + SVD 可得到词向量；大模型中随预测下一个词一起训练。", "向量可做加减：国王 − 男人 + 女人 ≈ 女王。", "nn.Embedding(词表大小, 维度)；参数 = 词表 × 维度。", "句子/图片也能变向量，是语义搜索、RAG、CLIP 的基础；前沿：Qwen3 Embedding。", "注意力解决：词义要结合上下文（“她”指谁）。", "Q 查询（我要找什么）、K 标签（我是什么）、V 内容（我能提供什么），都由词向量乘可学习矩阵 W_Q、W_K、W_V 得到。", "Attention = softmax(QKᵀ/√d)·V：打分 → 每行变比例（和为 1）→ 加权汇总（SUMPRODUCT）。", "除以 √d 防止分数过大、softmax 过于极端。", "因果遮罩：后面位置设 −∞，权重为 0，防止预测下一个词时偷看答案。", "优点：任意两位置一步连接、可并行；代价：T×T 分数表，长度翻倍计算约 4 倍。"],
+ qs:[
+ {id:"6.1-01",q:"大模型读文字的基本单位？",o:["句子","token（词元）","段落","像素"],a:1,e:"计费和上下文长度也按它算。"},
+ {id:"6.1-02",q:"UTF-8 中一个汉字占几个字节？",o:["1","2","3","4"],a:2,e:"英文字母 1 个。"},
+ {id:"6.1-03",q:"BPE 每一步做什么？",o:["删除最少见的字","把最常一起出现的相邻两块合并成一块","按空格切词","随机合并"],a:1,e:"重复直到词表够大。"},
+ {id:"6.1-04",q:"为什么不直接用“整词”做词表？",o:["太快","词太多、有新词错字，没见过的词无法表示","太短","不能存储"],a:1,e:"子词可拆分生词。"},
+ {id:"6.1-05",q:"为什么不直接按字节逐个读？",o:["不能表示中文","序列太长，计算又慢又贵","会乱码","词表太大"],a:1,e:"注意力计算量随长度快速增长。"},
+ {id:"6.1-06",q:"“上下文 20 万 token”等于 20 万汉字吗？",o:["等于","不一定，要看分词器，中文 1 字约 1～2 token","永远是 10 万字","等于 20 万字节"],a:1,e:"要实际数。"},
+ {id:"6.1-07",q:"API 费用通常怎么算？",o:["按次数","按输入和输出的 token 数分别计价","按字节","包月不限"],a:1,e:"输出通常更贵。"},
+ {id:"6.1-08",q:"zip(w, w[1:]) 得到？",o:["反转列表","所有相邻两项的配对","去重","排序"],a:1,e:"BPE 统计相邻对。"},
+ {id:"6.1-09",q:"模型数不清 strawberry 里几个 r 的部分原因？",o:["不认识英文","它看到的是 token 块而不是单个字母","训练数据太少","内存不够"],a:1,e:"分词副作用。"},
+ {id:"6.1-10",q:"2 万张单据×每张 1500 输入 token，每百万 3 美元，输入费？",o:["9 美元","90 美元","900 美元","4.5 美元"],a:1,e:"3000 万 token × 3/百万。"},
+ {id:"6.1-11",q:"BLT（Byte Latent Transformer）的特点？",o:["更大的词表","直接读字节，按预测难度动态切块","只读中文","不用 Transformer"],a:1,e:"可能取代固定分词器。"},
+ {id:"6.1-12",q:"用外部 AI 处理公司单据前首先要？",o:["直接上传","确认公司数据政策和数据安全","压缩文件","翻译成英文"],a:1,e:"数据安全优先。"},
+ {id:"6.2-01",q:"Embedding 本质上是？",o:["一种损失函数","一张查找表：每个 token 编号对应一行向量","分词器","优化器"],a:1,e:"像按编号 VLOOKUP 一行属性。"},
+ {id:"6.2-02",q:"余弦相似度为 0 表示？",o:["完全相同","方向垂直，基本无关","完全相反","长度为 0"],a:1,e:"1 相同，−1 相反。"},
+ {id:"6.2-03",q:"[1,1] 和 [2,2] 的余弦相似度？",o:["0.5","1","2","0"],a:1,e:"方向相同，长度不影响。"},
+ {id:"6.2-04",q:"为什么不能直接用 token 编号表示意思？",o:["编号太大","编号只是门牌号，数值大小没有意义","编号会变","编号是字符串"],a:1,e:"需要可学习的向量。"},
+ {id:"6.2-05",q:"词向量是怎么学出来的？",o:["人工打分","根据词周围出现的词（上下文）","按笔画","随机且不变"],a:1,e:"出现在相似上下文的词向量相近。"},
+ {id:"6.2-06",q:"nn.Embedding(100000, 8) 的参数个数？",o:["100008","800000","8","100000"],a:1,e:"10 万 × 8。"},
+ {id:"6.2-07",q:"同一个 token 编号两次查 Embedding 结果？",o:["不同","相同（查表）","随机","取决于位置"],a:1,e:"位置信息要另外加（6.4 课）。"},
+ {id:"6.2-08",q:"“国王 − 男人 + 女人 ≈ 女王”说明？",o:["模型会算术","向量空间里某些方向对应语义关系","是巧合","只适用于英文"],a:1,e:"向量加减表达关系。"},
+ {id:"6.2-09",q:"本课 11 句话训练出的 3 维向量能区分？",o:["每个词的细微差别","财务圈和眼镜圈两大类","所有同义词","语法"],a:1,e:"数据少、维度低，只能分大类。"},
+ {id:"6.2-10",q:"把整段话变成一个向量，可以用来？",o:["压缩文件","按意思搜索文档（语义搜索、RAG）","加密","翻译"],a:1,e:"6.12 课向量数据库。"},
+ {id:"6.2-11",q:"WARM 个人记忆检索的核心技术？",o:["关键词精确匹配","把记忆和问题都变成向量，找最相近的","按时间排序","正则表达式"],a:1,e:"语义搜索。"},
+ {id:"6.2-12",q:"处理不能出公司的数据，选向量模型时可以？",o:["只能用云端","选能本地运行的小尺寸开源模型（如 Qwen3 Embedding 0.6B）","不用向量","上传到公开网站"],a:1,e:"数据安全。"},
+ {id:"6.3-01",q:"注意力中 Q 的角色？",o:["档案内容","当前词想找什么（查询）","标签","输出"],a:1,e:"Q 和每个 K 打分。"},
+ {id:"6.3-02",q:"注意力中 V 的角色？",o:["查询","标签","被汇总的内容（能提供的信息）","遮罩"],a:2,e:"按权重加权平均 V。"},
+ {id:"6.3-03",q:"注意力公式？",o:["QKV 相加","softmax(QKᵀ/√d)·V","Q×K×V","max(Q,K)·V"],a:1,e:"打分、比例、汇总。"},
+ {id:"6.3-04",q:"注意力权重矩阵的性质？",o:["每列和为 1","每行和为 1","全部为正整数","对角线为 0"],a:1,e:"每个词把注意力分给所有词。"},
+ {id:"6.3-05",q:"为什么除以 √d？",o:["加速","防止分数过大使 softmax 极端、梯度过小","减少参数","凑整"],a:1,e:"维度大，点积数值大。"},
+ {id:"6.3-06",q:"因果遮罩把哪些位置设为 −∞？",o:["前面的词","每个词后面的位置（上三角）","对角线","随机位置"],a:1,e:"防止偷看下一个词。"},
+ {id:"6.3-07",q:"因果遮罩下第 1 个词对自己的权重？",o:["0","0.5","1","随机"],a:2,e:"只能看自己。"},
+ {id:"6.3-08",q:"Q、K、V 是怎么得到的？",o:["人工设定","词向量分别乘三个可学习矩阵","随机且固定","从字典查"],a:1,e:"训练中学习。"},
+ {id:"6.3-09",q:"长度从 1000 到 2000 token，注意力分数表大小变为？",o:["2 倍","4 倍","不变","1.5 倍"],a:1,e:"T×T。"},
+ {id:"6.3-10",q:"注意力相比 RNN 的优势？",o:["参数更少","任意两位置一步连接，且可并行计算","不用训练","不用 GPU"],a:1,e:"解决记不远和串行慢。"},
+ {id:"6.3-11",q:"“权重·V”在 Excel 中类似？",o:["VLOOKUP","SUMPRODUCT","COUNTIF","CONCAT"],a:1,e:"加权平均。"},
+ {id:"6.3-12",q:"Transformer 的开山论文？",o:["ImageNet","Attention Is All You Need（2017）","AlexNet","BERT"],a:1,e:"arXiv 1706.03762。"}
+ ]},
+{id:"6.4",title:"第 6.4 课：多头注意力与位置编码",
+ pts:["多头：把 d 维平分给 h 个头，每头独立做注意力，拼接后乘 W_O；不同头关注不同关系。","参数量 = 4 个 d×d 矩阵（W_Q、W_K、W_V、W_O）+ 偏置，与头数无关；头数需整除 d。","注意力本身“置换等变”：打乱词序，输出只是跟着打乱，分不清“我欠你/你欠我”。","位置编码：正弦（sin/cos 不同波长，加到词向量）、可学习位置向量、RoPE（旋转 Q/K，体现相对距离，主流）。","长上下文扩展常通过调整 RoPE 频率（位置插值、YaRN）。"],
+ qs:[
+ {id:"6.4-01",q:"多头注意力的作用？",o:["增加参数","多组 Q/K/V 从不同角度关注不同关系","加快速度","减少层数"],a:1,e:"像几位审核员分头看。"},
+ {id:"6.4-02",q:"d=512、8 个头，每头几维？",o:["8","64","512","4096"],a:1,e:"512÷8。"},
+ {id:"6.4-03",q:"增加头数（d 不变），注意力参数量？",o:["成倍增加","基本不变","减少一半","变为 0"],a:1,e:"只是把维度切开。"},
+ {id:"6.4-04",q:"embed_dim=8、num_heads=3 会？",o:["正常运行","报错：不能整除","自动变成 9 维","变成 2 头"],a:1,e:"头数要整除维度。"},
+ {id:"6.4-05",q:"没有位置编码时，打乱输入顺序，注意力输出？",o:["完全不同","只是跟着打乱，内容相同","全为 0","报错"],a:1,e:"分不清词序。"},
+ {id:"6.4-06",q:"正弦位置编码怎么用？",o:["乘到权重上","加到词向量上","替换词向量","只用于输出"],a:1,e:"词向量 + 座位号。"},
+ {id:"6.4-07",q:"正弦编码中不同维度使用不同波长，类比？",o:["日历","钟表的秒针、分针、时针","温度计","尺子"],a:1,e:"组合起来每个位置独一无二。"},
+ {id:"6.4-08",q:"RoPE 的特点？",o:["加一个随机数","按位置旋转 Q、K，点积只与相对距离有关","删除位置信息","只用于图像"],a:1,e:"当前主流。"},
+ {id:"6.4-09",q:"nn.MultiheadAttention(8,2) 的注意力权重形状（1 句 3 词，不平均）？",o:["[1,3,3]","[1,2,3,3]","[2,8]","[3,8]"],a:1,e:"每头一张 3×3 表。"},
+ {id:"6.4-10",q:"把模型上下文从 4K 扩到 128K，常见做法？",o:["加更多头","调整 RoPE 旋转频率（位置插值、YaRN）","删掉位置编码","减少层数"],a:1,e:"适应更长距离。"},
+ {id:"6.4-11",q:"图像切块输入 Transformer 也需要位置编码，因为？",o:["图片太大","否则不知道每块在图中的位置","颜色需要","不需要"],a:1,e:"ViT 同样需要。"},
+ {id:"6.4-12",q:"d=4096 时一层 W_Q/W_K/W_V/W_O 参数约？",o:["1600 万","6700 万","4096","10 亿"],a:1,e:"4×4096²。"}
+ ]},
+{id:"6.5",title:"第 6.5 课：Transformer 块：FFN、残差、LayerNorm",
+ pts:["Transformer 块（Pre-LN）：x = x + Attn(LN(x))；x = x + FFN(LN(x))。","注意力“互相看”，FFN“各自想”：FFN 为 d→4d→d 两层全连接 + GELU，每个 token 单独计算，约占块参数 2/3。","残差 x + f(x)：信息和梯度有直通路；50 层无残差第一层梯度约 6e-14，加残差正常。","LayerNorm：对每个 token 的向量单独标准化，与批量无关；常用简化版 RMSNorm。","每块约 12d² 参数；d=4096×32 层 ≈ 64 亿，加 Embedding 约 7B。","前沿：DyT（动态 tanh）可替代 LayerNorm。"],
+ qs:[
+ {id:"6.5-01",q:"Transformer 块中负责 token 之间交换信息的是？",o:["FFN","注意力","LayerNorm","残差"],a:1,e:"FFN 是各自独立计算。"},
+ {id:"6.5-02",q:"FFN 的典型结构？",o:["d→d/4→d","d→4d→d，中间激活函数","卷积","RNN"],a:1,e:"放大 4 倍再压回。"},
+ {id:"6.5-03",q:"残差连接的写法？",o:["x × f(x)","x + f(x)","f(x) − x","f(f(x))"],a:1,e:"原稿 + 批注。"},
+ {id:"6.5-04",q:"残差连接为什么让深层网络训练得动？",o:["减少参数","梯度有直通路径，不会连乘消失","加快推理","不需要优化器"],a:1,e:"本课 50 层对比。"},
+ {id:"6.5-05",q:"LayerNorm 在哪个范围内做标准化？",o:["一批样本的同一特征","单个 token 向量的所有维度","整个数据集","只对输出"],a:1,e:"和批量大小无关。"},
+ {id:"6.5-06",q:"[100,102,98,104] 经 LayerNorm（初始）后平均值？",o:["101","0","1","100"],a:1,e:"减平均、除标准差。"},
+ {id:"6.5-07",q:"一个 Transformer 块参数大约？",o:["d","4d","12d²","d³"],a:2,e:"注意力 4d² + FFN 8d²。"},
+ {id:"6.5-08",q:"为什么 FFN 最后要压回 d 维？",o:["省内存","残差相加要求形状相同","规定","加速"],a:1,e:"x + f(x)。"},
+ {id:"6.5-09",q:"Pre-LN 指？",o:["LayerNorm 放在注意力/FFN 之前","不用 LayerNorm","LayerNorm 放在最后","只在第一层"],a:0,e:"训练更稳定。"},
+ {id:"6.5-10",q:"7B 模型 16 位存储约需显存？",o:["1.4 GB","14 GB","140 GB","7 GB"],a:1,e:"70 亿 × 2 字节。"},
+ {id:"6.5-11",q:"研究认为模型的“知识”较多存放在？",o:["LayerNorm","FFN 参数","位置编码","分词器"],a:1,e:"FFN 被比作记忆库。"},
+ {id:"6.5-12",q:"DyT 论文发现？",o:["必须用 BatchNorm","可用动态 tanh 替代 LayerNorm，效果相当","不需要注意力","残差无用"],a:1,e:"arXiv 2503.10622。"}
+ ]},
+{id:"6.6",title:"第 6.6 课：从零实现一个迷你 GPT",
+ pts:["GPT 结构：token 向量 + 位置向量 → 多个带因果遮罩的 Transformer 块 → LN → 输出层（d×V）→ 下一个 token 的概率。","训练目标：预测下一个 token；答案 = 输入错一位；一段 T 个 token 同时出 T 道题。","生成（接龙）：取最后位置的概率 → multinomial 抽签 → 拼接 → 重复；只看最近 T 个 token（上下文长度）。","损失有下限：数据本身的随机性猜不准；看生成质量。","模型学的是“文字像不像”，不是“业务对不对”，需规则校验。","前沿：nanochat 约 100 美元训练一个小聊天模型，结构与本课相同。"],
+ qs:[
+ {id:"6.6-01",q:"GPT 的训练目标？",o:["分类","预测下一个 token","翻译","压缩"],a:1,e:"所有能力都从这里来。"},
+ {id:"6.6-02",q:"输入“支付供应商”时答案 y 是？",o:["支付供应商","付供应商A","付供应商 + 下一个字（整体错一位）","货款"],a:2,e:"每个位置的答案是后一个字。"},
+ {id:"6.6-03",q:"一段 16 个 token 的训练样本相当于几道题？",o:["1","16","256","8"],a:1,e:"每个位置一道，同时计算。"},
+ {id:"6.6-04",q:"生成时为什么用 torch.multinomial 而不是总取最大？",o:["更快","按概率抽签，结果多样","更准","省内存"],a:1,e:"argmax 每次都一样。"},
+ {id:"6.6-05",q:"idx[:, -T:] 的作用？",o:["取前 T 个","只保留最近 T 个 token，不超过上下文长度","反转","删除"],a:1,e:"位置向量只有 T 行。"},
+ {id:"6.6-06",q:"model(x) 的输出形状 (64,16,29) 中 29 是？",o:["批量","上下文长度","词表大小（每个字一个分数）","维度"],a:2,e:"logits。"},
+ {id:"6.6-07",q:"GPT 的注意力为什么要因果遮罩？",o:["加快速度","预测下一个字时不能偷看后面","省参数","方便画图"],a:1,e:"否则等于看答案。"},
+ {id:"6.6-08",q:"本课损失停在约 0.39 不再降，原因？",o:["模型太差","语料里的随机选择本身无法预测","学习率错","代码错"],a:1,e:"数据的不确定性。"},
+ {id:"6.6-09",q:"模型写出“支付客户甲货款”说明？",o:["模型懂业务","模型学的是文字模式，不懂业务对错","数据泄漏","过拟合"],a:1,e:"需要规则校验。"},
+ {id:"6.6-10",q:"本课用的分词方式？",o:["BPE","一个字一个 token（字符级）","按词","按字节"],a:1,e:"词表 29。"},
+ {id:"6.6-11",q:"位置向量 self.pos = nn.Embedding(T, d) 是？",o:["固定正弦编码","可学习的位置向量","RoPE","没有位置"],a:1,e:"和 GPT-2 相同做法。"},
+ {id:"6.6-12",q:"nanochat 项目说明了？",o:["大模型必须上亿美元","约 100 美元可训练一个简单聊天模型，结构与迷你 GPT 相同","不需要 GPU","只能用 Excel"],a:1,e:"Karpathy 2025-10。"}
+ ]},
+{id:"6.7",title:"第 6.7 课：预训练与 Scaling Law：大模型的“规模经济”",
+ pts:["预训练：海量文本上预测下一个 token，顺带学会语法、知识、格式、简单推理。","训练算力 C ≈ 6 × N（参数）× D（token）；前向约 2N、反向约 4N。GPU 利用率通常 30%～50%。","Scaling Law：L = E + A/N^α + B/D^β，幂律下降、边际递减；E 是不可消除损失。","算力最优（Chinchilla）：每参数约 20 token；预算×10，N、D 各约×3。","考虑推理成本，厂商常“过度训练”小模型（固定成本换变动成本）。","报道的训练成本常只算最后一次算力，不含试验、数据、人员。"],
+ qs:[
+ {id:"6.7-01",q:"训练总运算量的估算公式？",o:["N+D","6ND","N²D","2N"],a:1,e:"每 token 前向 2N、反向 4N。"},
+ {id:"6.7-02",q:"Chinchilla 算力最优比例约为？",o:["每参数 1 token","每参数约 20 token","每参数 1000 token","参数=token"],a:1,e:"70B 约需 1.4 万亿 token。"},
+ {id:"6.7-03",q:"Scaling Law 中 E 代表？",o:["模型太小的损失","数据太少的损失","不可消除的损失（语言本身随机性）","学习率"],a:2,e:"损失下限。"},
+ {id:"6.7-04",q:"固定算力下模型做得太大会怎样？",o:["一定更好","能读的数据太少，损失反而升高","不影响","训练更快"],a:1,e:"本课 1e12 参数损失 2.233。"},
+ {id:"6.7-05",q:"为什么厂商愿意过度训练小模型？",o:["训练便宜","推理成本与参数量成正比，用户多时总成本更低","法规要求","数据太多用不完"],a:1,e:"固定成本换变动成本。"},
+ {id:"6.7-06",q:"1B 参数 × 2 万亿 token 的训练运算量？",o:["1.2e22","2e21","6e12","1.2e15"],a:0,e:"6×1e9×2e12。"},
+ {id:"6.7-07",q:"GPU 实际利用率（MFU）通常约？",o:["100%","30%～50%","1%","90% 以上"],a:1,e:"通信和等待占时间。"},
+ {id:"6.7-08",q:"预训练模型为何会“懂”事实？",o:["人工输入了知识库","为了猜准下一个词，顺带学会了文本中的事实","连接了搜索引擎","随机"],a:1,e:"也会记错（幻觉 6.14）。"},
+ {id:"6.7-09",q:"损失随规模“幂律下降”的含义？",o:["线性下降","投入每翻 10 倍，损失按大致固定比例下降，边际递减","不变","指数爆炸"],a:1,e:"规模经济但递减。"},
+ {id:"6.7-10",q:"媒体报道“训练只花了 X 百万美元”通常？",o:["包含全部成本","只算最后一次训练的算力费","包含人员工资","包含推理"],a:1,e:"真实总成本高得多。"},
+ {id:"6.7-11",q:"Epoch AI 复现 Chinchilla 的意义？",o:["推翻了 Scaling Law","修正了原论文一种方法的拟合，仍支持约 20 token/参数","证明数据无用","证明模型越大越好"],a:1,e:"结论要可复现。"},
+ {id:"6.7-12",q:"训练 vs 推理成本，类似财务中的？",o:["应收 vs 应付","固定成本 vs 变动成本","资产 vs 负债","收入 vs 利润"],a:1,e:"盈亏平衡分析。"}
+ ]},
+{id:"6.8",title:"第 6.8 课：推理：KV Cache、采样与 Temperature",
+ pts:["推理两阶段：预填充（一次读完输入，可并行，快）+ 解码（逐个生成，串行，受显存带宽限制）。","输出 token 通常比输入贵：生成串行、占 GPU 时间长。","KV Cache：保存每个 token 每层的 K、V；计算从约 n²/2 降到 n；内存 = 2 × 层数 × 维度 × 字节 × token 数（7B：每 token 512 KB）。","Temperature：logits ÷ T 再 softmax；低→稳定，高→多样；T→0 即贪心。","Top-p：按概率累计到 p 为止的候选才保留；Top-k：只留前 k 个。","T=0 也不保证完全可复现；财务结果靠规则校验。前沿：PagedAttention、推测解码。"],
+ qs:[
+ {id:"6.8-01",q:"预填充阶段的特点？",o:["逐字串行","一次性并行处理全部输入，较快","只生成 1 个字","不需要 GPU"],a:1,e:"之后进入解码。"},
+ {id:"6.8-02",q:"为什么输出 token 通常比输入贵？",o:["输出字更多","输出要逐个串行生成，占 GPU 时间长","输出要翻译","规定"],a:1,e:"解码受显存带宽限制。"},
+ {id:"6.8-03",q:"KV Cache 缓存的是？",o:["Q","每个已处理 token 每层的 K 和 V","模型参数","最终答案"],a:1,e:"新 token 只算自己的 Q、K、V。"},
+ {id:"6.8-04",q:"生成 1000 个 token，不用缓存约算多少个位置？",o:["1000","约 50 万","100 万","10"],a:1,e:"1+2+…+1000。"},
+ {id:"6.8-05",q:"KV Cache 的代价？",o:["更慢","占大量内存，随上下文长度线性增长","降低准确率","需要重新训练"],a:1,e:"长上下文贵的主因之一。"},
+ {id:"6.8-06",q:"Temperature 调低的效果？",o:["更随机","更确定，倾向最高概率的词","更长","更快"],a:1,e:"适合数据提取。"},
+ {id:"6.8-07",q:"Temperature 的计算方式？",o:["logits × T","logits ÷ T 后再 softmax","概率 + T","删除 T 个词"],a:1,e:"一个除法。"},
+ {id:"6.8-08",q:"Top-p = 0.9 指？",o:["只选概率 0.9 的词","按概率从高到低累计到 90% 的候选才保留","随机丢 10%","选前 9 个"],a:1,e:"核采样。"},
+ {id:"6.8-09",q:"从发票提取金额，Temperature 应设？",o:["很高","0 或很低，并固定输出格式","1.5","随意"],a:1,e:"再加规则校验。"},
+ {id:"6.8-10",q:"7B 模型（32 层、4096 维、16 位）每 token 的 KV Cache？",o:["512 KB","4 GB","1 KB","14 GB"],a:0,e:"2×32×4096×2 字节。"},
+ {id:"6.8-11",q:"眼镜语音助手“说完多久开始回答”主要由什么决定？",o:["解码速度","首 token 延迟（主要是预填充）","电池容量","屏幕亮度"],a:1,e:"缩短提示、复用缓存。"},
+ {id:"6.8-12",q:"推测解码的思路？",o:["加大模型","小模型先猜几个字，大模型一次验证","降低 Temperature","删除 KV Cache"],a:1,e:"加速生成。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
