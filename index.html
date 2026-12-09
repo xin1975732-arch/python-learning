@@ -103,6 +103,10 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.ring{width:150px;height:150px}.lesson{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.art table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:first-child{padding-inline-start:0;font-weight:700;font-size:15px}.stack td:first-child::before,.stack.two td::before{content:none}.stack.two td{padding-inline-start:0}.stack.two td+td{color:var(--ink)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.sqlbox{margin:14px 0;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.sqlbox textarea{width:100%;min-height:96px;font:15px/1.5 Consolas,"SF Mono",monospace;background:#0b1f4b;color:#e8ecf7;border:0;border-radius:8px;padding:12px;resize:vertical}
+.sqlbox .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sqlbox .btn{min-height:44px}
+.sqlout{overflow-x:auto;max-height:420px;overflow-y:auto;font-size:14px}.sqlout table{border-collapse:collapse;width:auto}.sqlout th,.sqlout td{border:1px solid var(--line);padding:4px 10px;white-space:nowrap;text-align:left}.sqlout td.n{text-align:right}.sqlout .err{color:var(--acc);font-weight:700}
 </style>
 </head>
 <body>
@@ -1951,6 +1955,488 @@ print(pt)</pre>
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 2.4 课：数据清洗：日期、缺失值、异常值。</strong>真实数据永远是脏的：日期格式五花八门、金额有空、单价有离谱值。清洗占数据工作 80% 的时间，也是 AI 训练数据的核心。</p>
 </template>
+<template id="tpl-2.4">
+<h2>第 2.4 课：数据清洗：日期、缺失值、异常值</h2>
+<p class="mute">计划学习日：12 月 15 日（周二） · 第二阶段 · 数据工具 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会把五花八门的日期统一成真正的日期类型，会按月、按周汇总。</li>
+<li>会找出、填补或删除缺失值（NaN），知道每种做法的后果。</li>
+<li>会用规则和统计方法找出异常值、重复值。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：月结前的“数据整理”</h3>
+<p>月结前你一定做过这些事：把“2026/12/1”“12-01-2026”“20261201”统一成一种日期；问业务“这几张单金额为什么是空的”；发现一张单价 9999 的收货，原来是录错了小数点。数据清洗就是把这些事<strong>写成规则，让程序每次自动做</strong>。</p>
+<div class="box key"><b>行业共识</b><p>数据分析和 AI 项目里，<mark>大约 60%～80% 的时间花在清洗数据上</mark>。数据脏，后面的报表和模型再漂亮也是错的：garbage in, garbage out（垃圾进，垃圾出）。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 日期在计算机里是一个数字</h4>
+<p>“2026-12-09” 对人是日期，对程序只是 10 个字符，没法相减、没法按月汇总。<code>pd.to_datetime</code> 把它变成 <code>datetime64</code> 类型：底层是一个整数，记录<strong>从 1970-01-01 起过了多少纳秒</strong>。变成数字以后，两个日期相减就是天数，按月分组就是取年和月。</p>
+<p>Excel 也是一样的思路：Excel 里日期是“从 1900-01-01 起第几天”，所以把日期单元格改成常规格式会显示 46000 左右的数字。</p>
+<div class="box warn"><b>易错</b><p>“01/02/2026” 是 1 月 2 日还是 2 月 1 日？美国写法是月/日，欧洲和中国常见日/月或年-月-日。用 <code>format="%d/%m/%Y"</code> 明确告诉程序，别让它猜。</p></div>
+
+<h4>2. 缺失值 NaN 是什么</h4>
+<p>Pandas 用 <code>NaN</code>（Not a Number，“不是一个数”）表示空。它是一个特殊的小数值，有个怪脾气：<mark><code>NaN == NaN</code> 结果是 False</mark>，所以不能用 == 找空值，要用 <code>isna()</code>。求和、平均时 Pandas 默认<strong>跳过</strong> NaN，所以平均值是“有值的那些”的平均，可能和你想的不一样。</p>
+<table class="stack"><thead><tr><th>处理方式</th><th>代码</th><th>适合什么情况</th></tr></thead><tbody>
+<tr><td>删掉</td><td><code>df.dropna(subset=["金额"])</code></td><td>缺的是关键字段，且只有极少数行</td></tr>
+<tr><td>填固定值</td><td><code>df["备注"].fillna("无")</code></td><td>文本说明类字段</td></tr>
+<tr><td>填统计值</td><td><code>fillna(df["单价"].median())</code></td><td>分析用、不入账；要标记哪些是填的</td></tr>
+<tr><td>向前填充</td><td><code>df["汇率"].ffill()</code></td><td>时间序列，周末没汇率就沿用周五</td></tr>
+<tr><td>退回业务</td><td>导出清单</td><td>会影响账务的，<mark>财务数据优先这样做</mark></td></tr>
+</tbody></table>
+
+<h4>3. 异常值怎么找</h4>
+<p><strong>规则法</strong>：业务规则直接写成条件，比如“数量不能为负”“单价不能比标准价高 50%”。<strong>统计法</strong>：常用 IQR（四分位距）规则：把数据从小到大排，取 25% 位置的 Q1、75% 位置的 Q3，IQR = Q3 − Q1，超出 <code>[Q1 − 1.5×IQR, Q3 + 1.5×IQR]</code> 的算可疑。它不受极端值本身影响，比“平均值 ± 3 倍标准差”更稳。</p>
+<div class="box key"><b>异常 ≠ 错误</b><p>统计法只是找出“可疑”的，最后要人判断：一笔特别大的采购可能是真的（年度框架合同），也可能是录错。<strong>标记出来给人看，不要自动删掉。</strong></p></div>
+
+<h3 id="p4"><small>四</small>代码实操：清洗一份脏的收货明细</h3>
+<pre>import pandas as pd
+
+df = pd.DataFrame({
+    "日期": ["2026-11-03", "2026/11/05", "20261108", "2026-11-12", "2026-11-12", None],
+    "物料号": [" M01", "M02", "m01", "M03", "M03", "M02"],
+    "数量": [100, 50, 80, -5, -5, 60],
+    "单价": [35.0, 128.0, 35.0, 9.0, 9.0, None],
+})
+
+df["日期"] = pd.to_datetime(df["日期"], format="mixed", errors="coerce")
+df["物料号"] = df["物料号"].str.strip().str.upper()        <span class="cmt"># 去空格、统一大写</span>
+df = df.drop_duplicates()                                  <span class="cmt"># 删完全重复的行</span>
+
+print(df.isna().sum())                                     <span class="cmt"># 每列缺几个</span>
+problems = df[df["日期"].isna() | df["单价"].isna() | (df["数量"] &lt;= 0)]
+print(problems)                                            <span class="cmt"># 退回业务的清单</span>
+
+clean = df.drop(problems.index)
+q1, q3 = clean["单价"].quantile([0.25, 0.75])
+iqr = q3 - q1
+clean["单价可疑"] = (clean["单价"] &lt; q1 - 1.5 * iqr) | (clean["单价"] &gt; q3 + 1.5 * iqr)
+clean["月份"] = clean["日期"].dt.to_period("M")
+print(clean)</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>pd.to_datetime(..., format="mixed", errors="coerce")</code></td><td>各种格式都尽量识别成日期；识别不了的（包括空）变成 NaT（日期版的空值），不报错。</td></tr>
+<tr><td><code>.str.strip().str.upper()</code></td><td>整列文本操作：去掉首尾空格、转大写。“ M01”“m01”都变成“M01”，后面 merge 才对得上（2.3 课）。</td></tr>
+<tr><td><code>drop_duplicates()</code></td><td>删掉每一列都相同的重复行（重复导入很常见）。只看某几列判断重复用 <code>subset=[...]</code>。</td></tr>
+<tr><td><code>df.isna().sum()</code></td><td>每列 True 的个数，就是缺失数量。</td></tr>
+<tr><td><code>problems = df[...]</code></td><td>把有问题的行单独拎出来退回业务，而不是悄悄删掉。</td></tr>
+<tr><td><code>quantile([0.25, 0.75])</code></td><td>算 Q1、Q3，用 IQR 规则标出可疑单价。</td></tr>
+<tr><td><code>.dt.to_period("M")</code></td><td>日期列取“年-月”，方便按月 groupby。<code>.dt.year</code>、<code>.dt.dayofweek</code> 也常用。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：清洗规则就是“内控”</b><p>把“数量不能为负”“单价偏离标准价超过 30% 要说明”“同一供应商同一天同金额的两张单疑似重复”写成清洗脚本，每月跑一遍，问题清单发给采购和仓库。这其实就是把内控检查自动化了，审计也很喜欢这种留痕。</p></div>
+<div class="box eg"><b>AI 眼镜场景：传感器数据更脏</b><p>眼镜的 IMU（运动传感器）、电池温度、麦克风数据，会有丢包（缺失）、毛刺（异常值）、时间戳乱序（日期问题）。工程师分析“续航为什么变差”之前，第一步也是清洗：对齐时间、补缺、去毛刺。4.7 课的卡尔曼滤波就是一种更聪明的“去毛刺”。</p></div>
+<div class="box eg"><b>前沿连接：AI 的竞争越来越是“数据质量”的竞争</b><p>大模型训练前要对海量网页、书籍、代码做去重、过滤低质量内容、清除个人隐私信息，这本质上就是今天学的清洗，只是规模大到上万亿个词。企业做自己的 AI 应用时，失败的常见原因也不是模型不够强，而是内部数据又脏又散。<br>来源：<a href="https://www.ibm.com/cn-zh/think/topics/ai-data-quality" target="_blank" rel="noopener">IBM：为何 AI 数据质量是 AI 成功的关键</a>；<a href="https://zilliz.com/blog/why-poor-data-curation-is-killing-your-ai-models" target="_blank" rel="noopener">Zilliz：Garbage In, Garbage Out</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>日期用 <code>pd.to_datetime</code> 变成真正的日期（底层是数字），格式不确定时明确写 format。</li>
+<li>缺失值 NaN 用 <code>isna()</code> 找；删、填、向前填、退回业务，按用途选，财务数据优先退回业务。</li>
+<li>文本统一：<code>.str.strip().str.upper()</code>；重复：<code>drop_duplicates()</code>。</li>
+<li>异常值：规则法 + IQR 统计法；只标记不自动删，最后人来判断。</li>
+<li>清洗占数据工作的大部分时间，也是 AI 成败的关键。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>为什么不能用 <code>df["单价"] == None</code> 或 <code>== NaN</code> 找空值？
+<details><summary>点击查看参考答案</summary><p>NaN 按规定和任何值（包括它自己）比较都不相等，所以 == 永远是 False。要用 <code>df["单价"].isna()</code>。</p></details></li>
+<li>单价列 <code>[10, 12, 11, 13, 12, 95]</code>，算 Q1、Q3、IQR，95 算不算可疑？
+<details><summary>点击查看参考答案</summary><p>用 Pandas 默认算法：Q1 = 11.25，Q3 = 12.75，IQR = 1.5，上限 = 12.75 + 2.25 = 15。95 远超 15，可疑。</p></details></li>
+<li>一列有 100 个金额，其中 20 个是 NaN，<code>mean()</code> 算的是什么的平均？
+<details><summary>点击查看参考答案</summary><p>是那 80 个有值的平均，NaN 被跳过了。如果空值其实代表 0，要先 <code>fillna(0)</code> 再平均，结果会不同。</p></details></li>
+<li>为什么财务数据的缺失和异常，优先“导出清单退回业务”而不是自动填补？
+<details><summary>点击查看参考答案</summary><p>财务数据要入账、要经得起审计，填补的值是“猜”的，没有依据。退回业务能拿到真实值，也能从源头改进录入流程。只用于分析趋势时，可以填补并标记。</p></details></li>
+<li><code>df["日期"].dt.to_period("M")</code> 的作用？
+<details><summary>点击查看参考答案</summary><p>把具体日期变成“年-月”（如 2026-11），方便按月分组汇总，相当于 Excel 里用 TEXT(日期,"yyyy-mm") 再透视。</p></details></li>
+<li><strong>真实工作题</strong>：拿你最近一个月的真实明细（收货、费用、库存都行），写一个清洗脚本，至少包含：日期统一、关键字段去空格统一大小写、找重复、找缺失、用一条业务规则 + IQR 找异常。输出一份“问题清单.xlsx”，看看有多少问题是你平时手工没注意到的。
+<details><summary>点击查看提示</summary><p>SAP 导出的日期常是“2026.11.03”这种点号格式，<code>format="%Y.%m.%d"</code>。把清洗脚本存进 Git（1.11 课），每月复用。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 2.5 课：Matplotlib 画图。</strong>清洗干净的数据，画成老板一眼能看懂的图：趋势、对比、构成。</p>
+</template>
+<template id="tpl-2.5">
+<h2>第 2.5 课：Matplotlib 画图：让老板一眼看懂</h2>
+<p class="mute">计划学习日：12 月 16 日（周三） · 第二阶段 · 数据工具 · 约 60 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 Matplotlib 画折线图、柱状图、条形图，并保存成图片。</li>
+<li>会解决中文乱码、负号变方块的问题（Windows 必踩）。</li>
+<li>知道什么数据用什么图，会做“突出重点”的图。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：Excel 插入图表的“代码版”</h3>
+<p>Excel 里画图：选数据，点“插入 → 图表”，再改标题、颜色。Matplotlib 做的是同一件事，只是<strong>每一步都写成一行代码</strong>。好处是：下个月数据变了，重跑一遍，图就自动更新，格式一点不变。</p>
+<div class="box key"><b>一句话记住</b><p><mark>fig 是整张纸，ax 是纸上的一个图框。</mark>先拿纸和图框，再往图框里画线、写标题，最后把纸保存成图片。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 图是一层一层“画”上去的</h4>
+<p>Matplotlib 像在画布上作画：<code>ax.plot</code> 画一条线，<code>ax.set_title</code> 写一个标题，<code>ax.text</code> 写一个数字。每调用一次，就往图框里加一个“元素”。最后 <code>savefig</code> 时，程序把所有元素算成像素点，写进 PNG 文件。</p>
+<table class="stack"><thead><tr><th>概念</th><th>是什么</th><th>Excel 类比</th></tr></thead><tbody>
+<tr><td>Figure（fig）</td><td>整张图片</td><td>整个图表区</td></tr>
+<tr><td>Axes（ax）</td><td>一个坐标系，里面画图</td><td>绘图区</td></tr>
+<tr><td>plt.subplots(1, 2)</td><td>一张纸上放 1 行 2 个图框</td><td>一张表里插两个图表并排</td></tr>
+</tbody></table>
+
+<h4>2. 为什么中文会变成方块</h4>
+<p>画字要用字体文件。Matplotlib 默认字体里<strong>没有中文字形</strong>，找不到就画个方块“□”。解决办法是告诉它用电脑里有的中文字体。负号也会变方块，是因为默认用了一个特殊的数学负号字符，中文字体里没有，要改回普通减号。</p>
+<pre>plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]  <span class="cmt"># Windows 自带“微软雅黑”</span>
+plt.rcParams["axes.unicode_minus"] = False             <span class="cmt"># 负号正常显示</span></pre>
+<div class="box warn"><b>易错</b><p>这两行要写在<strong>画图之前</strong>。Mac 用 <code>"PingFang SC"</code>，Linux 常用 <code>"WenQuanYi Zen Hei"</code>。</p></div>
+
+<h4>3. 什么数据用什么图</h4>
+<table class="stack"><thead><tr><th>想说明什么</th><th>用什么图</th><th>例子</th></tr></thead><tbody>
+<tr><td>随时间的趋势</td><td>折线图 plot</td><td>月度收入、库存周转天数</td></tr>
+<tr><td>几项之间比大小</td><td>柱状图 bar / 横条图 barh</td><td>各渠道收入、各工厂费用</td></tr>
+<tr><td>占比（不超过 5 项）</td><td>饼图 pie，更推荐横条图</td><td>成本构成</td></tr>
+<tr><td>两个数的关系</td><td>散点图 scatter</td><td>销量和折扣</td></tr>
+</tbody></table>
+<div class="box key"><b>给老板的图，只说一件事</b><p>一张图一个结论。用灰色画背景，只把要强调的那一项涂深色。标题直接写结论，比如“线上渠道贡献近一半收入”，而不是“各渠道收入”。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：月度收入趋势 + 渠道对比</h3>
+<pre>import matplotlib.pyplot as plt
+import pandas as pd
+
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
+plt.rcParams["axes.unicode_minus"] = False
+
+sales = pd.DataFrame({"月份": ["7月", "8月", "9月", "10月", "11月", "12月"],
+                      "收入": [320, 345, 410, 388, 452, 530]})
+ch = pd.Series({"线上": 245, "门店": 150, "运营商": 85, "企业": 50})
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+ax1.plot(sales["月份"], sales["收入"], marker="o")
+ax1.set_title("月度收入（万元）")
+ax1.grid(axis="y", alpha=0.3)
+
+ch = ch.sort_values()
+colors = ["#c8cfdc"] * (len(ch) - 1) + ["#1f3a80"]
+ax2.barh(ch.index, ch.values, color=colors)
+ax2.set_title("12 月各渠道收入（万元）")
+for i, v in enumerate(ch.values):
+    ax2.text(v + 3, i, str(v), va="center")
+
+fig.tight_layout()
+fig.savefig("收入分析.png", dpi=150)
+plt.show()</pre>
+<p>运行结果：</p>
+<p><img src="data:image/png;base64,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" alt="左：月度收入折线图；右：12 月各渠道收入横条图，线上最高" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>import matplotlib.pyplot as plt</code></td><td>导入画图模块，大家都简写成 plt。</td></tr>
+<tr><td><code>plt.rcParams[...]</code></td><td>全局设置：中文字体、负号。rc 是“运行配置”。</td></tr>
+<tr><td><code>plt.subplots(1, 2, figsize=(11, 4))</code></td><td>拿一张 11×4 英寸的纸，放 1 行 2 个图框，分别叫 ax1、ax2。</td></tr>
+<tr><td><code>ax1.plot(x, y, marker="o")</code></td><td>画折线，每个点画个圆点。</td></tr>
+<tr><td><code>ax1.grid(axis="y", alpha=0.3)</code></td><td>加横向浅色网格线，方便读数。alpha 是透明度。</td></tr>
+<tr><td><code>ch.sort_values()</code></td><td>从小到大排，横条图里最大的会在最上面。</td></tr>
+<tr><td><code>colors = [...] + ["#1f3a80"]</code></td><td>前几个灰色，最后一个（最大的）深蓝，突出重点。</td></tr>
+<tr><td><code>ax2.barh(...)</code></td><td>画横条图。项目名字长时，横条比竖柱好读。</td></tr>
+<tr><td><code>ax2.text(v + 3, i, str(v))</code></td><td>在每根条右边写上数值，老板不用看坐标轴。</td></tr>
+<tr><td><code>fig.tight_layout()</code></td><td>自动调整间距，防止标题、标签挤在一起。</td></tr>
+<tr><td><code>fig.savefig("收入分析.png", dpi=150)</code></td><td>保存图片。dpi 越大越清晰，放 PPT 用 150～200 足够。</td></tr>
+<tr><td><code>plt.show()</code></td><td>在屏幕上弹出窗口显示。只要保存文件可以不写。</td></tr>
+</tbody></table>
+<div class="box eg"><b>Pandas 一行画图</b><p>DataFrame 自带画图：<code>sales.plot(x="月份", y="收入", marker="o")</code>，底层调用的就是 Matplotlib。快速看数用它，正式出图用上面的写法，控制更细。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：月报图自动生成</b><p>把 2.4 课清洗好的数据，按月 groupby 后画“月度制造费用趋势”“前 10 大物料采购额”，用 savefig 存成图片，再用 2.2 课的 openpyxl 插进 Excel 月报。以后每月只需要换数据文件，点一下运行。</p></div>
+<div class="box eg"><b>AI 眼镜场景：续航曲线</b><p>硬件团队测试眼镜续航时，会画“电量 vs 使用时间”折线：录像、翻译、待机三条线放在一张图上对比。财务 BP 看到“录像模式 40 分钟掉 50%”，就能理解为什么电池成本要加，或者为什么某功能要限时。</p></div>
+<div class="box eg"><b>前沿连接：Matplotlib 还在持续更新</b><p>Matplotlib 3.11 于 2026 年 6 月发布，改进了文字排版和多种绘图细节。现在很多 AI 工具（包括 Claude、ChatGPT 的数据分析功能）帮你画图时，底层写的也是 Matplotlib 代码。学会读懂这些代码，你就能改 AI 生成的图。<br>来源：<a href="https://matplotlib.org/stable/release/prev_whats_new/whats_new_3.11.0" target="_blank" rel="noopener">Matplotlib 3.11.0 更新说明</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>fig 是整张纸，ax 是图框；<code>fig, ax = plt.subplots()</code> 是标准开头。</li>
+<li>中文：设置 <code>font.sans-serif</code> 为中文字体，<code>axes.unicode_minus = False</code>。</li>
+<li>趋势用折线，比较用柱/条，占比少用饼图，关系用散点。</li>
+<li>给老板的图：一个结论，灰色背景 + 一个重点色，标上数值。</li>
+<li><code>savefig</code> 保存，dpi 控制清晰度。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>图上的中文全是方块，怎么改？
+<details><summary>点击查看参考答案</summary><p>画图前加 <code>plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]</code>；负号方块再加 <code>plt.rcParams["axes.unicode_minus"] = False</code>。</p></details></li>
+<li>“各工厂 12 月制造费用”和“过去 12 个月制造费用”分别用什么图？
+<details><summary>点击查看参考答案</summary><p>各工厂之间比大小用柱状图或横条图；12 个月的变化是趋势，用折线图。</p></details></li>
+<li>写代码：画 1～6 月库存金额 [800, 760, 820, 900, 870, 950] 的折线图，标题“库存金额（万元）”，保存为 inv.png。
+<details><summary>点击查看参考答案</summary><pre>fig, ax = plt.subplots()
+ax.plot(["1月","2月","3月","4月","5月","6月"], [800, 760, 820, 900, 870, 950], marker="o")
+ax.set_title("库存金额（万元）")
+fig.savefig("inv.png", dpi=150)</pre></details></li>
+<li>为什么建议“只给一项上深色，其他灰色”？
+<details><summary>点击查看参考答案</summary><p>人眼会先看颜色最突出的地方。全部彩色等于没有重点；只突出一项，老板 3 秒就知道你想说什么。</p></details></li>
+<li><strong>真实工作题</strong>：挑一份你每月都要给领导看的数字（费用、收货金额、库存），用本课方法画一张图，标题写成一句结论，保存成 PNG 放进你下次的汇报里。
+<details><summary>点击查看提示</summary><p>先用 2.4 课清洗、2.3 课 groupby 汇总，再画图。公司真实数据只放在你自己电脑上，不要传到公开仓库。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 2.6 课：SQL 入门（一）。</strong>公司数据大多存在数据库里。我们会建一个“模拟 AI 眼镜公司”数据库，学会用 SELECT 从里面查数。</p>
+</template>
+<template id="tpl-2.6">
+<h2>第 2.6 课：SQL 入门（一）：从数据库里查数</h2>
+<p class="mute">计划学习日：12 月 17 日（周四） · 第二阶段 · 数据工具 · 约 70 分钟 · 本课的 SQL 都能直接在网页里运行</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>知道数据库、表、行、列、主键是什么，和 Excel 有什么不同。</li>
+<li>会写 SELECT 查询：选列、筛选 WHERE、排序 ORDER BY、取前几行 LIMIT。</li>
+<li>会在网页里对“模拟 AI 眼镜公司”数据库练习，也会在自己电脑上用 Python 连 SQLite。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：数据库就是“规矩很严的 Excel 工作簿”</h3>
+<p>你可以把数据库想成一个工作簿，每张<strong>表</strong>是一个工作表。不同的是：每一列的类型是事先定好的（金额列只能放数字），也不能随便合并单元格。规矩严，所以几千万行也不乱，几百个人同时用也不冲突。</p>
+<p><strong>SQL</strong>（读作 “S-Q-L” 或 “sequel”）是向数据库“提问”的语言。你写一句话，数据库把答案表格交给你。SAP 的数据就存在数据库里（SAP HANA），你在 SAP 里点的每个报表，背后都是 SQL。</p>
+<div class="box key"><b>一句话记住</b><p><mark>SQL 是“告诉数据库要什么”，不用告诉它“怎么找”。</mark>怎么找最快，数据库自己决定。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 表、行、列、主键</h4>
+<table class="stack"><thead><tr><th>数据库说法</th><th>Excel 类比</th><th>例子</th></tr></thead><tbody>
+<tr><td>表 table</td><td>一个工作表</td><td>sales 销售明细表</td></tr>
+<tr><td>行 row（记录）</td><td>一行数据</td><td>一张销售单</td></tr>
+<tr><td>列 column（字段）</td><td>一列，有固定类型</td><td>amount 金额</td></tr>
+<tr><td>主键 primary key</td><td>不能重复的编号列</td><td>order_id 订单号</td></tr>
+</tbody></table>
+<h4>2. 一条查询是怎么执行的</h4>
+<p>你写的顺序是 SELECT → FROM → WHERE → ORDER BY → LIMIT，但数据库<strong>执行的顺序</strong>不一样：</p>
+<ol>
+<li><strong>FROM</strong>：先找到是哪张表。</li>
+<li><strong>WHERE</strong>：一行一行筛，留下满足条件的（像 Excel 筛选）。</li>
+<li><strong>SELECT</strong>：只留下你要的列，算出新列。</li>
+<li><strong>ORDER BY</strong>：排序。</li>
+<li><strong>LIMIT</strong>：只取前几行。</li>
+</ol>
+<div class="box warn"><b>易错</b><p>因为 WHERE 比 SELECT 先执行，所以<strong>在 SELECT 里起的别名（AS 毛利），一般不能在 WHERE 里用</strong>。ORDER BY 在最后，所以可以用别名。</p></div>
+<h4>3. 我们的练习库：镜界科技（虚构公司）</h4>
+<p>一家卖 AI 眼镜的虚构公司，7～12 月的数据。表结构如下（列名用英文，是行业习惯）：</p>
+<table class="stack"><thead><tr><th>表名</th><th>内容</th><th>主要列</th></tr></thead><tbody>
+<tr><td>products</td><td>产品主数据</td><td>sku 编码, name 名称, category 品类, price 售价, std_cost 标准成本, launch_date 上市日</td></tr>
+<tr><td>sales</td><td>销售明细（78 单）</td><td>order_id, order_date, sku, channel 渠道, region 区域, qty, unit_price, amount</td></tr>
+<tr><td>bom</td><td>物料清单</td><td>sku, part_no 物料号, part_name, qty 用量, unit_cost 单价</td></tr>
+<tr><td>inventory</td><td>原材料库存</td><td>part_no, warehouse 仓库, qty, unit_cost, last_in_date 最后入库日</td></tr>
+<tr><td>expenses</td><td>部门费用</td><td>month 月份, dept 部门, account 科目, amount</td></tr>
+<tr><td>vouchers</td><td>会计凭证</td><td>voucher_no, v_date, account, debit 借方, credit 贷方, memo</td></tr>
+<tr><td>assets</td><td>固定资产</td><td>asset_id, name, dept, cost 原值, start_date, life_years 年限</td></tr>
+</tbody></table>
+<p class="mute">数据是程序生成的虚构数据，故意埋了几个“问题”（借贷不平的凭证、长期不动的库存），后面的课会让你找出来。</p>
+
+<h3 id="p4"><small>四</small>代码实操（点“运行”，改了再运行）</h3>
+<h4>① 看一张表的全部内容</h4>
+<pre class="sqlrun">SELECT * FROM products;</pre>
+<h4>② 筛选 + 排序 + 取前 5</h4>
+<pre class="sqlrun">SELECT order_id, order_date, channel, amount
+FROM sales
+WHERE channel = '线上' AND amount &gt;= 100000
+ORDER BY amount DESC
+LIMIT 5;</pre>
+<h4>③ 计算新列：每个产品的单台毛利和毛利率</h4>
+<pre class="sqlrun">SELECT sku, name, price, std_cost,
+       price - std_cost AS 单台毛利,
+       ROUND((price - std_cost) / price * 100, 1) AS 毛利率
+FROM products
+ORDER BY 毛利率 DESC;</pre>
+<h4>④ 更多筛选写法</h4>
+<pre class="sqlrun">SELECT * FROM sales
+WHERE order_date BETWEEN '2026-12-01' AND '2026-12-31'
+  AND channel IN ('线上', '门店')
+  AND sku LIKE 'G%';</pre>
+<table class="stack"><thead><tr><th>写法</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>SELECT *</code></td><td>* 表示所有列。正式报表里最好写明要哪几列，更快也更清楚。</td></tr>
+<tr><td><code>FROM sales</code></td><td>从 sales 表里取。</td></tr>
+<tr><td><code>WHERE channel = '线上'</code></td><td>筛选。文字要用<strong>单引号</strong>；SQL 里“等于”只写一个 =（Python 是 ==）。</td></tr>
+<tr><td><code>AND / OR</code></td><td>同时满足用 AND，满足其一用 OR。混用时加括号。</td></tr>
+<tr><td><code>ORDER BY amount DESC</code></td><td>按金额从大到小。ASC 从小到大（默认）。</td></tr>
+<tr><td><code>LIMIT 5</code></td><td>只要前 5 行。</td></tr>
+<tr><td><code>price - std_cost AS 单台毛利</code></td><td>算出新列，用 AS 起名字。</td></tr>
+<tr><td><code>BETWEEN a AND b</code></td><td>在 a 和 b 之间（两头都包含）。</td></tr>
+<tr><td><code>IN ('线上', '门店')</code></td><td>等于其中任何一个，比写多个 OR 简洁。</td></tr>
+<tr><td><code>LIKE 'G%'</code></td><td>模糊匹配：% 代表任意多个字符，'G%' 就是 G 开头。像 Excel 筛选里的“开头是”。</td></tr>
+</tbody></table>
+<div class="box eg"><b>在自己电脑上用 Python 跑 SQL</b><p>Python 自带 sqlite3，不用装数据库。把建库脚本 <a href="https://github.com/xin1975732-arch/python-learning/blob/main/data/ai_glasses.sql" target="_blank" rel="noopener">ai_glasses.sql</a> 下载到代码同一个文件夹，然后：</p>
+<pre>import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect("glasses.db")                     <span class="cmt"># 没有这个文件就新建</span>
+conn.executescript(open("ai_glasses.sql", encoding="utf-8").read())  <span class="cmt"># 只在第一次运行</span>
+df = pd.read_sql("SELECT * FROM sales WHERE channel = '线上'", conn)
+print(df.head())
+conn.close()</pre>
+<p><code>pd.read_sql</code> 把查询结果直接变成 DataFrame，SQL 负责“取数”，Pandas 负责“加工”，这是最常见的组合。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：不用再等 IT 导数</b><p>很多公司有报表数据库或数据仓库（BW、数据中台）。会 SQL 的财务可以申请只读权限，自己查“本月收货未开票”“超过 180 天没动的物料”，不用每次提需求等 IT 排期。你在 SAP 里常用的 SE16N 查表，本质就是图形化的 SELECT … WHERE。</p></div>
+<div class="box eg"><b>AI 眼镜场景：用户行为数据</b><p>眼镜每天上传大量使用日志（哪个功能用了几次、续航多久）。产品经理和经营分析用 SQL 查“上市 30 天内，翻译功能日活多少”，决定下一代要不要加大投入。</p></div>
+<div class="box eg"><b>前沿连接：用中文提问，AI 写 SQL（Text-to-SQL）</b><p>大模型已经能把“12 月线上渠道前 5 大订单”翻译成 SQL。但在真实企业数据库上（几百张表、复杂业务口径），正确率还远不到 100%。权威评测 Spider 2.0 专门用真实企业级数据库考 AI，最新研究还在让 AI 在 SQL 里调用大模型函数。所以<strong>自己能看懂 SQL，才能检查 AI 写得对不对</strong>。<br>来源：<a href="https://spider2-sql.github.io/" target="_blank" rel="noopener">Spider 2.0 评测官网</a>；<a href="https://arxiv.org/pdf/2607.06229" target="_blank" rel="noopener">Spider 2.0-AIFunc 论文（arXiv 2607.06229）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>数据库 = 规矩很严的工作簿；表、行、列、主键。</li>
+<li>查询骨架：<code>SELECT 列 FROM 表 WHERE 条件 ORDER BY 列 LIMIT n</code>。</li>
+<li>执行顺序：FROM → WHERE → SELECT → ORDER BY → LIMIT，所以 WHERE 不能用 SELECT 的别名。</li>
+<li>文字用单引号，等于用一个 =；常用 BETWEEN、IN、LIKE。</li>
+<li>Python 用 sqlite3 连数据库，<code>pd.read_sql</code> 把结果变成 DataFrame。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（直接在上面的运行框里改代码试；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>查出所有“配件”品类的产品，显示 sku、name、price。
+<details><summary>点击查看参考答案</summary><pre>SELECT sku, name, price FROM products WHERE category = '配件';</pre></details></li>
+<li>查出数量为 0 的库存记录。
+<details><summary>点击查看参考答案</summary><pre>SELECT * FROM inventory WHERE qty = 0;</pre></details></li>
+<li>查出最后入库日早于 2026-06-01 的库存（可能是呆滞料），按金额（qty × unit_cost）从大到小排。
+<details><summary>点击查看参考答案</summary><pre>SELECT part_no, warehouse, qty, unit_cost, qty * unit_cost AS 库存金额, last_in_date
+FROM inventory
+WHERE last_in_date &lt; '2026-06-01'
+ORDER BY 库存金额 DESC;</pre><p>日期存成 'YYYY-MM-DD' 文本时，可以直接比大小，因为按字符比和按日期比结果一样。</p></details></li>
+<li>下面这句为什么报错？<code>SELECT price - std_cost AS 毛利 FROM products WHERE 毛利 &gt; 1000;</code>
+<details><summary>点击查看参考答案</summary><p>WHERE 比 SELECT 先执行，那时“毛利”这个别名还不存在。改成 <code>WHERE price - std_cost &gt; 1000</code>。（SQLite 比较宽松，有时不报错，但其他数据库会报，别依赖。）</p></details></li>
+<li><strong>真实工作题</strong>：回想你在 SAP 里用 SE16N 或报表查过的一个东西（比如某供应商本月的收货），把它写成一句 SQL（表名、列名可以先用中文代替）。写出来发给我，我帮你改成规范写法。
+<details><summary>点击查看提示</summary><p>格式：SELECT 要看的列 FROM 哪张表 WHERE 供应商 = 'xxx' AND 日期 BETWEEN '…' AND '…'。SAP 收货明细常见表是 MSEG/MATDOC，你不用记，先练思路。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 2.7 课：SQL（二）：汇总与连表。</strong>GROUP BY 做透视表，JOIN 做 VLOOKUP，算出每个产品真正的 BOM 成本和毛利。</p>
+</template>
+<template id="tpl-2.7">
+<h2>第 2.7 课：SQL（二）：汇总与连表</h2>
+<p class="mute">计划学习日：12 月 18 日（周五） · 第二阶段 · 数据工具 · 约 80 分钟 · 难课，可以分两天 · SQL 可在网页里运行</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 GROUP BY + SUM/COUNT/AVG 做汇总（SQL 版数据透视表），会用 HAVING 筛汇总结果。</li>
+<li>会用 JOIN 把两张表连起来（SQL 版 VLOOKUP），分清 INNER JOIN 和 LEFT JOIN。</li>
+<li>会用子查询分两步算：先算每个产品的 BOM 成本，再算各渠道毛利。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：透视表 + VLOOKUP</h3>
+<p>你在 Excel 里最常用的两招：<strong>数据透视表</strong>（按渠道汇总收入）和 <strong>VLOOKUP</strong>（按物料号去另一张表找单价）。SQL 里对应的就是 <code>GROUP BY</code> 和 <code>JOIN</code>。学会这两个，日常 80% 的取数就够用了。</p>
+<table class="stack"><thead><tr><th>Excel</th><th>SQL</th><th>Pandas（2.3 课）</th></tr></thead><tbody>
+<tr><td>数据透视表</td><td>GROUP BY</td><td>groupby</td></tr>
+<tr><td>VLOOKUP / XLOOKUP</td><td>JOIN</td><td>merge</td></tr>
+<tr><td>透视表上再筛选</td><td>HAVING</td><td>汇总后再筛</td></tr>
+</tbody></table>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. GROUP BY 是“先分堆，再每堆算一个数”</h4>
+<p>数据库先把所有行按渠道分成几堆（线上一堆、门店一堆……），然后每堆算 SUM、COUNT。所以结果<strong>每堆只剩一行</strong>。</p>
+<div class="box warn"><b>易错</b><p>SELECT 里出现的列，要么写在 GROUP BY 里，要么包在 SUM/COUNT 这类函数里。否则数据库不知道一堆里那么多行，该显示哪一行。</p></div>
+<h4>2. WHERE 和 HAVING 的区别</h4>
+<p>完整执行顺序：FROM → JOIN → <strong>WHERE</strong>（分堆前筛明细）→ GROUP BY → <strong>HAVING</strong>（分堆后筛汇总）→ SELECT → ORDER BY → LIMIT。</p>
+<p>例子：“只看 12 月的订单”用 WHERE；“只看收入超过 150 万的月份”用 HAVING，因为“月收入”分堆后才有。</p>
+<h4>3. JOIN 是按“钥匙列”配对</h4>
+<p><code>sales JOIN products ON sales.sku = products.sku</code>：拿销售表每一行的 sku，去产品表找 sku 相同的行，拼成一行。</p>
+<table class="stack"><thead><tr><th>类型</th><th>结果</th><th>Excel 类比</th></tr></thead><tbody>
+<tr><td>INNER JOIN（简写 JOIN）</td><td>两边都对得上的才留下</td><td>VLOOKUP 后把 #N/A 行删掉</td></tr>
+<tr><td>LEFT JOIN</td><td>左表全部保留，右表找不到就填 NULL</td><td>VLOOKUP 后保留 #N/A</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住</b><p><mark>想找“对不上的”，用 LEFT JOIN，再 WHERE 右表列 IS NULL。</mark>这是对账、找异常最常用的套路。</p></div>
+<div class="box warn"><b>易错：一对多会让金额翻倍</b><p>一个产品在 bom 表里有 8 行物料。如果直接拿 sales JOIN bom，每张销售单会被复制 8 次，SUM(amount) 就多算了 8 倍。办法：<strong>先把 bom 按 sku 汇总成一行，再去连</strong>（下面例子 ④）。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操（点“运行”）</h3>
+<h4>① 透视表：各渠道订单数、销量、收入</h4>
+<pre class="sqlrun">SELECT channel,
+       COUNT(*)    AS 订单数,
+       SUM(qty)    AS 销量,
+       SUM(amount) AS 收入
+FROM sales
+GROUP BY channel
+ORDER BY 收入 DESC;</pre>
+<h4>② HAVING：收入超过 150 万的月份</h4>
+<pre class="sqlrun">SELECT substr(order_date, 1, 7) AS 月份, SUM(amount) AS 收入
+FROM sales
+GROUP BY 月份
+HAVING 收入 &gt; 1500000;</pre>
+<h4>③ JOIN：每个产品的 BOM 物料成本</h4>
+<pre class="sqlrun">SELECT p.sku, p.name, p.price,
+       SUM(b.qty * b.unit_cost) AS BOM成本
+FROM products p
+JOIN bom b ON p.sku = b.sku
+GROUP BY p.sku, p.name, p.price;</pre>
+<h4>④ 子查询：各渠道物料毛利率（先汇总 BOM，再连销售）</h4>
+<pre class="sqlrun">SELECT s.channel,
+       SUM(s.amount)                 AS 收入,
+       SUM(s.qty * c.cost)           AS 物料成本,
+       ROUND(1 - SUM(s.qty * c.cost) / SUM(s.amount), 3) AS 毛利率
+FROM sales s
+JOIN (SELECT sku, SUM(qty * unit_cost) AS cost
+      FROM bom GROUP BY sku) c
+  ON s.sku = c.sku
+GROUP BY s.channel
+ORDER BY 毛利率 DESC;</pre>
+<h4>⑤ LEFT JOIN 找“对不上的”：库存里有、BOM 里没用到的物料</h4>
+<pre class="sqlrun">SELECT i.part_no, i.warehouse, i.qty, i.unit_cost
+FROM inventory i
+LEFT JOIN (SELECT DISTINCT part_no FROM bom) b
+  ON i.part_no = b.part_no
+WHERE b.part_no IS NULL;</pre>
+<table class="stack"><thead><tr><th>写法</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>COUNT(*)</code></td><td>数行数，每堆有几张订单。</td></tr>
+<tr><td><code>GROUP BY channel</code></td><td>按渠道分堆，每个渠道得到一行。</td></tr>
+<tr><td><code>substr(order_date, 1, 7)</code></td><td>从第 1 个字符取 7 个：'2026-12-05' 变 '2026-12'，用来按月汇总。</td></tr>
+<tr><td><code>HAVING 收入 &gt; 1500000</code></td><td>分堆汇总后再筛。</td></tr>
+<tr><td><code>FROM products p</code></td><td>给表起短名字 p，后面写 p.sku 表示“产品表的 sku”，两张表都有 sku 时不会混。</td></tr>
+<tr><td><code>JOIN bom b ON p.sku = b.sku</code></td><td>按 sku 配对，一个产品配出多行物料。</td></tr>
+<tr><td><code>(SELECT … GROUP BY sku) c</code></td><td>括号里是一个子查询，先算出“每个 sku 一行成本”，当成临时表 c 用。</td></tr>
+<tr><td><code>WHERE b.part_no IS NULL</code></td><td>LEFT JOIN 后右边是空的，就是没配上的。判断空值用 IS NULL，不能用 = NULL。</td></tr>
+</tbody></table>
+<div class="box eg"><b>结果解读</b><p>例子 ④ 显示：企业渠道毛利率最低（约 34%），因为企业客户打 8 折而且多是大单；门店毛利最高。⑤ 找到 P99 这个物料：库存 500 个，但现在没有任何产品用它，又是 2025 年 8 月入库的，很可能是<strong>呆滞料</strong>，要考虑计提跌价。</p></div>
+<div class="box eg"><b>在 Python 里：SQL 取数，Pandas 加工，存 Excel</b>
+<pre>import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect("glasses.db")
+sql = """
+SELECT channel, SUM(amount) AS 收入
+FROM sales
+WHERE order_date &gt;= ?
+GROUP BY channel
+"""
+df = pd.read_sql(sql, conn, params=["2026-12-01"])
+df.to_excel("12月渠道收入.xlsx", index=False)
+conn.close()</pre>
+<p><code>?</code> 是占位符，值用 params 传进去。<strong>不要</strong>用字符串拼接把用户输入塞进 SQL，否则有“SQL 注入”风险（别人输入一段恶意代码就能删你的表）。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：三单匹配</b><p>采购订单、收货单、发票三张表，用 LEFT JOIN 找“有收货没发票”（暂估）、“有发票没收货”（异常），再 GROUP BY 供应商汇总金额。这正是月结时你手工 VLOOKUP 做的事，写成 SQL 后每月一键出结果。</p></div>
+<div class="box eg"><b>AI 眼镜场景：产品毛利分析</b><p>消费电子财务 BP 最常被问的就是“这款产品赚不赚钱、哪个渠道最赚钱”。BOM 成本（sales JOIN bom）+ 渠道折扣 + 返利，就是一张渠道毛利表。下一课的项目会把它做完整。</p></div>
+<div class="box eg"><b>前沿连接：DuckDB，笔记本电脑上的分析数据库</b><p>DuckDB 是近几年很火的“嵌入式分析数据库”：像 SQLite 一样不用装服务器，但专为汇总分析设计，能直接用 SQL 查 Excel、CSV、Parquet 文件，几千万行在普通电脑上几秒出结果。2026 年 3 月发布了 1.5 版。Python 里 <code>pip install duckdb</code> 后，可以 <code>duckdb.sql("SELECT … FROM 'sales.csv'")</code> 直接查文件。<br>来源：<a href="https://duckdb.org/2026/03/09/announcing-duckdb-150.html" target="_blank" rel="noopener">DuckDB 1.5 发布公告</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>GROUP BY = 透视表：先分堆，每堆算一个数；SELECT 的列要么分组、要么聚合。</li>
+<li>WHERE 筛明细（分堆前），HAVING 筛汇总（分堆后）。</li>
+<li>JOIN = VLOOKUP；INNER 只留对得上的，LEFT 保留左表全部。</li>
+<li>找对不上的：LEFT JOIN + IS NULL。</li>
+<li>一对多先汇总再连，否则金额翻倍；Python 传参用 ? 占位符，防 SQL 注入。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（在运行框里改代码试）</h3>
+<ol>
+<li>按部门汇总 expenses 表 7～12 月的总费用，从高到低排。
+<details><summary>点击查看参考答案</summary><pre>SELECT dept, SUM(amount) AS 总费用
+FROM expenses
+GROUP BY dept
+ORDER BY 总费用 DESC;</pre></details></li>
+<li>找出借贷不平的凭证（借方合计 ≠ 贷方合计）。
+<details><summary>点击查看参考答案</summary><pre>SELECT voucher_no, SUM(debit) AS 借方, SUM(credit) AS 贷方
+FROM vouchers
+GROUP BY voucher_no
+HAVING SUM(debit) &lt;&gt; SUM(credit);</pre><p>会找到 V0031：7 月广告费借 58000、贷 57800，差 200。</p></details></li>
+<li>每个产品卖了几单？没卖过的也要显示（显示 0）。
+<details><summary>点击查看参考答案</summary><pre>SELECT p.name, COUNT(s.order_id) AS 订单数
+FROM products p
+LEFT JOIN sales s ON p.sku = s.sku
+GROUP BY p.name;</pre><p>用 LEFT JOIN 保留所有产品；COUNT(s.order_id) 不数 NULL，所以没卖过的是 0。</p></details></li>
+<li>为什么 <code>SELECT SUM(s.amount) FROM sales s JOIN bom b ON s.sku = b.sku</code> 算出的收入比真实收入大很多？
+<details><summary>点击查看参考答案</summary><p>一个 sku 在 bom 里有多行，每张销售单被复制了很多次。应该先把 bom 按 sku 汇总成一行再连，或者不连 bom 直接汇总 sales。</p></details></li>
+<li><strong>真实工作题</strong>：你月结时哪一步用 VLOOKUP 最多？把它写成“左表 LEFT JOIN 右表 ON 钥匙列”的形式，再想想“对不上的”通常是什么原因（时间差、编码不一致、漏录）。把你的写法和原因清单发给我。
+<details><summary>点击查看提示</summary><p>比如：收货明细 LEFT JOIN 发票明细 ON 采购订单号 + 行号，WHERE 发票号 IS NULL，就是“已收货未开票”暂估清单。编码不一致的问题，回顾 2.4 课的 strip/upper 清洗。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 2.8 课：项目：AI 眼镜公司经营分析。</strong>把 2.1～2.7 学的全部串起来：SQL 取数 → Pandas 加工 → Matplotlib 画图 → 自动生成 Excel 经营分析报告。</p>
+</template>
 
 
 
@@ -2206,6 +2692,71 @@ const LESSONS=[
  {id:"2.3-10",q:"一边物料号是数字 1001，另一边是文本 \"1001\"，merge 会？",o:["自动匹配","对不上，全是 NaN","报错退出","只匹配一半"],a:1,e:"类型不同就不相等，要先统一成文本并去空格。"},
  {id:"2.3-11",q:"df.groupby(\"组\").agg(合计=(\"金额\",\"sum\"), 笔数=(\"金额\",\"count\")) 得到？",o:["两列：合计和笔数","一个数字","原表","报错"],a:0,e:"agg 可以一次算多个指标并命名结果列。"},
  {id:"2.3-12",q:"透视表合计比明细总额少 500，财务上应该？",o:["忽略","找出差额来源（如没对上主数据的行）并能解释","改成一样","删除明细"],a:1,e:"差额必须能解释，这是对账的基本习惯。"}
+ ]},
+{id:"2.4",title:"第 2.4 课：数据清洗：日期、缺失值、异常值",
+ pts:["数据工作 60%～80% 的时间在清洗；垃圾进，垃圾出。","pd.to_datetime 把文本变成真正的日期（底层是从 1970 年起的纳秒数）；格式不确定时写明 format。","缺失值 NaN 用 isna() 找，不能用 ==（NaN 不等于自己）；sum/mean 默认跳过 NaN。","处理缺失：删 dropna、填 fillna、向前填 ffill、退回业务；财务数据优先退回业务。","文本统一 .str.strip().str.upper()；去重 drop_duplicates()。","异常值：业务规则法 + IQR 法（超出 Q1−1.5×IQR 或 Q3+1.5×IQR 为可疑）。","异常只标记不自动删，最后由人判断；.dt.to_period(\"M\") 取年月。"],
+ qs:[
+ {id:"2.4-01",q:"找出单价为空的行，正确写法？",o:["df[df[\"单价\"] == None]","df[df[\"单价\"].isna()]","df[df[\"单价\"] == NaN]","df[df[\"单价\"] == 0]"],a:1,e:"NaN 和任何值比较都不相等，必须用 isna()。"},
+ {id:"2.4-02",q:"pd.to_datetime 转换后，日期在底层是？",o:["字符串","从 1970-01-01 起的纳秒数（整数）","Excel 序号","列表"],a:1,e:"变成数字后才能相减、按月汇总。"},
+ {id:"2.4-03",q:"errors=\"coerce\" 的作用？",o:["遇到无法识别的值就报错","无法识别的变成空值（NaT/NaN），不报错","删除整列","自动猜一个值"],a:1,e:"先转换，再把空值单独拎出来处理。"},
+ {id:"2.4-04",q:"\" M01\" 和 \"m01\" 要变成 \"M01\"，用？",o:[".str.strip().str.upper()",".fillna()",".dropna()",".round()"],a:0,e:"去首尾空格再转大写，后面 merge 才能对上。"},
+ {id:"2.4-05",q:"一列 100 个金额有 20 个 NaN，mean() 算的是？",o:["100 个的平均，NaN 当 0","80 个有值的平均","报错","NaN"],a:1,e:"Pandas 默认跳过 NaN。"},
+ {id:"2.4-06",q:"汇率表周末没有数据，想沿用周五的汇率，用？",o:["dropna()","ffill()","fillna(0)","mean()"],a:1,e:"向前填充，用上一个有效值补空。"},
+ {id:"2.4-07",q:"财务入账数据金额缺失，最佳做法？",o:["填平均值","填 0","导出清单退回业务补充真实值","直接删除不告诉别人"],a:2,e:"入账数据要有依据，猜的值经不起审计。"},
+ {id:"2.4-08",q:"IQR 规则中，上限是？",o:["Q3 + 1.5 × IQR","平均值 + IQR","Q1 + IQR","最大值"],a:0,e:"IQR = Q3 − Q1，超过 Q3 + 1.5×IQR 视为可疑。"},
+ {id:"2.4-09",q:"单价 [10, 12, 11, 13, 12, 95]，95 按 IQR 规则？",o:["正常","可疑","无法判断","是平均值"],a:1,e:"Q1≈11.25，Q3≈12.75，上限 15，95 远超。"},
+ {id:"2.4-10",q:"找到统计上的异常值后应该？",o:["自动删除","标记出来交给人判断","改成平均值","忽略"],a:1,e:"异常不一定是错误，可能是真实的大额业务。"},
+ {id:"2.4-11",q:"\"01/02/2026\" 容易出什么问题？",o:["无法转换","1 月 2 日还是 2 月 1 日有歧义","年份错误","没有问题"],a:1,e:"月/日和日/月写法不同，要用 format 明确。"},
+ {id:"2.4-12",q:"drop_duplicates() 默认按什么判断重复？",o:["只看第一列","所有列都相同","只看金额","只看日期"],a:1,e:"要按部分列判断，用 subset=[...]。"}
+ ]},
+{id:"2.5",title:"第 2.5 课：Matplotlib 画图：让老板一眼看懂",
+ pts:["fig 是整张纸，ax 是纸上的图框；fig, ax = plt.subplots() 是标准开头。","中文方块：plt.rcParams[\"font.sans-serif\"]=[\"Microsoft YaHei\"]；负号方块：axes.unicode_minus=False，写在画图前。","趋势用折线 plot，比较用柱 bar / 横条 barh，关系用散点 scatter，占比项少才用饼图。","给老板的图只说一件事：灰色背景 + 一个重点色，标题写结论，条上标数值。","fig.savefig(\"x.png\", dpi=150) 保存；tight_layout() 防止挤在一起。"],
+ qs:[
+ {id:"2.5-01",q:"Matplotlib 里 fig 和 ax 的关系？",o:["fig 是图框，ax 是整张纸","fig 是整张纸，ax 是纸上的一个图框","两者完全一样","ax 是保存的文件"],a:1,e:"一张 fig 上可以有多个 ax。"},
+ {id:"2.5-02",q:"图上中文变成方块，原因是？",o:["Python 版本太低","默认字体里没有中文字形","数据有错","电脑没联网"],a:1,e:"要指定一个有中文的字体，如 Microsoft YaHei。"},
+ {id:"2.5-03",q:"负号显示成方块，要设置？",o:["axes.unicode_minus = False","font.size = 12","dpi = 300","grid = True"],a:0,e:"让它用普通减号而不是特殊数学负号。"},
+ {id:"2.5-04",q:"展示过去 12 个月收入变化，最适合？",o:["饼图","折线图","散点图","表格截图"],a:1,e:"随时间的趋势用折线。"},
+ {id:"2.5-05",q:"比较 4 个渠道的收入大小，最适合？",o:["柱状图或横条图","折线图","饼图一定最好","雷达图"],a:0,e:"比大小用柱或条，人眼比较长度最准。"},
+ {id:"2.5-06",q:"plt.subplots(1, 2) 的意思？",o:["画 1 条线 2 个点","1 行 2 个图框","保存 2 张图","字号 1 到 2"],a:1,e:"返回 fig 和两个 ax。"},
+ {id:"2.5-07",q:"fig.savefig(\"a.png\", dpi=150) 中 dpi 控制？",o:["颜色","清晰度（每英寸像素数）","文件名","图的数量"],a:1,e:"放 PPT 用 150～200 足够。"},
+ {id:"2.5-08",q:"给老板的图，推荐的配色做法？",o:["每项一个鲜艳颜色","其他灰色，只给重点一项深色","全部黑色","随机颜色"],a:1,e:"只突出一处，3 秒看懂结论。"},
+ {id:"2.5-09",q:"fig.tight_layout() 的作用？",o:["压缩图片大小","自动调整间距，防止文字重叠","画网格线","设置中文"],a:1,e:"标题和坐标轴标签不再互相挤。"},
+ {id:"2.5-10",q:"ax.text(v + 3, i, str(v)) 在横条图里做什么？",o:["改标题","在每根条右边写上数值","删除条","改颜色"],a:1,e:"直接标数值，不用看坐标轴估读。"},
+ {id:"2.5-11",q:"df.plot(x=\"月份\", y=\"收入\") 底层用的是？",o:["Excel","Matplotlib","SQL","Word"],a:1,e:"Pandas 画图是 Matplotlib 的简便写法。"},
+ {id:"2.5-12",q:"字体设置代码应该放在？",o:["画图之前","savefig 之后","任何位置都一样","程序最后"],a:0,e:"先设置，后画图，设置才生效。"}
+ ]},
+{id:"2.6",title:"第 2.6 课：SQL 入门（一）：从数据库里查数",
+ pts:["数据库像规矩很严的工作簿：表=工作表，行=记录，列=字段（类型固定），主键=不能重复的编号。","SQL 只说“要什么”，怎么找由数据库决定。","骨架：SELECT 列 FROM 表 WHERE 条件 ORDER BY 列 DESC LIMIT n。","执行顺序：FROM → WHERE → SELECT → ORDER BY → LIMIT；WHERE 里不能用 SELECT 起的别名。","文字用单引号，等于只写一个 =；BETWEEN 含两端，IN 列举，LIKE 'G%' 模糊匹配。","Python：sqlite3.connect + pd.read_sql 把查询结果变成 DataFrame。"],
+ qs:[
+ {id:"2.6-01",q:"数据库里的“主键”相当于？",o:["Excel 的表头","一列不能重复的编号，用来唯一确定一行","最重要的金额列","密码"],a:1,e:"比如订单号 order_id。"},
+ {id:"2.6-02",q:"SQL 里筛选“渠道是线上”的正确写法？",o:["WHERE channel == \"线上\"","WHERE channel = '线上'","IF channel = 线上","FILTER channel 线上"],a:1,e:"SQL 等于用一个 =，文字用单引号。"},
+ {id:"2.6-03",q:"数据库实际执行顺序，哪个最先？",o:["SELECT","FROM","ORDER BY","LIMIT"],a:1,e:"先找表，再 WHERE 筛，再 SELECT 选列。"},
+ {id:"2.6-04",q:"为什么 WHERE 里一般不能用 SELECT 起的别名？",o:["别名太长","WHERE 比 SELECT 先执行，别名还不存在","别名必须是英文","WHERE 只能用数字"],a:1,e:"ORDER BY 在最后，可以用别名。"},
+ {id:"2.6-05",q:"ORDER BY amount DESC 的意思？",o:["按金额从小到大","按金额从大到小","删除金额","金额求和"],a:1,e:"DESC 降序，ASC 升序（默认）。"},
+ {id:"2.6-06",q:"LIKE 'G%' 能匹配？",o:["只匹配 G","以 G 开头的任何文字","以 G 结尾","包含 % 号"],a:1,e:"% 代表任意多个字符。"},
+ {id:"2.6-07",q:"amount BETWEEN 100 AND 200 包含 200 吗？",o:["包含","不包含","看数据库心情","只包含 100"],a:0,e:"BETWEEN 两端都包含。"},
+ {id:"2.6-08",q:"channel IN ('线上','门店') 等价于？",o:["channel = '线上' AND channel = '门店'","channel = '线上' OR channel = '门店'","channel 不是线上","以上都不对"],a:1,e:"IN 是多个 OR 的简写。"},
+ {id:"2.6-09",q:"SELECT * 的 * 表示？",o:["乘法","所有列","所有表","主键"],a:1,e:"正式报表最好写明列名。"},
+ {id:"2.6-10",q:"Python 把 SQL 查询结果变成 DataFrame，用？",o:["pd.read_excel","pd.read_sql","sqlite3.print","df.sql()"],a:1,e:"pd.read_sql(查询语句, 连接)。"},
+ {id:"2.6-11",q:"SAP 里 SE16N 查表，本质上相当于？",o:["INSERT","SELECT … WHERE","DELETE","CREATE TABLE"],a:1,e:"图形界面版的查询。"},
+ {id:"2.6-12",q:"Text-to-SQL（AI 写 SQL）已经很强了，为什么还要学 SQL？",o:["不用学","要能看懂和检查 AI 写的对不对，真实企业库上 AI 仍会出错","因为 AI 不能用","SQL 比 Python 简单"],a:1,e:"Spider 2.0 等评测显示，复杂企业库上 AI 正确率远不到 100%。"}
+ ]},
+{id:"2.7",title:"第 2.7 课：SQL（二）：汇总与连表",
+ pts:["GROUP BY = 数据透视表：先分堆，每堆算一个数；SELECT 的列要么在 GROUP BY 里，要么包在 SUM/COUNT 里。","执行顺序：FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。","WHERE 筛明细（分堆前），HAVING 筛汇总（分堆后）。","JOIN = VLOOKUP；INNER JOIN 只留两边都有的，LEFT JOIN 保留左表全部，找不到填 NULL。","找对不上的：LEFT JOIN … WHERE 右表列 IS NULL（不能写 = NULL）。","一对多直接连会让金额重复，先在子查询里汇总再连。","Python 传参用 ? 占位符 + params，防 SQL 注入。"],
+ qs:[
+ {id:"2.7-01",q:"SQL 里相当于 Excel 数据透视表的是？",o:["JOIN","GROUP BY","LIMIT","LIKE"],a:1,e:"按某列分堆再汇总。"},
+ {id:"2.7-02",q:"SQL 里相当于 VLOOKUP 的是？",o:["GROUP BY","JOIN","HAVING","ORDER BY"],a:1,e:"按钥匙列去另一张表配对。"},
+ {id:"2.7-03",q:"“只看月收入超过 150 万的月份”，条件写在？",o:["WHERE","HAVING","FROM","LIMIT"],a:1,e:"月收入是分组汇总后才有的，用 HAVING。"},
+ {id:"2.7-04",q:"“只看 12 月的订单”再按渠道汇总，12 月条件写在？",o:["WHERE","HAVING","GROUP BY","ORDER BY"],a:0,e:"筛明细，在分堆前，用 WHERE。"},
+ {id:"2.7-05",q:"LEFT JOIN 时右表找不到匹配，右表列显示？",o:["0","NULL（空）","报错","左表的值"],a:1,e:"类似 VLOOKUP 的 #N/A。"},
+ {id:"2.7-06",q:"找出“库存里有、BOM 里没有”的物料，套路是？",o:["INNER JOIN","LEFT JOIN … WHERE 右表列 IS NULL","GROUP BY","HAVING COUNT(*) > 0"],a:1,e:"对账找差异的标准写法。"},
+ {id:"2.7-07",q:"判断空值的正确写法？",o:["col = NULL","col IS NULL","col == NULL","col = ''"],a:1,e:"NULL 和任何值比较都不是真，要用 IS NULL。"},
+ {id:"2.7-08",q:"sales 直接 JOIN bom 后 SUM(amount)，结果偏大，原因？",o:["SQL 算错","一个 sku 在 bom 有多行，销售行被复制多次","bom 表有空值","没写 LIMIT"],a:1,e:"一对多先汇总再连。"},
+ {id:"2.7-09",q:"SELECT channel, order_id, SUM(amount) FROM sales GROUP BY channel 的问题？",o:["没问题","order_id 既不在 GROUP BY 也没聚合，一堆里多个值不知道显示哪个","SUM 不能用","channel 要加引号"],a:1,e:"SELECT 的列要么分组，要么聚合。"},
+ {id:"2.7-10",q:"COUNT(s.order_id) 遇到 NULL 会？",o:["算 1","不计数","报错","算 0.5"],a:1,e:"所以 LEFT JOIN 后没卖过的产品数出 0。"},
+ {id:"2.7-11",q:"FROM products p 中的 p 是？",o:["主键","表的别名，方便写 p.sku","参数","打印"],a:1,e:"两张表有同名列时用别名区分。"},
+ {id:"2.7-12",q:"Python 里给 SQL 传日期参数，推荐？",o:["字符串拼接 \"...>= '\" + d + \"'\"","用 ? 占位符，pd.read_sql(sql, conn, params=[d])","写死在 SQL 里每次手改","用 print"],a:1,e:"占位符防 SQL 注入，也更清楚。"},
+ {id:"2.7-13",q:"DuckDB 的特点？",o:["必须装服务器","像 SQLite 一样嵌入使用，专为分析设计，能直接查 CSV/Parquet","只能存图片","是 Excel 插件"],a:1,e:"Python 里 duckdb.sql(\"SELECT … FROM 'x.csv'\")。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
@@ -2264,9 +2815,298 @@ function render(){
 
 let curL=null;
 function labelStack(root){root.querySelectorAll("table.stack").forEach(tb=>{const h=[...tb.rows[0].cells].map(c=>c.textContent);tb.classList.toggle("two",h.length<=2);[...tb.querySelectorAll("tbody tr")].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))})}
+const SQLDB=`CREATE TABLE products(sku TEXT PRIMARY KEY, name TEXT, category TEXT, price REAL, std_cost REAL, launch_date TEXT);
+CREATE TABLE sales(order_id TEXT PRIMARY KEY, order_date TEXT, sku TEXT, channel TEXT, region TEXT, qty INTEGER, unit_price REAL, amount REAL);
+CREATE TABLE bom(sku TEXT, part_no TEXT, part_name TEXT, qty INTEGER, unit_cost REAL);
+CREATE TABLE inventory(part_no TEXT, warehouse TEXT, qty INTEGER, unit_cost REAL, last_in_date TEXT);
+CREATE TABLE expenses(month TEXT, dept TEXT, account TEXT, amount REAL);
+CREATE TABLE vouchers(voucher_no TEXT, v_date TEXT, account TEXT, debit REAL, credit REAL, memo TEXT);
+CREATE TABLE assets(asset_id TEXT PRIMARY KEY, name TEXT, dept TEXT, cost REAL, start_date TEXT, life_years INTEGER);
+INSERT INTO products VALUES('G100','AI 眼镜 Lite','AI眼镜',1999,1150,'2026-03-01');
+INSERT INTO products VALUES('G200','AI 眼镜 Pro','AI眼镜',3499,1980,'2026-06-18');
+INSERT INTO products VALUES('G300','拍摄眼镜 Cam','拍摄眼镜',2499,1420,'2025-11-11');
+INSERT INTO products VALUES('G400','翻译眼镜 Talk','AI眼镜',2999,1760,'2026-09-01');
+INSERT INTO products VALUES('A100','充电眼镜盒','配件',299,95,'2025-11-11');
+INSERT INTO products VALUES('A200','近视镜片套件','配件',399,120,'2025-11-11');
+INSERT INTO sales VALUES('SO0001','2026-07-01','G300','线上','华南',50,2299.0,114950.0);
+INSERT INTO sales VALUES('SO0002','2026-07-03','G200','运营商','华北',80,2974.0,237920.0);
+INSERT INTO sales VALUES('SO0003','2026-07-04','A100','线上','华东',10,275.0,2750.0);
+INSERT INTO sales VALUES('SO0004','2026-07-08','G100','门店','华南',10,1999.0,19990.0);
+INSERT INTO sales VALUES('SO0005','2026-07-13','A100','线上','华南',10,275.0,2750.0);
+INSERT INTO sales VALUES('SO0006','2026-07-17','A200','门店','西南',100,399.0,39900.0);
+INSERT INTO sales VALUES('SO0007','2026-07-17','A100','运营商','西南',100,254.0,25400.0);
+INSERT INTO sales VALUES('SO0008','2026-07-17','G100','线上','海外',150,1839.0,275850.0);
+INSERT INTO sales VALUES('SO0009','2026-07-22','G100','线上','华东',150,1839.0,275850.0);
+INSERT INTO sales VALUES('SO0010','2026-07-23','G100','门店','西南',10,1999.0,19990.0);
+INSERT INTO sales VALUES('SO0011','2026-07-25','A200','门店','华南',150,399.0,59850.0);
+INSERT INTO sales VALUES('SO0012','2026-07-26','G200','线上','华东',80,3219.0,257520.0);
+INSERT INTO sales VALUES('SO0013','2026-07-27','G300','线上','华东',20,2299.0,45980.0);
+INSERT INTO sales VALUES('SO0014','2026-08-01','A100','线上','华东',50,275.0,13750.0);
+INSERT INTO sales VALUES('SO0015','2026-08-14','A100','门店','华南',20,299.0,5980.0);
+INSERT INTO sales VALUES('SO0016','2026-08-15','G100','线上','华南',10,1839.0,18390.0);
+INSERT INTO sales VALUES('SO0017','2026-08-17','G200','企业','华南',500,2799.0,1399500.0);
+INSERT INTO sales VALUES('SO0018','2026-08-18','A100','企业','海外',300,239.0,71700.0);
+INSERT INTO sales VALUES('SO0019','2026-08-18','G300','门店','西南',100,2499.0,249900.0);
+INSERT INTO sales VALUES('SO0020','2026-08-21','G200','门店','华东',10,3499.0,34990.0);
+INSERT INTO sales VALUES('SO0021','2026-08-23','G300','门店','海外',50,2499.0,124950.0);
+INSERT INTO sales VALUES('SO0022','2026-08-26','G100','门店','华南',150,1999.0,299850.0);
+INSERT INTO sales VALUES('SO0023','2026-09-04','A100','门店','华东',5,299.0,1495.0);
+INSERT INTO sales VALUES('SO0024','2026-09-05','A100','门店','华东',20,299.0,5980.0);
+INSERT INTO sales VALUES('SO0025','2026-09-05','G200','线上','海外',20,3219.0,64380.0);
+INSERT INTO sales VALUES('SO0026','2026-09-07','G100','门店','华南',5,1999.0,9995.0);
+INSERT INTO sales VALUES('SO0027','2026-09-13','A100','企业','华东',300,239.0,71700.0);
+INSERT INTO sales VALUES('SO0028','2026-09-15','G200','线上','西南',20,3219.0,64380.0);
+INSERT INTO sales VALUES('SO0029','2026-09-15','A200','线上','华南',50,367.0,18350.0);
+INSERT INTO sales VALUES('SO0030','2026-09-16','A100','门店','华东',50,299.0,14950.0);
+INSERT INTO sales VALUES('SO0031','2026-09-20','A200','线上','华南',10,367.0,3670.0);
+INSERT INTO sales VALUES('SO0032','2026-09-20','A100','线上','华东',20,275.0,5500.0);
+INSERT INTO sales VALUES('SO0033','2026-09-20','G400','线上','华南',150,2759.0,413850.0);
+INSERT INTO sales VALUES('SO0034','2026-09-22','A100','线上','华南',50,275.0,13750.0);
+INSERT INTO sales VALUES('SO0035','2026-09-23','A100','线上','华东',150,275.0,41250.0);
+INSERT INTO sales VALUES('SO0036','2026-09-25','G200','线上','西南',80,3219.0,257520.0);
+INSERT INTO sales VALUES('SO0037','2026-10-01','G400','线上','华北',20,2759.0,55180.0);
+INSERT INTO sales VALUES('SO0038','2026-10-02','G100','企业','华东',500,1599.0,799500.0);
+INSERT INTO sales VALUES('SO0039','2026-10-04','G200','线上','华南',30,3219.0,96570.0);
+INSERT INTO sales VALUES('SO0040','2026-10-05','A100','门店','华南',5,299.0,1495.0);
+INSERT INTO sales VALUES('SO0041','2026-10-06','G400','线上','西南',20,2759.0,55180.0);
+INSERT INTO sales VALUES('SO0042','2026-10-06','G300','运营商','华南',150,2124.0,318600.0);
+INSERT INTO sales VALUES('SO0043','2026-10-15','G400','线上','华北',5,2759.0,13795.0);
+INSERT INTO sales VALUES('SO0044','2026-10-15','G100','线上','华东',50,1839.0,91950.0);
+INSERT INTO sales VALUES('SO0045','2026-10-15','G100','线上','华东',10,1839.0,18390.0);
+INSERT INTO sales VALUES('SO0046','2026-10-17','A100','门店','华东',10,299.0,2990.0);
+INSERT INTO sales VALUES('SO0047','2026-10-19','G400','线上','华北',30,2759.0,82770.0);
+INSERT INTO sales VALUES('SO0048','2026-10-26','G200','线上','华南',10,3219.0,32190.0);
+INSERT INTO sales VALUES('SO0049','2026-10-27','G200','门店','华东',50,3499.0,174950.0);
+INSERT INTO sales VALUES('SO0050','2026-10-28','G400','线上','华东',100,2759.0,275900.0);
+INSERT INTO sales VALUES('SO0051','2026-11-01','G100','运营商','华东',100,1699.0,169900.0);
+INSERT INTO sales VALUES('SO0052','2026-11-01','G100','门店','华南',50,1999.0,99950.0);
+INSERT INTO sales VALUES('SO0053','2026-11-04','A200','线上','华东',50,367.0,18350.0);
+INSERT INTO sales VALUES('SO0054','2026-11-04','G300','门店','华东',10,2499.0,24990.0);
+INSERT INTO sales VALUES('SO0055','2026-11-06','G200','门店','华东',80,3499.0,279920.0);
+INSERT INTO sales VALUES('SO0056','2026-11-07','A100','线上','西南',80,275.0,22000.0);
+INSERT INTO sales VALUES('SO0057','2026-11-08','G200','线上','华南',100,3219.0,321900.0);
+INSERT INTO sales VALUES('SO0058','2026-11-10','G100','线上','华北',10,1839.0,18390.0);
+INSERT INTO sales VALUES('SO0059','2026-11-11','G100','门店','海外',80,1999.0,159920.0);
+INSERT INTO sales VALUES('SO0060','2026-11-13','A100','门店','华北',5,299.0,1495.0);
+INSERT INTO sales VALUES('SO0061','2026-11-13','G200','门店','海外',50,3499.0,174950.0);
+INSERT INTO sales VALUES('SO0062','2026-11-14','G100','线上','华南',50,1839.0,91950.0);
+INSERT INTO sales VALUES('SO0063','2026-11-18','A100','门店','华北',20,299.0,5980.0);
+INSERT INTO sales VALUES('SO0064','2026-11-22','G200','线上','华南',10,3219.0,32190.0);
+INSERT INTO sales VALUES('SO0065','2026-12-05','G100','线上','华南',50,1839.0,91950.0);
+INSERT INTO sales VALUES('SO0066','2026-12-07','G400','门店','华南',50,2999.0,149950.0);
+INSERT INTO sales VALUES('SO0067','2026-12-09','G100','门店','华南',100,1999.0,199900.0);
+INSERT INTO sales VALUES('SO0068','2026-12-11','G100','线上','西南',50,1839.0,91950.0);
+INSERT INTO sales VALUES('SO0069','2026-12-12','G100','线上','华南',5,1839.0,9195.0);
+INSERT INTO sales VALUES('SO0070','2026-12-13','A100','门店','华南',100,299.0,29900.0);
+INSERT INTO sales VALUES('SO0071','2026-12-14','A100','线上','华东',150,275.0,41250.0);
+INSERT INTO sales VALUES('SO0072','2026-12-15','A100','线上','华东',80,275.0,22000.0);
+INSERT INTO sales VALUES('SO0073','2026-12-18','A200','线上','海外',30,367.0,11010.0);
+INSERT INTO sales VALUES('SO0074','2026-12-21','G400','运营商','华东',5,2549.0,12745.0);
+INSERT INTO sales VALUES('SO0075','2026-12-21','A100','运营商','华北',5,254.0,1270.0);
+INSERT INTO sales VALUES('SO0076','2026-12-24','A200','门店','海外',20,399.0,7980.0);
+INSERT INTO sales VALUES('SO0077','2026-12-27','G100','线上','海外',10,1839.0,18390.0);
+INSERT INTO sales VALUES('SO0078','2026-12-28','A100','线上','西南',30,275.0,8250.0);
+INSERT INTO bom VALUES('G100','P01','SoC 芯片',1,420);
+INSERT INTO bom VALUES('G100','P02','摄像头模组',1,160);
+INSERT INTO bom VALUES('G100','P04','电池 300mAh',1,45);
+INSERT INTO bom VALUES('G100','P05','麦克风阵列',1,38);
+INSERT INTO bom VALUES('G100','P06','扬声器',2,22);
+INSERT INTO bom VALUES('G100','P07','镜框结构件',1,65);
+INSERT INTO bom VALUES('G100','P08','主板 PCB',1,90);
+INSERT INTO bom VALUES('G100','P09','包装',1,18);
+INSERT INTO bom VALUES('G200','P01','SoC 芯片',1,420);
+INSERT INTO bom VALUES('G200','P02','摄像头模组',1,160);
+INSERT INTO bom VALUES('G200','P03','光波导镜片',2,380);
+INSERT INTO bom VALUES('G200','P10','Micro-LED 显示',1,520);
+INSERT INTO bom VALUES('G200','P04','电池 300mAh',1,45);
+INSERT INTO bom VALUES('G200','P05','麦克风阵列',1,38);
+INSERT INTO bom VALUES('G200','P06','扬声器',2,22);
+INSERT INTO bom VALUES('G200','P07','镜框结构件',1,65);
+INSERT INTO bom VALUES('G200','P08','主板 PCB',1,90);
+INSERT INTO bom VALUES('G200','P09','包装',1,18);
+INSERT INTO bom VALUES('G300','P01','SoC 芯片',1,420);
+INSERT INTO bom VALUES('G300','P02','摄像头模组',2,160);
+INSERT INTO bom VALUES('G300','P04','电池 300mAh',1,45);
+INSERT INTO bom VALUES('G300','P05','麦克风阵列',1,38);
+INSERT INTO bom VALUES('G300','P06','扬声器',2,22);
+INSERT INTO bom VALUES('G300','P07','镜框结构件',1,65);
+INSERT INTO bom VALUES('G300','P08','主板 PCB',1,90);
+INSERT INTO bom VALUES('G300','P09','包装',1,18);
+INSERT INTO bom VALUES('G400','P01','SoC 芯片',1,420);
+INSERT INTO bom VALUES('G400','P03','光波导镜片',2,380);
+INSERT INTO bom VALUES('G400','P04','电池 300mAh',1,45);
+INSERT INTO bom VALUES('G400','P05','麦克风阵列',2,38);
+INSERT INTO bom VALUES('G400','P06','扬声器',2,22);
+INSERT INTO bom VALUES('G400','P07','镜框结构件',1,65);
+INSERT INTO bom VALUES('G400','P08','主板 PCB',1,90);
+INSERT INTO bom VALUES('G400','P09','包装',1,18);
+INSERT INTO bom VALUES('A100','P11','锂电池 2000mAh',1,40);
+INSERT INTO bom VALUES('A100','P09','包装',1,18);
+INSERT INTO bom VALUES('A200','P12','树脂镜片',2,30);
+INSERT INTO bom VALUES('A200','P09','包装',1,18);
+INSERT INTO inventory VALUES('P01','深圳仓',1500,420,'2026-07-17');
+INSERT INTO inventory VALUES('P02','苏州仓',1500,160,'2026-09-10');
+INSERT INTO inventory VALUES('P03','苏州仓',4000,380,'2026-08-06');
+INSERT INTO inventory VALUES('P04','深圳仓',300,45,'2026-09-12');
+INSERT INTO inventory VALUES('P05','深圳仓',2600,38,'2026-05-28');
+INSERT INTO inventory VALUES('P05','苏州仓',800,38,'2026-11-12');
+INSERT INTO inventory VALUES('P06','深圳仓',4000,22,'2026-07-24');
+INSERT INTO inventory VALUES('P06','苏州仓',120,22,'2026-10-18');
+INSERT INTO inventory VALUES('P08','苏州仓',2600,90,'2026-05-27');
+INSERT INTO inventory VALUES('P09','深圳仓',300,18,'2026-09-07');
+INSERT INTO inventory VALUES('P09','苏州仓',1500,18,'2026-08-05');
+INSERT INTO inventory VALUES('P10','苏州仓',0,520,'2026-06-13');
+INSERT INTO inventory VALUES('P11','深圳仓',300,40,'2026-06-12');
+INSERT INTO inventory VALUES('P11','苏州仓',800,40,'2026-06-18');
+INSERT INTO inventory VALUES('P12','深圳仓',4000,30,'2026-10-22');
+INSERT INTO inventory VALUES('P12','苏州仓',1500,30,'2026-10-03');
+INSERT INTO inventory VALUES('P99','深圳仓',500,12.5,'2025-08-15');
+INSERT INTO expenses VALUES('2026-07','研发部','人工',315941.02);
+INSERT INTO expenses VALUES('2026-07','研发部','物料试制',99214.53);
+INSERT INTO expenses VALUES('2026-07','研发部','差旅',18773.88);
+INSERT INTO expenses VALUES('2026-07','销售部','人工',209013.21);
+INSERT INTO expenses VALUES('2026-07','销售部','广告',114734.59);
+INSERT INTO expenses VALUES('2026-07','销售部','差旅',33445.3);
+INSERT INTO expenses VALUES('2026-07','销售部','渠道返利',55040.2);
+INSERT INTO expenses VALUES('2026-07','管理部','人工',102303.86);
+INSERT INTO expenses VALUES('2026-07','管理部','办公',21492.61);
+INSERT INTO expenses VALUES('2026-07','管理部','租金',48953.87);
+INSERT INTO expenses VALUES('2026-08','研发部','人工',435327.91);
+INSERT INTO expenses VALUES('2026-08','研发部','物料试制',89025.63);
+INSERT INTO expenses VALUES('2026-08','研发部','差旅',16756.44);
+INSERT INTO expenses VALUES('2026-08','销售部','人工',175585.13);
+INSERT INTO expenses VALUES('2026-08','销售部','广告',111431.31);
+INSERT INTO expenses VALUES('2026-08','销售部','差旅',31056.08);
+INSERT INTO expenses VALUES('2026-08','销售部','渠道返利',71770.06);
+INSERT INTO expenses VALUES('2026-08','管理部','人工',121789.64);
+INSERT INTO expenses VALUES('2026-08','管理部','办公',23070.6);
+INSERT INTO expenses VALUES('2026-08','管理部','租金',49502.09);
+INSERT INTO expenses VALUES('2026-09','研发部','人工',425753.45);
+INSERT INTO expenses VALUES('2026-09','研发部','物料试制',86875.62);
+INSERT INTO expenses VALUES('2026-09','研发部','差旅',14962.4);
+INSERT INTO expenses VALUES('2026-09','销售部','人工',184800.37);
+INSERT INTO expenses VALUES('2026-09','销售部','广告',284229.77);
+INSERT INTO expenses VALUES('2026-09','销售部','差旅',34333.33);
+INSERT INTO expenses VALUES('2026-09','销售部','渠道返利',61351.09);
+INSERT INTO expenses VALUES('2026-09','管理部','人工',98158.94);
+INSERT INTO expenses VALUES('2026-09','管理部','办公',17942.77);
+INSERT INTO expenses VALUES('2026-09','管理部','租金',47829.12);
+INSERT INTO expenses VALUES('2026-10','研发部','人工',430816.61);
+INSERT INTO expenses VALUES('2026-10','研发部','物料试制',76435.93);
+INSERT INTO expenses VALUES('2026-10','研发部','差旅',17088.75);
+INSERT INTO expenses VALUES('2026-10','销售部','人工',172308.74);
+INSERT INTO expenses VALUES('2026-10','销售部','广告',117925.04);
+INSERT INTO expenses VALUES('2026-10','销售部','差旅',27221.58);
+INSERT INTO expenses VALUES('2026-10','销售部','渠道返利',69538.13);
+INSERT INTO expenses VALUES('2026-10','管理部','人工',95716.4);
+INSERT INTO expenses VALUES('2026-10','管理部','办公',21595.11);
+INSERT INTO expenses VALUES('2026-10','管理部','租金',55163.84);
+INSERT INTO expenses VALUES('2026-11','研发部','人工',363520.84);
+INSERT INTO expenses VALUES('2026-11','研发部','物料试制',85591.49);
+INSERT INTO expenses VALUES('2026-11','研发部','差旅',15706.69);
+INSERT INTO expenses VALUES('2026-11','销售部','人工',182495.53);
+INSERT INTO expenses VALUES('2026-11','销售部','广告',234432.64);
+INSERT INTO expenses VALUES('2026-11','销售部','差旅',34705.85);
+INSERT INTO expenses VALUES('2026-11','销售部','渠道返利',62872.43);
+INSERT INTO expenses VALUES('2026-11','管理部','人工',112128.08);
+INSERT INTO expenses VALUES('2026-11','管理部','办公',22063.89);
+INSERT INTO expenses VALUES('2026-11','管理部','租金',59320.51);
+INSERT INTO expenses VALUES('2026-12','研发部','人工',416069.22);
+INSERT INTO expenses VALUES('2026-12','研发部','物料试制',84534.09);
+INSERT INTO expenses VALUES('2026-12','研发部','差旅',16316.39);
+INSERT INTO expenses VALUES('2026-12','销售部','人工',199672.23);
+INSERT INTO expenses VALUES('2026-12','销售部','广告',104881.51);
+INSERT INTO expenses VALUES('2026-12','销售部','差旅',30297.16);
+INSERT INTO expenses VALUES('2026-12','销售部','渠道返利',55151.27);
+INSERT INTO expenses VALUES('2026-12','管理部','人工',95682.19);
+INSERT INTO expenses VALUES('2026-12','管理部','办公',22613.54);
+INSERT INTO expenses VALUES('2026-12','管理部','租金',45111.98);
+INSERT INTO vouchers VALUES('V0001','2026-07-01','1122 应收账款',114950.0,0,'销售 SO0001');
+INSERT INTO vouchers VALUES('V0001','2026-07-01','6001 主营业务收入',0,114950.0,'销售 SO0001');
+INSERT INTO vouchers VALUES('V0002','2026-07-03','1122 应收账款',237920.0,0,'销售 SO0002');
+INSERT INTO vouchers VALUES('V0002','2026-07-03','6001 主营业务收入',0,237920.0,'销售 SO0002');
+INSERT INTO vouchers VALUES('V0003','2026-07-04','1122 应收账款',2750.0,0,'销售 SO0003');
+INSERT INTO vouchers VALUES('V0003','2026-07-04','6001 主营业务收入',0,2750.0,'销售 SO0003');
+INSERT INTO vouchers VALUES('V0004','2026-07-08','1122 应收账款',19990.0,0,'销售 SO0004');
+INSERT INTO vouchers VALUES('V0004','2026-07-08','6001 主营业务收入',0,19990.0,'销售 SO0004');
+INSERT INTO vouchers VALUES('V0005','2026-07-13','1122 应收账款',2750.0,0,'销售 SO0005');
+INSERT INTO vouchers VALUES('V0005','2026-07-13','6001 主营业务收入',0,2750.0,'销售 SO0005');
+INSERT INTO vouchers VALUES('V0006','2026-07-17','1122 应收账款',39900.0,0,'销售 SO0006');
+INSERT INTO vouchers VALUES('V0006','2026-07-17','6001 主营业务收入',0,39900.0,'销售 SO0006');
+INSERT INTO vouchers VALUES('V0007','2026-07-17','1122 应收账款',25400.0,0,'销售 SO0007');
+INSERT INTO vouchers VALUES('V0007','2026-07-17','6001 主营业务收入',0,25400.0,'销售 SO0007');
+INSERT INTO vouchers VALUES('V0008','2026-07-17','1122 应收账款',275850.0,0,'销售 SO0008');
+INSERT INTO vouchers VALUES('V0008','2026-07-17','6001 主营业务收入',0,275850.0,'销售 SO0008');
+INSERT INTO vouchers VALUES('V0009','2026-07-22','1122 应收账款',275850.0,0,'销售 SO0009');
+INSERT INTO vouchers VALUES('V0009','2026-07-22','6001 主营业务收入',0,275850.0,'销售 SO0009');
+INSERT INTO vouchers VALUES('V0010','2026-07-23','1122 应收账款',19990.0,0,'销售 SO0010');
+INSERT INTO vouchers VALUES('V0010','2026-07-23','6001 主营业务收入',0,19990.0,'销售 SO0010');
+INSERT INTO vouchers VALUES('V0011','2026-07-25','1122 应收账款',59850.0,0,'销售 SO0011');
+INSERT INTO vouchers VALUES('V0011','2026-07-25','6001 主营业务收入',0,59850.0,'销售 SO0011');
+INSERT INTO vouchers VALUES('V0012','2026-07-26','1122 应收账款',257520.0,0,'销售 SO0012');
+INSERT INTO vouchers VALUES('V0012','2026-07-26','6001 主营业务收入',0,257520.0,'销售 SO0012');
+INSERT INTO vouchers VALUES('V0013','2026-07-27','1122 应收账款',45980.0,0,'销售 SO0013');
+INSERT INTO vouchers VALUES('V0013','2026-07-27','6001 主营业务收入',0,45980.0,'销售 SO0013');
+INSERT INTO vouchers VALUES('V0014','2026-08-01','1122 应收账款',13750.0,0,'销售 SO0014');
+INSERT INTO vouchers VALUES('V0014','2026-08-01','6001 主营业务收入',0,13750.0,'销售 SO0014');
+INSERT INTO vouchers VALUES('V0015','2026-08-14','1122 应收账款',5980.0,0,'销售 SO0015');
+INSERT INTO vouchers VALUES('V0015','2026-08-14','6001 主营业务收入',0,5980.0,'销售 SO0015');
+INSERT INTO vouchers VALUES('V0016','2026-08-15','1122 应收账款',18390.0,0,'销售 SO0016');
+INSERT INTO vouchers VALUES('V0016','2026-08-15','6001 主营业务收入',0,18390.0,'销售 SO0016');
+INSERT INTO vouchers VALUES('V0017','2026-08-17','1122 应收账款',1399500.0,0,'销售 SO0017');
+INSERT INTO vouchers VALUES('V0017','2026-08-17','6001 主营业务收入',0,1399500.0,'销售 SO0017');
+INSERT INTO vouchers VALUES('V0018','2026-08-18','1122 应收账款',71700.0,0,'销售 SO0018');
+INSERT INTO vouchers VALUES('V0018','2026-08-18','6001 主营业务收入',0,71700.0,'销售 SO0018');
+INSERT INTO vouchers VALUES('V0019','2026-08-18','1122 应收账款',249900.0,0,'销售 SO0019');
+INSERT INTO vouchers VALUES('V0019','2026-08-18','6001 主营业务收入',0,249900.0,'销售 SO0019');
+INSERT INTO vouchers VALUES('V0020','2026-08-21','1122 应收账款',34990.0,0,'销售 SO0020');
+INSERT INTO vouchers VALUES('V0020','2026-08-21','6001 主营业务收入',0,34990.0,'销售 SO0020');
+INSERT INTO vouchers VALUES('V0021','2026-08-23','1122 应收账款',124950.0,0,'销售 SO0021');
+INSERT INTO vouchers VALUES('V0021','2026-08-23','6001 主营业务收入',0,124950.0,'销售 SO0021');
+INSERT INTO vouchers VALUES('V0022','2026-08-26','1122 应收账款',299850.0,0,'销售 SO0022');
+INSERT INTO vouchers VALUES('V0022','2026-08-26','6001 主营业务收入',0,299850.0,'销售 SO0022');
+INSERT INTO vouchers VALUES('V0023','2026-09-04','1122 应收账款',1495.0,0,'销售 SO0023');
+INSERT INTO vouchers VALUES('V0023','2026-09-04','6001 主营业务收入',0,1495.0,'销售 SO0023');
+INSERT INTO vouchers VALUES('V0024','2026-09-05','1122 应收账款',5980.0,0,'销售 SO0024');
+INSERT INTO vouchers VALUES('V0024','2026-09-05','6001 主营业务收入',0,5980.0,'销售 SO0024');
+INSERT INTO vouchers VALUES('V0025','2026-09-05','1122 应收账款',64380.0,0,'销售 SO0025');
+INSERT INTO vouchers VALUES('V0025','2026-09-05','6001 主营业务收入',0,64380.0,'销售 SO0025');
+INSERT INTO vouchers VALUES('V0026','2026-09-07','1122 应收账款',9995.0,0,'销售 SO0026');
+INSERT INTO vouchers VALUES('V0026','2026-09-07','6001 主营业务收入',0,9995.0,'销售 SO0026');
+INSERT INTO vouchers VALUES('V0027','2026-09-13','1122 应收账款',71700.0,0,'销售 SO0027');
+INSERT INTO vouchers VALUES('V0027','2026-09-13','6001 主营业务收入',0,71700.0,'销售 SO0027');
+INSERT INTO vouchers VALUES('V0028','2026-09-15','1122 应收账款',64380.0,0,'销售 SO0028');
+INSERT INTO vouchers VALUES('V0028','2026-09-15','6001 主营业务收入',0,64380.0,'销售 SO0028');
+INSERT INTO vouchers VALUES('V0029','2026-09-15','1122 应收账款',18350.0,0,'销售 SO0029');
+INSERT INTO vouchers VALUES('V0029','2026-09-15','6001 主营业务收入',0,18350.0,'销售 SO0029');
+INSERT INTO vouchers VALUES('V0030','2026-09-16','1122 应收账款',14950.0,0,'销售 SO0030');
+INSERT INTO vouchers VALUES('V0030','2026-09-16','6001 主营业务收入',0,14950.0,'销售 SO0030');
+INSERT INTO vouchers VALUES('V0031','2026-07-31','6601 销售费用',58000,0,'7 月广告费');
+INSERT INTO vouchers VALUES('V0031','2026-07-31','2202 应付账款',0,57800,'7 月广告费');
+INSERT INTO assets VALUES('FA001','SMT 贴片线','生产部',3200000,'2025-01-01',10);
+INSERT INTO assets VALUES('FA002','光学检测设备','生产部',860000,'2025-06-01',5);
+INSERT INTO assets VALUES('FA003','研发服务器','研发部',420000,'2026-01-01',3);
+INSERT INTO assets VALUES('FA004','门店展示柜（上海）','销售部',150000,'2026-03-01',5);
+INSERT INTO assets VALUES('FA005','办公电脑一批','管理部',96000,'2026-02-01',3);
+INSERT INTO assets VALUES('FA006','3D 打印机','研发部',180000,'2026-07-01',5);
+`;
+let sqlP=null;
+function sqlDb(reset){if(reset&&sqlP){sqlP.then(d=>{try{d.close()}catch(e){}}).catch(()=>{});sqlP=null}
+ if(!sqlP)sqlP=new Promise((res,rej)=>{const go=()=>initSqlJs().then(S=>{const d=new S.Database();d.run(SQLDB);res(d)}).catch(rej);
+  if(window.initSqlJs)return go();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-asm.js";s.onload=go;s.onerror=()=>{sqlP=null;rej(new Error("SQL 引擎加载失败，请检查网络后再点一次"))};document.head.appendChild(s)});
+ return sqlP}
+function sqlBoxes(root){root.querySelectorAll("pre.sqlrun").forEach(pr=>{const q=pr.textContent.trim(),b=document.createElement("div");b.className="sqlbox";
+ b.innerHTML='<textarea spellcheck="false" aria-label="SQL 代码"></textarea><div class="row"><button class="btn sqlgo">▶ 运行</button><button class="btn ghost sqlundo">恢复原代码</button><button class="btn ghost sqlreset">重置数据库</button></div><div class="sqlout mute">点“运行”看结果。可以随便改代码再运行。第一次运行要加载约 1 MB 的数据库引擎。</div>';
+ const t=b.querySelector("textarea");t.value=q;t.rows=q.split("\n").length+1;t.dataset.q=q;pr.replaceWith(b)})}
+function sqlShow(o,rs){if(!rs.length){o.innerHTML='<p class="mute">执行成功（没有返回行）。</p>';return}
+ o.innerHTML=rs.map(r=>{const v=r.values.slice(0,300);return `<p class="mute">${r.values.length} 行${r.values.length>300?"（只显示前 300 行）":""}</p><table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${v.map(row=>`<tr>${row.map(x=>`<td class="${typeof x==="number"?"n":""}">${x===null?"NULL":esc(typeof x==="number"&&!Number.isInteger(x)?+x.toFixed(4):x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest(".sqlgo,.sqlundo,.sqlreset");if(!b)return;const box=b.closest(".sqlbox"),t=box.querySelector("textarea"),o=box.querySelector(".sqlout");
+ if(b.classList.contains("sqlundo")){t.value=t.dataset.q;return}
+ if(b.classList.contains("sqlreset")){sqlDb(true);o.innerHTML='<p class="mute">数据库已恢复成初始数据。</p>';return}
+ o.innerHTML='<p class="mute">运行中…</p>';sqlDb().then(d=>{try{sqlShow(o,d.exec(t.value))}catch(err){o.innerHTML='<p class="err">出错了：'+esc(err.message)+'</p>'}}).catch(err=>{o.innerHTML='<p class="err">'+esc(err.message)+'</p>'})});
 function openReader(id){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
   const a=$("#art");a.innerHTML="";a.appendChild(t.content.cloneNode(true));
-  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);
+  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);sqlBoxes(a);
   $("#rtitle").textContent="第 "+id+" 课";
   $("#rnav").innerHTML=[...a.querySelectorAll("h3[id]")].map(h=>`<a href="#${h.id}" data-j="${h.id}">${esc(h.textContent.replace(/^[一二三四五六七八]/,""))}</a>`).join("");
   $("#reader").classList.add("on");$("#reader").scrollTop=0;document.body.style.overflow="hidden";
