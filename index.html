@@ -2437,6 +2437,928 @@ GROUP BY p.name;</pre><p>用 LEFT JOIN 保留所有产品；COUNT(s.order_id) �
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 2.8 课：项目：AI 眼镜公司经营分析。</strong>把 2.1～2.7 学的全部串起来：SQL 取数 → Pandas 加工 → Matplotlib 画图 → 自动生成 Excel 经营分析报告。</p>
 </template>
+<template id="tpl-2.8-3.1">
+<h2>周末合集 · 12 月 19 日（周六）：第 2.8～3.1 课</h2>
+<p class="mute">计划学习日：12 月 19 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L28" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 2.8 课：项目：AI 眼镜公司经营分析自动化</h3>
+<p class="mute">第二阶段 · 数据工具 · 综合项目 · 约 120 分钟，可分两天</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把 SQL、Pandas、Matplotlib、Excel 输出串成一条完整流水线。</li>
+<li>做出一份经营分析报告：月度收入与经营利润、渠道毛利、产品毛利、部门费用。</li>
+<li>学会项目的写法：分步骤、加检查、能每月复用。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：一条“月结流水线”</h3>
+<p>你每月做经营分析，大概是：从 SAP 导数 → Excel 里 VLOOKUP 补成本 → 透视表汇总 → 画图 → 贴进报告。这节课把这 5 步写成<strong>一个 Python 文件</strong>，以后每月只换数据，运行一次就出报告。</p>
+<table class="stack"><thead><tr><th>步骤</th><th>手工做法</th><th>本项目用的工具</th></tr></thead><tbody>
+<tr><td>1. 取数</td><td>SAP 导出 Excel</td><td>SQL + pd.read_sql（2.6、2.7 课）</td></tr>
+<tr><td>2. 补数据</td><td>VLOOKUP 成本</td><td>merge（2.3 课）</td></tr>
+<tr><td>3. 检查</td><td>肉眼看 #N/A</td><td>assert 自动检查（2.4 课清洗思路）</td></tr>
+<tr><td>4. 汇总</td><td>透视表</td><td>groupby、pivot_table（2.3 课）</td></tr>
+<tr><td>5. 出图出表</td><td>插入图表、复制粘贴</td><td>Matplotlib + ExcelWriter（2.2、2.5 课）</td></tr>
+</tbody></table>
+
+<h3><small>三</small>底层原理：好的分析脚本长什么样</h3>
+<ol>
+<li><strong>分段</strong>：取数、加工、画图、输出分开写，出问题容易定位。</li>
+<li><strong>先检查再计算</strong>：<code>assert 条件, "提示"</code> 的意思是“条件必须成立，否则立刻停下并显示提示”。比如有产品找不到 BOM 成本，宁可报错，也不能悄悄算出错的毛利。</li>
+<li><strong>公共计算写成函数</strong>：渠道、产品、月份的汇总逻辑一样，写一个 <code>summary(by)</code> 函数复用（1.8 课函数）。</li>
+<li><strong>口径写清楚</strong>：这里的“毛利”只扣物料成本（BOM），没有人工、制造费用、返利，叫“物料毛利”。报告里要写明口径，否则老板会和财务报表对不上。</li>
+</ol>
+<div class="box key"><b>一句话记住</b><p><mark>自动化的价值不只是快，更是“每次都按同一个口径、同一套检查”做。</mark></p></div>
+
+<h3><small>四</small>完整代码（建议复制到 VS Code 里运行）</h3>
+<p>准备：把 <a href="https://github.com/xin1975732-arch/python-learning/blob/main/data/ai_glasses.sql" target="_blank" rel="noopener">ai_glasses.sql</a> 放在同一文件夹。需要 pandas、matplotlib、openpyxl（<code>pip install pandas matplotlib openpyxl</code>）。</p>
+<pre>import sqlite3
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "WenQuanYi Zen Hei"]
+plt.rcParams["axes.unicode_minus"] = False
+
+# 1. 取数
+conn = sqlite3.connect(":memory:")
+conn.executescript(open("ai_glasses.sql", encoding="utf-8").read())
+sales = pd.read_sql("SELECT * FROM sales", conn)
+cost = pd.read_sql("SELECT sku, SUM(qty * unit_cost) AS unit_bom FROM bom GROUP BY sku", conn)
+prod = pd.read_sql("SELECT sku, name FROM products", conn)
+exp = pd.read_sql("SELECT month, dept, SUM(amount) AS amount FROM expenses GROUP BY month, dept", conn)
+conn.close()
+
+# 2. 加工
+df = sales.merge(cost, on="sku", how="left").merge(prod, on="sku", how="left")
+assert df["unit_bom"].notna().all(), "有产品缺 BOM"
+df["物料成本"] = df["qty"] * df["unit_bom"]
+df["毛利"] = df["amount"] - df["物料成本"]
+df["月份"] = df["order_date"].str[:7]
+
+def summary(by):
+    t = df.groupby(by)[["amount", "物料成本", "毛利"]].sum()
+    t["毛利率"] = (t["毛利"] / t["amount"]).round(3)
+    return t.sort_values("amount", ascending=False)
+
+by_month = summary("月份").sort_index()
+by_channel = summary("channel")
+by_product = summary("name")
+opex = exp.pivot_table(index="month", columns="dept", values="amount", aggfunc="sum")
+by_month["费用"] = opex.sum(axis=1).values
+by_month["经营利润"] = by_month["毛利"] - by_month["费用"]
+
+# 3. 画图
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+ax1.bar(by_month.index.str[5:] + "月", by_month["amount"] / 1e4, color="#c8cfdc", label="收入")
+ax1.plot(by_month.index.str[5:] + "月", by_month["经营利润"] / 1e4, color="#1f3a80", marker="o", label="经营利润")
+ax1.axhline(0, color="gray", linewidth=0.8)
+ax1.set_title("月度收入与经营利润（万元）")
+ax1.legend()
+m = by_channel["毛利率"].sort_values()
+ax2.barh(m.index, m.values * 100, color=["#1f3a80"] + ["#c8cfdc"] * (len(m) - 1))
+ax2.set_title("各渠道物料毛利率（%）")
+ax2.set_xlim(0, 60)
+for i, v in enumerate(m.values):
+    ax2.text(v * 100 + 0.5, i, f"{v:.1%}", va="center")
+fig.tight_layout()
+fig.savefig("经营分析.png", dpi=150)
+
+# 4. 输出 Excel
+with pd.ExcelWriter("经营分析报告.xlsx") as w:
+    by_month.to_excel(w, sheet_name="月度")
+    by_channel.to_excel(w, sheet_name="渠道")
+    by_product.to_excel(w, sheet_name="产品")
+    opex.to_excel(w, sheet_name="费用")
+print(by_month.round(0))
+print(by_channel)
+</pre>
+<p>运行后得到“经营分析.png”和“经营分析报告.xlsx”（4 个工作表）。图是这样的：</p>
+<p><img src="data:image/png;base64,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" alt="左：月度收入柱和经营利润折线，经营利润每月为负；右：各渠道毛利率，企业渠道最低 33.6%" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐段解释</th></tr></thead><tbody>
+<tr><td><code>sqlite3.connect(":memory:")</code></td><td>在内存里建一个临时数据库，运行完就消失。练习方便；工作中换成真实数据库或文件。</td></tr>
+<tr><td><code>executescript(...)</code></td><td>执行建库脚本，建表、插数据。</td></tr>
+<tr><td><code>SUM(qty * unit_cost) … GROUP BY sku</code></td><td>在 SQL 里先算好每个产品一台的 BOM 成本，避免 2.7 课说的“一对多翻倍”。</td></tr>
+<tr><td><code>sales.merge(cost, …).merge(prod, …)</code></td><td>连续两次 VLOOKUP：补成本、补产品名。</td></tr>
+<tr><td><code>assert df["unit_bom"].notna().all()</code></td><td>检查：每一行都找到了成本。找不到就停下报错。</td></tr>
+<tr><td><code>df["order_date"].str[:7]</code></td><td>取日期前 7 个字符，'2026-12-05' → '2026-12'。</td></tr>
+<tr><td><code>def summary(by)</code></td><td>按传入的列汇总收入、成本、毛利，再算毛利率。一个函数用三次。</td></tr>
+<tr><td><code>exp.pivot_table(index="month", columns="dept", …)</code></td><td>费用做成“月份 × 部门”的透视表。</td></tr>
+<tr><td><code>by_month["费用"] = opex.sum(axis=1).values</code></td><td>每月各部门费用加总（axis=1 是横着加），放进月度表。两边都按月份从小到大排好，所以能直接对上。</td></tr>
+<tr><td><code>ax1.bar(...)</code> + <code>ax1.plot(...)</code></td><td>同一个图框里柱子画收入、折线画利润；<code>axhline(0)</code> 画一条 0 线，盈亏一眼看出。</td></tr>
+<tr><td><code>with pd.ExcelWriter(...) as w:</code></td><td>打开一个 Excel 文件，往里写多个工作表，with 结束时自动保存。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例：读懂报告，写出结论</h3>
+<div class="box eg"><b>报告里应该写的三句话</b><ol>
+<li><strong>整体</strong>：7～12 月物料毛利率约 45%，但每月经营利润都是负的，费用（以研发人工为主）超过毛利。硬件创业公司早期常见，关键看销量能不能上来摊薄费用。</li>
+<li><strong>渠道</strong>：企业渠道收入排第二，但毛利率只有 33.6%，比门店低 19 个百分点。要看企业客户 8 折是否有必要，或者用配件、服务补利润。</li>
+<li><strong>月度波动</strong>：9 月、12 月收入明显下滑，9 月费用又最高（广告投入翻倍），要复盘广告投入的回报。</li>
+</ol></div>
+<div class="box eg"><b>工厂财务场景：换成你的数据</b><p>把 SQL 那一步换成读取你每月的 SAP 导出文件（<code>pd.read_excel</code>），成本换成物料标准成本表，就是一份工厂的“产品毛利 + 费用”月报。公司真实数据只放在自己电脑上运行。</p></div>
+<div class="box eg"><b>前沿连接：AI 代理（Agent）开始接手 FP&amp;A 的重复工作</b><p>麦肯锡和贝恩都在 2025～2026 年的研究里提到：AI 代理能自动取数、对账、生成差异分析初稿，财务人员把时间转到解释原因和给业务建议上。但前提是数据干净、口径统一、流程能写成规则，这正是你这一阶段在练的能力。<br>来源：<a href="https://www.mckinsey.com/capabilities/operations/our-insights/how-ai-agents-can-help-fp-and-a-better-steer-the-business" target="_blank" rel="noopener">McKinsey：How AI agents can help FP&amp;A better steer the business</a>；<a href="https://www.bain.com/es-es/insights/the-future-of-financial-planning-is-autonomous/" target="_blank" rel="noopener">Bain：The future of financial planning is autonomous</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>流水线 5 步：取数 → 补数据 → 检查 → 汇总 → 出图出表。</li>
+<li>SQL 擅长取数和先汇总，Pandas 擅长加工，Matplotlib 画图，ExcelWriter 输出多表。</li>
+<li>用 assert 做自动检查，宁可报错也不出错数。</li>
+<li>重复的汇总写成函数；报告写清口径（这里是物料毛利）。</li>
+<li>报告的价值在结论：整体、渠道、波动，各一句话。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>在报告里加一个“区域”工作表（按 region 汇总），只需要加几行？
+<details><summary>点击查看参考答案</summary><p>两行：<code>by_region = summary("region")</code>，在 ExcelWriter 里加 <code>by_region.to_excel(w, sheet_name="区域")</code>。函数复用的好处。</p></details></li>
+<li>如果新上市一款产品 G500，但 bom 表里忘了录入，程序会怎样？为什么这是好事？
+<details><summary>点击查看参考答案</summary><p>merge 后 G500 的 unit_bom 是 NaN，assert 失败，程序停下并显示“有产品缺 BOM”。好事是：不会悄悄把 G500 的成本当 0，算出 100% 毛利率的假数。</p></details></li>
+<li>为什么 BOM 成本先在 SQL 里按 sku 汇总，而不是直接把 sales 和 bom 明细 merge？
+<details><summary>点击查看参考答案</summary><p>一个 sku 有多行物料，直接连会让每张销售单复制多次，收入被重复计算。先汇总成“每个 sku 一行”再连就不会。</p></details></li>
+<li>在运行框里用 SQL 验证：企业渠道的收入和物料毛利率是多少？
+<details><summary>点击查看参考答案</summary><pre class="sqlrun">SELECT s.channel, SUM(s.amount) AS 收入,
+       ROUND(1 - SUM(s.qty * c.cost) / SUM(s.amount), 3) AS 毛利率
+FROM sales s
+JOIN (SELECT sku, SUM(qty * unit_cost) AS cost FROM bom GROUP BY sku) c ON s.sku = c.sku
+WHERE s.channel = '企业'
+GROUP BY s.channel;</pre><p>收入 2,342,400，毛利率 0.336。和 Python 结果一致，说明两种算法互相验证了。</p></details></li>
+<li><strong>真实工作题</strong>：选一份你每月都做的分析（比如费用分析或物料采购分析），按本课 5 步列出：数据从哪来、要补什么、检查什么、按什么汇总、输出什么。先写成中文步骤清单发给我，下周我们把它变成代码。
+<details><summary>点击查看提示</summary><p>检查项是最有价值的部分：比如“本月费用合计要等于总账”“每个成本中心都要有负责人”。写成 assert，就是自动内控。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 2.9 课：第二阶段复习与测试。</strong>把 NumPy、Pandas、清洗、画图、SQL 串起来做一次综合测试，查漏补缺后进入第三阶段 AI 数学。</p>
+<h3 id="L29" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 2.9 课：第二阶段复习与综合测试</h3>
+<p class="mute">第二阶段 · 数据工具 · 复习课 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把 2.1～2.8 串成一张知识地图，知道每种工具解决什么问题。</li>
+<li>复习最常犯的 8 个错误。</li>
+<li>完成一套综合测试（SQL 实操 + 概念题），找出薄弱点。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：第二阶段学的是“数据工作台”</h3>
+<p>第一阶段你学会了 Python 这门“语言”；第二阶段学的是用它干活的“工具箱”。一句话串起来：<strong>SQL 取数，Pandas 加工，清洗把关，Matplotlib 出图，Excel 交付。</strong>这也是后面机器学习的地基：模型吃的数据，就是用这些工具准备的。</p>
+
+<h3><small>三</small>知识地图（底层原理回顾）</h3>
+<table class="stack"><thead><tr><th>课</th><th>工具</th><th>核心原理</th><th>Excel 类比</th></tr></thead><tbody>
+<tr><td>2.1</td><td>NumPy</td><td>同类型数据存连续内存，向量化交给 C 代码一次算</td><td>整列公式一次填充</td></tr>
+<tr><td>2.2</td><td>Pandas 基础</td><td>DataFrame 按列存放，每列是 NumPy 数组</td><td>一张工作表</td></tr>
+<tr><td>2.3</td><td>groupby / merge</td><td>拆分 → 计算 → 合并；按键配对</td><td>透视表 / VLOOKUP</td></tr>
+<tr><td>2.4</td><td>数据清洗</td><td>日期是数字；NaN 不等于自己；IQR 找异常</td><td>月结前整理数据</td></tr>
+<tr><td>2.5</td><td>Matplotlib</td><td>fig 是纸，ax 是图框，一层层画上去</td><td>插入图表</td></tr>
+<tr><td>2.6</td><td>SQL 查询</td><td>FROM → WHERE → SELECT → ORDER BY → LIMIT</td><td>SE16N 查表、筛选</td></tr>
+<tr><td>2.7</td><td>SQL 汇总连表</td><td>WHERE 筛明细，HAVING 筛汇总；LEFT JOIN + IS NULL 找差异</td><td>透视表 + VLOOKUP</td></tr>
+<tr><td>2.8</td><td>项目</td><td>取数 → 补数据 → 检查 → 汇总 → 输出</td><td>整套月结分析</td></tr>
+</tbody></table>
+<h4>最常犯的 8 个错误</h4>
+<ol>
+<li>Pandas 多条件用了 and/or，应该用 <code>&amp;</code> <code>|</code>，每个条件加括号。</li>
+<li>用 <code>== None</code> 或 <code>== NaN</code> 找空值，应该用 <code>isna()</code>；SQL 里用 <code>IS NULL</code>。</li>
+<li>选多列只写了一层方括号：<code>df[["a", "b"]]</code> 才对。</li>
+<li>merge 前没清洗键（空格、大小写），结果大量对不上。</li>
+<li>一对多连表导致金额翻倍，应先汇总再连。</li>
+<li>SQL 文字用了双引号，或者把 == 当等于；SQL 用单引号和一个 =。</li>
+<li>在 WHERE 里用了 SELECT 起的别名，或把汇总条件写进 WHERE。</li>
+<li>中文字体没在画图前设置，图上全是方块。</li>
+</ol>
+<div class="box key"><b>一句话记住</b><p><mark>工具会算，但口径和检查是你的。</mark>每一步问自己：行数对吗？合计对得上吗？空值怎么处理的？</p></div>
+
+<h3><small>四</small>综合测试：SQL 实操（在运行框里写，写完再看答案）</h3>
+<h4>题 1：各区域收入，从高到低</h4>
+<pre class="sqlrun">-- 在这里写你的答案
+SELECT * FROM sales LIMIT 3;</pre>
+<details><summary>点击查看参考答案</summary><pre>SELECT region, SUM(amount) AS 收入
+FROM sales
+GROUP BY region
+ORDER BY 收入 DESC;</pre><p>华南最高（约 386 万），华北最低（约 42 万）。</p></details>
+<h4>题 2：每月广告费，哪两个月特别高？</h4>
+<pre class="sqlrun">-- 提示：expenses 表，account = '广告'
+SELECT * FROM expenses LIMIT 3;</pre>
+<details><summary>点击查看参考答案</summary><pre>SELECT month, SUM(amount) AS 广告费
+FROM expenses
+WHERE account = '广告'
+GROUP BY month;</pre><p>9 月和 11 月是其他月份的 2 倍以上。结合 2.8 课：9 月广告翻倍，收入反而下滑，要复盘。</p></details>
+<h4>题 3：每项固定资产的月折旧（直线法，不考虑残值）</h4>
+<pre class="sqlrun">SELECT * FROM assets;</pre>
+<details><summary>点击查看参考答案</summary><pre>SELECT asset_id, name, cost, life_years,
+       ROUND(cost / life_years / 12, 2) AS 月折旧
+FROM assets
+ORDER BY 月折旧 DESC;</pre><p>SMT 贴片线月折旧 26,666.67 最大。</p></details>
+<h4>题 4：销量前三的产品（显示产品名）</h4>
+<pre class="sqlrun">SELECT * FROM products;</pre>
+<details><summary>点击查看参考答案</summary><pre>SELECT p.name, SUM(s.qty) AS 销量
+FROM sales s
+JOIN products p ON s.sku = p.sku
+GROUP BY p.name
+ORDER BY 销量 DESC
+LIMIT 3;</pre><p>充电眼镜盒 1570、AI 眼镜 Lite 1550、AI 眼镜 Pro 1120。配件卖得多，说明“眼镜 + 配件”捆绑很重要。</p></details>
+<h4>题 5（Python）：把题 1 的结果画成横条图，最高的区域用深色</h4>
+<details><summary>点击查看参考答案</summary><pre>import sqlite3
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
+conn = sqlite3.connect("glasses.db")
+r = pd.read_sql("SELECT region, SUM(amount) AS 收入 FROM sales GROUP BY region", conn)
+r = r.sort_values("收入")
+colors = ["#c8cfdc"] * (len(r) - 1) + ["#1f3a80"]
+fig, ax = plt.subplots()
+ax.barh(r["region"], r["收入"] / 1e4, color=colors)
+ax.set_title("华南贡献最多收入（万元）")
+fig.savefig("region.png", dpi=150)</pre></details>
+
+<h3><small>五</small>实际案例：第二阶段学完，你能做什么</h3>
+<div class="box eg"><b>工厂财务场景</b><p>拿到任何系统导出的明细，你可以：清洗 → 和主数据对账 → 按任何维度汇总 → 出图 → 生成 Excel。这已经覆盖了财务分析 70% 以上的“搬数”工作。</p></div>
+<div class="box eg"><b>AI 眼镜场景</b><p>第三阶段开始学 AI 数学。你会发现：向量就是 NumPy 的一维数组，矩阵就是二维数组，“训练数据”就是一张干净的 DataFrame。今天的工具，明天直接用在 AI 上。</p></div>
+<div class="box eg"><b>前沿连接：pandas 3.0 已经发布</b><p>2026 年 1 月发布的 pandas 3.0 有两个大变化：文字列默认用新的专用字符串类型（不再是 object），以及“写时复制”（Copy-on-Write）成为默认，<code>b = df</code> 之后再改，不会再出现“改了一个，另一个也变了”的意外。本课程的代码都在 pandas 3 上测试过。<br>来源：<a href="https://pandas.pydata.org/docs/whatsnew/v3.0.0.html" target="_blank" rel="noopener">pandas 3.0.0 更新说明</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>SQL 取数，Pandas 加工，清洗把关，Matplotlib 出图，Excel 交付。</li>
+<li>记住 8 个常见错误，尤其是空值判断、多条件写法、一对多翻倍。</li>
+<li>口径和检查永远是你的责任：行数、合计、空值。</li>
+<li>第二阶段的数组和表格，就是第三阶段 AI 数学里的向量和矩阵。</li>
+</ol>
+
+<h3><small>七</small>课后练习：自我评估</h3>
+<ol>
+<li>上面 5 道实操题，你独立做对了几道？做错的回到对应课的讲义重看“易错”框。
+<details><summary>点击查看对照表</summary><p>题 1、2 → 2.7 课 GROUP BY；题 3 → 2.6 课计算列；题 4 → 2.7 课 JOIN；题 5 → 2.5 课画图。</p></details></li>
+<li>用自己的话解释：WHERE 和 HAVING 有什么不同？
+<details><summary>点击查看参考答案</summary><p>WHERE 在分组前筛明细行，HAVING 在分组后筛汇总结果。“只看 12 月订单”用 WHERE；“只看收入超过 100 万的渠道”用 HAVING。</p></details></li>
+<li>NumPy 为什么比 Python 列表快？
+<details><summary>点击查看参考答案</summary><p>数组里数据类型相同、连续存放，计算时整块交给编译好的 C 代码（还能用 SIMD 一次算多个数），不用 Python 一个一个解释执行。</p></details></li>
+<li>在闯关页把 2.1～2.8 的错题本清零，再做一遍本课的测试题。
+<details><summary>点击查看提示</summary><p>错题本里的题按遗忘曲线会反复出现，答对几次后自动移出。</p></details></li>
+<li><strong>真实工作题</strong>：从这一阶段里挑一个最能马上用上的技能（比如 merge 对账、清洗日期、出图），这周在真实工作里用一次，记录：原来手工要多久，现在多久，遇到什么问题。
+<details><summary>点击查看提示</summary><p>小步开始：哪怕只是把一次 VLOOKUP 换成 merge，也是真用上了。遇到问题直接把报错发给我（去掉公司敏感数据）。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 3.1 课：函数：模型就是一个函数。</strong>进入第三阶段 AI 数学。不管是 ChatGPT 还是 AI 眼镜的翻译，本质都是“输入一些数，输出一些数”的函数。</p>
+<h3 id="L31" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.1 课：函数：模型就是一个函数</h3>
+<p class="mute">第三阶段 · AI 数学 · 约 60 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解数学里的“函数”：给一个输入，按规则得到一个输出。</li>
+<li>明白为什么说“AI 模型就是一个函数”，参数（权重）是什么。</li>
+<li>认识最常见的几种函数：线性函数、加权求和、S 形函数（sigmoid）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：Excel 公式就是函数</h3>
+<p>在 Excel 里写 <code>=B2*(1-C2)</code>，B2 是原价，C2 是折扣率，结果是折后价。这就是一个函数：<strong>输入（原价、折扣率）→ 规则（乘法）→ 输出（折后价）</strong>。</p>
+<p>AI 模型也是这样，只不过：</p>
+<ul>
+<li>输入可能是一张照片（几百万个像素数字）、一段话（一串数字编号）。</li>
+<li>规则里有几十亿个“系数”，这些系数叫<strong>参数</strong>或<strong>权重</strong>。</li>
+<li>输出可能是“这是一只猫的概率 0.97”或者“下一个字是‘好’”。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>模型 = 一个有很多参数的函数；训练 = 自动找出最好的参数。</mark>人只定公式的“形状”，参数靠数据学出来。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 函数的写法</h4>
+<p>数学写成 <code>y = f(x)</code>：x 是输入，f 是规则，y 是输出。Python 里就是 1.8 课学的 <code>def f(x): return ...</code>。</p>
+<h4>2. 线性函数：最简单的模型</h4>
+<p><code>y = w × x + b</code>。比如用广告费 x 预测销量 y：w=3.2 表示“广告费每多 1 万，销量多 3.2 千台”，b=50 表示“不打广告也有 50 千台”。w 叫<strong>权重</strong>（斜率），b 叫<strong>偏置</strong>（截距）。Excel 里的趋势线、SLOPE 和 INTERCEPT 函数算的就是它们。</p>
+<h4>3. 多个输入：加权求和</h4>
+<p>销量不只看广告，还看价格、折扣、门店数。每个输入乘一个权重，再加起来：</p>
+<p><code>y = w1×x1 + w2×x2 + w3×x3 + b</code></p>
+<p>这和你算“加权平均成本”是一个动作。神经网络里的每一个“神经元”，做的就是这件事。</p>
+<h4>4. 非线性函数：让模型会“拐弯”</h4>
+<p>只有加权求和，模型只能画直线。现实里很多关系不是直线，比如“打折打到一定程度，销量就不再涨了”。所以要加一个会拐弯的函数，最经典的是 <strong>sigmoid</strong>：</p>
+<p><code>sigmoid(z) = 1 / (1 + e<sup>−z</sup>)</code></p>
+<p>不管 z 多大多小，输出都在 0～1 之间，正好可以当“概率”用。z 很负 → 接近 0；z=0 → 0.5；z 很大 → 接近 1。</p>
+<div class="box key"><b>深度学习的本质</b><p>把“加权求和 + 拐弯函数”一层套一层，套几十层、几十亿个参数，就是深度学习。<mark>大模型再复杂，拆到最小也是这两步。</mark></p></div>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+def price_after_discount(price, rate):        <span class="cmt"># 普通函数</span>
+    return price * (1 - rate)
+print(price_after_discount(1999, 0.08))       <span class="cmt"># 1839.08</span>
+
+w, b = 3.2, 50                                <span class="cmt"># 模型参数</span>
+def model(x):
+    return w * x + b
+ads = np.array([10, 20, 30, 40])
+print(model(ads))                             <span class="cmt"># [ 82. 114. 146. 178.]</span>
+
+x = np.array([3499, 0.85, 120])               <span class="cmt"># 价格、折扣系数、门店数</span>
+wts = np.array([-0.02, 80.0, 0.5])            <span class="cmt"># 每个输入的权重</span>
+print(round(x @ wts + 10, 2))                 <span class="cmt"># 加权求和 + 偏置 = 68.02</span>
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+print(sigmoid(np.array([-5, 0, 5])).round(3)) <span class="cmt"># [0.007 0.5 0.993]</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def price_after_discount(...)</code></td><td>一个普通函数，规则是人写死的。</td></tr>
+<tr><td><code>w, b = 3.2, 50</code></td><td>模型的参数。现在是手填的，第四阶段会让程序自己从数据里学。</td></tr>
+<tr><td><code>model(ads)</code></td><td>传入一个数组，NumPy 向量化，一次算出 4 个预测值（2.1 课）。</td></tr>
+<tr><td><code>x @ wts</code></td><td><code>@</code> 是“对应相乘再相加”，即加权求和：3499×(−0.02) + 0.85×80 + 120×0.5。下节课它叫“点积”。</td></tr>
+<tr><td><code>np.exp(-z)</code></td><td>e 的 −z 次方，e≈2.718。</td></tr>
+<tr><td><code>sigmoid(...)</code></td><td>把任意数压到 0～1 之间。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：预算模型就是函数</b><p>你做的费用预算：“人工 = 人数 × 人均成本 × 12；差旅 = 收入 × 1.5%”。这就是一组人定参数的函数。机器学习不同的地方在于：参数（比如 1.5%）不是拍脑袋，而是从历史数据里自动算出来最合适的值。</p></div>
+<div class="box eg"><b>AI 眼镜场景：唤醒词检测</b><p>眼镜一直在听你说话，判断是不是唤醒词（比如“嘿，眼镜”）。这是一个小函数：输入一小段声音（几千个数字），输出“是唤醒词的概率”。最后一步就是 sigmoid：概率超过 0.9 才唤醒。这个函数要小到能在眼镜的低功耗芯片上一直运行。</p></div>
+<div class="box eg"><b>前沿连接：大模型的参数有多少</b><p>DeepSeek-V3 这样的大模型有 6710 亿个参数（每次只启用约 370 亿个），本质上还是一个函数：输入一串文字编号，输出下一个字的概率。训练它用了 14.8 万亿个词。从你的 y = wx + b 到它，原理相同，差别在规模和结构。<br>来源：<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 技术报告（arXiv 2412.19437）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>函数：输入 → 规则 → 输出；Excel 公式、Python 的 def 都是函数。</li>
+<li>模型是有很多参数的函数；训练就是找最好的参数。</li>
+<li>线性函数 y = wx + b：w 权重（斜率），b 偏置（截距）。</li>
+<li>多输入：加权求和，NumPy 用 <code>@</code>。</li>
+<li>sigmoid 把任意数压到 0～1，让模型会“拐弯”、能输出概率。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>y = 3.2x + 50，广告费 x = 25 万时，预测销量是多少？
+<details><summary>点击查看参考答案</summary><p>3.2 × 25 + 50 = 130（千台）。</p></details></li>
+<li>“模型参数”和“输入数据”有什么区别？
+<details><summary>点击查看参考答案</summary><p>输入数据每次预测都不同（这个月的广告费）；参数是模型自己的系数（w、b），训练好后固定不变，对所有输入都用同一套。</p></details></li>
+<li>sigmoid(0) 等于多少？为什么它适合输出概率？
+<details><summary>点击查看参考答案</summary><p>0.5。因为不管输入多大多小，输出永远在 0 和 1 之间，而且越大越接近 1。</p></details></li>
+<li>写一个函数 <code>gross_margin(price, cost)</code>，返回毛利率，测试 (3499, 2160)。
+<details><summary>点击查看参考答案</summary><pre>def gross_margin(price, cost):
+    return (price - cost) / price
+print(round(gross_margin(3499, 2160), 3))   # 0.383</pre></details></li>
+<li><strong>真实工作题</strong>：找一个你工作中的“预算/分摊公式”（比如制造费用按工时分摊），写成 y = w1×x1 + w2×x2 + b 的形式，标出哪些是输入、哪些是参数，参数现在是怎么定的。
+<details><summary>点击查看提示</summary><p>例：某产品分摊制造费用 = 分摊率 × 该产品工时。工时是输入，分摊率是参数（通常 = 总费用 ÷ 总工时）。想想：如果用历史数据“学”分摊率，会不会更准？</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 3.2 课：向量、点积与相似度。</strong>一个客户、一件产品、一句话，在 AI 眼里都是一串数字。两串数字有多“像”，用点积算。</p>
+</template>
+<template id="tpl-3.2-3.4">
+<h2>周末合集 · 12 月 20 日（周日）：第 3.2～3.4 课</h2>
+<p class="mute">计划学习日：12 月 20 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L32" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.2 课：向量、点积与相似度</h3>
+<p class="mute">第三阶段 · AI 数学 · 约 60 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解向量：一串有顺序的数字，可以描述客户、产品、图片、一句话。</li>
+<li>会算向量的加法、数乘、长度、点积。</li>
+<li>会用余弦相似度判断两个东西“像不像”，知道它和距离的区别。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：向量就是 Excel 里的一行</h3>
+<p>客户主数据表里的一行：年消费 12 万、购买 30 次、平均客单 4 千、退货率 2%。把这几个数按固定顺序排好，<code>[12, 30, 4, 2]</code>，就是一个<strong>向量</strong>。每个位置代表一个特征，位置不能乱。</p>
+<p>AI 看任何东西都是这样：一张照片是几百万个像素数字；一句话会被变成一个 1024 个数字的向量（叫 embedding，嵌入）。<strong>意思相近的句子，向量也相近。</strong></p>
+<div class="box key"><b>一句话记住</b><p><mark>向量 = 用一串数字描述一个东西；相似度 = 比较两串数字的“方向”像不像。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 向量的基本运算</h4>
+<table class="stack"><thead><tr><th>运算</th><th>算法</th><th>例子</th></tr></thead><tbody>
+<tr><td>加法</td><td>对应位置相加</td><td>[1,2,3] + [4,5,6] = [5,7,9]</td></tr>
+<tr><td>数乘</td><td>每个数乘同一个数</td><td>[1,2,3] × 2 = [2,4,6]</td></tr>
+<tr><td>长度（模）</td><td>各项平方和再开根号</td><td>[3,4] 的长度 = √(9+16) = 5</td></tr>
+<tr><td>点积</td><td>对应相乘再相加</td><td>[1,2,3]·[4,5,6] = 4+10+18 = 32</td></tr>
+</tbody></table>
+<p>点积你天天在用：数量向量 · 单价向量 = 总金额。Excel 的 <code>SUMPRODUCT</code> 就是点积。</p>
+<h4>2. 点积为什么能衡量“像不像”</h4>
+<p>把向量想成从原点出发的箭头。两个箭头方向越一致，点积越大；垂直时点积为 0；方向相反时点积是负数。但点积也受长度影响（数字大，点积就大），所以要除掉长度，得到<strong>余弦相似度</strong>：</p>
+<p><code>cos = (a · b) ÷ (|a| × |b|)</code></p>
+<p>结果在 −1 到 1 之间：1 表示方向完全一致，0 表示无关，−1 表示完全相反。</p>
+<h4>3. 余弦相似度 vs 距离</h4>
+<p>距离 = 两个向量相减后的长度，看的是“数值差多少”；余弦看的是“比例模式像不像”。</p>
+<div class="box eg"><b>例子</b><p>客户 A [12, 30, 4, 2]，客户 B [24, 60, 4, 2]（B 是 A 的“放大版”，消费和次数都翻倍，习惯一样），客户 C [3, 2, 15, 20]（买得少、单价高、退货多）。</p><p>按<strong>距离</strong>：A 离 B 32.3，离 C 36.2，差不多远，分不出来。按<strong>余弦</strong>：A 和 B 是 0.998，A 和 C 是 0.238。余弦一眼看出 A 和 B 是同一类客户。</p></div>
+<div class="box warn"><b>易错</b><p>各特征单位差很多时（金额几万、比率零点几），大数会“压倒”小数。实际做的时候要先<strong>标准化</strong>（第四阶段讲），这里先理解思路。</p></div>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+a = np.array([3, 4])
+print(np.linalg.norm(a))                 <span class="cmt"># 长度 5.0</span>
+u = np.array([1, 2, 3]); v = np.array([4, 5, 6])
+print(u + v, u * 2, u @ v)               <span class="cmt"># [5 7 9] [2 4 6] 32</span>
+
+def cos_sim(x, y):
+    return x @ y / (np.linalg.norm(x) * np.linalg.norm(y))
+
+A = np.array([12, 30, 4.0, 2])
+B = np.array([24, 60, 4.0, 2])
+C = np.array([3, 2, 15.0, 20])
+print(round(cos_sim(A, B), 3), round(cos_sim(A, C), 3))          <span class="cmt"># 0.998 0.238</span>
+print(round(np.linalg.norm(A - B), 2), round(np.linalg.norm(A - C), 2))  <span class="cmt"># 32.31 36.19</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.linalg.norm(a)</code></td><td>向量长度。linalg 是“线性代数”模块。</td></tr>
+<tr><td><code>u + v</code>、<code>u * 2</code></td><td>NumPy 逐个位置计算。</td></tr>
+<tr><td><code>u @ v</code></td><td>点积，等于 <code>np.dot(u, v)</code>，也等于 Excel 的 SUMPRODUCT。</td></tr>
+<tr><td><code>cos_sim</code></td><td>点积除以两个长度的乘积。</td></tr>
+<tr><td><code>np.linalg.norm(A - B)</code></td><td>两点之间的直线距离（欧氏距离）。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：找“相似的”供应商或费用</b><p>把每个供应商描述成向量：[采购额, 交货及时率, 价格涨幅, 质量问题次数]。用余弦相似度找出和“问题供应商”模式最像的其他供应商，提前关注。也可以把费用报销描述成向量，找出和历史违规报销最像的单据。</p></div>
+<div class="box eg"><b>AI 眼镜场景：“刚才那个人是谁”</b><p>眼镜拍到一张脸，模型把它变成一个 512 维向量，和通讯录里存好的人脸向量逐个算余弦相似度，最高且超过阈值的就是答案。WARM 的记忆检索也一样：你问“上周和我聊电池的是谁”，问题变成向量，去记忆库里找最相似的片段。（6.12 课 RAG 会细讲。）</p></div>
+<div class="box eg"><b>前沿连接：嵌入模型的竞争</b><p>把文字、图片变成向量的“嵌入模型”是搜索和 RAG 的核心。公开评测 MTEB 排行榜上，谷歌 Gemini Embedding、英伟达 Nemotron 嵌入模型和阿里 Qwen3 开源嵌入模型交替领先。业内也提醒：排行榜高分不代表在你自己的数据上最好，要用自己的数据测。<br>来源：<a href="https://venturebeat.com/ai/new-embedding-model-leaderboard-shakeup-google-takes-1-while-alibabas-open-source-alternative-closes-gap" target="_blank" rel="noopener">VentureBeat：嵌入模型排行榜变化</a>；<a href="https://modal.com/blog/mteb-leaderboard-article" target="_blank" rel="noopener">Modal：MTEB 排行榜上的主流嵌入模型</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>向量 = 一串有顺序的数字，描述一个东西的多个特征。</li>
+<li>加法、数乘按位置算；长度 = 平方和开根号。</li>
+<li>点积 = 对应相乘再相加 = SUMPRODUCT；NumPy 写 <code>@</code>。</li>
+<li>余弦相似度 = 点积 ÷ 两个长度，看方向像不像，范围 −1～1。</li>
+<li>距离看数值差多少，余弦看模式像不像；AI 搜索、人脸识别、记忆检索都靠相似度。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>手算 [2, 1, 0] · [3, 4, 5]。
+<details><summary>点击查看参考答案</summary><p>2×3 + 1×4 + 0×5 = 10。</p></details></li>
+<li>[6, 8] 的长度是多少？
+<details><summary>点击查看参考答案</summary><p>√(36+64) = √100 = 10。</p></details></li>
+<li>两个向量 [1, 0] 和 [0, 1] 的余弦相似度是多少？说明什么？
+<details><summary>点击查看参考答案</summary><p>点积 = 0，余弦 = 0。两个方向垂直，互不相关。</p></details></li>
+<li>数量 [100, 50, 20]，单价 [35, 128, 9]，用一行 NumPy 算总金额。
+<details><summary>点击查看参考答案</summary><pre>np.array([100, 50, 20]) @ np.array([35, 128, 9])   # 3500+6400+180 = 10080</pre></details></li>
+<li><strong>真实工作题</strong>：挑 5 个你熟悉的物料（或供应商），每个用 3～4 个数字描述（比如月用量、单价、库存天数），写成向量，用余弦相似度找出最像的两个，看看结果是否符合你的业务直觉。
+<details><summary>点击查看提示</summary><p>先把各列除以该列最大值（简单标准化），避免金额列压倒其他列。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 3.3 课：矩阵乘法与线性变换。</strong>一次把很多个向量一起算，就是矩阵乘法，也是 GPU 每秒在做几万亿次的事。</p>
+<h3 id="L33" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.3 课：矩阵乘法与线性变换</h3>
+<p class="mute">第三阶段 · AI 数学 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解矩阵：一张数字表格，形状是“几行 × 几列”。</li>
+<li>会算矩阵乘法，记住形状规则：(m×n) @ (n×p) = (m×p)。</li>
+<li>理解“矩阵 = 一种变换”：旋转、缩放、投影；以及为什么 AI 离不开矩阵乘法和 GPU。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：BOM 成本卷算就是矩阵乘法</h3>
+<p>你一定见过 BOM 成本卷算：每个产品用多少个各种物料（用量表），乘以每种物料的单价，得到每个产品的材料成本。</p>
+<p>用量表就是一个<strong>矩阵</strong>：行是产品，列是物料。单价是一个向量。“每一行和单价做 SUMPRODUCT”，就是<strong>矩阵乘向量</strong>。如果再多一列“涨价后的单价”，一次算出两种情景，就是<strong>矩阵乘矩阵</strong>。</p>
+<div class="box key"><b>一句话记住</b><p><mark>矩阵乘法 = 很多次点积一起做：左边每一行，和右边每一列，做一次 SUMPRODUCT。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 形状规则</h4>
+<p>A 是 m 行 n 列，B 是 n 行 p 列，<code>A @ B</code> 结果是 m 行 p 列。<strong>A 的列数必须等于 B 的行数</strong>（中间的 n 要对上），否则没法配对相乘。</p>
+<table class="stack"><thead><tr><th>矩阵</th><th>形状</th><th>含义</th></tr></thead><tbody>
+<tr><td>BOM 用量</td><td>2 × 4</td><td>2 个产品，4 种物料</td></tr>
+<tr><td>物料单价（两种情景）</td><td>4 × 2</td><td>4 种物料，现价和涨价两列</td></tr>
+<tr><td>结果</td><td>2 × 2</td><td>2 个产品在两种情景下的成本</td></tr>
+</tbody></table>
+<p>结果第 i 行第 j 列 = A 的第 i 行 · B 的第 j 列。</p>
+<div class="box warn"><b>易错</b><p>矩阵乘法<strong>不能交换顺序</strong>：A @ B 和 B @ A 一般不相等，甚至形状对不上算不了。另外 <code>A * B</code> 是逐个位置相乘（要求形状相同），<code>A @ B</code> 才是矩阵乘法。</p></div>
+<h4>2. 矩阵是一种“变换”</h4>
+<p>矩阵乘一个向量，会把它变成另一个向量。从几何上看，就是把空间里的点做了旋转、拉伸、压扁。比如旋转矩阵：</p>
+<pre>R = [[cos θ, −sin θ],
+     [sin θ,  cos θ]]</pre>
+<p>θ = 90° 时，R 乘 [1, 0] 得到 [0, 1]：向右的箭头转成了向上。AI 眼镜判断“头转了多少度”、把虚拟画面跟着转，用的就是旋转矩阵（3.10 课细讲 3D 版本）。</p>
+<h4>3. 为什么 AI 全是矩阵乘法</h4>
+<p>神经网络一层 = 输入向量 @ 权重矩阵（加权求和，3.1 课），一次算出几千个神经元的结果。把一批数据摞成矩阵，就是矩阵 @ 矩阵。大模型 90% 以上的计算量都是矩阵乘法。</p>
+<p>矩阵乘法里每个格子的计算互不依赖，可以<strong>同时算</strong>。CPU 有几十个核，GPU 有上万个小核，所以 GPU 特别适合（5.10 课详讲）。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+BOM = np.array([[1, 1, 1, 1],          <span class="cmt"># G100：SoC、摄像头、电池、镜框 各 1</span>
+                [1, 2, 1, 1]])         <span class="cmt"># G300：摄像头 2 个</span>
+cost = np.array([420, 160, 45, 65])
+print(BOM @ cost)                      <span class="cmt"># [690 850] 每个产品的材料成本</span>
+
+costs = np.array([[420, 462],          <span class="cmt"># SoC：现价、涨 10%</span>
+                  [160, 160],
+                  [45, 45],
+                  [65, 65]])
+print(BOM @ costs)                     <span class="cmt"># [[690 732] [850 892]]</span>
+print(BOM.shape, costs.shape, (BOM @ costs).shape)   <span class="cmt"># (2, 4) (4, 2) (2, 2)</span>
+
+plan = np.array([1000, 500])           <span class="cmt"># 生产计划</span>
+print(plan @ BOM)                      <span class="cmt"># [1500 2000 1500 1500] 物料需求（MRP）</span>
+
+theta = np.pi / 2                      <span class="cmt"># 90 度</span>
+R = np.array([[np.cos(theta), -np.sin(theta)],
+              [np.sin(theta),  np.cos(theta)]])
+print((R @ np.array([1, 0])).round(3)) <span class="cmt"># [0. 1.]</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>BOM @ cost</code></td><td>(2×4) @ (4,) → 2 个数：每个产品一行和单价做点积。</td></tr>
+<tr><td><code>BOM @ costs</code></td><td>(2×4) @ (4×2) → (2×2)：一次算两个情景。芯片涨 10%，G100 成本从 690 变 732。</td></tr>
+<tr><td><code>plan @ BOM</code></td><td>(2,) @ (2×4) → 4 个数：按生产计划算每种物料总需求，这就是 MRP 运算的核心。</td></tr>
+<tr><td><code>np.pi / 2</code></td><td>90 度用弧度表示是 π/2。</td></tr>
+<tr><td><code>R @ [1, 0]</code></td><td>把向右的向量旋转 90 度，变成向上。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：成本卷算和 MRP</b><p>SAP 的成本估算（CK11N）和 MRP 运算，底层做的就是这两个矩阵乘法：BOM × 单价 = 产品成本；计划 × BOM = 物料需求。多层 BOM 就是连乘几次。理解了这一点，你看 SAP 成本卷算结果时，就知道差异从哪来。</p></div>
+<div class="box eg"><b>AI 眼镜场景：芯片的“算力”</b><p>眼镜芯片宣传的“几 TOPS”（每秒万亿次运算），主要就是指每秒能做多少次矩阵乘法里的乘加。眼镜上要跑翻译、识别，算力不够就得交给手机或云端，这直接影响 BOM 成本和续航。</p></div>
+<div class="box eg"><b>前沿连接：AI 帮人类发现更快的矩阵乘法</b><p>2025 年，谷歌 DeepMind 的 AlphaEvolve 找到了一种 4×4 复数矩阵乘法只需 48 次乘法的新算法，打破了 1969 年以来的纪录（Strassen 算法要 49 次）。矩阵乘法太重要了，哪怕省一次乘法，放到数据中心规模都是巨大的电费。<br>来源：<a href="https://deepmind.google/discover/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noopener">DeepMind：AlphaEvolve</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>矩阵是数字表格，形状 m×n。</li>
+<li>矩阵乘法 = 左行 · 右列，很多次点积；(m×n) @ (n×p) = (m×p)，中间要对上。</li>
+<li>不能交换顺序；<code>*</code> 是逐个相乘，<code>@</code> 才是矩阵乘法。</li>
+<li>矩阵是一种变换：旋转、缩放、投影。</li>
+<li>神经网络的计算主要是矩阵乘法，能并行，所以用 GPU。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>(3×5) @ (5×2) 结果是什么形状？(3×5) @ (3×2) 能算吗？
+<details><summary>点击查看参考答案</summary><p>(3×2)。第二个不能算，5 和 3 对不上。</p></details></li>
+<li>手算 [[1, 2], [3, 4]] @ [[5], [6]]。
+<details><summary>点击查看参考答案</summary><p>第一行：1×5 + 2×6 = 17；第二行：3×5 + 4×6 = 39。结果 [[17], [39]]。</p></details></li>
+<li>BOM 里再加一个产品 G200（SoC 1、摄像头 1、电池 1、镜框 1，另外还有光波导，先忽略），怎么改代码？结果有几行？
+<details><summary>点击查看参考答案</summary><p>BOM 加一行 [1, 1, 1, 1]，变成 3×4，结果有 3 行。</p></details></li>
+<li><code>A * B</code> 和 <code>A @ B</code> 有什么区别？
+<details><summary>点击查看参考答案</summary><p><code>*</code> 是对应位置相乘，形状要一样（或可广播）；<code>@</code> 是矩阵乘法，行和列做点积。</p></details></li>
+<li><strong>真实工作题</strong>：拿你工厂里一个简单产品的 BOM（3～5 种物料），写成用量矩阵，用 NumPy 算出材料成本，再做一个“某物料涨价 15%”的情景，对比 SAP 里的标准成本。
+<details><summary>点击查看提示</summary><p>SAP 标准成本还包含人工和制造费用，所以 NumPy 算的只是材料部分，和成本估算里的“材料”行比。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 3.4 课：特征值、SVD 与 PCA 的直觉。</strong>一张有 100 列的表，能不能只用 3 列就抓住主要信息？这就是“降维”。</p>
+<h3 id="L34" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.4 课：特征值、SVD 与 PCA 的直觉</h3>
+<p class="mute">第三阶段 · AI 数学 · 约 80 分钟 · 难课，可以分两天 · 重直觉，不推公式</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>直观理解特征值、特征向量：矩阵变换中“方向不变、只被拉伸”的方向。</li>
+<li>知道 SVD 是把任何矩阵拆成“旋转 × 拉伸 × 旋转”，拉伸大的方向就是主要信息。</li>
+<li>会用 PCA（主成分分析）把很多列压缩成少数几列，并读懂“解释了多少信息”。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：100 个指标，其实只说了几件事</h3>
+<p>门店经营表有 5 列：客流、成交单数、收入、面积、店员数。仔细想，客流、单数、收入是一回事（“生意好不好”），面积和店员数是另一回事（“店有多大”）。<strong>5 列数字，其实主要只说了 2 件事。</strong></p>
+<p>PCA 就是让程序自动找出这“几件事”，并告诉你每件事占了多少信息。这叫<strong>降维</strong>：用更少的列，保留大部分信息。</p>
+<div class="box key"><b>一句话记住</b><p><mark>PCA = 找出数据变化最大的几个方向，用它们代替原来很多列。</mark></p></div>
+
+<h3><small>三</small>底层原理（只讲直觉）</h3>
+<h4>1. 特征向量：变换中方向不变的箭头</h4>
+<p>上节课说矩阵是一种变换。大部分箭头被矩阵一乘，方向就变了。但有些特殊的箭头，乘完后<strong>方向不变，只是变长或变短</strong>。这些箭头叫<strong>特征向量</strong>，变长的倍数叫<strong>特征值</strong>。</p>
+<p>例：矩阵 [[2, 0], [0, 0.5]] 把横向拉长 2 倍、纵向压成一半。横向箭头 [1, 0] 方向不变、长度×2，所以特征值是 2；纵向箭头 [0, 1] 特征值是 0.5。</p>
+<h4>2. SVD：任何表格都能拆成三步</h4>
+<p>SVD（奇异值分解）说：任何矩阵 X 都能拆成 <code>U × S × Vᵀ</code>：</p>
+<ul>
+<li><strong>Vᵀ</strong>：一组新的“方向”（主成分），每个方向是原来各列的加权组合。</li>
+<li><strong>S</strong>：每个方向的“重要程度”（奇异值），从大到小排好。</li>
+<li><strong>U</strong>：每一行数据在新方向上的位置。</li>
+</ul>
+<p>S 里的值，平方后占总和的比例，就是这个方向<strong>解释了多少信息</strong>（方差）。</p>
+<h4>3. PCA 的步骤</h4>
+<ol>
+<li>标准化：每列减平均值、除以标准差（不然收入几百万会压倒店员数几个人）。</li>
+<li>做 SVD，看每个方向解释的比例。</li>
+<li>只保留前几个方向（比如累计解释 90% 以上），把数据投影上去。</li>
+</ol>
+<div class="box warn"><b>易错</b><p>PCA 找出的新方向，是原来各列的“混合”，没有现成的名字，要你根据权重去解读。另外主成分的正负号是任意的，整体翻转一下意思不变。</p></div>
+
+<h3><small>四</small>代码实操：12 家门店，5 个指标压成 2 个</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)                    <span class="cmt"># 固定随机种子，结果可复现</span>
+traffic = rng.uniform(2000, 8000, 12)             <span class="cmt"># 客流</span>
+orders = traffic * 0.08 + rng.normal(0, 30, 12)   <span class="cmt"># 成交单数，跟客流相关</span>
+revenue = orders * 0.25 + rng.normal(0, 5, 12)    <span class="cmt"># 收入（万元），跟单数相关</span>
+area = rng.uniform(80, 200, 12)                   <span class="cmt"># 面积</span>
+staff = area / 25 + rng.normal(0, 0.5, 12)        <span class="cmt"># 店员数，跟面积相关</span>
+X = np.column_stack([traffic, orders, revenue, area, staff])
+
+Z = (X - X.mean(axis=0)) / X.std(axis=0)          <span class="cmt"># 标准化</span>
+U, S, Vt = np.linalg.svd(Z, full_matrices=False)
+ratio = S**2 / (S**2).sum()
+print(ratio.round(3))       <span class="cmt"># [0.647 0.34 0.011 0.002 0.] 前两个方向占 98.7%</span>
+print(Vt[:2].round(2))      <span class="cmt"># 两个主成分的权重</span>
+Z2 = Z @ Vt[:2].T           <span class="cmt"># 每家店只用 2 个数描述，形状 (12, 2)</span></pre>
+<p>输出的两个主成分权重：</p>
+<table class="stack"><thead><tr><th>主成分</th><th>客流</th><th>单数</th><th>收入</th><th>面积</th><th>店员</th><th>解读</th></tr></thead><tbody>
+<tr><td>第 1（64.7%）</td><td>−0.53</td><td>−0.53</td><td>−0.53</td><td>0.31</td><td>0.25</td><td>主要是“生意好不好”</td></tr>
+<tr><td>第 2（34.0%）</td><td>0.21</td><td>0.23</td><td>0.24</td><td>0.62</td><td>0.67</td><td>主要是“店有多大”</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>rng.normal(0, 30, 12)</code></td><td>生成 12 个随机“噪声”，让数据更像真实的。</td></tr>
+<tr><td><code>np.column_stack([...])</code></td><td>把 5 列拼成 12×5 的矩阵。</td></tr>
+<tr><td><code>(X - mean) / std</code></td><td>标准化，每列变成平均 0、标准差 1。</td></tr>
+<tr><td><code>np.linalg.svd(Z)</code></td><td>做 SVD，得到 U、S、Vt。</td></tr>
+<tr><td><code>S**2 / (S**2).sum()</code></td><td>每个方向解释的信息比例。</td></tr>
+<tr><td><code>Z @ Vt[:2].T</code></td><td>投影到前 2 个方向上：每家店从 5 个数变成 2 个数。</td></tr>
+</tbody></table>
+<div class="box eg"><b>验证一下特征值</b><pre>vals, vecs = np.linalg.eigh(np.array([[2, 0], [0, 0.5]]))
+print(vals)    # [0.5 2. ]</pre></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：几十个 KPI，抓主要矛盾</b><p>经营分析常有几十个指标，很多高度相关（收入、毛利、客流一起涨）。PCA 能告诉你“这 30 个指标其实主要在说 3 件事”，帮你设计更精简的管理驾驶舱，也能把门店或经销商画在二维图上看分群。</p></div>
+<div class="box eg"><b>AI 眼镜场景：压缩与降噪</b><p>眼镜传感器数据维度很高，传到手机前要压缩；图片压缩、去噪也常用类似 SVD 的思路：只保留“重要的方向”，扔掉噪声。人脸识别早期的“特征脸”方法就是 PCA。</p></div>
+<div class="box eg"><b>前沿连接：LoRA，用“低秩”微调大模型</b><p>微调一个大模型，本来要改几十亿个参数。LoRA 方法发现：微调需要的“改动矩阵”其实只有少数几个重要方向（低秩，正是 SVD 的思想），于是只训练两个很小的矩阵相乘，参数量减少上万倍。现在几乎所有大模型的定制微调都用 LoRA 或它的变体（6.9 课详讲）。<br>来源：<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA 论文（arXiv 2106.09685）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>特征向量：变换后方向不变的箭头；特征值：被拉长的倍数。</li>
+<li>SVD：任何矩阵 = U × S × Vᵀ；S 从大到小表示各方向的重要程度。</li>
+<li>PCA：标准化 → SVD → 保留前几个主成分，实现降维。</li>
+<li>解释比例 = 奇异值平方占比；主成分是原列的混合，要靠权重解读。</li>
+<li>低秩思想在 AI 里很重要：LoRA 微调、压缩、降噪。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>矩阵 [[3, 0], [0, 1]] 的特征值和特征向量是什么？
+<details><summary>点击查看参考答案</summary><p>特征值 3，对应 [1, 0]；特征值 1，对应 [0, 1]。横向拉长 3 倍，纵向不变。</p></details></li>
+<li>PCA 前为什么要标准化？
+<details><summary>点击查看参考答案</summary><p>各列单位和数值大小差别大，不标准化时，数值大的列（如客流几千）会主导结果，数值小的列（如店员几个）几乎被忽略。</p></details></li>
+<li>解释比例是 [0.62, 0.25, 0.08, 0.05]，保留几个主成分能解释 85% 以上？
+<details><summary>点击查看参考答案</summary><p>前两个累计 87%，保留 2 个。</p></details></li>
+<li>把练习代码里的第 3 个主成分也算出来，它解释了多少？说明了什么？
+<details><summary>点击查看参考答案</summary><p>约 1.1%，几乎都是噪声。说明 5 列数据真正的信息只有 2 个方向。</p></details></li>
+<li><strong>真实工作题</strong>：列出你月报里所有指标，凭业务直觉把它们分成几组“其实在说同一件事”的指标。下次有数据时，用 PCA 验证你的分组。
+<details><summary>点击查看提示</summary><p>例：产量、工时、电费可能是一组（开工率）；废品率、返工率、客诉是一组（质量）。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 3.5 课：概率、条件概率与贝叶斯。</strong>AI 的输出都是概率。“报警了，就一定有问题吗？”贝叶斯告诉你答案常常出人意料。</p>
+</template>
+<template id="tpl-3.5">
+<h2>第 3.5 课：概率、条件概率与贝叶斯</h2>
+<p class="mute">计划学习日：12 月 21 日（周一） · 第三阶段 · AI 数学 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解概率、联合概率、条件概率，会从数据里算。</li>
+<li>掌握贝叶斯公式：看到证据后，怎么更新判断。</li>
+<li>理解“基础比例”的陷阱：报警准确率 95%，报警后真出问题的概率可能只有 16%。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：用“比例”说话</h3>
+<p><strong>概率</strong>就是“可能性占多少比例”。100 张报销单里有 1 张有问题，随便抽一张有问题的概率是 1%。</p>
+<p><strong>条件概率</strong>是“在某个前提下”的比例，写作 P(A|B)，读作“在 B 发生的条件下 A 的概率”。比如“线上订单中退货的比例”就是 P(退货|线上)。Excel 里就是先筛选“线上”，再算退货占比。</p>
+<div class="box key"><b>一句话记住</b><p><mark>P(A|B) 和 P(B|A) 不是一回事。</mark>“有问题的单据中被报警的比例”很高，不代表“被报警的单据中真有问题的比例”也高。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 三个基本公式</h4>
+<table class="stack"><thead><tr><th>概念</th><th>公式</th><th>例子</th></tr></thead><tbody>
+<tr><td>条件概率</td><td>P(A|B) = P(A 且 B) ÷ P(B)</td><td>线上且退货的单数 ÷ 线上单数</td></tr>
+<tr><td>乘法规则</td><td>P(A 且 B) = P(A|B) × P(B)</td><td>线上占 60%，线上退货率 40%，线上且退货占 24%</td></tr>
+<tr><td>全概率</td><td>P(B) = P(B|A)P(A) + P(B|非A)P(非A)</td><td>总报警率 = 有问题被报的 + 没问题被误报的</td></tr>
+</tbody></table>
+<h4>2. 贝叶斯公式</h4>
+<p><code>P(A|B) = P(B|A) × P(A) ÷ P(B)</code></p>
+<p>意思是：<strong>原来的判断 P(A)（先验）</strong>，看到证据 B 之后，<strong>更新为 P(A|B)（后验）</strong>。</p>
+<h4>3. 经典陷阱：报销审核系统</h4>
+<p>假设：1% 的报销单有问题；系统对有问题的单据 95% 能报警；对正常单据也会误报 5%。现在一张单据报警了，它真有问题的概率是多少？</p>
+<p>很多人直觉是 95%。算一下：用 10000 张单据想象：</p>
+<ul>
+<li>有问题的 100 张，报警 95 张。</li>
+<li>正常的 9900 张，误报 5% = 495 张。</li>
+<li>一共报警 590 张，其中真有问题的只有 95 张：<strong>95 ÷ 590 ≈ 16%</strong>。</li>
+</ul>
+<div class="box warn"><b>为什么这么低</b><p>因为问题单据本身太少（基础比例 1%），正常单据基数大，5% 的误报加起来比真问题还多。<mark>看任何 AI 报警，都要先问：本来出问题的比例是多少？</mark></p></div>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+p_fraud = 0.01                     <span class="cmt"># 先验：1% 有问题</span>
+p_alert_given_fraud = 0.95         <span class="cmt"># 有问题时报警的概率</span>
+p_alert_given_ok = 0.05            <span class="cmt"># 正常时误报的概率</span>
+p_alert = p_alert_given_fraud * p_fraud + p_alert_given_ok * (1 - p_fraud)
+p_fraud_given_alert = p_alert_given_fraud * p_fraud / p_alert
+print(round(p_alert, 4), round(p_fraud_given_alert, 3))   <span class="cmt"># 0.059 0.161</span>
+
+<span class="cmt"># 用模拟验证：造 10 万张单据</span>
+rng = np.random.default_rng(1)
+n = 100_000
+fraud = rng.random(n) &lt; p_fraud
+alert = np.where(fraud, rng.random(n) &lt; 0.95, rng.random(n) &lt; 0.05)
+print(alert.sum(), (fraud &amp; alert).sum(), round((fraud &amp; alert).sum() / alert.sum(), 3))
+<span class="cmt"># 5947 972 0.163  和公式结果接近</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>p_alert = ...</code></td><td>全概率公式：总报警率 = 真问题被报 + 正常被误报。</td></tr>
+<tr><td><code>p_fraud_given_alert</code></td><td>贝叶斯公式，结果 16.1%。</td></tr>
+<tr><td><code>rng.random(n) &lt; 0.01</code></td><td>生成 10 万个 0～1 的随机数，小于 0.01 的算“有问题”，约 1%。</td></tr>
+<tr><td><code>np.where(条件, A, B)</code></td><td>条件成立取 A，否则取 B：有问题的按 95% 报警，正常的按 5% 误报。</td></tr>
+<tr><td><code>fraud &amp; alert</code></td><td>既有问题又报警的（2.2 课：多条件用 &amp;）。</td></tr>
+</tbody></table>
+<div class="box eg"><b>从数据里算条件概率：pd.crosstab</b><pre>pd.crosstab(df["渠道"], df["退货"], normalize="index")</pre><p>行是渠道，列是是否退货，<code>normalize="index"</code> 让每行加起来等于 1，看到的就是 P(退货|渠道)。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：异常检测要算“精确率”</b><p>审计和内控部门引入 AI 异常检测时，供应商会说“能抓住 95% 的问题”。你要追问：误报率多少？我们本来的问题率多少？用贝叶斯一算，可能 80% 以上的报警都是误报，审核人员会被淹没。这在第四阶段叫“精确率与召回率”。</p></div>
+<div class="box eg"><b>AI 眼镜场景：唤醒词误唤醒</b><p>一天里用户说唤醒词的时间极少，其余时间都是背景说话。即使误唤醒率只有 0.1%，一天几万个声音片段也会误唤醒好几次，用户会很烦，还会耗电。所以产品指标常写成“每 24 小时误唤醒不超过 1 次”，这正是考虑了基础比例。</p></div>
+<div class="box eg"><b>前沿连接：AI 说“我有 90% 把握”可信吗？</b><p>大模型输出的“把握”（概率）经常和真实正确率对不上，叫“校准”问题：说 90% 有把握，实际可能只对 60%。这是幻觉研究的重要方向，研究者在比较各种测量和改善不确定性的方法，让模型“知道自己不知道”。<br>来源：<a href="https://arxiv.org/abs/2504.18346" target="_blank" rel="noopener">大模型不确定性测量与缓解方法综述（arXiv 2504.18346）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>概率 = 比例；条件概率 P(A|B) = 在 B 的范围里 A 占多少。</li>
+<li>P(A|B) ≠ P(B|A)，别搞反。</li>
+<li>贝叶斯：后验 = 似然 × 先验 ÷ 证据，用证据更新判断。</li>
+<li>基础比例很低时，即使准确率高，报警中真问题的比例也可能很低。</li>
+<li>pd.crosstab(normalize="index") 从数据里算条件概率。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>100 单里线上 60 单，其中退货 12 单。P(退货|线上) 是多少？P(线上 且 退货) 是多少？
+<details><summary>点击查看参考答案</summary><p>P(退货|线上) = 12/60 = 20%；P(线上 且 退货) = 12/100 = 12%。</p></details></li>
+<li>如果问题单据比例从 1% 提高到 10%，其他不变，报警后真有问题的概率变成多少？
+<details><summary>点击查看参考答案</summary><p>0.95×0.1 ÷ (0.95×0.1 + 0.05×0.9) = 0.095 ÷ 0.14 ≈ 67.9%。基础比例越高，报警越可信。</p></details></li>
+<li>把误报率从 5% 降到 1%（问题比例仍 1%），结果是多少？
+<details><summary>点击查看参考答案</summary><p>0.0095 ÷ (0.0095 + 0.0099) ≈ 49%。降低误报比提高检出率更有用。</p></details></li>
+<li>为什么说“P(报警|有问题)=95%”不等于“报警的单 95% 有问题”？
+<details><summary>点击查看参考答案</summary><p>前者是在“有问题”的单里看报警比例，后者是在“报警”的单里看有问题比例，分母不同。正常单据多，误报的绝对数量大。</p></details></li>
+<li><strong>真实工作题</strong>：想一个你工作中的“检查规则”（比如单价偏离 30% 就报异常），估计：一个月有多少单据、真正有问题的大概几张、规则会报出多少张。算一下报出来的单据里，真问题占多少。
+<details><summary>点击查看提示</summary><p>如果报出 50 张、真问题 3 张，精确率只有 6%。可以考虑加第二个条件（比如金额大于某值），减少误报。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 3.6 课：分布、期望、方差、最大似然。</strong>正态分布为什么到处都是？AI 训练的目标“最大似然”到底在最大化什么？</p>
+</template>
+<template id="tpl-3.6">
+<h2>第 3.6 课：分布、期望、方差、最大似然</h2>
+<p class="mute">计划学习日：12 月 22 日（周二） · 第三阶段 · AI 数学 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解概率分布：所有可能结果和各自概率的“清单”；认识正态分布。</li>
+<li>会算期望（加权平均）和方差、标准差（波动大小）。</li>
+<li>理解最大似然：选一个参数，让“已经看到的数据”出现的可能性最大。这就是 AI 训练的目标。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：做决策时的“加权平均”和“风险”</h3>
+<p>一个促销方案：20% 可能赚 50 万，50% 可能赚 20 万，30% 可能亏 10 万。平均下来值多少？这就是<strong>期望</strong>：按概率加权平均，结果 17 万。</p>
+<p>但两个方案期望一样，一个稳、一个大起大落，你会选哪个？衡量“大起大落”的就是<strong>方差</strong>和<strong>标准差</strong>。财务里的“风险”，数学上基本就是标准差。</p>
+<div class="box key"><b>一句话记住</b><p><mark>期望看“平均能拿多少”，标准差看“结果会偏多远”。</mark>最大似然是“找最能解释已有数据的参数”。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 分布</h4>
+<p>把所有可能结果和概率列成清单，就是<strong>分布</strong>。离散的（退货/不退货、骰子点数）用概率表；连续的（每日销量、身高）用一条曲线表示，曲线下面积 = 概率。</p>
+<p><strong>正态分布</strong>（钟形曲线）最常见：很多小因素叠加的结果，往往呈正态分布（这叫中心极限定理）。它由两个数决定：平均值 μ 和标准差 σ。</p>
+<table class="stack"><thead><tr><th>范围</th><th>大约包含</th></tr></thead><tbody>
+<tr><td>μ ± 1σ</td><td>68%</td></tr>
+<tr><td>μ ± 2σ</td><td>95%</td></tr>
+<tr><td>μ ± 3σ</td><td>99.7%</td></tr>
+</tbody></table>
+<h4>2. 期望与方差</h4>
+<p>期望 E = Σ 结果 × 概率（就是 SUMPRODUCT）。方差 = Σ (结果 − E)² × 概率，标准差 = 方差开根号（单位和原数据一样，更好解释）。</p>
+<h4>3. 最大似然估计（MLE）</h4>
+<p>100 单里 8 单退货，退货率 p 应该估多少？直觉是 8%。最大似然给出这个直觉的理由：</p>
+<ul>
+<li>如果 p = 8%，出现“100 单退 8 单”的概率是 p⁸ × (1−p)⁹² 。</li>
+<li>换成别的 p（比如 2% 或 20%），这个概率都更小。</li>
+<li>所以 8% 是“最能解释已有数据”的 p。</li>
+</ul>
+<p>实际计算时取对数（log），把连乘变成连加，数字不会小到计算机存不下，结果位置不变。</p>
+<div class="box key"><b>AI 训练就是最大似然</b><p>大模型训练：给它看一句话的前半句，让它预测下一个字。<mark>训练目标是调整参数，让“真实的下一个字”被预测到的概率最大</mark>，也就是最大似然。取负对数后就是“损失函数”（3.11 课交叉熵）。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+gain = np.array([50, 20, -10])            <span class="cmt"># 三种结果（万元）</span>
+prob = np.array([0.2, 0.5, 0.3])          <span class="cmt"># 概率，加起来 = 1</span>
+E = gain @ prob                           <span class="cmt"># 期望 17.0</span>
+var = ((gain - E) ** 2) @ prob            <span class="cmt"># 方差 441.0</span>
+print(E, var, round(var ** 0.5, 2))       <span class="cmt"># 标准差 21.0</span>
+
+rng = np.random.default_rng(7)
+daily = rng.normal(loc=120, scale=15, size=365)       <span class="cmt"># 模拟一年每日销量</span>
+print(round(daily.mean(), 1), round(daily.std(), 1))  <span class="cmt"># 118.5 13.8 接近 120 和 15</span>
+print(round(np.mean((daily &gt; 90) &amp; (daily &lt; 150)), 3))  <span class="cmt"># 0.97，约 μ±2σ 的 95%</span>
+
+p = np.linspace(0.01, 0.30, 30)           <span class="cmt"># 候选退货率 1%～30%</span>
+loglike = 8 * np.log(p) + 92 * np.log(1 - p)
+print(p[loglike.argmax()].round(2))       <span class="cmt"># 0.08</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>gain @ prob</code></td><td>期望 = 结果和概率的点积（SUMPRODUCT）。</td></tr>
+<tr><td><code>((gain - E) ** 2) @ prob</code></td><td>每个结果偏离期望的平方，按概率加权。</td></tr>
+<tr><td><code>rng.normal(loc, scale, size)</code></td><td>按正态分布生成随机数，loc 是 μ，scale 是 σ。</td></tr>
+<tr><td><code>np.mean(条件)</code></td><td>True 当 1、False 当 0，平均值就是满足条件的比例。</td></tr>
+<tr><td><code>np.linspace(0.01, 0.30, 30)</code></td><td>在 1% 到 30% 之间均匀取 30 个候选值。</td></tr>
+<tr><td><code>8 * np.log(p) + 92 * np.log(1 - p)</code></td><td>对数似然：log(p⁸(1−p)⁹²)。</td></tr>
+<tr><td><code>argmax()</code></td><td>最大值所在的位置，用它取出对应的 p。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：安全库存与预算区间</b><p>每日用量平均 120、标准差 15，想保证 97.5% 不断料，安全库存约多备 2σ = 30 个（再乘上补货天数的根号）。做预算也一样：给老板一个“期望值 + 区间”，比只给一个数更专业。</p></div>
+<div class="box eg"><b>AI 眼镜场景：续航的分布</b><p>同一款眼镜，每个用户的续航不同：有人 6 小时，有人 3 小时。产品宣传用平均值，但售后和退货率看的是分布的“左尾”：续航低于 3 小时的用户比例。财务 BP 估算退货准备金时，要看的就是这条尾巴。</p></div>
+<div class="box eg"><b>前沿连接：生成式 AI = 学会一个分布，再从中抽样</b><p>文生图的扩散模型、写文字的大模型，本质都是从海量数据中学到“图片/文字的概率分布”，生成时再从这个分布里抽样。所以同一个提示词每次生成的结果都不一样。扩散模型的奠基论文 DDPM 就是用最大似然的思路推导训练目标的（5.12 课详讲）。<br>来源：<a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">DDPM 论文（arXiv 2006.11239）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>分布：所有结果及其概率；正态分布由 μ、σ 决定，68–95–99.7 规则。</li>
+<li>期望 = 按概率加权平均；方差、标准差衡量波动（风险）。</li>
+<li>最大似然：选让已有数据出现概率最大的参数；用对数把连乘变连加。</li>
+<li>AI 训练 = 最大似然：让真实答案被预测的概率最大。</li>
+<li>生成式 AI：学分布，再抽样。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>方案 B：50% 赚 40 万，50% 亏 6 万。期望和标准差各是多少？和上面的方案 A（期望 17、标准差 21）比，你选哪个？
+<details><summary>点击查看参考答案</summary><p>期望 = 0.5×40 + 0.5×(−6) = 17。方差 = 0.5×23² + 0.5×23² = 529，标准差 23。期望相同，B 波动更大，偏保守选 A。</p></details></li>
+<li>每日销量 μ=200、σ=20，大约多少比例的日子在 160～240 之间？
+<details><summary>点击查看参考答案</summary><p>160～240 是 μ±2σ，约 95%。</p></details></li>
+<li>50 次试用中有 35 次用户续订，续订率的最大似然估计是多少？
+<details><summary>点击查看参考答案</summary><p>35/50 = 70%。可以改代码里的 8 和 92 验证。</p></details></li>
+<li>为什么计算似然时要取对数？
+<details><summary>点击查看参考答案</summary><p>很多小于 1 的数连乘会变得极小，计算机存不下（下溢）；取对数后变成加法，最大值的位置不变。</p></details></li>
+<li><strong>真实工作题</strong>：拿你工厂某个物料过去 30 天的每日领用量，算平均值和标准差，用“平均 + 2σ”估一个安全库存，和现在系统里设的安全库存比一比。
+<details><summary>点击查看提示</summary><p><code>df["领用量"].mean()</code>、<code>.std()</code>。如果数据明显不是钟形（比如大部分是 0，偶尔很大），正态假设就不适合，要换方法。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 3.7 课：导数与梯度。</strong>参数往哪个方向调，损失才会变小？导数就是“坡度”，梯度就是“最陡的方向”。</p>
+</template>
+<template id="tpl-3.7">
+<h2>第 3.7 课：导数与梯度</h2>
+<p class="mute">计划学习日：12 月 23 日（周三） · 第三阶段 · AI 数学 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解导数：输入变一点点，输出变多少（坡度）。</li>
+<li>会用“数值求导”在 Python 里算导数，知道导数 = 0 的地方可能是最高点或最低点。</li>
+<li>理解梯度：多个参数时，每个参数各自的导数排成的向量，指向“上升最快”的方向。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：边际利润就是导数</h3>
+<p>你一定听过“边际”：多卖一台，利润多多少；价格提高 1 元，利润变多少。这个“多一点点，变化多少”就是<strong>导数</strong>。</p>
+<p>定价时：价格太低，薄利多销但利润不高；价格太高，卖不动。利润随价格先升后降，像一座山。在山坡上，导数是正的（涨价还能多赚）；过了山顶，导数是负的（再涨就亏）；<strong>山顶处导数正好是 0</strong>，那就是最优价格。</p>
+<div class="box key"><b>一句话记住</b><p><mark>导数 = 坡度；梯度 = 多个参数时“最陡的上坡方向”。</mark>AI 训练就是沿着梯度的反方向（下坡）走，让误差越来越小。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 导数的定义</h4>
+<p>f'(x) ≈ [f(x + h) − f(x − h)] ÷ 2h，h 是一个很小的数（如 0.0001）。意思是：在 x 左右各挪一点点，看输出变了多少，除以挪动的距离。这叫<strong>数值求导</strong>，计算机直接就能算。</p>
+<table class="stack"><thead><tr><th>导数的符号</th><th>含义</th><th>定价例子</th></tr></thead><tbody>
+<tr><td>正</td><td>x 增加，f 增加（上坡）</td><td>还可以涨价</td></tr>
+<tr><td>负</td><td>x 增加，f 减少（下坡）</td><td>价格太高了，该降</td></tr>
+<tr><td>0</td><td>平地：可能是山顶或谷底</td><td>最优价格</td></tr>
+</tbody></table>
+<h4>2. 常见导数（知道就行）</h4>
+<p>x² 的导数是 2x；常数的导数是 0；wx + b 对 w 的导数是 x。不用背，第五阶段 PyTorch 会自动帮你算。</p>
+<h4>3. 偏导数和梯度</h4>
+<p>模型有很多参数（w、b……）。<strong>偏导数</strong>：只动一个参数、其他不动，看损失变多少。把所有参数的偏导数排成一个向量，就是<strong>梯度</strong>。</p>
+<p>梯度指向“损失上升最快”的方向。所以想让损失下降，就往<strong>梯度的反方向</strong>走一小步。这就是下下节课的梯度下降。</p>
+<div class="box warn"><b>易错</b><p>梯度是一个<strong>向量</strong>（每个参数一个数），不是一个数。梯度里某个参数的值很大，说明这个参数对损失影响大，调它最“灵”。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+
+def profit(p):
+    q = 6000 - 1.5 * p            <span class="cmt"># 需求：价格越高，销量越少</span>
+    return (p - 1150) * q          <span class="cmt"># 单位成本 1150</span>
+
+def deriv(f, x, h=1e-4):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+for p in [1800, 2575, 3000]:
+    print(p, round(profit(p)), round(deriv(profit, p), 2))
+<span class="cmt"># 1800 2145000 2325.0   导数正：还能涨价</span>
+<span class="cmt"># 2575 3045938 0.0      导数 0：利润最高</span>
+<span class="cmt"># 3000 2775000 -1275.0  导数负：价格太高</span>
+
+ads = np.array([10, 20, 30, 40]); y = np.array([85, 112, 148, 175])
+def loss(w, b):                    <span class="cmt"># 预测和实际差距的平方平均</span>
+    return np.mean((w * ads + b - y) ** 2)
+def grad(w, b, h=1e-4):
+    gw = (loss(w + h, b) - loss(w - h, b)) / (2 * h)
+    gb = (loss(w, b + h) - loss(w, b - h)) / (2 * h)
+    return np.array([gw, gb])
+print(round(loss(3, 50), 2), grad(3, 50).round(2))   <span class="cmt"># 29.5 [-265. -10.]</span>
+print(round(loss(3.05, 50.1), 2))                    <span class="cmt"># 17.39 往反方向走一步，损失变小</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def deriv(f, x, h=1e-4)</code></td><td>数值求导。f 是一个函数（函数也能当参数传进去），1e-4 就是 0.0001。</td></tr>
+<tr><td><code>(f(x+h) - f(x-h)) / (2*h)</code></td><td>左右各挪 h，看变化除以距离。</td></tr>
+<tr><td><code>loss(w, b)</code></td><td>损失函数：参数 w、b 的预测有多差。越小越好。</td></tr>
+<tr><td><code>gw</code>、<code>gb</code></td><td>分别只动 w、只动 b，得到两个偏导数。</td></tr>
+<tr><td><code>[-265, -10]</code></td><td>梯度：两个都是负数，说明 w、b 增大损失会下降；w 的数更大，说明调 w 效果更明显。</td></tr>
+<tr><td><code>loss(3.05, 50.1)</code></td><td>沿梯度反方向各走一小步，损失从 29.5 降到 17.39。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：敏感性分析就是导数</b><p>你做的敏感性分析：“汇率变动 1%，利润变多少”“原材料涨 1%，毛利率降多少”，本质就是在求导数。把利润模型写成 Python 函数，用 deriv 一次算出对每个因素的敏感度，排序就知道哪个风险最该关注。</p></div>
+<div class="box eg"><b>AI 眼镜场景：训练手势识别</b><p>眼镜识别“捏合”手势的模型有几百万个参数。每看一批手势图片，程序算出损失对每个参数的梯度（几百万个数），每个参数都往让损失下降的方向挪一点。重复几万次，模型就学会了。</p></div>
+<div class="box eg"><b>前沿连接：自动求导</b><p>几十亿个参数不可能用“左右挪一点”的方法一个个算导数，太慢了。PyTorch 等框架用“自动求导”（autograd）：记录下每一步计算，再用链式法则（下节课）一次性倒推出所有梯度。这是深度学习能实现的关键技术之一。<br>来源：<a href="https://docs.pytorch.org/docs/stable/autograd.html" target="_blank" rel="noopener">PyTorch 自动求导文档</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>导数 = 坡度：输入变一点点，输出变多少；就是“边际”。</li>
+<li>数值求导：[f(x+h) − f(x−h)] ÷ 2h。</li>
+<li>导数正→上坡，负→下坡，0→可能是最高或最低点。</li>
+<li>梯度 = 所有参数偏导数组成的向量，指向上升最快的方向。</li>
+<li>训练 = 往梯度反方向走，让损失变小；大模型用自动求导算梯度。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>f(x) = x²，用 deriv 函数算 x = 3 时的导数，和公式 2x 对比。
+<details><summary>点击查看参考答案</summary><pre>print(deriv(lambda x: x**2, 3))   # 约 6.0</pre><p>lambda 是一行写一个小函数的写法。2×3 = 6，一致。</p></details></li>
+<li>价格 2000 时利润的导数是正还是负？应该涨价还是降价？
+<details><summary>点击查看参考答案</summary><p>正（约 1725），还可以往上涨，直到 2575 附近。</p></details></li>
+<li>梯度是 [−265, −10]，下一步 w、b 应该变大还是变小？
+<details><summary>点击查看参考答案</summary><p>往梯度反方向走：都变大。</p></details></li>
+<li>单位成本从 1150 涨到 1350，最优价格会怎么变？改代码试一试。
+<details><summary>点击查看提示</summary><p>最优价格会上升到 2675（成本上涨的一半转嫁给价格）。可以用一个价格列表找导数接近 0 的位置。</p></details></li>
+<li><strong>真实工作题</strong>：把你工厂某个产品的利润写成函数（价格、材料单价、人工、销量），用 deriv 分别算利润对材料单价、汇率（如果有进口料）、销量的敏感度，排出“最该盯的三个因素”。
+<details><summary>点击查看提示</summary><p>函数可以写成 <code>def profit(material=…, labor=…, qty=…)</code>，对每个参数单独求导。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 3.8 课：链式法则。</strong>一层套一层的函数怎么求导？就像“汇率 → 进口成本 → 毛利 → 净利”的连锁反应。</p>
+</template>
 
 
 
@@ -2757,6 +3679,135 @@ const LESSONS=[
  {id:"2.7-11",q:"FROM products p 中的 p 是？",o:["主键","表的别名，方便写 p.sku","参数","打印"],a:1,e:"两张表有同名列时用别名区分。"},
  {id:"2.7-12",q:"Python 里给 SQL 传日期参数，推荐？",o:["字符串拼接 \"...>= '\" + d + \"'\"","用 ? 占位符，pd.read_sql(sql, conn, params=[d])","写死在 SQL 里每次手改","用 print"],a:1,e:"占位符防 SQL 注入，也更清楚。"},
  {id:"2.7-13",q:"DuckDB 的特点？",o:["必须装服务器","像 SQLite 一样嵌入使用，专为分析设计，能直接查 CSV/Parquet","只能存图片","是 Excel 插件"],a:1,e:"Python 里 duckdb.sql(\"SELECT … FROM 'x.csv'\")。"}
+ ]},
+{id:"2.8-3.1",title:"周末合集：第 2.8～3.1 课（项目：AI 眼镜公司经营分析自动化、第二阶段复习与综合测试、函数：模型就是一个函数）",
+ pts:["流水线 5 步：取数（SQL）→ 补数据（merge）→ 检查（assert）→ 汇总（groupby/pivot_table）→ 出图出表（Matplotlib + ExcelWriter）。", "assert 条件, \"提示\"：条件不成立就停下，宁可报错也不出错数。", "一对多先在 SQL 里汇总（每个 sku 一行 BOM 成本）再 merge。", "重复的汇总逻辑写成函数 summary(by)，渠道/产品/月份复用。", "报告写清口径：这里是“物料毛利”，只扣 BOM 成本。", "pd.ExcelWriter + with 一次写多个工作表。", "结论三句话：整体、渠道、波动。", "一句话串起第二阶段：SQL 取数，Pandas 加工，清洗把关，Matplotlib 出图，Excel 交付。", "Pandas 多条件用 & | 加括号；空值用 isna()，SQL 用 IS NULL。", "merge 前先清洗键；一对多先汇总再连。", "SQL 文字单引号、等于一个 =；WHERE 不用别名，汇总条件用 HAVING。", "中文字体在画图前设置。", "口径和检查是你的责任：行数、合计、空值。", "pandas 3.0：字符串专用类型 + 写时复制成为默认。", "函数 y = f(x)：输入 → 规则 → 输出；Excel 公式、Python def 都是函数。", "模型 = 有很多参数的函数；训练 = 自动找最好的参数。", "线性函数 y = w×x + b：w 权重（斜率），b 偏置（截距），对应 Excel 的 SLOPE / INTERCEPT。", "多输入：加权求和 w1x1 + w2x2 + … + b；NumPy 写 x @ w + b。", "sigmoid(z) = 1/(1+e^-z) 把任意数压到 0～1，可当概率；sigmoid(0)=0.5。", "深度学习 = “加权求和 + 拐弯函数”一层层叠起来。"],
+ qs:[
+ {id:"2.8-01",q:"assert df[\"unit_bom\"].notna().all(), \"有产品缺 BOM\" 的作用？",o:["把缺的成本填 0","如果有成本为空就停下并提示","删除缺成本的行","打印成本"],a:1,e:"自动检查，防止悄悄算出假毛利。"},
+ {id:"2.8-02",q:"为什么要先在 SQL 里按 sku 汇总 BOM 成本？",o:["SQL 更快一点","避免一对多连表导致销售行重复","Pandas 不能 merge","为了好看"],a:1,e:"每个 sku 一行，merge 后销售行数不变。"},
+ {id:"2.8-03",q:"本项目里的“毛利”是什么口径？",o:["财务报表毛利","收入减 BOM 物料成本（物料毛利）","净利润","现金流"],a:1,e:"没扣人工、制造费用、返利，报告要写明。"},
+ {id:"2.8-04",q:"pd.ExcelWriter 配合 with 的好处？",o:["自动画图","往同一个文件写多个工作表，结束自动保存","加密文件","自动发邮件"],a:1,e:"with 结束时文件自动关闭保存。"},
+ {id:"2.8-05",q:"sqlite3.connect(\":memory:\") 是？",o:["连接公司服务器","在内存里建临时数据库，程序结束就没了","读取 Excel","保存到 U 盘"],a:1,e:"练习方便，不留文件。"},
+ {id:"2.8-06",q:"把渠道、产品、月份的汇总写成 summary(by) 函数，主要好处？",o:["运行更快","逻辑只写一遍，改口径改一处，加维度只要一行","必须这样写","节省内存"],a:1,e:"1.8 课：重复的事写成函数。"},
+ {id:"2.8-07",q:"opex.sum(axis=1) 是？",o:["每列竖着加","每行横着加（每月各部门合计）","求平均","计数"],a:1,e:"axis=1 沿着列方向横向加。"},
+ {id:"2.8-08",q:"本项目报告中，企业渠道的问题是？",o:["收入最低","收入不低但毛利率最低（约 34%）","没有订单","毛利率最高"],a:1,e:"8 折大单拉低毛利，需要复盘定价。"},
+ {id:"2.8-09",q:"图中用 axhline(0) 画 0 线的目的？",o:["装饰","让盈亏一眼看出","设置字体","保存图片"],a:1,e:"折线在 0 线下方就是亏损。"},
+ {id:"2.8-10",q:"AI 代理接手 FP&A 重复工作的前提是？",o:["买最贵的模型","数据干净、口径统一、流程能写成规则","不需要人","只用 Excel"],a:1,e:"这正是第二阶段练的能力。"},
+ {id:"2.8-11",q:"新产品没录 BOM，没有 assert 时会怎样？",o:["程序自动补录","成本是 NaN，毛利可能被算错甚至显示异常高","收入变 0","程序更快"],a:1,e:"错数比报错更危险。"},
+ {id:"2.8-12",q:"自动化报告最大的价值是？",o:["只是快","每次按同一口径、同一套检查做，结果可复核","不用看结果","代码好看"],a:1,e:"一致性和可追溯，审计也喜欢。"},
+ {id:"2.9-01",q:"“SQL 取数，Pandas 加工”，下面哪件事更适合 SQL？",o:["从几百万行数据库里筛出 12 月线上订单并汇总","画图","写 Excel 格式","发邮件"],a:0,e:"在数据库里先筛选汇总，只把结果拿到 Python。"},
+ {id:"2.9-02",q:"Pandas 多条件筛选正确写法？",o:["df[df.a > 1 and df.b < 2]","df[(df.a > 1) & (df.b < 2)]","df[df.a > 1 & df.b < 2]","df.where(a>1, b<2)"],a:1,e:"用 & 并给每个条件加括号。"},
+ {id:"2.9-03",q:"SQL 里找出 region 为空的行？",o:["WHERE region = NULL","WHERE region IS NULL","WHERE region == ''","WHERE isna(region)"],a:1,e:"NULL 用 IS NULL 判断。"},
+ {id:"2.9-04",q:"merge 后大量对不上（NaN），最先检查？",o:["电脑内存","键列有没有空格、大小写、类型不一致","字体","Python 版本"],a:1,e:"先用 strip/upper 清洗键，再检查类型（文本 vs 数字）。"},
+ {id:"2.9-05",q:"“只看收入超过 100 万的渠道”用？",o:["WHERE","HAVING","LIMIT","LIKE"],a:1,e:"渠道收入是汇总结果。"},
+ {id:"2.9-06",q:"月折旧（直线法、无残值）= ？",o:["原值 × 年限","原值 ÷ 年限 ÷ 12","原值 ÷ 12","原值 − 年限"],a:1,e:"SQL：ROUND(cost / life_years / 12, 2)。"},
+ {id:"2.9-07",q:"NumPy 比 Python 列表快的根本原因？",o:["NumPy 是新版本","同类型连续内存 + C 代码向量化计算","列表有 bug","NumPy 用 GPU"],a:1,e:"省掉逐个解释执行的开销。"},
+ {id:"2.9-08",q:"图上中文全是方块，最可能是？",o:["数据错了","没在画图前设置中文字体","dpi 太低","没 savefig"],a:1,e:"plt.rcParams[\"font.sans-serif\"] = [\"Microsoft YaHei\"]。"},
+ {id:"2.9-09",q:"IQR 法找到的异常值应该？",o:["自动删","标记出来交给人判断","改成平均数","忽略"],a:1,e:"异常不等于错误。"},
+ {id:"2.9-10",q:"pandas 3.0 的“写时复制”带来的变化？",o:["运行变慢 10 倍","b = df 后修改，不会意外改到另一个","不能复制数据","删除了 DataFrame"],a:1,e:"减少“改一个、两个都变”的意外。"},
+ {id:"2.9-11",q:"df[\"a\", \"b\"] 和 df[[\"a\", \"b\"]]，选两列正确的是？",o:["前者","后者","都对","都不对"],a:1,e:"外层方括号是选择，里层是列名列表。"},
+ {id:"2.9-12",q:"经营分析脚本里 assert 的价值？",o:["让代码更长","自动检查口径和完整性，出问题立刻停","加快运行","美化输出"],a:1,e:"宁可报错，不出错数。"},
+ {id:"2.9-13",q:"第二阶段工具和 AI 的关系，哪个说法对？",o:["没关系","向量就是一维数组，训练数据就是干净的表","AI 不需要数据","AI 只用 Excel"],a:1,e:"第三阶段直接用上。"},
+ {id:"3.1-01",q:"“模型就是一个函数”的意思是？",o:["模型是 Excel 文件","模型接收输入、按参数计算、给出输出","模型只能画图","模型就是数据库"],a:1,e:"输入 → 规则（含参数）→ 输出。"},
+ {id:"3.1-02",q:"y = 3.2x + 50 中，3.2 叫？",o:["偏置","权重（斜率）","输入","输出"],a:1,e:"x 每增加 1，y 增加 3.2。"},
+ {id:"3.1-03",q:"y = 3.2x + 50，x = 10 时 y = ？",o:["53.2","82","320","60"],a:1,e:"3.2×10+50=82。"},
+ {id:"3.1-04",q:"“训练模型”指的是？",o:["给模型输入数据看结果","用数据自动找出最合适的参数","写更多代码","买更快的电脑"],a:1,e:"人定公式形状，参数靠数据学。"},
+ {id:"3.1-05",q:"np.array([2,3]) @ np.array([10,1]) = ？",o:["[20, 3]","23","13","5"],a:1,e:"2×10 + 3×1 = 23，对应相乘再相加。"},
+ {id:"3.1-06",q:"sigmoid(0) = ？",o:["0","0.5","1","无穷大"],a:1,e:"1/(1+e^0) = 1/2。"},
+ {id:"3.1-07",q:"sigmoid 的输出范围？",o:["任意实数","0 到 1 之间","-1 到 1","只有 0 或 1"],a:1,e:"所以适合表示概率。"},
+ {id:"3.1-08",q:"为什么模型需要“拐弯”的非线性函数？",o:["好看","现实中很多关系不是直线，只有加权求和只能表示直线关系","为了更快","没必要"],a:1,e:"比如折扣到一定程度销量不再涨。"},
+ {id:"3.1-09",q:"神经网络里一个神经元做的事是？",o:["存数据","加权求和后经过一个激活（拐弯）函数","画图","连接数据库"],a:1,e:"第五阶段会详细讲。"},
+ {id:"3.1-10",q:"Excel 里哪个函数算的是线性函数的 w？",o:["SUM","SLOPE","VLOOKUP","IF"],a:1,e:"INTERCEPT 算 b。"},
+ {id:"3.1-11",q:"DeepSeek-V3 有约 6710 亿参数，它本质上是？",o:["一个数据库","一个非常大的函数：输入文字编号，输出下一个字的概率","一个搜索引擎","一张表"],a:1,e:"原理与 y = wx + b 相同，规模和结构不同。"},
+ {id:"3.1-12",q:"模型训练好之后，参数会随每次输入变化吗？",o:["会","不会，参数固定，对所有输入用同一套","每天变一次","随机变"],a:1,e:"输入在变，参数不变（除非重新训练）。"}
+ ]},
+{id:"3.2-3.4",title:"周末合集：第 3.2～3.4 课（向量、点积与相似度、矩阵乘法与线性变换、特征值、SVD 与 PCA 的直觉）",
+ pts:["向量 = 一串有顺序的数字，每个位置是一个特征；客户、图片、句子都能变成向量。", "加法、数乘按位置算；长度 = 各项平方和开根号，np.linalg.norm。", "点积 = 对应相乘再相加 = Excel SUMPRODUCT；NumPy 用 @。", "余弦相似度 = (a·b)/(|a||b|)，范围 −1～1，看方向（模式）像不像。", "距离看数值差多少，余弦看比例模式；单位差异大时先标准化。", "嵌入（embedding）：把文字/图片变成向量，意思相近向量相近，是搜索和 RAG 的基础。", "矩阵是数字表格，形状 m×n（行×列）。", "矩阵乘法 = 左边每行和右边每列做点积；(m×n) @ (n×p) = (m×p)，中间 n 必须相等。", "BOM 用量矩阵 @ 物料单价 = 产品材料成本；生产计划 @ BOM = 物料需求（MRP）。", "A @ B ≠ B @ A；A * B 是逐个相乘，A @ B 才是矩阵乘法。", "矩阵是一种变换：旋转、缩放、投影；2D 旋转矩阵 [[cos,−sin],[sin,cos]]。", "神经网络计算主要是矩阵乘法，各格子可并行计算，所以用 GPU。", "特征向量：被矩阵变换后方向不变、只被拉伸的箭头；特征值：拉伸倍数。", "SVD：任何矩阵 X = U × S × Vᵀ；Vᵀ 是新方向（主成分），S 是重要程度（从大到小）。", "解释比例 = 奇异值平方 ÷ 平方和。", "PCA 步骤：标准化 → SVD → 保留前几个主成分（累计解释 90% 左右）→ 投影 Z @ Vt[:k].T。", "主成分是原列的加权混合，需要按权重解读；正负号任意。", "低秩思想：LoRA 微调只训练两个小矩阵，参数量大减。"],
+ qs:[
+ {id:"3.2-01",q:"[1,2,3] · [4,5,6] = ？",o:["[4,10,18]","32","21","15"],a:1,e:"4+10+18 = 32。"},
+ {id:"3.2-02",q:"Excel 里相当于点积的函数？",o:["SUM","SUMPRODUCT","AVERAGE","VLOOKUP"],a:1,e:"对应相乘再相加。"},
+ {id:"3.2-03",q:"[3,4] 的长度？",o:["7","5","12","25"],a:1,e:"√(9+16) = 5。"},
+ {id:"3.2-04",q:"余弦相似度的取值范围？",o:["0 到 100","−1 到 1","0 到无穷大","只能是 0 或 1"],a:1,e:"1 方向一致，0 无关，−1 相反。"},
+ {id:"3.2-05",q:"两个向量垂直时，点积是？",o:["1","0","−1","无穷大"],a:1,e:"垂直 = 毫不相关。"},
+ {id:"3.2-06",q:"客户 B 的各项数字正好是客户 A 的 2 倍，A 和 B 的余弦相似度？",o:["0.5","1（方向完全一致）","2","0"],a:1,e:"数乘不改变方向。"},
+ {id:"3.2-07",q:"余弦相似度和欧氏距离的区别？",o:["完全一样","余弦看模式（方向）像不像，距离看数值差多少","距离总是更好","余弦只能用于图片"],a:1,e:"放大版的客户，距离远但余弦接近 1。"},
+ {id:"3.2-08",q:"NumPy 里求向量长度用？",o:["len(a)","np.linalg.norm(a)","a.size","sum(a)"],a:1,e:"len 是元素个数，不是长度。"},
+ {id:"3.2-09",q:"特征单位差很大（金额几万、比率零点几），直接算相似度会怎样？",o:["没影响","大数会压倒小数，结果主要由金额决定","报错","结果变负"],a:1,e:"要先标准化。"},
+ {id:"3.2-10",q:"embedding（嵌入）是指？",o:["把文件压缩","把文字、图片等变成向量，意思相近向量相近","插入图片","数据库索引"],a:1,e:"搜索、推荐、RAG 都靠它。"},
+ {id:"3.2-11",q:"眼镜识别“这个人是谁”，常见做法？",o:["比较照片文件大小","把人脸变成向量，与已存人脸向量算相似度","问用户","查 Excel"],a:1,e:"最相似且超过阈值的就是答案。"},
+ {id:"3.2-12",q:"MTEB 排行榜第一的嵌入模型，在你的数据上一定最好吗？",o:["一定","不一定，要用自己的数据测试","排行榜都是假的","只看价格"],a:1,e:"评测数据和你的业务数据不同。"},
+ {id:"3.3-01",q:"(2×4) @ (4×3) 的结果形状？",o:["(4×4)","(2×3)","(2×4)","算不了"],a:1,e:"取外面两个数：2 和 3。"},
+ {id:"3.3-02",q:"(2×4) @ (2×3) 能算吗？",o:["能，得 2×3","不能，4 和 2 对不上","能，得 4×3","能，得 2×2"],a:1,e:"左边列数要等于右边行数。"},
+ {id:"3.3-03",q:"[[1,2],[3,4]] @ [5,6] = ？",o:["[5,12,15,24]","[17,39]","[11,23]","[23,34]"],a:1,e:"1×5+2×6=17，3×5+4×6=39。"},
+ {id:"3.3-04",q:"BOM 用量矩阵 @ 物料单价向量，得到？",o:["物料需求","每个产品的材料成本","库存金额","销售收入"],a:1,e:"每行和单价做 SUMPRODUCT。"},
+ {id:"3.3-05",q:"生产计划向量 @ BOM 用量矩阵，得到？",o:["产品成本","每种物料的总需求量（MRP）","利润","工时"],a:1,e:"计划 × 每台用量，按物料汇总。"},
+ {id:"3.3-06",q:"NumPy 中 A * B 表示？",o:["矩阵乘法","对应位置逐个相乘","点积","转置"],a:1,e:"矩阵乘法用 @。"},
+ {id:"3.3-07",q:"矩阵乘法满足交换律吗（A@B = B@A）？",o:["总是满足","一般不满足","只有方阵满足","只有 GPU 上满足"],a:1,e:"顺序很重要。"},
+ {id:"3.3-08",q:"把 [1,0] 旋转 90 度得到？",o:["[1,0]","[0,1]","[-1,0]","[1,1]"],a:1,e:"向右变成向上。"},
+ {id:"3.3-09",q:"为什么 GPU 适合 AI 计算？",o:["GPU 更便宜","矩阵乘法里每个格子可同时计算，GPU 有上万个小核并行","GPU 内存无限","GPU 只能做 AI"],a:1,e:"大量独立的乘加，正好并行。"},
+ {id:"3.3-10",q:"神经网络一层的计算主要是？",o:["排序","输入 @ 权重矩阵（再加偏置、激活）","查表","画图"],a:1,e:"一次算出一层所有神经元。"},
+ {id:"3.3-11",q:"芯片宣传的 TOPS 主要衡量？",o:["存储容量","每秒万亿次运算（主要是矩阵乘加）","屏幕亮度","电池容量"],a:1,e:"算力决定端侧能跑多大的模型。"},
+ {id:"3.3-12",q:"AlphaEvolve 在矩阵乘法上的成果是？",o:["发明了 GPU","找到 4×4 复数矩阵只需 48 次乘法的新算法","证明矩阵乘法不可改进","取消了矩阵乘法"],a:1,e:"打破 Strassen 算法 1969 年以来的 49 次纪录。"},
+ {id:"3.4-01",q:"特征向量的含义？",o:["矩阵的第一行","被矩阵变换后方向不变、只被拉伸的向量","长度为 1 的任意向量","矩阵的转置"],a:1,e:"拉伸倍数就是特征值。"},
+ {id:"3.4-02",q:"[[2,0],[0,0.5]] 的特征值？",o:["2 和 0.5","2 和 0","1 和 1","4 和 0.25"],a:0,e:"横向 ×2，纵向 ×0.5。"},
+ {id:"3.4-03",q:"PCA 的主要用途？",o:["排序","降维：用少数几列保留大部分信息","加密","画饼图"],a:1,e:"找出数据变化最大的方向。"},
+ {id:"3.4-04",q:"做 PCA 前为什么要标准化？",o:["为了好看","防止数值大的列主导结果","为了加快速度","没必要"],a:1,e:"每列变成平均 0、标准差 1。"},
+ {id:"3.4-05",q:"SVD 中 S 的含义？",o:["数据行数","各方向的重要程度（奇异值），从大到小","标准差","样本"],a:1,e:"平方占比就是解释比例。"},
+ {id:"3.4-06",q:"奇异值是 [4, 2, 1]，第一个方向解释的比例？",o:["4/7","16/21","4/21","1/3"],a:1,e:"16 ÷ (16+4+1) = 16/21 ≈ 76%。"},
+ {id:"3.4-07",q:"门店 5 个指标，前 2 个主成分解释 98.7%，说明？",o:["数据错了","5 列数据真正的信息主要只有 2 个方向","必须保留 5 列","PCA 失败"],a:1,e:"生意好坏、店的大小。"},
+ {id:"3.4-08",q:"主成分权重 [−0.53, −0.53, −0.53, 0.31, 0.25] 全体乘 −1，意思变吗？",o:["完全相反","不变，正负号是任意的","变成另一个成分","数据作废"],a:1,e:"方向翻转不影响解释。"},
+ {id:"3.4-09",q:"Z @ Vt[:2].T 的作用？",o:["还原数据","把数据投影到前 2 个主成分，每行变成 2 个数","删除前 2 列","计算平均"],a:1,e:"降维后的新坐标。"},
+ {id:"3.4-10",q:"LoRA 用到的核心思想？",o:["高维","低秩：改动矩阵只有少数重要方向，用两个小矩阵相乘表示","随机","排序"],a:1,e:"参数量减少上万倍。"},
+ {id:"3.4-11",q:"PCA 的新方向有现成名字吗？",o:["有，就是原列名","没有，是原列的混合，要根据权重自己解读","叫 PC 表","系统自动命名"],a:1,e:"例如“生意好坏”是你解读出来的。"},
+ {id:"3.4-12",q:"NumPy 做 SVD 的函数？",o:["np.svd","np.linalg.svd","np.pca","np.eig"],a:1,e:"返回 U, S, Vt。"}
+ ]},
+{id:"3.5",title:"第 3.5 课：概率、条件概率与贝叶斯",
+ pts:["概率 = 比例；条件概率 P(A|B) = P(A 且 B) ÷ P(B)，先筛 B 再看 A 占多少。","P(A|B) ≠ P(B|A)，分母不同。","全概率：P(B) = P(B|A)P(A) + P(B|非A)P(非A)。","贝叶斯：P(A|B) = P(B|A) × P(A) ÷ P(B)；先验 → 看到证据 → 后验。","基础比例 1%、检出 95%、误报 5% 时，报警后真有问题只有约 16%。","降低误报往往比提高检出更有效；pd.crosstab(normalize=\"index\") 算条件概率。"],
+ qs:[
+ {id:"3.5-01",q:"P(退货|线上) 的意思？",o:["退货中线上的比例","线上订单中退货的比例","所有订单中线上且退货的比例","线上订单数"],a:1,e:"竖线后面是前提条件。"},
+ {id:"3.5-02",q:"线上 60 单中退货 12 单，P(退货|线上)？",o:["12%","20%","60%","5%"],a:1,e:"12/60。"},
+ {id:"3.5-03",q:"贝叶斯公式？",o:["P(A|B) = P(A) + P(B)","P(A|B) = P(B|A) × P(A) ÷ P(B)","P(A|B) = P(B|A)","P(A|B) = P(A) × P(B)"],a:1,e:"后验 = 似然 × 先验 ÷ 证据。"},
+ {id:"3.5-04",q:"问题率 1%、检出 95%、误报 5%，报警后真有问题的概率约？",o:["95%","16%","50%","1%"],a:1,e:"95 ÷ (95 + 495) ≈ 16%。"},
+ {id:"3.5-05",q:"上题结果低的主要原因？",o:["系统太差","正常单据基数大，误报的绝对数量超过真问题","计算错误","样本太少"],a:1,e:"基础比例陷阱。"},
+ {id:"3.5-06",q:"其他不变，问题率升到 10%，报警的可信度会？",o:["下降","上升（约 68%）","不变","变成 0"],a:1,e:"基础比例越高，报警越可信。"},
+ {id:"3.5-07",q:"“先验”指？",o:["看到证据之前的判断","看到证据之后的判断","证据本身","误报率"],a:0,e:"看到证据后更新为后验。"},
+ {id:"3.5-08",q:"pd.crosstab(df.渠道, df.退货, normalize=\"index\") 得到？",o:["每行加起来为 1，即各渠道的退货比例","总数","平均值","相关系数"],a:0,e:"条件概率表。"},
+ {id:"3.5-09",q:"np.where(cond, A, B) 的作用？",o:["查找位置","条件成立取 A，否则取 B","排序","删除"],a:1,e:"相当于 Excel 的 IF。"},
+ {id:"3.5-10",q:"唤醒词误唤醒率 0.1% 为何仍可能让用户很烦？",o:["用户太挑剔","一天声音片段非常多，0.1% 乘以大基数就是好几次","0.1% 很高","和概率无关"],a:1,e:"基础比例：唤醒词极少，背景声极多。"},
+ {id:"3.5-11",q:"大模型的“校准”问题指？",o:["屏幕颜色","模型给出的把握程度和真实正确率不一致","训练太慢","参数太多"],a:1,e:"说 90% 有把握，可能只对 60%。"},
+ {id:"3.5-12",q:"要让异常报警更有用，通常更有效的是？",o:["只提高检出率","降低误报率（提高精确率）","增加报警数量","关闭报警"],a:1,e:"误报降到 1%，可信度从 16% 升到约 49%。"}
+ ]},
+{id:"3.6",title:"第 3.6 课：分布、期望、方差、最大似然",
+ pts:["分布：所有可能结果及其概率；连续分布曲线下面积 = 概率。","正态分布由 μ、σ 决定：μ±1σ 约 68%，±2σ 约 95%，±3σ 约 99.7%。","期望 = Σ 结果 × 概率（SUMPRODUCT）；方差 = Σ(结果−期望)² × 概率；标准差 = √方差，衡量风险。","最大似然：选让已观察数据出现概率最大的参数；100 单退 8 单，退货率 MLE = 8%。","取对数把连乘变连加，防止数字太小，最大值位置不变。","AI 训练就是最大似然：让真实下一个字的预测概率最大；生成式 AI = 学分布再抽样。"],
+ qs:[
+ {id:"3.6-01",q:"结果 [50, 20, −10]，概率 [0.2, 0.5, 0.3]，期望？",o:["20","17","60","13.3"],a:1,e:"10 + 10 − 3 = 17。"},
+ {id:"3.6-02",q:"标准差衡量的是？",o:["平均值","结果的波动大小（风险）","最大值","样本数"],a:1,e:"方差开根号，单位和原数据相同。"},
+ {id:"3.6-03",q:"正态分布 μ±2σ 大约包含多少数据？",o:["50%","68%","95%","100%"],a:2,e:"68–95–99.7 规则。"},
+ {id:"3.6-04",q:"决定一个正态分布的两个数？",o:["最大值和最小值","平均值 μ 和标准差 σ","中位数和众数","样本数和总和"],a:1,e:"位置和宽窄。"},
+ {id:"3.6-05",q:"50 次中 35 次成功，成功率的最大似然估计？",o:["50%","70%","35%","无法估计"],a:1,e:"MLE = 成功次数 ÷ 总次数。"},
+ {id:"3.6-06",q:"最大似然的意思？",o:["选最大的参数","选让已有数据出现概率最大的参数","选平均值","选最小误差"],a:1,e:"“最能解释已看到的数据”。"},
+ {id:"3.6-07",q:"为什么对似然取对数？",o:["为了好看","连乘的极小数字会下溢；取对数变加法，最大值位置不变","对数更准","必须这样"],a:1,e:"计算稳定。"},
+ {id:"3.6-08",q:"大模型训练目标和最大似然的关系？",o:["无关","训练就是让真实下一个字的预测概率最大，即最大似然","训练是最小似然","只在图片模型里用"],a:1,e:"取负对数就是损失。"},
+ {id:"3.6-09",q:"rng.normal(loc=120, scale=15, size=365) 中 scale 是？",o:["平均值","标准差","样本数","最大值"],a:1,e:"loc 是平均值。"},
+ {id:"3.6-10",q:"两个方案期望相同，一个标准差 21，一个 23，保守选？",o:["标准差 23 的","标准差 21 的","都一样","看名字"],a:1,e:"波动更小，风险更低。"},
+ {id:"3.6-11",q:"同一提示词每次生成不同图片，原因？",o:["电脑坏了","生成式模型从学到的分布中随机抽样","模型没训练好","网络问题"],a:1,e:"学分布，再抽样。"},
+ {id:"3.6-12",q:"np.mean((x > 90) & (x < 150)) 得到？",o:["平均值","满足条件的比例","满足条件的个数","最大值"],a:1,e:"True=1、False=0，平均就是比例。"}
+ ]},
+{id:"3.7",title:"第 3.7 课：导数与梯度",
+ pts:["导数 = 坡度 = 边际：输入变一点点，输出变多少。","数值求导：f'(x) ≈ [f(x+h) − f(x−h)] ÷ 2h，h 很小。","导数正 → 上坡，负 → 下坡，0 → 可能是最高点或最低点（如最优价格）。","偏导数：只动一个参数；梯度 = 所有偏导数组成的向量，指向损失上升最快的方向。","训练模型：往梯度反方向走一小步，损失下降。","敏感性分析本质是求导；大模型用自动求导（autograd）一次算出所有梯度。"],
+ qs:[
+ {id:"3.7-01",q:"导数在财务里最接近哪个概念？",o:["累计","边际（多一点点变化多少）","平均","合计"],a:1,e:"边际利润、边际成本。"},
+ {id:"3.7-02",q:"利润对价格的导数为 0 的位置通常意味着？",o:["亏损","可能是利润最高点","价格为 0","无法计算"],a:1,e:"山顶处坡度为 0。"},
+ {id:"3.7-03",q:"利润对价格的导数为负，说明？",o:["应该涨价","价格已过最优点，应该降价","利润为负","销量为 0"],a:1,e:"再涨利润会下降。"},
+ {id:"3.7-04",q:"f(x) = x² 在 x = 3 的导数？",o:["3","6","9","2"],a:1,e:"2x = 6。"},
+ {id:"3.7-05",q:"数值求导公式？",o:["f(x)/x","[f(x+h) − f(x−h)] ÷ 2h","f(x) × h","f(x+h) + f(x)"],a:1,e:"左右各挪一点点。"},
+ {id:"3.7-06",q:"梯度是？",o:["一个数","所有参数偏导数组成的向量","损失本身","学习率"],a:1,e:"每个参数一个数。"},
+ {id:"3.7-07",q:"梯度指向？",o:["损失下降最快的方向","损失上升最快的方向","随机方向","原点"],a:1,e:"所以训练要往反方向走。"},
+ {id:"3.7-08",q:"梯度 [−265, −10]，要降低损失，w 和 b 应该？",o:["都变小","都变大","w 变小 b 变大","不变"],a:1,e:"往梯度反方向：负的反方向是正。"},
+ {id:"3.7-09",q:"上题中哪个参数对损失影响更大？",o:["b","w","一样","无法判断"],a:1,e:"梯度绝对值 265 > 10。"},
+ {id:"3.7-10",q:"偏导数的意思？",o:["只算一半","只改变一个参数、其他不变时的导数","导数的一部分","平均导数"],a:1,e:"多个参数时分别求。"},
+ {id:"3.7-11",q:"为什么大模型不用数值求导？",o:["不准","几十亿参数逐个挪动太慢；用自动求导一次倒推出所有梯度","不能求导","太准了"],a:1,e:"PyTorch autograd 用链式法则。"},
+ {id:"3.7-12",q:"“原材料涨 1%，毛利率降多少”这种分析本质是？",o:["求和","求导（敏感度）","排序","计数"],a:1,e:"敏感性分析 = 导数。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
