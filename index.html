@@ -9042,6 +9042,673 @@ print(segments(speech, min_silence=30))   <span class="cmt"># [(240, 2000)]  静
 <h3><small>八</small>下一节预告</h3>
 <p><strong>第 7.8 课：深度估计与双目视觉。</strong>眼镜怎么知道桌子离你 1 米还是 3 米？两只眼睛为什么能看出远近？</p>
 </template>
+<template id="tpl-7.8-7.10">
+<h2>周末合集 · 1 月 24 日（周日）：第 7.8～7.10 课</h2>
+<p class="mute">计划学习日：1 月 24 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L78" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.8 课：深度估计与双目视觉：眼镜怎么知道远近</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解“深度”：每个像素离相机有多远。普通照片丢掉了这个信息。</li>
+<li>掌握双目测距的核心公式：深度 = 焦距 × 基线 ÷ 视差，以及为什么越远越不准。</li>
+<li>了解其他获取深度的方式：结构光、ToF、单目 AI 深度估计，以及它们在眼镜上的取舍。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：闭一只眼看手指</h3>
+<p>伸出一根手指放在眼前，轮流闭上左眼、右眼，手指会在背景上“跳来跳去”。手指离你越近，跳得越多；远处的楼几乎不动。这个“跳动的距离”就叫<strong>视差</strong>。</p>
+<p>大脑就是靠两只眼睛的视差判断远近的。双目相机一样：两个摄像头隔开一段距离（<strong>基线</strong>）同时拍照，在两张图里找到同一个点，量出它左右偏了几个像素，就能算出它有多远。</p>
+<div class="box key"><b>一句话记住</b><p><mark>深度 Z = 焦距 f × 基线 B ÷ 视差 d。视差越大越近。基线越短、物体越远，视差越小，误差越大。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 公式的来历</h4>
+<p>由相似三角形得出：物体在两个相机里的成像位置相差 d 个像素，d 与 f × B ÷ Z 成正比。反过来 Z = f × B ÷ d。焦距 f 以像素为单位（由相机标定得到），基线 B 是两个镜头的距离。</p>
+<h4>2. 为什么越远越不准</h4>
+<p>视差只能量到整数像素（或者零点几个像素）。物体在 2 米时视差 15 像素，差 1 个像素，深度误差约 ±0.13 米；物体在 30 米时视差只有 1 像素，差 1 个像素就是“无穷远”和“15 米”的区别。深度误差大约和距离的平方成正比。</p>
+<p>眼镜的两个摄像头只隔几厘米，基线很短，所以双目测距只在近处（几米内）准，适合手部和桌面，不适合测远处的楼。</p>
+<h4>3. 难点：找对应点</h4>
+<p>“在右图里找到左图同一个点”叫<strong>立体匹配</strong>。白墙、玻璃、重复的花纹（瓷砖）很难匹配；物体边缘处，一只眼能看到的地方另一只眼被挡住了（遮挡），也会出错。</p>
+<h4>4. 其他获取深度的方法</h4>
+<table class="stack"><thead><tr><th>方法</th><th>原理</th><th>优点</th><th>缺点</th></tr></thead><tbody>
+<tr><td>双目</td><td>两个摄像头算视差</td><td>被动、室外可用、成本低</td><td>白墙等无纹理处难；远处不准</td></tr>
+<tr><td>结构光</td><td>投射已知图案，看图案变形</td><td>近距离很准（如手机人脸识别）</td><td>强光下失效、距离短</td></tr>
+<tr><td>ToF（飞行时间）</td><td>发出光脉冲，测光飞回来的时间</td><td>直接测距、无纹理也行</td><td>耗电、分辨率较低、成本高</td></tr>
+<tr><td>单目 AI 深度估计</td><td>神经网络从一张图“猜”远近（凭经验：地面越往上越远、物体越小越远）</td><td>只需一个摄像头</td><td>只知相对远近，绝对尺度需校准</td></tr>
+</tbody></table>
+<p>真实产品常常组合使用：AI 单目估计 + 少量 ToF/双目校准尺度，或者在 SLAM 里用多帧做三角测量（7.9 课）。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 双目测距公式：深度 Z = 焦距 f × 基线 B ÷ 视差 d</span>
+f, B = 500, 0.06
+for d in [30, 10, 3, 1]:
+    print(d, round(f * B / d, 2))   <span class="cmt"># 30 1.0 / 10 3.0 / 3 10.0 / 1 30.0  视差越小越远</span>
+Z = 2.0
+d = f * B / Z
+print(round(d, 1), round(f * B / (d - 1), 2), round(f * B / (d + 1), 2))   <span class="cmt"># 15.0 2.14 1.88  2 米处视差差 1 个像素，深度误差约 ±0.13 米</span>
+<span class="cmt"># ② 造一对“左右眼”图片：背景远（视差 2），中间一块近（视差 8）</span>
+rng = np.random.default_rng(0)
+H, W = 40, 80
+tex = rng.random((H, W + 20))
+left = tex[:, 10:10 + W].copy()
+disp_true = np.full((H, W), 2); disp_true[10:30, 30:50] = 8
+right = np.zeros((H, W))
+for y in range(H):
+    for x in range(W):
+        right[y, x] = tex[y, 10 + x + disp_true[y, min(W - 1, x)]]
+<span class="cmt"># ③ 块匹配：左图每个小块，在右图同一行向右找最像的位置</span>
+def block_match(L, R, max_d=12, r=3):
+    out = np.zeros(L.shape, int)
+    for y in range(r, H - r):
+        for x in range(r, W - r - max_d):
+            patch = L[y - r:y + r + 1, x - r:x + r + 1]
+            costs = [np.abs(patch - R[y - r:y + r + 1, x - r - dd:x + r + 1 - dd]).sum() if x - r - dd &gt;= 0 else 1e9 for dd in range(max_d)]
+            out[y, x] = int(np.argmin(costs))
+    return out
+est = block_match(left, right)
+print(np.median(est[15:25, 35:45]), np.median(est[3:8, 15:60]))   <span class="cmt"># 8.0 2.0  近处块和背景的视差都算对了</span>   <span class="cmt"># 近处块、背景</span>
+acc = (est[5:35, 15:60] == disp_true[5:35, 15:60]).mean()
+print(round(acc, 3))   <span class="cmt"># 0.837  83.7% 的像素完全正确，错的集中在物体边缘</span>
+depth = f * B / np.maximum(est, 1)
+print(round(np.median(depth[15:25, 35:45]), 2), round(np.median(depth[3:8, 15:60]), 2))   <span class="cmt"># 3.75 15.0  近处块 3.75 米，背景 15 米</span></pre>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA94AAADqCAMAAABjsG0/AAAAkFBMVEX////6+vry8vLr6+vk49/c3NzV1dLA1Y950VF30VPNzc3Gxsa/v7+4uLiysrKsrKympqaMpZeampqTk5OOjo6IiIiBgYF5eXlkeHhub29qampkZGRfX19YW11VVVVPUFJKS0xGRkZAQ4dDQ0M+PkA2NjYwMDEqKiolIygfHSAXFxcRERFGB1tEAVQKCgoDAwPyE/jQAAAoTklEQVR42u2diXarSpK1EZL469dkFppas9ya7Wr7/d+u44OIY3y5Ve1b99jH9tmxli0JyCSJ3B9DkEOSyGQymUwmk8lkMplMJpPJZDKZTCaTyWQymUwmk8lkMplMJpPJZDKZTCaTyWQymUwmk8lkMplMJpPJZDKZTCaTyWQymUwmk8lkMplMJpP9LeseU/ufbq7n0ScozF312Wq328lobGaFywal9fv9zuutsyyj7L542a2tyltJ8nI8/Vlpra9eV3gDM++0sol5p2ffB+Ge3p+kyNvNFGYD3EFmrcFglE/m6/vL0H6NcrNisji1yxpwq3baXXnVDF+stqNhRyh9Qhsen6m+3TTp3vq/vDRT19BkP7+196Nu92DM3s+K8aUwW81ftmy1kvQ6uYy6ne7ZtrNjOGVJdt2fi5KDs6F8zNH18n45mo7b+377bBulX7muOo/+eZvvx/my251Mk6TYFcVhZt4ZX2ubxnHesmYKs9k6zx9K8mezcb5YZd0O575hkedPxWiQtZLefrfb7Z/t/95OucZudrRcLUn7dhdm58/dbrs9kM968MWd+y1tdOw8Wa10b/a92P7SogDwec3/cTopkkN7a9LcgXeW5Ddb3MpreC87SXronNq38fo6mUyzEu/eLplMUPMDl/Veda5YtZNpnlhmJ1s27X/RihqMRqPZaYT1OvdJMc5ndm0G71nSfjK8u60a3iM7yXVx5fPY/uXJqxRAPTbyqwv7KE2KeZJuYTPbrLdP6/V6E9f+vZ8sTB6ZUTwyhbTPSZtTQbesjHu7zp+SdJ6s+mWdyD6VWRWDd1mP2cOvPdPc3Y0fyqtCnk5mvVN7u5rPryXe7dtlcJ4nNbx7SxPdYXGXzLP7Wa9nEl08rufZLpmC927cflzdttvLcT8o8d7Pr6v5A1fv+y9aUbndWN/mPK5Mhp1Tbz7Oj/P5vsJ7/ZQvzq063kcDMN+ORouHws4Ht+RVitd4L+fgPV97ykVRuwW4+Y/0WuE9WJd4z48G9XnGmsOg1z8n6anEO1sJqF9pD89uj/Y384XgPaV2O8+/unyTKNNklV9ert69QzE/7Vp1vFFTepjZ/8nTsjiirede4ngXz5vbIjmmydZuH7NtP325eifr3petvf4hbtLP+bp29Z7u+6drJ6nhPVxwQpgn7evywZ5Qbq9TvMa7/ZAV894V39xt1ruHzRoruV4+2T1B+SR0bbf7x3b7rsI7mT0M5odyTb4+T4vAu/Kw7FfZ8/9zq4MM3sWOK+LtFxevdWkH3uXN+Wa7PNn93n3/Lt1ett063tcWeKfb8Ww2X09Ppq3F82OW7Uu801Zh4jPB2f16MjlNu9PF8FgML4ivmH7Vymud48GiutU+bVe7MXjnrfH1PKzjvbgr8e5fJtnwvALveoo63mmaDrvFfDSwL6zYr8rb/+pp6bSw0yo33K3lcrm92b+iwjsZPtyc5CEXhsB7MRJjnxHv7oPhUmx+dWDtdjhcDodTN5lsCq7ehzTdpXb1Lq6r0d1584J3izNRerBr8qk9y9N1P0kf7da15zfnPc4T+TS9+bN3MRkc80F5bRmuv2rlrZ+OBzM7is6l2Ni1eHKXzIaG9+Cwn3V3t/YL3nv4zJeX3G6eW33wrqfAJ4XjPSWCdr7uiKPZ7+Xz2OielEIYXzt2pz69WV7ddnVznmRphXdxvU7K0/DueNueR4F36fxP+3jTjoBB0u2F9dtpF2tn/mJmwk3J5MddyPzH65hutwpU4AW7DWrb9v0ybtkigpvmf7bL8fr17Uy32qo1WnwQ3q1W66ndaiWbeat7+cX3rT27IrSqO4jJtHs0vGfFyS4z93fLTtdUVgut8TAI3jO7ZZzt5nZdG6/sUj1clQrLHk7r9SA9TeaOt9k28xDV5mvC3Vrf78ur97mddI7dmcGarRf2xFLMl4PW/SypP3sfsurm3J63uFm5vU7Bs3m/wru62hbu13S73e/sznxvPkpXl075IH73MEgWueNtPja8W4tLp1PxzV4Wd4H3+DPfGh2zKvyPGOZF8Vzsd0Ux7vamx8NlOhoWxcqOKL9NJpP8cTIe93k5UyaqEOWMmD6W3kuPeZLvi2K2K3+d8jKC8QdbEKK83fN/EMs6t76dG3b388EH4V0csZwaOw1/cZTvMkp+4F1FzjtP+OE+S+4m/TSp35z71XsO3nemrdata9Kze07DO02rJ8bZYwn2ajK6Wy6vm+WKpfniS9Kdnvbp7gfeHgc/cixEzle9LKnfnJeCMm91zsX9sfPj5txT+M2a4d051fFuXeat3Z1d0nLDO9+kHmcbjJJ54H3sGt7di91S2Q1BeSky8hd3hnyJ96z4xC60c17/7tRHSFsr7EMyq05QreW8OucVE3NI/5i0j1n5lLgZVSfK6imGp5HhMcuypDudzaZ20zTNdtwPzJZPs8XTfDb/43uDHoHQ8avLer+f5Ot3C1D86c35pxHwInnBm/fe26y3nFR4d5cPs7SON4+E6XF0bp2783xxTu0Ue8padsExvE9pNpyt8vblygn3tOrVr97z/GtevQ3YF7xv83uDtU2EAbzTyc0Or4Z3+XYwn88fzAHjHXjXU9jNe3lNbyf97aurt8l4R3B+Hnc4EUZ/jXerantUNnfp3FrVk36J9+7zxi0Ho/N4NJ5fJ6fBa7zbD+fT9ZpVeO+63f1wPhlMuRNfDyu8idnMD4et3aKsZrOHJO1l82U+Gy3Am3v7waW8wf9jq6nJlNv/8yu6e3UR/3S8/+H2CfEebod2XzR55F+3vHrvt7P0aM9C94vpdLp4XEw3L56ZQO6x3d1PT3mWlc9Fpx7NXuz+8DQ4jrut/Fakx3WXFhktx5vPU/vLRk52u6XZo1+9i+O2M921k+LevDO7HKbTF7y79yXeRRaBilcp0nV5U7ndLw+VQ8ez2j785vwV3sXe7dHwfpj+sDTjjqvEmzcS6Tn51HjfJd1D2f7G8DanON7HxWy7zbqDwZzfyzHN8crz1GrYah2yVgu8l4b6tXsxBeHl7jUNvJPhZn28cAvu14+7049Q0mFldqk9YE0ntyS/7g7H3e53w9tuZkZud+3JONm3uTlKl9PkcOdxkMmLDHl/nR6TdJR05vfHAxf+Xb4073cPe4Jn+e1oNdQqykDaeFmZJe8vvizdyf6Oa4RdvU2kRZEveLd9sIOLMFENrk335Zo8eZq/TjFfVm+7BsOqJenl4aWtzw6R9uL99eyPtzqzDjGmH9aaD+2u1e6ZWkferBWf+d68vBC/4N09lXi3De/1xPBezfKcY1+saK97Kq/m2+324d7+tSq8bye7WoB367h9wZsbqvpt+cBjt2m7U1m73RpuSysfKvP5u13APzfef+1in5VNJf+l/Yt1xe/xZrZd47L1fzW1/5suKZP3+D/51D45DPfb+8ft9WgXjn4ynoN355TYM1z3dMlWfopbLAPvVsfPCTTFXRZZ9jgvjuDd2p8fdsU8v412xCjWp0vZVGBz9/pkvJy7nUbtrLQSb3uYEt4y2U+/eveT/nMZP97029duMp3ymrT9NDJgf+C9pPl+ceBt4Mnxzpe2eDWd3uyyPzW8J4t8thgOFk/Vi7HO7U+f91adZFQ2CE6mg06/tBLveS68ZbKfbJ3zdpjM52XLv01+HidJdrk+jJP2gz223Uq8aUvfnsyz7H5o3zqB993Cn71tbbd89qb9X3q5z5IhTe6Pm/V5u940XzydRoNBGSoeVA+H4J1e2sJbJvvJgYuD8ds7txaT8ur9EuJv8yp8W+I9zxfz+XE/n1/txnrUOTbxTpIfeK8nuyzZd9M90Zz7l87I+Y8IZ9nOyP6GL6GNzsN48hIVEd4y2c+JRhB4uWVJ6zijEVcR1mvf7PHYnr2JuBmkGd2G+ZK0T/v9/nS/358N4FV1c55ULS7yWbraJttecmqfV3SJP/R+9IuP4G1rxFsF8J7Edb21vM/Pi3yU58NhKrxlsp8I+HVbtk/Z5Em3/8M6nbORuc8Gx/v7cyuZlzHzXVZPOLAb+fU4y7gYD6/Ev4v5vZ0kRqfjMRkls4Xb6wb3k6qlxcLu3H+EeXkVlC/W283mXfrW/S28e70enc14IfJkxuvBy6V8oc8rUN6K8nxha25mZb9Ohv4wW6/LdwUtM157sdg+eCfIluRDBrvdjjAjrxJSs43ZeDymMTR58F6BFLb2ZMaiBzPikVZHtLwj4aMZW16vV/zN2yJWUVwr2tmMRLQlorhWRBaxNyKfrLKicTImMYsJotKRoqhe+bCIMg4G5WgnlBqFcNi2iAMhcRzUK+fVvHZpeu1JXouDYliZVutdxtX58wtmCwp/NEnxXnSN/aetKn3arirlU57AhLfw/n3x/vYmvIW38Bbewlt4C+/fCm+rrcAazAdVdVE16APJuE6oZqqI1uP0UHYVITAqEY0wppBZ2dLUzFVOHogipGNr+AkLJr0rgrC9UQi2XHoKKwsbs3MYuDczDsiDvZGYVbYF5SoHTDVDYMYAG7MF5WNV1XIwAQ80zGIrItSRH8fKYVsC9E+ZWOUnOjhiCw4IFl45r+a1WdNrW3ktvGbpOQGIVeEtvIW3THgL76+N9//I/syEt/AW3sL7LeZ1Qa1TNcRU7CfVTOCEKqL2PUry6MZqUw8iIKREvaICS08iFiNWD92gDX6ymD16BIdFbM0njfQ9khN4mAS9t11CAdjSJIzGyLYcGbAydswnxBCDsq1QEsVF9E5fYEFCsjdVs4gtWm5WPPRKIdgbq21jaKMAiJQ9v3JezWurptfa8lp4zRUmvIW38Bbewlt4C2/hLbzfhDdVxPMY9eHvKnkWQ2TUmD1CxYvY0ImpKESKPlCVyY8EKBJ9sLp6YCsfKlESn7YmJquLt8FW8zzAsXMKU7YgbLcRFmvZG7qrUBhSCPZGCpMciSgbT7ZIyLL3p70z8iOhHRfZkoDjZK9+JqPkyJpDt8fYePUbL7EtexKSPermWF85r+a1W9NrE3ktvGYf5CG8hbfwFt7CW3gLb+EtvIW38BbevyneTEdlRp1Sv3xWbZf7CII69cpEZyymEtnSFlFx1BpiQFHeJBlhsYW3oKaaCbWQgQ+aGioiA3Rie4wR6tAbCrW0SIUteJM7rt4Oo6JyHNqKAezJBUZRPeDET8oU0SrbMRKGElbxnblmXIaUDSirht0c15RDJj/bOYnYKgYKeN3t8MVrWdNrU3ktvGbnFRIIb+EtvIW38Bbewvub4f3f387eCe/0rhgIb+EtvL8j3tltXqzeNiOK+Z76pNaoGgIpJgaCJqiSVdRt1TR6jIII//hqKs4bZpQtM7wxBXmF3ixtNG8mH1ab/EjEIjIgsW2IVPjKbtCfJaL1BFuW0yGaWZZoly3RL1taejZGt+zNG5GgNRb1vDO7Cb0ceN6bcPBpedASg12U89qbea/s6AUNgZbeY403FlOYV86reS1tem0vr4XXvNGL8P4peC9w5LkrvIW38P5+eI/P7aR/S4W38Bbe3wdvs2o+vsXT5Zbp5lx4C++vj/f/d/tx9R5cpsXp+Kart9eUt2NY+HhgRHKiGy81ZpXIWraiMllkQmAraj76/lrto3K0gSrJwAcPC514SIk1qIg8ERoDzzMZphlioEAm42gXEc0lfAAxsoccQjetVstDPmX3Ccq3roxdxEhxPiwYZSOkRAr7QOyUCSmyd2/zEdRx6CZO79P8oxf0K+fVvLZueu1OXguv2VISCe+fgvcDs7Hcz4S38Bbe3w/vR2ZQWAlv4S28vyHed+f5ZHtqC2/hLby/H95JOsz7b2vW4iMQIAgUlVbNXJBejB5wqwzwic+gAqRThXu60RAC2fhQA1Q17RpoguEd/5c+tDaKsjxYi+BZhHS8WUiMB+aDkrFx6IRV9pXs6RgRi03VCMp7U7RRpo+IEANReGCQ0sMUCfnu44MjerLmgGwtP0mIYP1YY5xxmGq0zKh5bSiv/RuvWVHXPsS78P77eL/dhLfwFt7CW0IV3sL7q+Ft9RhvJP1lJ6N1ISyEEI959qDFIu8sXL7r9aF8sXgXamtilN9o02xSIdtouOyPezHgL3tmSxNXPIkievZsiXjMIwHK9EXseO+6ozCut3hB7A2qyZ4n3Jh8x5uDk+DZM/ERyGLaIA7b8CKRd08ue0TPKmNLtmBxc5T5ymvbptfG8lp4zX42BqoT3sJbeAtv4S28hbfwFt7CW3gL798H71arFYNlowAfOYywCCoqfI4ikwpVHIuoKn8JG/1/+V5NeTNCJ+RDvj54mM8xe+dKQDa8R42okHcajgbV/lI2Js8le1Z5J2bKQ+gGgZmyvedzxl79DTN7jFG+2LLCqhyyjD0TxLIDonispUzkax4gUYSkPOBErIjykBfH+Mp5Na+Nm17bymvhNUsU468Lb+EtvIW38Bbewlt4C2/hLbyF92+Id9WS+Kk+opYPlo0aY2gvb3IRU1kRETL1RJAIrbjQCu9LjLCo/cPhQHvomOG2NjI22VPl6MRny4oG0GjE4zMRliKhN92I6Wz7VQCKLVzsZTNuM/ZUn/PLcai3AfGpscgPDbPICsFhU+pIuK0s81HN2PMr59W81m56bfgOXvv37uk23fPcdE+75p4P8podzP81zvk///nPX8ihj5ggvIW38Bbewlt4C2/hLbyFt/D+ZXj/46/Y18PbYzxUDRXg4BFmQT7UvldTDF3NVj7wNgpauWDZymElWz7RjOkrokrswjsPRwK2ggXvsYDgUST5eh909hrDennAia0iTzsnkA+CZzF7tCyRHtmGyLydRk3dvWr8rxJIxOrdsTnR8TPEanuMubnYYwPvmtceml6bv4PXau5ZN93z3HRP3nTPyN3zgV7z8dKFt/AW3sJbeAtv4S28hbfwFt7C+2+j/R9R/lPw/i+3/wRvc3pMixVtWEygHh3ZxrTNPlw1W917MwzvfIAQWOV4EkYiYQxM4MN5cdYgIdl7RwvyQlx8Nxx8fIJWjAvmfS8QFWryJiKIi72xVx95AmHBFKKnUN5WI2ZHY8+2NLB4dnJc/3wOvJWHtx9B5eyGPVpRoydEhP5eOa/mtVnTaw/v4LWae05N9zw33TNsuidz93yg16oJyp+Ft/AW3sJbeAtv4S28P5brv4z4L8fbnpfiQYm64EWsdymOgXGpKtMXFcjXmLbG11JryI+87Cdfqf145jR9xfSzPlAv72o5Y7CIV+pkYFn6oLrbeFFsH0++V3hASbZTyhWK9PxIGJP3gEa3sugU7bPisMb7SJe7sR1z2BwBJX+qHm1jzDOESiaWaOHz+uCYeET+YTWv7Ztee3oHr9XcM2m659Z0z+xfu+cDvWZrGrMnC2/hLbyFt/AW3sJbeAtv4S28f3O8//Gz7CvgbQJASdQan8RUvPuu9/nN0YnVEuIigff73VqN1b6WMZXdbkeNU59oje+WPgJmSMZbKseEO6zyuWJZhCBCrKYkpLfzPH2+JM4HgOSz5J4tUTAXL56r3sVln2RK7iNtx2w9LPL+7T0f25tj7VWDjUefa4rr89ZGOIlVDYXWvJY1vTZ+B6/V3HPXdM+y6Z7npnt67p4P9JrPCSy8hbfwFt7C+9/i3T/ezkPhLbyFd8McFtvfV8W7e+snvYeO8Bbewvv74b2cMhDYm67e3qQFbUSTZO+qHFPQOoNsQY0Flj5nbYyohQR9dC4iQlufGLbf76M3so4htU16Pu1UGbbxyWpnfp6J2WjtZ+4jdJGPt8QmEdqNOWd9iO9o6IHZHiIARyIKYx8UEZ0t3EyFNBhhSw6MKJMdSJxuat2VYy7d2OsfZ08Or901vTZ+B6/V3DNruue56Z5B0z0dd88Hes3OBWQtvH8K3pf+/LzLhLfwFt7fCG+zcn75h90ozR/awlt4fxm8P2yk1P/6YV/26k3Xu20hvIW38P5+eK8IYmzehLePpkWNxWRVHt+p9fWe+yK0S235pFXUOBUYDRhsbURdEJc35aCaY6qtUzW9FSKNTgj+PWaWJk/vdewzSp8ogAu2NiVWh63tA9FTNjKgEPaVNcR4OF2Ql+XDWg4IdfoYaKh749NTs7XthZ8cYwwK7m1SKAhKZ6tXzqt57db02u0dvFZzz7bpnmHTPZ2me57cPR/oNe8kLrx/Ct7ZrZ/mt7bwFt5fBu+PbJT6xUNrSf/+sukmwlt4C+9viPfbTXgLb+H9bfG2qkUEhNSoE49wUVvUR9/NJIw4Y/JqxGWJYkxvpMiiXq8XoZ8Ii1mCmFkaFbDapBKjGXg+HdcYawnX0Fyimr6qTV4tnwfNEsbI38iZfKuhIDbRlsSH9iIwxAHFrFm2Fxjwzitl7xXvy8KxxXhgPt02hfARyVc+kjjFjCYmr5xX81ra9NrgHbxWc8+66Z77pnuWTfek7p4P9JoVDdKFt/AW3sL7A0Jrv0eXEuEtvIX3t8W7mvKmnLomRtSyD2QDfz6pbN/Ye/Q3nFQkJwF70KI++Yp+qT0fpMtnDC7r1qSCgqLhso8HhnpQOWoiA39Lylb+8EYv5tB/jKhr8LAWnSGZfWVIkM+zm+0lxjsjEWXzvtcxWw/nCNMbXzmYmE3In39jEl7vk+6z/VDEjM9Xzqt57bnptfE7eK3mnkXTPdOme/ZN96zdPR/oNdsTKhPewlt4/5Z467238Bbewlt4C2/hLbyFd5JYTVGnUYk+1ywK4kVnVKSPUR04Ua/2la1CAa7heHuLwAizmFbrURxCLj4sGFuhbvZYa4XN1nBRNcbO4wUqi4yDKBeKvDgEvhXy4dNbXxOSYguK623pawN4j6wQ5EPp2crf4LKXSc0MRAJW3hjg1git1bz21PTa8zt4reaeU9M9mze5p+3u+UCvVbMoPQlv4S28hfeXGI9JeAtv4S28hbfwFt7C++fj7ZGgmCKLWrMKpK1Jz9tbtKuWC3xEiww+rdJCkcjPm15TiaylfhGtVzVhHx9XbGdSCRUhDGI9jgaiYmv2bmWKJiHs2bsYkz1fo/2HKzFGAPdJwC610BSBLG9Lz17JmjxtpxSTPNjKW6BE33GOkU8rNejCQAwG/8eB6sJrw6bXlu/gtZp7HpvuWTbdc2m6J3H3fKDXbC9xpfgMeP8+772Ft/AW3sJbeAtv4S28hbfw/uR4/z7P3j6xVNsH4EY23r2AkA1Vjsg80BUdnqkqqzGqmLgRNU8dW82TB3WLCsjXvsIwi8jPByWPkbFjZiqfcQt9+ORZTx4Riq4K7N1HEqdsMeba3d0dlJBtTI9lRpmi1Yyrnajdk7cp4bvtNMb0pnxpFfshWxKwGw7dltKoJ1igyK+cV/Na2vTa6R28VnNP3nRP1nTPXdM9T39wzwd4zTamXMJbeAtv4S28hbfwFt7CW3gL7y+A9xeb3/uL4G3VQn2GKstxGPt96pIoDlL0uaIQq0dcBmxtmmWNh33O3p6BQAy1H9OFbbdbEnCKiFnEqoHDCtTIKu9s4apekNin2woZnz2s5AN2eexp6UOHx4hsKIrEtqeI3LEL8jocDlEAErO1lZqwD3lwrJzVTILee6acC4t8bS+InkJAIHt95bya1/pNr03ewWs199ya7mk33dNqumfq7vlArxnxjcnRhbfwFt7CW3gLb+EtvIV3w6yGfIbWHvXrM7/Gy9Nnfyq2aqZOo6cxqjT5sajr5mOlxUSw8fRnYkAj0QuahPYMhjj56WMsM8AaCVAAguC7D+kbTdHvq7HGkDD58SDng6xFAe58IDArQLxsDtFb2r7P64PW0LDP3MsxshsU7m3IIwLB4mrEsXLIMRaRwSvn1by2b3pt+g5eq7nn3HRP1nRP2nTPwt3zgV6z8vjGwlt4C2/hLbyFt/AW3sJbeAvvz4632pz/K7wjszre7VH6VrzjdSg1T91aTaGPYI+aM51R1fAX+rVKLNyoX58oB+llNQ696TiLAgCPPYW42MrW8vqanzGamu2JLdBJzHnji9CaqyjzwFB94G0fkpuDIU+faYcPbzW9JrEdEHvzkce2lNHyAC0UTkKfu7btVvicPK+cV/PasOm13Tt4reaeUdM9o6Z7+k33XN09H+g1f6UuvH8W3tvHnvAW3sL7W+Kdzy/CW3gL72+Jd/ucCm/hLby/Fd5m1UDcu2HyRrzN6QRNaEVBzVHHVmOERI5eTejNlIMEo9aQUKXCx5jhFqGazkgUbdhZ5K2xEQKi8DbWMf0sYmBrXxQjbHtexItQNxmgOytaJMB8glmYCuGzC0MryhMc+DDklJooFbL2Mb2joTefhgP5UBCOlYOzrVgTA6U1WmbUvNZvem30Dl6ruWfTdE+v6Z67pntuvuMP9JoV4jONtfbFr975JhHewlt4f0u8W4+bxeJxkwtv4S28vx/eZVvuoiu8hbfw/pYvxt56c27+RzIxhDcRExNTRIKocg/sIJcYm9yH9+JnjNCFbHqVwSBboEr7IHuP2JWjkdlekDNb+pjej5a9D/I2RBBk4J01aPex9R4WPmcVeS19NDJTDnvyvg1jD9NF85KYI9sWUTxKzidCtQ1ZE8Ew70pBuaKDNYltY9bESaUx1lrNa7Om1+7fwWs19xRN98ya7hk13ZO5ez7Qa1VTnY7w/ml491LhLbyF9zu0T3177u+H9xtNeAtv4S28hbfwFt5fDe+Hh4faqFzHmCjajPqIeI8tRUGhAFZ5fRJX8QHaUg+xIK5okeFjbfEzwkk+lFc0lyAT2woFkTVbTysZxURVMRu4KZGvABQTaZly+ImCWEVBrLTkQUIy8HK5OMteGh4Mix4rZMCWlgdDc5MtP9mFkRITaEEgCV85r+a1adNrxTt4reaeoumecdM926Z72u6eD/Sa7YWfwlt4C2/h/UkJ/8tZC2/hLbyF93vhbfLjfSUypOZ9ktqbzwtMrVFF1QhaS6qZevUtY7hbqjyG0HUZktCn9o0uyjHwr7fGRlzRXtwEEZ3O2z7vrIkqns7jZGCiiobU5OfPiOzcW3NnpLDyxCC9Kzd/dUy2Mcmxj3Pmbb7LRt+2lBMdTiERKWyno9rZCJIbz97ui33Ta8U7eK3mnmnTPY9N9xRN9+Tung/0miVkx8JbeAtv4f0ZEf9PshXewlt4C2/hLbyFt/D+i+ZvNjM3H1Kb95bR3drxjhG7+ekvZaOdNVqjjn006xjly5slxxw8/PR2zfXa9/lw2Yo8fD7gJw/zIXh+eqtnfqJwykVeJhnWoEyyR1yWV7xCpmyU0WQXs/5k3uHa9hIvm1GlDybGBwW4unkjarBFyhzUK+fVvHZqeq14B6/V3HNsuqffdE/edM/A3fOBXrPyfKb+3sJbeAvv3wjvfwX738xIeAtv4S28hbfwFt7C+y9abUKoaJFhSoqWE6gT/lwq0bCCxT7XFDqjbn3yXqo3Gmd4Awuql6yRocePWHv2ZhM0hrC07HHsE1ZxvjFR+exjM7Trw5dFR+auh298HG4fvLvtkaZoKl1DLtqv0wTDW5303WKeYftab27D8drGES8ig8ZQ3TWvnZpem8pr4TXv0/5V8P5pJryFt/AW3sJbeAtv4S28hbfwFt4/WmaE3mK+Z6tEAijR5sTnoI4BvGNMbtuYunxwQ6EmBCJCEYihyk2kJCLW400l1rYn70Zy8WG4Vs4BFsOOWQL2xCISs9h0T8iGsvGTVZ59tCWBB5Nz9AqPlh1eFrb00CFjlaFZFkUQy2c5j7YfFMIECl6Eo8iPfF85r+a1dtNrS3ktvGbpG/1xhLfwFt7CW3gLb+EtvIW38Bbewvv3wdvkQnwmYiCw7HEZ1sbU1FZbVCBhFnTsFUlC1qIk7z9BXUbLDu+MEDGVEJfPuoW6URLffX7vmASboIwPlM3eCDax2ifCJkGoyTZEnDE1lnMVaESTEGMohnEjHw9ecWzIkJJ7Txp2DAvkx7Fa1hxMdHVB5X90Xnht1vTak7wWXqu6yTwLb+EtvIW38Bbewlt4C+9/b/7YyCMVCqCq7CEpxselEql2nwKHmkfOVKY/BFJrbM1Tlj1sUack4NmQRSYmEsZ0tsjHh0yLzsx8VhMRPxY+740/lbKGJzYS+1S7MUktP735NSWPF7p8N8mx8+imzCofV5hy8b6Y400ri4Ha2NInykHwrGIrS8CiGLoYrl45r+a1u6bXHuS1mtc+6UDIwlt4C2/hLbyFt/AW3h+A9/h6ve8Jb+EtvL8h3vmlk+SPb5pD0GqIeoj6QFWmL9bwSpR3l1S7R0pYVAuRHN2IzbiEht5cOhRlCckyRsb2t69EW0LlnFBulSF4Hyh7czqdCBKxJVv4fLjR0jmCO7Zj1rJVNND2174xKpuPaBbzC9dGIIOBer9kH8qNr/F22UrLjlmMJ8jvlfNqXts0vdaV18Jr3khdeP8UvKdDwroD4S28hff3fPZOH7vCW3gL7++DN/UeSzfLRHgLb+H9Ha/e6X7VehPepiTkF/11qTmrROoDnVHlVKiJdVJrRU0lLivre+dhD7XQ6oG8OCewyLKLUbFdRRSLptb8JAMCO6YLap+sERZbeXNrCkC5vEk3+bAIOfNpiiaWRQEI/1BUn5uLvUb8yLbyBh43fnIkPiNYdJ+mIJ61R5XaPsAZH/iJXTS6LNe81ml6bSWvhdeMcoXWfh7e2aV444sx4S28hfcXi5w/cJuVCm/h/ZXwlr0N7wVVdBgIb+EtvL8f3n/BTDIIinqIGrO6QAjRYdg7EKMktoj4jNVnjLD9+DL719Xzi7m5rZr5GnNaey8LgjBEXxDWphqHy6ewKqe69lgUuh14ow/KZ3ugXDFIOhJy6YWcY/DtavztS4wa5qHDaNlBGW0Ln/vqTF4UwmeoZi3H5zNpE7hysW8aU1TXvDZoei2X18Jr+8qEt/AW3sJbeAtv4S28hbfwFt7C+zfF28SFsBAEskGO9oE2WMsq6tZqKfpLPLlZPRItCZGyyn5SnySmTtGI1X5MNh1asXyicUY0+PARyEKk8OADicUQYezGf6J/PtmVjyZOMSm9j/FN9kianxyYfcRIBuTlwytEmxQSevApZuJG9KjTMSORT6jda8zv7V67a3ptI6+F1yzRG5q1yIS38Bbewlt4C2/h/dvjbfUaTZKpU+rEqiMeGRfeW9gqj7U8nqG7Y9UCmioeuSFWey6k5mOeWR+hK/Jhq1NlLAo0XL+8bUWNCNVFG9MDsze+29oYDi7mrvW22myF1lCVyZcs+cpW3jgbKcebW5/yp+vmI5n1nQHw4mmUslUiv8UoZP7++dXsyeG1XtNrz/JaeM3f2Atv4S28hbfwFt7C+2vjLXuTCW/hLbyF95+Z1RgVF12Z0YtL5eaxFaRjNU718HXk085YoujbHAltY7QWI22zVRXIGYZkyM91G4OToQDLBxURo6EgLp+YdhYpkmK/3/e8LzEJyd4/4o29q5IP8kDKFMSKSj4kipHIvKn0xhtWk6cp+9Ebe3Os/tqWQFgM5N1oNl3z2rnptbG8Fl7zeaTFqvAW3sJbVsP7n27CW3gLb+EtvIW38P4d8JbJZMJbJpMJb5lMJrxlMpnwlsmEt/CWyYS3TCYT3jKZTHjLZDLhLZPJhLdMJhPeMtnvhneaTzI5Rib7jnin5/n4ksszMtnXxzsGYfuB92SZJJ3HVK6Ryb4f3mc6Ex/v5BqZ7Kvb7dnt0f5mLHns2r/1VK6Ryb6flXhvJnKETPb97MiwN8eRHCGTfT8rdknSvbXkCJnsG9puP79q4DqZ7Htab9SWE2QymUwmk8lkMplMJpPJZDKZTCaTyWQymUwmk8lkMplMJpPJZDKZTCaTyWQymUwmk8lkMplMJpPJZDKZTCaTyWQy2W9k/wu2Nw0WAz2A4QAAAABJRU5ErkJggg==" alt="左右两张随机纹理图几乎一样；右侧视差图中背景为深蓝色（视差 2，远），中间一块为绿色（视差 8，近），边缘有少量错误" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<p class="mute">左右两张图肉眼几乎看不出区别，算法逐块比对后，“藏”在里面的近处方块就显现出来了。图片边缘一圈（深紫）是没有计算的区域。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>f * B / d</code></td><td>双目测距公式。f = 500 像素，B = 6 厘米（类似眼镜两侧摄像头的间距量级）。</td></tr>
+<tr><td><code>f * B / (d - 1)</code></td><td>视差测差 1 个像素时深度变成多少，用来看误差。</td></tr>
+<tr><td><code>tex</code> / <code>left</code> / <code>right</code></td><td>用一张随机纹理图模拟场景；右图中每个点相对左图平移了“视差”个像素，近处平移得多。</td></tr>
+<tr><td><code>block_match</code></td><td>对左图每个 7×7 小块，在右图同一行往左依次试 0～11 个像素的偏移，看哪个位置差异最小（绝对差之和）。</td></tr>
+<tr><td><code>np.argmin(costs)</code></td><td>差异最小的偏移就是视差。像在对账单里找金额最接近的那一笔。</td></tr>
+<tr><td><code>np.maximum(est, 1)</code></td><td>防止视差为 0 时除以 0。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>本例用的是随机纹理，每块都独一无二，所以匹配很准。<mark>换成白墙或重复瓷砖，块匹配就会找错</mark>。这也是为什么有的深度相机要主动投射红外斑点图案：给白墙“画上纹理”。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 工厂场景：体积测量与仓储</b><p>深度相机可以量包裹体积（物流按体积计费）、估算料堆体积、检查货架空位，帮助仓库优化库位利用率。成本上要比较：ToF 模组单价高但精度稳定；双目便宜但对环境有要求。财务评估时，要看它替代了多少人工测量、减少了多少运费争议。</p></div>
+<div class="box eg"><b>AI 眼镜场景：深度是 AR 的基础</b><p>要把一个虚拟屏幕“放”在真实桌面上，或者让虚拟物体被真实的柱子挡住（遮挡关系），眼镜必须知道周围的深度。手势识别也需要知道手离眼镜多远。眼镜的限制是：基线短、功耗紧，所以常用“AI 单目深度 + 少量传感器校准”的组合。</p></div>
+<div class="box eg"><b>前沿连接：VGGT 一次前向重建 3D</b><p>牛津大学和 Meta 提出的 VGGT（CVPR 2025 最佳论文）：一个大型 Transformer，输入一张到几百张照片，一次前向计算就直接输出相机位置、深度图和三维点云，不再需要传统的逐步匹配和优化，几秒内完成。“用大模型直接学 3D 几何”是空间计算的重要新方向。<br>来源：<a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener">arXiv 2503.11651：VGGT</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>深度 = 每个像素离相机多远；普通照片丢失了它。</li>
+<li>双目：Z = f × B ÷ d；视差越大越近；误差随距离平方增长，基线越短越不准。</li>
+<li>立体匹配难点：无纹理、重复纹理、遮挡边缘。</li>
+<li>其他方法：结构光、ToF、单目 AI 估计，各有成本、功耗、环境的取舍。</li>
+<li>深度是 AR 放置、遮挡、手势的基础；新方向是大模型直接输出 3D（VGGT）。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>f = 500 像素，B = 0.06 米，视差 6 像素，深度是多少？
+<details><summary>点击查看参考答案</summary><p>500 × 0.06 ÷ 6 = 5 米。</p></details></li>
+<li>如果把基线从 6 厘米加大到 12 厘米，2 米处的视差变成多少？误差会怎样？
+<details><summary>点击查看参考答案</summary><p>视差变成 30 像素（翻倍）；差 1 个像素的深度误差约减半。这就是汽车双目相机基线要做得比较宽的原因，但眼镜的宽度限制了基线。</p></details></li>
+<li>把代码里的随机纹理 tex 换成全 0.5（一面白墙），块匹配会得到什么？
+<details><summary>点击查看参考答案</summary><p>所有偏移的差异都一样（都是 0），argmin 总是返回 0，视差全为 0，深度无法计算。无纹理区域是双目的天敌。</p></details></li>
+<li>为什么手机人脸解锁用结构光，而自动驾驶多用激光雷达或双目？
+<details><summary>点击查看参考答案</summary><p>人脸解锁距离近、要求高精度、在室内外近距离都能工作，结构光合适；自动驾驶要测几十到上百米，结构光投射不了那么远，需要激光雷达（ToF 的一种）或宽基线双目。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂或仓库里有哪些需要“量尺寸、量体积、看空位”的工作（来料检验量尺寸、包装箱体积、库位是否占满）？挑一个，估算每月人工耗时，并写出用深度相机自动测量时你最担心的 2 个问题。
+<details><summary>点击查看提示</summary><p>常见担心：反光或透明包装测不准；精度是否满足质检公差；测量数据怎么自动进系统。先从对精度要求不高的场景（库位占用率）试点。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.9 课：SLAM 与 VIO：眼镜怎么知道自己在哪里。</strong>你戴着眼镜走来走去，虚拟屏幕为什么能稳稳地“钉”在墙上？相机加陀螺仪，怎么边走边画地图？</p>
+<h3 id="L79" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.9 课：SLAM 与 VIO：眼镜怎么知道自己在哪里</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 90 分钟（难课，可分两天）</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 SLAM（同时定位与建图）要解决的问题：在陌生环境里，一边画地图，一边知道自己在地图的哪里。</li>
+<li>理解 VIO（视觉惯性里程计）：IMU 反应快但会漂，相机准但慢，两者融合取长补短。</li>
+<li>用 Python 模拟“只靠 IMU 越走越偏”和“加视觉校正后稳住”，并把它和第四阶段的卡尔曼滤波联系起来。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：蒙眼数步子 vs 睁眼看路标</h3>
+<p>想象你在一个陌生的仓库里：</p>
+<ul>
+<li><strong>只靠 IMU（惯性测量单元）</strong>像蒙着眼睛数步子：“往前走了 10 步，右转 90 度……”。每一步都有一点点误差，而且<strong>误差会累积</strong>，走得越久偏得越远。就像每笔账都差一分钱，一年下来账就对不上了。</li>
+<li><strong>相机</strong>像睁眼看路标：“我看到了 3 号货架和那根柱子”，可以把位置“拉回来”。但看路标要时间，转头太快时画面会糊。</li>
+<li><strong>VIO</strong> 就是两者结合：平时用 IMU 快速推算（每秒几百次），定期用相机看到的特征点校正（每秒几十次）。</li>
+<li><strong>SLAM</strong> 再进一步：把看到的路标记下来，画成地图；下次再看到同一个路标（回环），就能把累计的误差一次性纠正。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>IMU 快但漂，相机准但慢；VIO 融合两者算出“我在哪、朝哪”；SLAM 再边走边建地图、靠回环消除累计误差。AR 内容能稳稳“钉”在墙上，全靠它。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 位姿：6 个自由度</h4>
+<p>眼镜要知道的“位姿”包括：位置（x、y、z 三个数）和朝向（抬头低头、左右转头、歪头三个角度），共 6 个自由度（6DoF）。第三阶段学的旋转矩阵和 3D 几何就是用来描述它的。</p>
+<h4>2. IMU 为什么会漂</h4>
+<p>IMU 包括陀螺仪（测转动速度）和加速度计（测加速度）。要得到朝向，陀螺读数要<strong>积分一次</strong>；要得到位置，加速度要<strong>积分两次</strong>。陀螺哪怕有很小的固定偏差（本课 0.02 弧度/秒），积分 40 秒后朝向就偏了 0.8 弧度（约 46°），位置误差跟着越来越大。</p>
+<h4>3. 视觉怎么定位</h4>
+<ol>
+<li>在画面里找“特征点”（角点、纹理丰富的点）；</li>
+<li>在下一帧里找到同一批点（跟踪）；</li>
+<li>根据这些点在画面中怎么移动，反推相机怎么移动（加上 7.8 课的三角测量，还能算出这些点的 3D 位置，就是地图）。</li>
+</ol>
+<h4>4. 融合：又是卡尔曼滤波</h4>
+<p>IMU 预测“我应该在哪”，相机测量“我看起来在哪”，按各自的可信度加权合并：这正是第四阶段卡尔曼滤波的“预测 + 更新”。本课代码用了一个简化版：校正时把估计值往测量值拉一半（gain = 0.5）。真实系统用扩展卡尔曼滤波或“滑动窗口优化”。</p>
+<h4>5. 回环检测</h4>
+<p>走一圈回到起点，如果认出“这里我来过”，就知道累计误差有多大，把整条轨迹和地图一起修正。像月末对账发现差额后，倒查并调整整个月的分录。</p>
+
+<h3><small>四</small>代码实操</h3>
+<p>模拟：沿 10×10 米正方形走一圈（40 秒），比较“只靠 IMU”和“IMU + 每秒一次视觉校正”。为了简化，假设视觉每次能给出一个带小误差的位置测量。</p>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+dt, N = 0.1, 400
+<span class="cmt"># ① 真实轨迹：沿 10×10 米的正方形走一圈</span>
+turn = np.zeros(N); turn[[100, 200, 300]] = np.pi / 2 / dt
+speed = 1.0
+true = np.zeros((N + 1, 3))
+for k in range(N):
+    x, y, th = true[k]
+    th = th + turn[k] * dt
+    true[k + 1] = [x + speed * np.cos(th) * dt, y + speed * np.sin(th) * dt, th]
+<span class="cmt"># ② 只用陀螺仪 + 速度推算（IMU 航位推算）：陀螺有一点点偏差</span>
+gyro = turn + 0.02 + rng.normal(0, 0.01, N)
+vel = speed + rng.normal(0, 0.05, N)
+def dead_reckon(fix_every=None, gain=0.5):
+    est = np.zeros((N + 1, 3))
+    for k in range(N):
+        x, y, th = est[k]
+        th = th + gyro[k] * dt
+        x, y = x + vel[k] * np.cos(th) * dt, y + vel[k] * np.sin(th) * dt
+        if fix_every and (k + 1) % fix_every == 0:
+            meas = true[k + 1] + rng.normal(0, [0.05, 0.05, 0.01])
+            x, y, th = np.array([x, y, th]) + gain * (meas - [x, y, th])
+        est[k + 1] = [x, y, th]
+    return est
+imu = dead_reckon()
+vio = dead_reckon(fix_every=10)
+err = lambda e: np.linalg.norm(e[:, :2] - true[:, :2], axis=1)
+print(true[-1, :2].round(2) + 0.0)   <span class="cmt"># [0. 0.]  走了一圈回到原点</span>
+print(round(err(imu)[-1], 2), round(err(imu).max(), 2))   <span class="cmt"># 4.86 4.86  只靠 IMU：40 秒后偏了近 5 米</span>
+print(round(err(vio)[-1], 2), round(err(vio).max(), 2))   <span class="cmt"># 0.03 0.11  加视觉校正：误差始终在 11 厘米以内</span></pre>
+<p><img src="data:image/png;base64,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" alt="黑色为 10 米见方的真实路线；红色虚线只靠 IMU，越走越偏，最后偏离近 5 米；绿色线 IMU 加视觉校正，几乎与真实路线重合" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>true[k + 1] = [x + speed*cos(th)*dt, ...]</code></td><td>每 0.1 秒按当前朝向前进一小步，走到拐角转 90°。位置 = 速度在时间上的累加（积分）。</td></tr>
+<tr><td><code>gyro = turn + 0.02 + 噪声</code></td><td>陀螺仪读数 = 真实转速 + 固定偏差 0.02 + 随机噪声。固定偏差才是漂移的元凶。</td></tr>
+<tr><td><code>th = th + gyro[k] * dt</code></td><td>积分得到朝向，偏差也被一起累加。</td></tr>
+<tr><td><code>fix_every=10</code></td><td>每 10 步（1 秒）做一次视觉校正。</td></tr>
+<tr><td><code>est + gain * (meas - est)</code></td><td>把估计值往测量值拉一部分，就是卡尔曼更新的简化形式（gain 相当于卡尔曼增益）。</td></tr>
+<tr><td><code>np.linalg.norm(..., axis=1)</code></td><td>每个时刻估计位置和真实位置的距离（误差）。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>视觉也会“失明”：<mark>白墙、黑暗、快速转头（运动模糊）、玻璃和镜子</mark>都会让视觉跟踪失败，这时只能靠 IMU 撑一会儿。所以 AR 眼镜在纯白的房间或夜里，虚拟内容会“飘”。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 工厂场景：AGV 和仓库机器人</b><p>工厂里的 AGV（自动导引车）、仓库搬运机器人、扫地机器人都用 SLAM 导航。老式 AGV 要在地上贴磁条，改布局就要重铺；SLAM 导航的机器人可以“自己认路”，改布局只需重新建图。投资评估时，柔性（改产线成本低）是 SLAM 方案的主要价值。第九阶段机器人课会再讲。</p></div>
+<div class="box eg"><b>AI 眼镜场景：功耗大户</b><p>SLAM 需要多个摄像头持续工作、高频读 IMU、持续计算，是 AR 眼镜里最耗电的功能之一。所以很多 AI 眼镜（无显示或简单显示）只做“3 自由度”（只知道头的朝向）甚至不做空间定位；真正把虚拟物体钉在空间里的 6 自由度 AR 眼镜，会用专门的低功耗芯片来跑 SLAM。功能和续航的取舍直接影响 BOM 和定价。</p></div>
+<div class="box eg"><b>前沿连接：Aria Gen 2 研究眼镜</b><p>Meta 2025 年发布 Aria Gen 2 研究用眼镜：配备多个计算机视觉摄像头、IMU、眼动追踪、空间麦克风、鼻托里的心率传感器等，并能在眼镜上实时运行 SLAM、手部追踪和眼动追踪，供研究机构采集“第一人称视角”数据。它展示了未来 AI 眼镜“全天候感知”所需的传感器组合。<br>来源：<a href="https://www.meta.com/blog/aria-gen-2-research-glasses-under-the-hood-reality-labs/" target="_blank" rel="noopener">Meta：Inside Aria Gen 2</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>SLAM：同时定位与建图；VIO：视觉 + IMU 融合估计位姿。</li>
+<li>位姿 6 自由度：3 个位置 + 3 个朝向角。</li>
+<li>IMU 快但积分漂移（偏差被累加）；视觉准但慢、会失明。</li>
+<li>融合本质是卡尔曼滤波：IMU 预测，视觉更新；回环检测消除累计误差。</li>
+<li>SLAM 耗电，眼镜要在 3DoF/6DoF、功能和续航之间取舍。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>陀螺偏差 0.01 弧度/秒，1 分钟后朝向偏差多少度？
+<details><summary>点击查看参考答案</summary><p>0.01 × 60 = 0.6 弧度 ≈ 34°。说明即使很小的偏差，不校正也很快不可用。</p></details></li>
+<li>把 fix_every 从 10 改成 50（每 5 秒校正一次），误差会怎样变化？运行验证。
+<details><summary>点击查看参考答案</summary><p>误差变大，轨迹在两次校正之间明显偏离再被拉回，呈锯齿状。校正越频繁越稳，但视觉计算也越耗电。</p></details></li>
+<li>为什么位置的漂移比朝向更严重？
+<details><summary>点击查看参考答案</summary><p>朝向只积分一次；位置由朝向和速度（或加速度积分两次）推算，朝向的误差会被继续放大到位置上，误差增长得更快。</p></details></li>
+<li>用对账的比喻解释“回环检测”。
+<details><summary>点击查看参考答案</summary><p>平时逐笔记账（逐步推算位置），月末和银行对账单核对（回到认识的地方），发现差额后，倒查并调整这一个月的分录（修正整条轨迹和地图）。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有没有 AGV、叉车定位或仓库导航系统？如果有，了解它用的是磁条、二维码还是激光/视觉 SLAM；如果没有，想一想哪段搬运路线最适合先用自主搬运机器人，并估算节省的人工。
+<details><summary>点击查看提示</summary><p>适合先试点的路线：固定起止点、路线不太拥挤、搬运频次高（如线边仓到产线）。评估时把“改布局的灵活性”也算进收益。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.10 课：3D 表示：点云、Mesh、NeRF、3D 高斯泼溅。</strong>眼镜扫描了房间之后，这个“房间”在电脑里是怎么存的？为什么 3D 高斯泼溅这两年这么火？</p>
+<h3 id="L710" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.10 课：3D 表示：点云、Mesh、NeRF、3D 高斯泼溅</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 85 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>认识四种存储 3D 世界的方式：点云、网格（Mesh）、体素、神经表示（NeRF）和 3D 高斯泼溅（3DGS）。</li>
+<li>会把一张深度图“反投影”成点云，把点云变成体素。</li>
+<li>用 60 个“模糊彩色椭圆”拼出一张图，亲手体会 3D 高斯泼溅的核心思想。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：几种记录仓库的方式</h3>
+<ul>
+<li><strong>点云</strong>：在仓库里撒满小米粒，记下每粒米的坐标（和颜色）。简单直接，但米粒之间是空的，看不出“表面”。</li>
+<li><strong>网格（Mesh）</strong>：用很多小三角形拼成物体表面，像折纸模型。游戏和 CAD 都用它，渲染快、可编辑。</li>
+<li><strong>体素</strong>：把空间切成一个个小方块（3D 像素），标记“有东西 / 没东西”。像 Excel 表格扩展到三维，适合判断“能不能走过去”。</li>
+<li><strong>NeRF（神经辐射场）</strong>：不直接存形状，而是训练一个神经网络：问它“这个位置、从这个方向看是什么颜色、有多密”，它就回答。照片级逼真，但渲染慢。</li>
+<li><strong>3D 高斯泼溅（3DGS）</strong>：用几十万到几百万个半透明、有颜色的“模糊椭球”拼出场景。像用彩色喷漆一团团喷出一幅画。逼真程度接近 NeRF，但能实时渲染。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>点云记点，Mesh 记表面，体素记格子，NeRF 用网络记“哪里什么颜色”，3DGS 用大量彩色模糊椭球拼场景。逼真、速度、存储、可编辑性各有取舍。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 从深度图到点云</h4>
+<p>相机成像是 3D → 2D 的投影：像素位置 u = f × X ÷ Z + c<sub>x</sub>。知道了深度 Z，就能反过来求 X = (u − c<sub>x</sub>) × Z ÷ f（Y 同理）。每个像素都这样算一遍，就得到一片点云。f、c<sub>x</sub>、c<sub>y</sub> 是相机“内参”，出厂标定。</p>
+<h4>2. 各种表示的比较</h4>
+<table class="stack"><thead><tr><th>表示</th><th>优点</th><th>缺点</th><th>典型用途</th></tr></thead><tbody>
+<tr><td>点云</td><td>采集直接（激光雷达、深度相机）</td><td>没有表面，数据量大</td><td>测绘、自动驾驶感知</td></tr>
+<tr><td>Mesh</td><td>渲染快，可编辑，工具成熟</td><td>从照片重建难，细节（头发、树叶）差</td><td>游戏、CAD、AR 遮挡</td></tr>
+<tr><td>体素</td><td>结构简单，便于判断占用</td><td>精度高时内存爆炸（三维立方增长）</td><td>机器人避障、占用地图</td></tr>
+<tr><td>NeRF</td><td>照片级逼真，存储小</td><td>训练和渲染慢，难编辑</td><td>新视角合成、研究</td></tr>
+<tr><td>3DGS</td><td>逼真且实时渲染</td><td>文件较大，编辑和物理交互仍在发展</td><td>场景数字化、虚拟看房、AR 内容</td></tr>
+</tbody></table>
+<h4>3. 3DGS 怎么来的</h4>
+<ol>
+<li>先用 SfM/SLAM 从多张照片得到相机位置和一批稀疏点（7.8、7.9 课）；</li>
+<li>每个点变成一个 3D 高斯：位置、大小和方向（椭球形状）、颜色（随观察方向变化）、透明度；</li>
+<li>把高斯“泼”到画面上渲染，和真实照片比较，用梯度下降调整所有参数（第五阶段的训练循环）；</li>
+<li>过程中自动在细节不够的地方“分裂”出更多高斯，在没用的地方删掉。</li>
+</ol>
+<p>本课代码在 2D 上做第 3 步：用 60 个 2D 高斯拼一张图。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np, torch
+<span class="cmt"># ① 深度图 → 点云：每个像素按相机参数“反投影”到 3D</span>
+f, cx, cy = 100, 32, 24
+H, W = 48, 64
+depth = np.full((H, W), 3.0); depth[16:32, 20:44] = 1.5
+v, u = np.mgrid[0:H, 0:W]
+X = (u - cx) * depth / f; Y = (v - cy) * depth / f; Z = depth
+points = np.stack([X, Y, Z], -1).reshape(-1, 3)
+print(points.shape, points[0].round(2), points[24 * W + 32].round(2))   <span class="cmt"># (3072, 3) [-0.96 -0.72  3.  ] [0.  0.  1.5]  每个像素变成一个 3D 点</span>
+<span class="cmt"># ② 体素：把空间切成 10 厘米的小方块，数有点的方块</span>
+vox = np.unique(np.floor(points / 0.1).astype(int), axis=0)
+print(len(vox))   <span class="cmt"># 292  3072 个点落在 292 个体素里</span>
+<span class="cmt"># ③ 2D 高斯泼溅：用 60 个“模糊彩色椭圆”拼出一张图，用梯度下降学参数</span>
+torch.manual_seed(0)
+S = 32
+yy, xx = torch.meshgrid(torch.arange(S), torch.arange(S), indexing="ij")
+target = torch.zeros(S, S, 3)
+target[((xx - 10) ** 2 + (yy - 10) ** 2) &lt; 36] = torch.tensor([0.9, 0.2, 0.2])
+target[18:28, 16:28] = torch.tensor([0.2, 0.4, 0.9])
+n = 60
+mu = torch.nn.Parameter(torch.rand(n, 2) * S)
+log_s = torch.nn.Parameter(torch.full((n, 2), 1.0))
+color = torch.nn.Parameter(torch.rand(n, 3))
+alpha = torch.nn.Parameter(torch.zeros(n))
+def render():
+    dx = (xx[None] - mu[:, 0, None, None]) / log_s[:, 0, None, None].exp()
+    dy = (yy[None] - mu[:, 1, None, None]) / log_s[:, 1, None, None].exp()
+    g = torch.exp(-0.5 * (dx ** 2 + dy ** 2)) * torch.sigmoid(alpha)[:, None, None]
+    return (g[..., None] * color[:, None, None, :]).sum(0).clamp(0, 1)
+opt = torch.optim.Adam([mu, log_s, color, alpha], lr=0.05)
+for step in range(1, 801):
+    loss = ((render() - target) ** 2).mean()
+    opt.zero_grad(); loss.backward(); opt.step()
+    if step in (1, 200, 800): print(step, round(loss.item(), 4))   <span class="cmt"># 1 0.272   200 0.0014   800 0.0003</span>
+print(n * (2 + 2 + 3 + 1), S * S * 3)   <span class="cmt"># 480 3072  60 个高斯只有 480 个参数，原图有 3072 个数</span></pre>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyoAAAEOCAMAAABRtRP8AAAAkFBMVEX////7+/rv7+/68KD95ynZ2dm+vb6pqKqWlZeDgoNwcHA+Z9E0aOszZ+k4Zt0zZuczZuUxZuc1Zd4yZeUyZeMyZeExZeT/OTr/Njf/NTT/MzPsNjflNjblMzTlMzP/MTH/LzDqMTD1KitTX34yY+ExY+DhKyy5MjJAN0IuUqgVGBgCBgUAAgIDAAAAAAIAAADcAMk0AAAWHUlEQVR42u2di3bjuJGGAbhxqzNzNjnZJJtkd3Yz3MmpA3XS7/92qQtJUZatlty2m279/3haFC+SANaHKoBgMQQIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiDo5UqlpO3b/Nx+m38fK57sI8rLmrLdLV849Oz7S8j+cTGZ4r6qLeaSL9bFEzWYdm4KUqZrf2LO6zn1YsVLpX225PkjgULUKtGxKK0tpXAL1S2R5B+2YlEPmYmmEwQCVUWO2I7ldWdZyXXehef/H4tzmkik+1X5p9B6AJXU5Hs6NVGfdlVvbWq1U1krzZT9d6cqEtJpUfBiVdq/KXS6YL1p2EYtXz90K6QUt7aQO0vZMunycu5rPx7YVysQoibbnsnMwygTg9K/fXOT5HeXLrW0slJZT24SPFxayNJlQQ265NxzoVxaPTYMxYqch1uKkLRBRbbEy6gUPiXOUFErE1SYezpBpeylNqm0wZxmE4ijqKyupJBR32QtSWL1hjyjUnaNSqTcx+A8sxIbq03nidux1MRzHLIo0ujMddTk1h852wmlaKjISyhy8pi8IVHbiMPtoUgAkTlr6MD2R/tGhVJqg7RFWVFpT+yVOfaiZSmtDzGJvkFFqiPGKHW6fMCYKFj9Tryo5TxypUG8tMNxddiL99IqY63pueVSryKcJEWlz6jEnbiWUvNIoVHwJiby0nZGnsbSTAgZUuLRHBUxikY579ccuhl5p0gzFqmMFIc4/cUiGmuR3dC17ZxbhtqsdZRDuXc922In7F5F18t5L9SLhAih67aiDkQqpzSBaDSNGwaR/u0aFSEkFSu+n/PUGk1tw4Eb8xDHKQZg2FPLVDe7ZPO8XPKgadJ2VepEUOG+mMsM4JA6cet/TKTW01D3JTWuNSlVVrnL52atd6UqahhnP7CXfbQwMbsDLM29yqSyYLMMbXzFBauX0VA1zKh0135bzVCkclsXZizWsq6n2kYaCylCUfeGgMWjuEvlLg3h0Igj5SnJCbQ2c4OKNB+yK2lFsdBS9QM4ySkvaxvzEbxKbos51+LBU1axBk5y6lnPPyWxV07cJJ4sYgn5FBWvsF6khmxlOiSJ6Di73658DOHDU6hoCxOHx6wS1HOU5oYlaMnu4OXzzMBI/8m7iWHIK6t4L27jVWTToUvw0pL+1pYkPjkGYLtW7lYkcZbFuo2kgZWFxGEkC9XF0IcybzbjMaaeU6FAgg6NszV2m1HRANrbCYnWpP0lZctQYQ0sOIqLnTtz2WL9QdsO8w5VHqNCa7/Cw0nvjEzicFniUgnAeAypm3FExdsCQYUcFZLtUik5+nptXNtcpRqATTT7aiZvYMXMooCogevQV/k1emQj7RvPjY5ywmntCO0DlabN44JKVCkq0q6wWBNPWq/iVUpjC96LOZ6yc1RiFut2VKTRl168o6InpAvzYfhY1zJcoSEY56YBmPbQJADT7vmgqsOY6lXkVTY3+nLQ7qYEB5UmDV2la8satKusM6OR2Fk0s7cAbEaFZku0KnCP27SXZqsn7UU0bQDExUjXfhrHrsaCitSMFlX8EksLs8Tr+upjanJcHLQONYqPyAsqRT5V3IxYloTFc/Pb+PhDzNXtDRUnPc8BmFWbBmBN0aitSjMjbUROFm5YJQtLre25Vx+02yDRlgVg3jmXTqmisp7ssYxjVfPyAkkXPCYNB+QDdITPvYqN9/VlFEyaD5q8udShj6p7yyrpxGmPXxvJykPtatduhZKXa+7WJ2/2WlrGrjrNqIhF+zgiq73y3JzaWJDHHmIT1ioIJrSOgFmFq4FIlRapOE5nowfqUnKUiLfEUA5pRaVpT5+XoVip1Bj2E8fUKujq4Nbjbn3STp30fmV71K6MOealEsKeUREjl85I7NPiKJMOZ0kxtmPcKypaevGYTUcDyCLuOSaR0OoxKolrl4Ywzn0VMxG/prKMihbWFnbn11h0lFhaxmWwWE5x1zrTypmy8F7M+U6R136XtAJqDHmpv9KtrNqiehCnMW6cnZQdrRWqQEkfJK+slDkWiZ2HXZQRUsSnyclZvIq2W8N5y2nKHg3uxUdT0yGHZSAwDo0Wq8QjWWJPbzRqsvFhc7FqLmnvqIgN2AgVLa2cXSYT735s3zaoaPglXkUDKYmsy4KKYGWoaKil/3dbVkCqvMyoqBF1HcdxVLJeUdGQrO/7Eq30mktZrztJ+z6SOkhxATqK09VBBnWUUpZidcYaW4jX7atX0DpK2UeFe2KK0pnVIUOLd8WqeO4GabNRHrcdk2DlUV9qQ79VpCG9WlWyYXiyYVatyeCXsHYhCRdLWwYpTq+riGe0cdRi5Zo0jMx+JXbXqEir1bVMywmKPuPiZPbGiorTNFULMKuPYMlZ0rAhT8crL2IldsYVEG1FPEgV9xXsQsywy2d64VmPj7vuq3jQtV7YU99bc6jzGKjHGlEDsqgrzTCqXgCJm8kwdSlgTHp9xSMS66/5dIa5TzLHdvmRrcewVGxI86mxmNUGv9ziNHyziDBsf9d3N6zNxJZYw7GkLXjH2K7Neg2FONdB+jCm8EzgebSJYMU0kLRY6j56ktBgOdGzScwxRF6O0zrK88Vq+7h68skQBEEQBEEQBEEQBEEQBL2xvtyNfvTquFczeD9U7qZNgMmg3EAFqAAVoAJUgMq7oJI6LVPNYvPFTFSACkwG5T5RHq3QfFPBRKVzlFW1cgUqMBmUeyubxzjmO36DTgQONoFzPGFBDw8hPiR9SQ/ybl6K+mKbjktf2ymtS3HdyVakddO8tN10vtO3/xL5Ayoo9/WexdM0+K2s8WBznPOZBcVPix7Wl4eTFaL0xKaHx5ue2+nh4k7pmp1u+SXz7kAF5b5O03Cn4rexFs4HfTNHYH3zTekJVD59denypgs83cjjy38JUEG5r1NMfhuVo1I5OSrliQDsU0yfHoL8yVLUpU+ylKKtkL9lU1o2ne+UPiUPe2zTg3/Sw7yUbOmZnXxp2eRf8vDw7Jc89UseTndafi5QQbmvGgBTS7F0n6FNHoVp7BVHQrceJoNyb8OvrvftNu3ea1ZZ/V/7LG3CCBhMBuU+8SrMPCgGTcVYBo+mGUtlXQIqMBmU+xEslkLJ7mSOczal04c/ABWYDFDBxBagAlSAClABKkAFqAAVoAJUgApQASpABagAFaACVIAKTAaoABWgAlSAClABKkAFqOwZlcO1AipABagAFaACVIAKUAEqQAWoABWgAlSAClABKh8clV+u1Q+DymfTP0y/mv6x0a9H+YorgPmnCagAFaACVIAKUPnxUFkfDG1Pwc7JHmmdM1ABKkBlq8hMg5wZ1pQULTR97UAFqACVrRqHkMaaH0/zFveKAAyoAJXHsuhrzXsfWd5SKTUDlW8wmV9eoo+EijNxNkLsBPzZ9F+mPz+tv5guAvPPjfbTrc9rKknL8E1MXfOB2Yp3HUAAKkBl16gkbsui5b+vZUsPvApQASpzCDbqcTGcQANUgApQ2fTrDYoYl/grTFl7+vAqQAWobEUH6r0Xy1nsj40IbbQ2Grr1L0Hll2/VxxsB2wx7OQEOyXb5DJXtLg7M6zDxtiNgTZX9QXfzxcisK4AKUAEqb2JBQAWoABWgAlSAClABKkAFqAAVoAJUgMrO5oD9XfVX0/+a/m8jX+NkbHbZorLfcgMVoAJUgApQASpABagAFaACVIAKUAEqQAWoABWgshb8Lxudo/LXx/KB4/8xARWgAlSAClABKkAFqAAVoAJUgApQASpABagAFaCyb1T+pvpvk8+FdBqeGSzeomJH/g2oABWgAlSAClC5L1TaGDznYeUhyiH0MSgCFaACVLaqwkaZk36NJNJ0RzEQARWgAlROnIrmy/OcxYmDJf/SZN/pgDxgQAWoPFZ0r5L0mRE9pM9x5gWoAJWbBotdjsr5pMkz+Y77HSyOpROd5PkKNNlL5hwit3wIq6NBem+gcreoNKZWa2devUbibR++MrwKUAEqQkKdsUh9dix5zYOflY5GQSlKIwIVoHLfAdjZCFizB0D2rinxUxFvUjgnPOAOqACVU3V98KP4EUEl5ImnYkEYN1yCBCp3j4rl8K4RV+uBymujYncN/90Hha9AxXfxg84fQ/G9y53Ej5TTx6cAFaACVM5JGdVQ4RqAClABKheUmXo56bQDFaACVJ7px9NNPgWoAJU7RCUVkZCiLxmoABWg8mz4NRERM6kaUAEqr4zKr6btbcM+L3K75oyg/T40IvYx5TewIKACVH4sVPKgUm/rrAAVoHKHqNRRewkJg8VABahcjr4k9tLrKnlkoAJUgMpXRot1mldvQOUtUPkGYL68vd4QlYPKrf6Z5z/OD4DcbPSxLzvy8AGmSwIVoAJUgApQASov79YvNzfGloEKUAEqz/frG1Mtpd0yuQWoAJW7DMBiJaJeEIABFaCCvsr3RuVGYL68l94QlSMvMzDbaV5n88F8lzed9wVUgApQ+V6oZAnH5lsiUyeSzn7R2ZQVqAAVoHJCymiF/PbhyFTayKFTa60AFaACVLYivSHSh8MK63sKVBGAARWgcj4ipqiUddFQIe54aARQASrn1yWPqSR1HuXEJRP7e+Qsfjkq+9Nbo3JZn4/6SOU+JSUfSZHgS5+xEjZTj4EKULk/VHINc0ckLyhE4nQKjT9kBagAlbtGpYf5cVzLLPwl0VEpKzTqWSrSewOVO0clTynVFtdhLj7oAyBrYA7tiy5SyJrFOKNbD1TuGhXmwVNnXh8KEV3B/nxx7q0AFaByx6gUDcCo5zr6a1sQUAEq36B/mbbLmxU3Hv8a5S4DqAAVoHLN5cZCxF0CsGn7VC6gAlSAyllfhSrXoqNfVIAKUAEqlwaLpxBqDqF1oAJUgMqFETCyjMUtF3gVoAJUnleqrsacgMoeUfndq+jjofL/pt8fdV6o/9zoZ9VvJj/SVz8zFP1tZtHgVYAKULlmLOzVLQioAJUfCZXCFIpOA7thAAyoAJU7RKXWTBwFF8bDuIEKULmESumsUyVv6NQDFaByn6ikWOphtFrRrQcqO0LFf/d/mGxxS8Dvztb8pNoe46tfsdy1xFD7l9F7RyJWoAJULqFCUwoTIQADKkDlMiq9NE4UKrr1QAWoXFLuPdTcQuiYhA9UgMpFt5IFF+mwxApUgMqOUHFTdxr+qPLFP5h8TOy3jQyPLTu++hXLLdFXpFQn3jyIqNRjbiNfjKUkoAJU7huVFFlTtqQ+ZrcSmWnQAlLXrYmJBtJQAJW7RkVDsBmR2W/0SdgYdpEljSTkFEtjXBmoAJU7R+VxR1/dh6f3bupcOnm2PKTMAypA5RwXf2iEJcWvnA76Zs74jZzFQAWoHEmZH6E6o5K3qMCrAJV3KbdN6vrZB35tJNhX/LTRzxvZis3e88bXLXeyyCofL0GWMVPRNQBrUzwgvTdQASpCxkGzFU/raHD3nKspSRwWzZtQmx9LBFSAyl2jQnpf/YoKHTQtRdGcxUJN0+eq5NHbwAPugMrdo9JDH3VFpVhaihwsg0tp1mtJdXOFEqgAlftFRTryh/TaFgRUgMqP1q1XSGLDzGKgsidU/mTaDP/+dlE2huyLPljso8pvfl0FqAAVoAJUgApQASpABagAFaACVIAKUAEqQAWoAJVvmi65KcIfNnKOtqhs5k/6kT5wDFSAClABKkAFqAAVoAJUgApQASpABagAFaACVIDKXlHx3/3TcRrkT2dyGs6mS25nUQIVoAJUgApQASpABagAFaACVIAKUAEqQAWoPK3M8430ZahaaPpCQAWovGO5z9LfbceAfeN2sHjzLMjtIyLfFpXKa8qvGGPmFHqVBXgVoAJUTlQ4bbPea1JJKjEhAAMqQOVU8SSRpCXAJ2JmPDQCqACVx9qgYpmK9eF3ZXgIhvTeQAWoPIFKHk/xA1SASnifPGA/HxHYDm9tk937rDAbAdvOG3ufuyCPVDTLVKw5wiJQASpA5UQp51Fy8jT4ZEPEE+c8Ib03UAEqj8aKVdWfzu0pi2Nj3mafBCpABajgaj1QASpABagAFaACVD4UKv/a6Jld/EbHzUMft+w4Bz5kvEl/b8+M/CPygAEVoAJUgApQASpABagAFaACVIAKUAEqQAWofCxU3lQ7Hizeb7mBClABKkAFqAAVoAJUgApQASpABagAFaACVIAKUAEqQAUmg3IDFaACVIAKUAEqQAWoAJXviErsSy5JUsmbMk0VqMBkUO5TJT4seYxGFcVQRincgApMBuXeKo+ypPyKc0IjrifJ894elZprLiXXUlvxpVxqabJC3so/Tf7TpQhUgMp3RCWvKfMSN+YS4mcNyEZ5N1Q6X6kJqACV79qtX1DJh5Yk+MqHxbWE98lZDFSAygdDJag3aZQMlXf0KqHkomGXBFlzKFY8ACtZl3KWAMyWEIABlX2gYk9VqWzv40jo1sNkUO4nUClVKEnSX6mhS6DT8YA7mAzKfTr6xHxgbkHzeffBo4tHocGcgApMBuW+cJFlE4oBFZgMyv0WFgRUgApQASowGaDyg9fRXqsUQpN7f8dBEFCBIJg8UIHeTB3HQRAEQRAEQRAEQRAEQT+q0nqbV6otX39Ya2k5TFSuOypuvqK0cvW3yXHLzkW/Ll19ZFl3ze3N79+HfmhSmNcl6qNeeVgevc93jRUmoutGYyNTm29WDsSN6dpfqcfNXzHmJE3XqX1eEGvciMEK9FLV0RdU9IavPK40pqnZPZWGytUGH5p9RXLWopBzpV/Rb0ozmXxTO0DLVyT92qnhjEMvVEtlsT274f5K440HtXfPMVZ7pStDG/t0dytE4fR2zIvHtbDYeeTc27VOJbe1QMZ1ZZxx6MVaUTHr5+vaXc8k5tks2qBK19mgOQYP1szwrzVds3fnKg2ufVzfp1pQsaO3CdAg6Frlar7gZlTkuLRFJV/vjTao8M2omB+SDv4N3gioQK/iTnwM6+YALMtxcwB2DIToKm9ksZcHYP2FAdgxmroNFQRg0KsEYDGnuVt/5VHqGtTw5DilJI2rvEpj78/nbL176Xfc0q1Pepz9XLrRq6Qcono0rjjf0AvViQdRSl+qGO5E49pLHYmJ1PgOTYxejrty6i5z16/QVJKNO1894ZdkZzHzieVXMp2knLnoAOVHsqBM0gKU0RmDxdDLOyxFFaNdqSs3XNqLvrMeJ4tXd7P9qJytz5Nv+J22863HJStd9uNSLTjfEARBEARBEARBEARBEARBe1JOqAMI+oqUkqkILqgKCHpGNtdR53JRme9bwY2JEPSEuk3IGkVQiT4fq+JmKwhSlbS5eT/Ot02OSGW5xRjTsiBI1TjQOp236oRgvTVeH7In/+oGwsQsCDJHQscH0hsbWSSkdHmx54MjnTAEWbT15TjStXiQKg5lmUdfCXUEQYrHJoPRHIplTlTK3EkBKhBkToXj8XaxbsNd2UbAQvVbIDuGwCDIUhHpgNfCjXZb7E5LDcWK5edjXImEoDNpB8Vug7ReS4x64zFqBYLOw7FluGu955fgVCDoCaWvroAgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIg6Fb9GxKNELVCAqrSAAAAAElFTkSuQmCC" alt="左：点云俯视图，近处方块在 1.5 米，背景在 3 米；中：目标图片，一个红色圆和一个蓝色方块；右：60 个高斯拟合出的图片，与目标几乎相同" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.mgrid[0:H, 0:W]</code></td><td>生成每个像素的行号 v 和列号 u。</td></tr>
+<tr><td><code>X = (u - cx) * depth / f</code></td><td>反投影公式：像素坐标 + 深度 → 3D 坐标。</td></tr>
+<tr><td><code>np.floor(points / 0.1)</code></td><td>每个点除以 10 厘米取整，就是它所在体素的编号；<code>np.unique</code> 去重后数有多少个体素被占用。</td></tr>
+<tr><td><code>mu</code>、<code>log_s</code>、<code>color</code>、<code>alpha</code></td><td>每个高斯的 4 组可学习参数：中心位置、大小（取 log 保证为正）、颜色、不透明度。</td></tr>
+<tr><td><code>torch.exp(-0.5 * (dx**2 + dy**2))</code></td><td>高斯“光斑”：中心最亮，向外平滑变淡。</td></tr>
+<tr><td><code>(g[..., None] * color).sum(0)</code></td><td>所有光斑按颜色叠加，得到渲染图。（真实 3DGS 按前后顺序做透明混合。）</td></tr>
+<tr><td><code>((render() - target)**2).mean()</code></td><td>渲染结果和目标图片的差距，梯度下降让它越来越小。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>体素精度提高一倍（10 厘米 → 5 厘米），格子数变成 8 倍（三维）。<mark>3D 数据的存储和计算量增长得比 2D 快得多</mark>，眼镜和手机上要特别注意只保留需要的精度和范围。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 工厂场景：数字孪生与资产管理</b><p>用手机或眼镜扫描厂房、仓库、设备，生成 3D 模型（数字孪生），可用于布局规划、远程巡检、培训。对财务：固定资产盘点可以结合 3D 扫描定位设备；新厂房规划可以在 3D 模型里先“摆一遍”产线再投资。3DGS 让这类扫描从“专业团队几天”变成“手机几分钟”，成本大幅下降。</p></div>
+<div class="box eg"><b>AI 眼镜场景：理解和记住空间</b><p>眼镜扫描房间后，用轻量的 Mesh 或体素记录“哪里是墙、哪里是桌面”，用于把虚拟内容放上去和遮挡判断；用 3DGS 记录“房间看起来是什么样”，可用于远程分享你看到的场景或“回忆”某个地方。你的 WARM 产品未来也可能存“空间记忆”：钥匙最后放在哪张桌子上。</p></div>
+<div class="box eg"><b>前沿连接：从 NeRF 到 3DGS</b><p>2020 年的 NeRF 首次用神经网络实现照片级的新视角合成；2023 年的 3D 高斯泼溅把渲染速度提升到实时（每秒上百帧），迅速成为三维重建的热门方向，被用于房产展示、文物数字化、影视制作，以及 7.8 课 VGGT 这类“前向 3D 重建”模型的下游。<br>来源：<a href="https://arxiv.org/abs/2003.08934" target="_blank" rel="noopener">arXiv 2003.08934：NeRF</a>；<a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener">arXiv 2308.04079：3D Gaussian Splatting</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>点云（点）、Mesh（三角形表面）、体素（3D 格子）、NeRF（神经网络）、3DGS（彩色模糊椭球）。</li>
+<li>反投影：X = (u − c<sub>x</sub>) × Z ÷ f，深度图可直接变点云。</li>
+<li>体素精度翻倍，存储 ×8。</li>
+<li>3DGS：从照片和稀疏点出发，用梯度下降优化大量高斯的参数，逼真且实时。</li>
+<li>应用：数字孪生、场景分享、AR 放置与遮挡、空间记忆。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>f = 100、c<sub>x</sub> = 32，像素 u = 52、深度 2 米，X 是多少？
+<details><summary>点击查看参考答案</summary><p>(52 − 32) × 2 ÷ 100 = 0.4 米。</p></details></li>
+<li>一个 10 米 × 10 米 × 3 米的房间，用 5 厘米体素，共有多少个格子？
+<details><summary>点击查看参考答案</summary><p>200 × 200 × 60 = 240 万个。每个格子 1 字节就是 2.4 MB；精度到 1 厘米就是 3 亿个。</p></details></li>
+<li>把高斯数量 n 从 60 改成 10，结果会怎样？
+<details><summary>点击查看参考答案</summary><p>损失明显更高（实测第 800 步约 0.0026，是 60 个时的 8 倍多），圆和方块的边缘会变成模糊的团。高斯越多细节越好，但参数和渲染开销也越大，这是 3DGS 文件较大的原因。</p></details></li>
+<li>为什么机器人避障常用体素/占用地图，而不是 3DGS？
+<details><summary>点击查看参考答案</summary><p>避障只需要知道“哪里有东西、能不能走”，体素结构简单、查询快；3DGS 擅长“看起来逼真”，但判断占用和碰撞不直接。</p></details></li>
+<li><strong>真实工作题</strong>：如果给你们工厂做一个“数字孪生”，你最希望先数字化哪个区域（仓库、某条产线、某台关键设备）？写出它能带来的 3 个具体好处，以及要花的成本（设备、人工、维护更新）。
+<details><summary>点击查看提示</summary><p>好处如：布局调整前模拟、远程巡检减少差旅、新员工培训。成本要算“更新维护”：现场一改，模型就过时，需要定期重扫。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.11 课：空间计算全景。</strong>把前面学的成像、深度、SLAM、3D 表示串起来：什么是空间计算？Vision Pro、Quest、AI 眼镜各走的是什么路线？</p>
+</template>
+<template id="tpl-7.11">
+<h2>第 7.11 课：空间计算全景</h2>
+<p class="mute">计划学习日：1 月 25 日（周一） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清“空间计算”是什么：让计算机理解你周围的三维空间，并把数字内容放进这个空间里。</li>
+<li>分清几条产品路线：VR 头显、视频透视 MR（Vision Pro、Quest）、光学透视 AR 眼镜、无显示 AI 眼镜。</li>
+<li>会做两笔账：续航功耗账和“运动到成像”延迟账。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：从“盯着屏幕”到“屏幕融进房间”</h3>
+<p>过去 40 年，人用电脑都是“看一块方方正正的屏幕”。空间计算想做的是：<mark>数字内容不再关在屏幕里，而是出现在你周围的真实空间里</mark>。比如报表浮在办公桌上方、导航箭头画在真实路面上、设备旁边显示它的运行参数。</p>
+<p>要做到这一点，设备必须同时完成四件事（正是本阶段学过的）：</p>
+<ol>
+<li><strong>看见</strong>：摄像头和传感器（7.1、7.8 课）；</li>
+<li><strong>知道自己在哪</strong>：SLAM/VIO（7.9 课）；</li>
+<li><strong>理解环境</strong>：哪里是墙、桌、人，这是什么东西（7.3、7.5、7.10 课，以及 7.12 场景理解）；</li>
+<li><strong>显示和交互</strong>：把内容画在正确位置，并让你用手、眼、声音操作（7.14、7.15 课和第八阶段）。</li>
+</ol>
+<div class="box key"><b>一句话记住</b><p><mark>空间计算 = 感知空间 + 定位自己 + 理解场景 + 把内容放进空间并交互。各产品路线的差别，本质是在“沉浸感、佩戴舒适、续航、价格”之间取舍。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理：四条产品路线</h3>
+<table class="stack"><thead><tr><th>路线</th><th>怎么看到真实世界</th><th>代表</th><th>优点</th><th>代价</th></tr></thead><tbody>
+<tr><td>VR 头显</td><td>看不到，完全虚拟</td><td>各类游戏 VR</td><td>沉浸感最强</td><td>与现实隔绝</td></tr>
+<tr><td>视频透视 MR</td><td>外部摄像头拍下现实，再显示到眼前屏幕</td><td>Apple Vision Pro、Meta Quest 3</td><td>虚实融合效果好，算力强</td><td>重、贵、续航短，不适合整天戴</td></tr>
+<tr><td>光学透视 AR 眼镜</td><td>直接透过镜片看现实，镜片里叠加图像（光波导等）</td><td>各类 AR 眼镜、带显示的 AI 眼镜</td><td>真实世界零延迟，外形接近眼镜</td><td>显示亮度、视场角小，成本高</td></tr>
+<tr><td>无显示 AI 眼镜</td><td>就是普通眼镜</td><td>Ray-Ban Meta 等</td><td>轻、便宜、整天可戴</td><td>只能“听和说”，没有画面</td></tr>
+</tbody></table>
+<p>行业的共识方向：从“重而强”的头显，和“轻而弱”的 AI 眼镜两头，向“轻而够用”的 AR 眼镜靠拢。中间最难的是：显示、算力、电池都要塞进 50 克左右的镜框里。</p>
+<h4>两个硬约束</h4>
+<ul>
+<li><strong>续航</strong>：眼镜电池通常不到 1 瓦时（手机的二十分之一左右），每加一项功能（摄像头常开、显示、SLAM）都在抢电量。</li>
+<li><strong>运动到成像延迟（Motion-to-Photon）</strong>：你转头后，画面要在约 20 毫秒内跟上，否则虚拟物体会“拖影”、让人头晕。这要求 SLAM、渲染、显示整条链路都极快，通常还要用“预测头部运动、最后一刻修正画面”的技巧。</li>
+</ul>
+<h4>云、手机、眼镜怎么分工</h4>
+<p>眼镜负责传感和显示，手机负责中等计算和联网，云端负责大模型。分工越往外，眼镜越轻越省电，但延迟越高、越依赖网络。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>用 pandas 做一张“功耗表”，算各种使用模式的续航，再算一天的电量够不够。以下功耗是为了练习设定的示意数字，真实数值因产品而异。</p>
+<pre>import pandas as pd
+<span class="cmt"># ① 续航账：电池能量 ÷ 平均功耗（以下功耗为示意假设，单位毫瓦）</span>
+battery_wh = 0.6
+modes = pd.DataFrame({
+    "待机":        {"芯片": 20,  "摄像头": 0,   "显示": 0,   "SLAM": 0,   "无线": 10},
+    "语音助手":     {"芯片": 150, "摄像头": 0,   "显示": 0,   "SLAM": 0,   "无线": 80},
+    "拍照识别":     {"芯片": 400, "摄像头": 250, "显示": 0,   "SLAM": 0,   "无线": 200},
+    "显示+导航":    {"芯片": 300, "摄像头": 0,   "显示": 150, "SLAM": 0,   "无线": 100},
+    "6DoF AR":     {"芯片": 900, "摄像头": 500, "显示": 300, "SLAM": 400, "无线": 150},
+})
+total = modes.sum()
+print(total.to_dict())   <span class="cmt"># {'待机': 30, '语音助手': 230, '拍照识别': 850, '显示+导航': 550, '6DoF AR': 2250}</span>
+hours = (battery_wh * 1000 / total).round(1)
+print(hours.to_dict())   <span class="cmt"># {'待机': 20.0, '语音助手': 2.6, '拍照识别': 0.7, '显示+导航': 1.1, '6DoF AR': 0.3}</span>
+<span class="cmt"># ② 一天的使用组合：每种模式用多少小时</span>
+day = pd.Series({"待机": 10, "语音助手": 1.5, "拍照识别": 0.3, "显示+导航": 0.5, "6DoF AR": 0})
+need_wh = (day * total / 1000).sum()
+print(round(need_wh, 3), round(battery_wh / need_wh, 2))   <span class="cmt"># 1.175 0.51  一天要 1.18 Wh，电池只够 51%：要靠充电盒补电</span>
+<span class="cmt"># ③ 运动到成像延迟：头转动时，画面晚 t 毫秒会“拖影”多少</span>
+for deg_per_s in [30, 100, 300]:
+    print(deg_per_s, [round(deg_per_s * ms / 1000, 2) for ms in [10, 20, 50]])   <span class="cmt"># 30 [0.3, 0.6, 1.5] / 100 [1.0, 2.0, 5.0] / 300 [3.0, 6.0, 15.0]（度）</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>pd.DataFrame({模式: {部件: 功耗}})</code></td><td>外层键是列（模式），内层键是行（部件），像一张 Excel 功耗表。</td></tr>
+<tr><td><code>modes.sum()</code></td><td>每列求和：每种模式的总功耗（毫瓦）。</td></tr>
+<tr><td><code>battery_wh * 1000 / total</code></td><td>续航（小时）= 电池能量（毫瓦时）÷ 功耗（毫瓦）。</td></tr>
+<tr><td><code>day * total / 1000</code></td><td>每种模式用的小时数 × 功耗 = 耗电，加总得到一天要多少瓦时。</td></tr>
+<tr><td><code>deg_per_s * ms / 1000</code></td><td>头转动速度 × 延迟 = 画面落后的角度。正常转头每秒 100 度，延迟 50 毫秒就差 5 度，虚拟物体明显“甩”出去。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>按这组假设，“6DoF AR”模式只能撑 0.3 小时；即使不开 AR，一天的日常组合也只够 51%。<mark>这就是为什么眼镜都配充电盒，为什么很多 AI 眼镜不做显示和 SLAM</mark>。每一项功能都要过“功耗预算”这一关，这也是硬件财务 BP 要参与的决策。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：工业 AR 的投资回报</b><p>空间计算最早落地的商业场景之一是工业：远程专家指导（现场工人戴眼镜，专家在远端看到画面并在空间里标注）、装配指引、巡检记录。算账时：节省的专家差旅费、缩短的停机时间、减少的装配错误，对比设备费、软件订阅和培训成本。设备重量和续航直接决定工人愿不愿意戴满一个班次。</p></div>
+<div class="box eg"><b>AI 眼镜场景：从“听”到“看”的演进</b><p>消费级 AI 眼镜的路线大致是：先做无显示（拍照 + 语音助手），再加一块简单的单眼显示（通知、翻译字幕、导航），最后才是双眼、能定位的完整 AR。每一步都在 BOM、重量、续航上付出代价。理解这条路线，是你将来分析眼镜公司产品规划和成本结构的基础。</p></div>
+<div class="box eg"><b>前沿连接：Android XR 眼镜</b><p>谷歌在 2026 年 I/O 大会上宣布，基于 Android XR 平台、内置 Gemini 的智能眼镜将于今年秋季上市，合作伙伴包括多家眼镜和电子品牌，分为无显示和带显示两类。手机操作系统厂商亲自下场，意味着眼镜正在从单个产品变成一个平台竞争。<br>来源：<a href="https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/" target="_blank" rel="noopener">Google 博客：Intelligent eyewear is coming this fall</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>空间计算 = 感知 + 定位 + 理解 + 空间中显示与交互。</li>
+<li>四条路线：VR、视频透视 MR、光学透视 AR、无显示 AI 眼镜；取舍沉浸感、舒适、续航、价格。</li>
+<li>硬约束：电池不到 1 Wh 的功耗预算；运动到成像约 20 毫秒的延迟要求。</li>
+<li>眼镜、手机、云分工：越往外越轻越省电，但延迟越高。</li>
+<li>行业方向：两头向“轻而够用”的 AR 眼镜靠拢；平台竞争开始。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>按本课功耗表，如果电池提高到 1.0 Wh，“显示+导航”模式能用多久？一天的组合够不够？
+<details><summary>点击查看参考答案</summary><p>1000 ÷ 550 ≈ 1.8 小时；一天需要 1.175 Wh，1.0 Wh 仍只够约 85%。但电池变大意味着更重，要在重量和续航之间取舍。</p></details></li>
+<li>如果把“拍照识别”的芯片功耗从 400 降到 200（把计算转到手机），这个模式续航变多少？代价是什么？
+<details><summary>点击查看参考答案</summary><p>总功耗 650 毫瓦，续航约 0.9 小时（原 0.7）。代价：无线传输可能增加，依赖手机连接，延迟变长。</p></details></li>
+<li>为什么视频透视 MR 的延迟要求比光学透视 AR 更“致命”？
+<details><summary>点击查看参考答案</summary><p>视频透视下，你看到的“真实世界”本身也是摄像头拍了再显示的，延迟会让整个世界都晃，容易头晕；光学透视下真实世界是直接看到的，只有叠加的虚拟内容有延迟。</p></details></li>
+<li>用自己的话说明：为什么“轻而够用”的 AR 眼镜最难做？
+<details><summary>点击查看参考答案</summary><p>显示、算力、传感器、电池都要塞进约 50 克的镜框里，还要散热、好看、全天续航，每一项都互相挤占空间和电量。</p></details></li>
+<li><strong>真实工作题</strong>：在你们工厂里找一个“如果眼前能直接显示信息就更方便”的场景（如仓库拣货看库位、设备点检看参数、来料检验看标准）。写出：要显示什么信息、显示多久、一个班次要用几次。再用本课的功耗表估一估，一块 0.6 Wh 的电池能不能撑一个班次。
+<details><summary>点击查看提示</summary><p>例如拣货：每次显示 10 秒、一班 300 次 = 50 分钟显示模式，约 0.46 Wh，再加待机；可能刚好够，也说明工业场景常用更大电池或外挂电池。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.12 课：场景理解。</strong>眼镜不仅要知道墙在哪，还要知道“这是一张桌子、那是一扇门、桌上有一台笔记本”。从几何到语义，眼镜是怎么“读懂”房间的？</p>
+</template>
+<template id="tpl-7.12">
+<h2>第 7.12 课：场景理解：从“几何”到“语义”</h2>
+<p class="mute">计划学习日：1 月 26 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解场景理解的层次：几何（哪里有面）→ 语义（这是桌子）→ 关系（笔记本在桌子上）→ 功能（桌子可以放东西）。</li>
+<li>掌握经典的 RANSAC 平面检测：在一堆杂乱的点里找出地面和桌面。</li>
+<li>了解“场景图”和用大模型理解 3D 场景的新方向。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：新员工第一次走进仓库</h3>
+<p>一个新员工第一次进仓库，会逐步建立理解：</p>
+<ol>
+<li><strong>几何</strong>：这里是地面，那里有一面墙，中间有几个平台。（SLAM 和 3D 重建给出的形状，7.9、7.10 课）</li>
+<li><strong>语义</strong>：那个平台是货架，那个是叉车，那个是出入口。（检测分割，7.3 课）</li>
+<li><strong>关系</strong>：A 物料在 3 号货架第二层，叉车停在出口旁边。</li>
+<li><strong>功能</strong>：这个平台可以放东西，这扇门可以推开，这条通道能走人。</li>
+</ol>
+<p>眼镜也要经历这几层，才能做到：把虚拟屏幕贴在墙上（需要“墙”）、把虚拟模型放在桌上（需要“桌面”）、回答“我的钥匙放哪了”（需要“物体和位置的关系”）。</p>
+<div class="box key"><b>一句话记住</b><p><mark>场景理解 = 几何（面和形状）+ 语义（是什么）+ 关系（谁在谁旁边/上面）。把它们组织成“场景图”，就能让 AI 回答关于空间的问题。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 平面检测：RANSAC</h4>
+<p>室内大部分是平面：地面、墙、桌面、天花板。RANSAC（随机抽样一致）的思路很朴素：</p>
+<ol>
+<li>随机挑 3 个点，它们确定一个平面；</li>
+<li>数一数有多少点离这个平面很近（“支持者”）；</li>
+<li>重复几百次，留下支持者最多的那个平面；</li>
+<li>把这些点拿掉，在剩下的点里再找下一个平面。</li>
+</ol>
+<p>好处是不怕杂乱的“离群点”：就像审计抽样，随机抽几笔看能否解释大部分数据，坏数据很难凑巧被选中又得到大量支持。</p>
+<h4>2. 给几何贴语义</h4>
+<ul>
+<li>简单规则：法向量朝上且高度接近 0 → 地面；朝上且高 0.6～1.1 米 → 桌面；竖直 → 墙。</li>
+<li>神经网络：把 2D 检测分割结果投影到 3D 点上（每个点继承它所在像素的类别），或者直接用 3D 网络在点云上分割。</li>
+</ul>
+<h4>3. 场景图</h4>
+<p>把场景整理成一张“关系表”：节点是物体（桌子、笔记本、钥匙），边是关系（在……上面、在……旁边、属于某个房间）。像 ERP 里的主数据和层级关系（工厂 → 仓库 → 库位 → 物料）。有了场景图，大模型就能回答“钥匙在哪个房间的哪张桌子上”。</p>
+<h4>4. 大模型直接读 3D</h4>
+<p>新方向是把点云或多视角图片交给多模态大模型，让它直接输出结构化的场景描述：墙在哪、门窗在哪、每件家具的位置和大小。这让“扫一遍房间就得到平面图”变得简单。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># ① 造一个房间的点云：地面（高 0）+ 桌面（高 0.75，1.2×0.6 米）+ 杂乱物体</span>
+floor = np.c_[rng.uniform(0, 4, 3000), rng.uniform(0, 3, 3000), rng.normal(0, 0.01, 3000)]
+table = np.c_[rng.uniform(1, 2.2, 800), rng.uniform(1, 1.6, 800), rng.normal(0.75, 0.01, 800)]
+clutter = rng.uniform([0, 0, 0], [4, 3, 1.8], (400, 3))
+pts = np.vstack([floor, table, clutter])
+print(pts.shape)   <span class="cmt"># (4200, 3)</span>
+<span class="cmt"># ② RANSAC 找平面：随机抽 3 个点定一个平面，数有多少点贴在上面，重复多次取最好</span>
+def ransac_plane(P, iters=200, tol=0.03):
+    best = None
+    for _ in range(iters):
+        a, b, c = P[rng.choice(len(P), 3, replace=False)]
+        n = np.cross(b - a, c - a)
+        if np.linalg.norm(n) &lt; 1e-9: continue
+        n = n / np.linalg.norm(n)
+        inliers = np.abs((P - a) @ n) &lt; tol
+        if best is None or inliers.sum() &gt; best[1].sum():
+            best = (n, inliers)
+    return best
+n1, in1 = ransac_plane(pts)
+print(np.abs(n1).round(2), in1.sum(), pts[in1, 2].mean().round(2))   <span class="cmt"># [0. 0. 1.] 2992 0.0  第一个平面：朝上、高度 0</span>
+rest = pts[~in1]
+n2, in2 = ransac_plane(rest)
+plane2 = rest[in2]
+print(np.abs(n2).round(2), in2.sum(), plane2[:, 2].mean().round(2))   <span class="cmt"># [0.01 0.02 1.  ] 806 0.75  第二个平面：朝上、高度 0.75 米</span>
+<span class="cmt"># ③ 给平面贴语义标签：水平 + 高度</span>
+def label(normal, height):
+    if abs(normal[2]) &lt; 0.9: return "墙/竖直面"
+    if height &lt; 0.1: return "地面"
+    if 0.6 &lt; height &lt; 1.1: return "桌面"
+    return "其他水平面"
+print(label(n1, pts[in1, 2].mean()), label(n2, plane2[:, 2].mean()))   <span class="cmt"># 地面 桌面</span>
+x0, y0 = np.percentile(plane2[:, :2], 2, axis=0); x1, y1 = np.percentile(plane2[:, :2], 98, axis=0)
+print(round(x1 - x0, 2), round(y1 - y0, 2))   <span class="cmt"># 1.16 0.58  桌面约 1.2 × 0.6 米</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.c_[...]</code></td><td>按列拼成 (N, 3) 的点坐标：x、y 均匀分布，z 是高度加一点测量噪声。</td></tr>
+<tr><td><code>clutter</code></td><td>400 个随机杂点，模拟椅子、杂物和测量错误。</td></tr>
+<tr><td><code>np.cross(b - a, c - a)</code></td><td>两个向量的叉积，得到垂直于平面的法向量（3.x 课 3D 几何）。</td></tr>
+<tr><td><code>np.abs((P - a) @ n) &lt; tol</code></td><td>每个点到平面的距离 = 点减平面上一点，再和单位法向量做点积。小于 3 厘米算“支持者”。</td></tr>
+<tr><td><code>rest = pts[~in1]</code></td><td>拿掉第一个平面的点，在剩下的点里找第二个平面。</td></tr>
+<tr><td><code>label(normal, height)</code></td><td>用法向量（朝上还是竖直）和高度贴语义标签。</td></tr>
+<tr><td><code>np.percentile(..., 2)</code> 和 <code>98</code></td><td>用 2% 和 98% 分位数估计桌面范围，排除个别离群点（和 2.x 课处理异常值一个思路）。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>规则“高 0.6～1.1 米的水平面是桌面”也会把窗台、柜台、床误判成桌子。<mark>几何只能告诉你“有个水平面”，不能告诉你“这是什么”</mark>，需要结合图像语义。另外 RANSAC 每次结果可能略有不同（随机），关键应用要固定随机种子或多次投票。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 工厂场景：库位和空间利用率</b><p>用场景理解自动识别仓库里的货架层板、通道和地面堆放区，计算“已占用面积 / 可用面积”，就能得到库位利用率，并发现通道被占用等安全问题。对财务来说，仓储面积是租金和折旧的大头，提高利用率直接影响单位仓储成本。</p></div>
+<div class="box eg"><b>AI 眼镜场景：“我的钥匙放哪了？”</b><p>这是空间记忆的经典问题，需要：识别钥匙（检测）、知道它在哪个平面上（几何）、那个平面属于什么物体和房间（语义 + 场景图）、什么时候放的（时间）。你的 WARM 产品如果要做“物品记忆”，底层就是一张随时间更新的场景图。隐私上要注意：这等于持续记录家里的布局。</p></div>
+<div class="box eg"><b>前沿连接：SpatialLM</b><p>杭州群核科技（酷家乐的母公司）开源的 SpatialLM：把点云交给经过训练的大语言模型，直接输出结构化的室内布局（墙、门、窗、家具的位置和朝向），论文入选 NeurIPS 2025。它用大量合成的室内场景数据训练，这正是做家装设计软件的公司的数据优势。<br>来源：<a href="https://arxiv.org/abs/2506.07491" target="_blank" rel="noopener">arXiv 2506.07491：SpatialLM</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>场景理解层次：几何 → 语义 → 关系 → 功能。</li>
+<li>RANSAC：随机抽 3 点定平面，数支持者，重复取最好；抗离群点。</li>
+<li>语义：规则（法向量 + 高度）或神经网络（2D 分割投影到 3D、3D 网络）。</li>
+<li>场景图：物体为节点、关系为边，让 AI 能回答空间问题。</li>
+<li>新方向：大模型直接从点云输出结构化场景（SpatialLM）。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>为什么 RANSAC 每次要随机抽 3 个点，而不是 2 个或 4 个？
+<details><summary>点击查看参考答案</summary><p>3 个不在一条直线上的点刚好确定一个平面。2 个不够，4 个以上可能本身就不在同一平面上，而且抽到“全是好点”的概率更低。</p></details></li>
+<li>把杂点 clutter 从 400 增加到 3000，RANSAC 还能找到地面吗？
+<details><summary>点击查看参考答案</summary><p>通常仍能找到，因为杂点分散，不会集中在某一个平面上“凑出”大量支持者。可以运行验证。但杂点越多，需要的迭代次数越多。</p></details></li>
+<li>为本课的 label 函数加一条规则：高度 2.4 米以上、朝下或朝上的水平面是“天花板”。
+<details><summary>点击查看参考答案</summary><p>在 return "其他水平面" 之前加 <code>if height &gt; 2.4: return "天花板"</code>。注意法向量取了绝对值，朝上朝下都算水平。</p></details></li>
+<li>用 ERP 主数据的层级类比“场景图”：各自的节点和关系是什么？
+<details><summary>点击查看参考答案</summary><p>ERP：工厂 → 仓库 → 库位 → 物料批次，关系是“属于/存放于”。场景图：房屋 → 房间 → 家具 → 物品，关系是“在……里/上/旁边”。两者都是“对象 + 关系”的结构。</p></details></li>
+<li><strong>真实工作题</strong>：画一张你们某个仓库的“场景图”：列出 5～10 个主要对象（区域、货架、设备、通道）和它们之间的关系。再想一想：如果有一个能自动生成并更新这张图的系统，财务上能用来做什么（盘点定位、空间成本分摊、安全检查）？
+<details><summary>点击查看提示</summary><p>例如“原料区 —包含→ A 排货架 —第 2 层存放→ M3 螺丝”。空间成本分摊：按各部门/产品实际占用面积分摊仓库租金和折旧，比按人头或收入分摊更合理。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.13 课：空间锚点与共享空间。</strong>你把一个虚拟便签贴在会议室的白板上，明天再来它还在吗？同事戴着另一副眼镜能看到吗？</p>
+</template>
+<template id="tpl-7.13">
+<h2>第 7.13 课：空间锚点与共享空间</h2>
+<p class="mute">计划学习日：1 月 27 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清“空间锚点”是什么：把虚拟内容钉在真实世界的某个位置上。</li>
+<li>理解两个难题：<strong>持久</strong>（明天再来还在吗）和<strong>共享</strong>（别人的眼镜能看到吗）。</li>
+<li>会用 numpy 算一次“两副眼镜对齐坐标系”，并看懂为什么锚点要挂在附近的地标上。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：虚拟便签要贴得住</h3>
+<p>你戴眼镜在会议室白板上贴了一张虚拟便签。问题来了：</p>
+<ul>
+<li>你转头、走开、再回来，便签要<strong>一直待在白板上</strong>，不能跟着你跑。</li>
+<li>明天眼镜重新开机，便签<strong>还要在原处</strong>。</li>
+<li>同事戴另一副眼镜进来，也要<strong>在同一个位置看到它</strong>。</li>
+</ul>
+<p>难点在于：每副眼镜开机时，都把“自己开机的位置”当成坐标原点（7.9 课 SLAM）。你的“(2, 0, 1)”和同事的“(2, 0, 1)”根本不是同一个点。</p>
+<p>Excel 类比：两个工厂各自给物料编码，你厂的 M001 是螺丝，他厂的 M001 是垫片。要合并报表，就得先做一张<mark>编码对照表</mark>。共享空间也一样：两副眼镜要先找到“都看得到的同一样东西”（比如白板的 4 个角），用它做对照表，把两套坐标对齐。</p>
+<div class="box key"><b>一句话记住</b><p><mark>空间锚点 = 虚拟内容 + 它旁边真实环境的“长相特征”。靠特征重新认出这个地方（重定位），靠共同特征对齐不同设备的坐标系。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理：锚点怎么存、怎么找回、怎么共享</h3>
+<ol>
+<li><strong>创建锚点</strong>：记录内容的位置，同时把周围一小块环境的视觉特征点（7.9 课的特征点）存下来，像给这个地方拍一张“指纹”。</li>
+<li><strong>持久化</strong>：把锚点 + 指纹存到本地或云端，给它一个 ID。</li>
+<li><strong>重定位</strong>：下次开机，眼镜把当前看到的特征和存下的指纹比对，认出“这就是那块白板”，于是知道便签该画在哪。</li>
+<li><strong>共享</strong>：同事的眼镜下载同一个锚点的指纹，在自己的画面里找到同样的特征，算出“我的坐标系和你的坐标系差多少”（一次旋转 + 一次平移），再把便签换算到自己的坐标系里。</li>
+</ol>
+<h4>为什么锚点要“挂在附近”</h4>
+<p>SLAM 走得越远，全局坐标的误差越大（漂移）。如果只存“便签在全局坐标 (2.6, 0, 1.5)”，走了一圈回来可能差几十厘米。如果存“便签在白板左下角往右 0.6 米”，误差只跟这 0.6 米有关，几乎可以忽略。<mark>所以实际系统都是用很多个小锚点，每个只管附近的内容</mark>。</p>
+<table class="stack"><thead><tr><th>概念</th><th>财务类比</th></tr></thead><tbody>
+<tr><td>每副眼镜自己的坐标系</td><td>每个工厂自己的物料编码</td></tr>
+<tr><td>共同看到的地标</td><td>两边都认识的标准件（同一个供应商料号）</td></tr>
+<tr><td>坐标对齐（旋转 + 平移）</td><td>编码对照表</td></tr>
+<tr><td>锚点挂在附近地标</td><td>明细挂在具体的成本中心，而不是只挂在公司总账</td></tr>
+</tbody></table>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>模拟两副眼镜：A 在白板上贴了便签；B 开机位置不同，坐标系转了 40 度、挪了位置。B 用白板 4 个角对齐，再算出便签在自己坐标系里的位置。</p>
+<pre>import numpy as np
+rng = np.random.default_rng(1)
+<span class="cmt"># ① A 眼镜的世界坐标系里：白板上 4 个角点（地标）和一张虚拟便签（锚点）</span>
+lmk_A = np.array([[2.0, 0.0, 1.0], [3.2, 0.0, 1.0], [3.2, 0.0, 2.0], [2.0, 0.0, 2.0]])
+note_A = np.array([2.6, 0.0, 1.5])
+<span class="cmt"># ② B 眼镜开机位置不同：它的坐标系相对 A 转了 40 度、平移了 (1, -2, 0)</span>
+th = np.radians(40)
+R_true = np.array([[np.cos(th), -np.sin(th), 0], [np.sin(th), np.cos(th), 0], [0, 0, 1]])
+t_true = np.array([1.0, -2.0, 0.0])
+lmk_B = lmk_A @ R_true.T + t_true + rng.normal(0, 0.005, (4, 3))
+print((note_A @ R_true.T + t_true).round(3))   <span class="cmt"># [ 2.992 -0.329  1.5  ]  标准答案：便签在 B 坐标系里应在这里</span>
+<span class="cmt"># ③ 两副眼镜都看到同一块白板 → 用 4 对地标反推 A→B 的转换（Kabsch 算法）</span>
+def align(P, Q):
+    cp, cq = P.mean(0), Q.mean(0)
+    U, S, Vt = np.linalg.svd((P - cp).T @ (Q - cq))
+    d = np.sign(np.linalg.det(Vt.T @ U.T))
+    R = Vt.T @ np.diag([1, 1, d]) @ U.T
+    return R, cq - R @ cp
+R, t = align(lmk_A, lmk_B)
+print(round(np.degrees(np.arctan2(R[1, 0], R[0, 0])), 2), t.round(3))   <span class="cmt"># 40.25 [ 1.003 -2.002  0.002]  反推出转了约 40 度、平移约 (1, -2, 0)</span>
+note_B = R @ note_A + t
+print(note_B.round(3), round(np.linalg.norm(note_B - (R_true @ note_A + t_true)) * 100, 2))   <span class="cmt"># [ 2.99  -0.326  1.502] 0.39  B 眼镜里便签位置只差 0.39 厘米</span>
+<span class="cmt"># ④ 漂移：SLAM 走 50 米后，全局坐标累积 1% 误差；锚点挂在附近地标上则只受局部误差影响</span>
+walk = 50; drift = 0.01 * walk
+print("存全局坐标 误差(cm):", round(drift * 100, 1), " 挂在附近地标 误差(cm):", round(np.linalg.norm(note_A - lmk_A[0]) * 0.01 * 100, 2))   <span class="cmt"># 存全局坐标 误差(cm): 50.0  挂在附近地标 误差(cm): 0.78</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>lmk_A</code>、<code>note_A</code></td><td>A 眼镜坐标系里：白板 4 个角（地标）和便签（锚点）的位置，单位米。</td></tr>
+<tr><td><code>R_true</code>、<code>t_true</code></td><td>B 的坐标系相对 A 的真实差别：绕竖直轴转 40 度，再平移。现实中没人知道这个答案，这里只用来造数据和检查结果。</td></tr>
+<tr><td><code>lmk_B = ... + rng.normal(0, 0.005, ...)</code></td><td>B 看到的同样 4 个角，在 B 的坐标里。加 5 毫米随机误差，模拟测量不准。</td></tr>
+<tr><td><code>align(P, Q)</code></td><td>Kabsch 算法：先把两组点各自挪到中心，再用 SVD（3.4 课）找出最贴合的旋转 R，最后算平移 t。<code>d</code> 那行防止算出“镜像”而不是旋转。</td></tr>
+<tr><td><code>note_B = R @ note_A + t</code></td><td>用对照表把便签从 A 坐标换算到 B 坐标。只差 0.39 厘米，肉眼看不出。</td></tr>
+<tr><td>第 ④ 段</td><td>示意对比：假设 SLAM 每走 1 米有 1% 的误差。存全局坐标，走 50 米后差 50 厘米；挂在 0.78 米外的白板角上，只差不到 1 厘米。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>只用 2 个地标对不齐：两点连成一条线，绕这条线怎么转都对得上，旋转定不下来。至少要 3 个不在一条直线上的点（和 7.12 课 RANSAC 用 3 点定平面是同一个道理）。地标越多、分布越散，对得越准。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：设备上的“数字点检卡”</b><p>在每台设备旁放一个锚点，挂上点检项目、上次保养日期、本月故障次数。点检员走到设备前，眼镜重定位后直接显示。财务角度：点检记录自动带上时间和位置，维修费用可以按设备精确归集，不再靠手工填表。</p></div>
+<div class="box eg"><b>AI 眼镜场景：多人协作</b><p>两位工程师戴眼镜看同一台样机，一人在某个螺丝上画圈，另一人同时看到。这需要共享锚点。没有显示的 AI 眼镜做不了这件事，这是带显示、带 SLAM 的眼镜的价值之一，也是它更贵、更耗电的原因。</p></div>
+<div class="box eg"><b>前沿连接：OpenXR 统一锚点接口</b><p>过去每家平台（苹果、Meta、谷歌、微软）的锚点接口各不相同，内容开发者要写好几套。Khronos 组织在 2025 年发布了 OpenXR 的“空间实体”扩展，把平面检测、锚点、锚点持久化统一成跨平台标准，Android XR 已经支持锚点持久化扩展。标准统一意味着开发成本下降，眼镜应用生态更容易起量。<br>来源：<a href="https://www.uploadvr.com/openxr-spatial-entities-extensions/" target="_blank" rel="noopener">UploadVR：OpenXR Spatial Entities Extensions</a>；<a href="https://developer.android.com/develop/xr/openxr/extensions/XR_EXT_spatial_persistence" target="_blank" rel="noopener">Android 开发者文档：XR_EXT_spatial_persistence</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>空间锚点：把虚拟内容钉在真实位置，同时存下周围环境的特征“指纹”。</li>
+<li>持久：存指纹，下次开机靠重定位找回。</li>
+<li>共享：用共同看到的地标算出两套坐标的旋转 + 平移（Kabsch），再换算内容位置。</li>
+<li>锚点要挂在附近地标上，避开 SLAM 的全局漂移；对齐至少要 3 个不共线的点。</li>
+<li>前沿：OpenXR 空间实体扩展正在统一各平台的锚点接口。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>把代码里的测量误差从 0.005 改成 0.05（5 厘米），便签位置误差大约变成多少？
+<details><summary>点击查看参考答案</summary><p>用 200 次随机试验平均：误差 0.005 时约 0.39 厘米，0.02 时约 1.55 厘米，0.05 时约 3.9 厘米。误差大致和测量误差成正比。</p></details></li>
+<li>如果便签不在白板上，而是在 5 米外的墙上（如 <code>[2.6, -5, 1.5]</code>），用同一组白板地标对齐，误差会变大还是变小？为什么？
+<details><summary>点击查看参考答案</summary><p>变大（本例约 2.7 厘米，白板上只有 0.39 厘米）。旋转只差零点几度，离地标越远，这点角度误差被放得越大，就像拿短尺子量长距离。所以远处的内容要用自己附近的锚点。</p></details></li>
+<li>为什么只用 2 个地标对不齐两个坐标系？
+<details><summary>点击查看参考答案</summary><p>两点只确定一条线，绕这条线转任何角度都能对上，旋转定不下来。至少 3 个不共线的点。</p></details></li>
+<li>用自己的话解释：为什么“存全局坐标”的锚点走远了会不准？
+<details><summary>点击查看参考答案</summary><p>SLAM 的位置是一步步累加出来的，误差也会累加（漂移）。全局坐标背后是一整条累积的轨迹，走得越远误差越大；挂在附近地标上，只用到附近一小段的测量。</p></details></li>
+<li><strong>真实工作题</strong>：在你们工厂选 3 个地点（如收货口、某台关键设备、成品仓），设计每个地点的“锚点内容”：戴眼镜走到那里时，最希望看到哪 3 条信息？这些信息来自哪个系统（SAP、MES、Excel）？哪条能直接减少你本周的手工查询？
+<details><summary>点击查看提示</summary><p>例如收货口：今天待收的采购订单、供应商、是否需要质检；数据来自 SAP 的采购订单和收货记录。注意：这只是设计练习，不要把公司真实数据放到任何公开网站或公开仓库。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.14 课：手部与眼动追踪。</strong>没有鼠标和触屏，眼镜怎么知道你想点哪里？摄像头怎么认出你的 21 个手指关节，眼动仪怎么算出你在看哪儿？</p>
+</template>
 
 
 
@@ -10208,6 +10875,94 @@ const LESSONS=[
  {id:"7.7-10",q:"眼镜上通常在本地运行的是？",o:["大语言模型","唤醒词和 VAD","训练","图像生成"],a:1,e:"省电和隐私。"},
  {id:"7.7-11",q:"财务大额操作通过语音发起时应该？",o:["直接执行","需要书面/屏幕确认和留痕","提高音量","不管"],a:1,e:"语音负责查和记。"},
  {id:"7.7-12",q:"gpt-realtime 体现的趋势？",o:["只能打字","单模型直接语音到语音，并支持工具调用和图片输入","不能实时","只用于音乐"],a:1,e:"2025-08 发布。"}
+ ]},
+{id:"7.8-7.10",title:"周末合集：第 7.8～7.10 课（深度估计与双目视觉：眼镜怎么知道远近、SLAM 与 VIO：眼镜怎么知道自己在哪里、3D 表示：点云、Mesh、NeRF、3D 高斯泼溅）",
+ pts:["深度：每个像素离相机多远；普通照片丢失了深度。", "双目测距：深度 Z = 焦距 f（像素）× 基线 B ÷ 视差 d；视差越大越近。", "误差约随距离平方增长；基线越短越不准，眼镜双目只适合近处。", "立体匹配（块匹配：在另一图同一行找最相似的块）难点：无纹理、重复纹理、遮挡边缘。", "其他深度方法：结构光（近距离准、怕强光）、ToF（直接测、耗电贵）、单目 AI（只需一个摄像头、需校准尺度）。", "深度是 AR 放置、遮挡、手势的基础。前沿：VGGT 一次前向输出相机位姿、深度和点云。", "SLAM：同时定位与建图；VIO：视觉 + IMU 融合估计位姿。", "位姿 6 自由度（6DoF）：x、y、z 位置 + 3 个朝向角；只知朝向为 3DoF。", "IMU（陀螺仪 + 加速度计）快但会漂：偏差被积分累加，位置误差增长更快。", "视觉：特征点检测与跟踪 → 反推相机运动 + 三角测量建图；白墙、黑暗、运动模糊会失效。", "融合本质是卡尔曼滤波：IMU 预测、视觉更新；回环检测修正整条轨迹（像月末对账倒查调整）。", "SLAM 是眼镜耗电大户；3DoF/6DoF 与续航、BOM 的取舍。前沿：Aria Gen 2。", "点云：一堆 3D 点（+颜色）；Mesh：三角形拼表面，渲染快可编辑；体素：3D 格子，便于判断占用。", "NeRF：神经网络回答“某位置某方向看是什么颜色和密度”，逼真但慢。", "3DGS：大量半透明彩色 3D 高斯椭球拼场景，逼真且可实时渲染；用梯度下降优化参数，自动分裂/删除。", "反投影：X = (u − cx) × Z ÷ f（Y 同理），深度图 → 点云；f、cx、cy 为相机内参。", "体素精度翻倍，存储约 ×8；3D 数据增长比 2D 快。", "应用：数字孪生、远程巡检、AR 放置与遮挡、空间记忆。"],
+ qs:[
+ {id:"7.8-01",q:"双目测距公式？",o:["Z = d ÷ (f×B)","Z = f × B ÷ d","Z = f + B + d","Z = B ÷ f"],a:1,e:"相似三角形。"},
+ {id:"7.8-02",q:"f=500、B=0.06m、视差 6 像素，深度？",o:["0.5 米","5 米","50 米","3 米"],a:1,e:"30/6。"},
+ {id:"7.8-03",q:"视差越大说明物体？",o:["越远","越近","越大","越亮"],a:1,e:"手指跳得多。"},
+ {id:"7.8-04",q:"为什么远处深度误差大？",o:["光线暗","视差很小，差 1 像素对应很大深度变化","颜色不同","镜头脏"],a:1,e:"误差约随距离平方增长。"},
+ {id:"7.8-05",q:"加大基线的效果？",o:["视差变小","视差变大、深度更准","没影响","更省电"],a:1,e:"但眼镜宽度有限。"},
+ {id:"7.8-06",q:"双目匹配最怕的场景？",o:["随机纹理","白墙等无纹理区域和重复花纹","彩色画","人脸"],a:1,e:"本课白墙视差全为 0。"},
+ {id:"7.8-07",q:"结构光的特点？",o:["远距离最准","投射图案看变形，近距离准，强光下易失效","不需要光","只能室外"],a:1,e:"手机人脸识别。"},
+ {id:"7.8-08",q:"ToF 测距原理？",o:["两个摄像头","测量光脉冲飞回来的时间","AI 猜测","声音"],a:1,e:"直接测距。"},
+ {id:"7.8-09",q:"单目 AI 深度估计的主要局限？",o:["需要两个摄像头","通常只知相对远近，绝对尺度需校准","不能用于室内","太贵"],a:1,e:"凭经验猜。"},
+ {id:"7.8-10",q:"块匹配中 np.argmin(costs) 找的是？",o:["最大差异","差异最小的偏移，即视差","平均值","像素值"],a:1,e:"最像的位置。"},
+ {id:"7.8-11",q:"AR 中虚拟物体被真实柱子挡住，需要？",o:["更亮的屏幕","知道场景深度（遮挡关系）","更大电池","更多麦克风"],a:1,e:"深度是 AR 基础。"},
+ {id:"7.8-12",q:"VGGT 的特点？",o:["只做分类","一次前向从多张照片直接输出相机位姿、深度和点云","需要激光雷达","只能单张图"],a:1,e:"CVPR 2025 最佳论文。"},
+ {id:"7.9-01",q:"SLAM 指？",o:["语音识别","同时定位与建图","图像压缩","模型训练"],a:1,e:"边画地图边知道自己在哪。"},
+ {id:"7.9-02",q:"6DoF 位姿包括？",o:["6 个摄像头","3 个位置 + 3 个朝向角","6 种颜色","6 个传感器"],a:1,e:"3DoF 只有朝向。"},
+ {id:"7.9-03",q:"只靠 IMU 推算位置的问题？",o:["太慢","误差积分累加，越走越偏","不能转弯","太贵"],a:1,e:"本课 40 秒偏近 5 米。"},
+ {id:"7.9-04",q:"陀螺偏差 0.01 弧度/秒，1 分钟后朝向偏？",o:["约 3°","约 34°","约 0.6°","不偏"],a:1,e:"0.6 弧度。"},
+ {id:"7.9-05",q:"VIO 中 IMU 和相机的分工？",o:["IMU 校正相机","IMU 高频快速推算，相机定期校正","只用相机","只用 IMU"],a:1,e:"取长补短。"},
+ {id:"7.9-06",q:"视觉定位容易失效的场景？",o:["纹理丰富的办公室","白墙、黑暗、快速转头模糊、镜子","户外白天","书架"],a:1,e:"此时只能靠 IMU 撑。"},
+ {id:"7.9-07",q:"VIO 融合的数学工具与哪个相同？",o:["决策树","卡尔曼滤波（预测 + 更新）","K-Means","PCA"],a:1,e:"第四阶段学过。"},
+ {id:"7.9-08",q:"回环检测的作用？",o:["加速","认出来过的地方，修正累计误差","省电","拍照"],a:1,e:"像月末对账倒查。"},
+ {id:"7.9-09",q:"代码 est + gain*(meas − est) 相当于？",o:["随机游走","卡尔曼更新的简化形式","IMU 积分","画图"],a:1,e:"往测量值拉一部分。"},
+ {id:"7.9-10",q:"校正频率降低（5 秒一次）的效果？",o:["更准","误差变大，轨迹呈锯齿","不变","更耗电"],a:1,e:"频繁校正更稳但更耗电。"},
+ {id:"7.9-11",q:"SLAM 导航 AGV 相比磁条 AGV 的主要价值？",o:["更便宜的电池","改布局只需重新建图，柔性高","更快","不需要传感器"],a:1,e:"投资评估看柔性。"},
+ {id:"7.9-12",q:"很多 AI 眼镜不做 6DoF 的原因？",o:["技术不存在","SLAM 耗电、需要更多传感器和算力","法规禁止","用户不需要显示"],a:1,e:"续航与 BOM 取舍。"},
+ {id:"7.10-01",q:"点云的缺点？",o:["不能存颜色","点之间是空的，没有表面信息，数据量大","太小","不能用激光雷达"],a:1,e:"Mesh 有表面。"},
+ {id:"7.10-02",q:"游戏和 CAD 最常用的 3D 表示？",o:["点云","Mesh（三角形网格）","NeRF","音频"],a:1,e:"渲染快可编辑。"},
+ {id:"7.10-03",q:"体素适合的用途？",o:["照片级渲染","判断空间占用、机器人避障","压缩视频","语音识别"],a:1,e:"结构简单。"},
+ {id:"7.10-04",q:"NeRF 的主要缺点？",o:["不逼真","训练和渲染慢、难编辑","需要激光雷达","只能 2D"],a:1,e:"3DGS 改善速度。"},
+ {id:"7.10-05",q:"3DGS 的基本单元？",o:["三角形","半透明彩色 3D 高斯椭球","像素","体素"],a:1,e:"像喷漆。"},
+ {id:"7.10-06",q:"3DGS 的参数是怎么得到的？",o:["人工设定","渲染与照片比较，用梯度下降优化","随机","扫描仪直接输出"],a:1,e:"训练循环。"},
+ {id:"7.10-07",q:"反投影公式 X = ?",o:["u × f","(u − cx) × Z ÷ f","Z ÷ u","f × B ÷ d"],a:1,e:"由深度还原 3D。"},
+ {id:"7.10-08",q:"f=100、cx=32、u=52、Z=2，X=?",o:["0.2 米","0.4 米","1 米","4 米"],a:1,e:"20×2/100。"},
+ {id:"7.10-09",q:"体素边长从 10 厘米缩到 5 厘米，格子数？",o:["2 倍","4 倍","8 倍","不变"],a:2,e:"三维立方。"},
+ {id:"7.10-10",q:"3DGS 相比 NeRF 最大的优势？",o:["文件更小","可实时渲染","不需要照片","不用 GPU"],a:1,e:"每秒上百帧。"},
+ {id:"7.10-11",q:"本课用 10 个高斯代替 60 个，结果？",o:["更好","损失更高、边缘模糊","一样","报错"],a:1,e:"高斯多细节好但更大。"},
+ {id:"7.10-12",q:"数字孪生在财务上要特别考虑的成本？",o:["只有设备费","现场变化后的更新维护成本","没有成本","只有软件"],a:1,e:"模型会过时。"}
+ ]},
+{id:"7.11",title:"第 7.11 课：空间计算全景",
+ pts:["空间计算 = 感知空间 + 定位自己（SLAM）+ 理解场景 + 把数字内容放进空间并交互。","四条路线：VR（完全虚拟）、视频透视 MR（Vision Pro、Quest，重贵续航短）、光学透视 AR（直接看现实，显示难）、无显示 AI 眼镜（轻便宜只能听说）。","行业方向：两头向“轻而够用”的 AR 眼镜靠拢。","硬约束一：眼镜电池通常不到 1 Wh，续航 = 电池能量 ÷ 平均功耗，每项功能都在抢电。","硬约束二：运动到成像延迟约 20 ms，否则拖影、头晕；落后角度 = 转头速度 × 延迟。","眼镜/手机/云分工：越往外越省电，但延迟越高。前沿：Android XR 眼镜（2026 秋季）。"],
+ qs:[
+ {id:"7.11-01",q:"空间计算的核心是？",o:["更大的屏幕","理解周围三维空间，并把数字内容放进空间里","更快的 CPU","更多应用"],a:1,e:"内容融进房间。"},
+ {id:"7.11-02",q:"Apple Vision Pro 属于哪条路线？",o:["无显示 AI 眼镜","视频透视 MR","光学透视 AR","纯 VR"],a:1,e:"摄像头拍现实再显示。"},
+ {id:"7.11-03",q:"光学透视 AR 的优点？",o:["沉浸感最强","直接看真实世界、无延迟，外形接近眼镜","最便宜","显示最亮"],a:1,e:"难点在显示。"},
+ {id:"7.11-04",q:"无显示 AI 眼镜的主要局限？",o:["太重","只能听和说，没有画面","太贵","续航太短"],a:1,e:"但轻便可全天戴。"},
+ {id:"7.11-05",q:"续航计算公式？",o:["功耗 ÷ 电池","电池能量 ÷ 平均功耗","电池 × 功耗","重量 ÷ 功耗"],a:1,e:"毫瓦时 ÷ 毫瓦。"},
+ {id:"7.11-06",q:"0.6 Wh 电池、850 mW 功耗，续航约？",o:["0.7 小时","7 小时","1.4 小时","0.07 小时"],a:0,e:"600/850。"},
+ {id:"7.11-07",q:"运动到成像延迟要求约？",o:["2 秒","200 毫秒","20 毫秒","2 毫秒"],a:2,e:"否则拖影头晕。"},
+ {id:"7.11-08",q:"转头 100 度/秒、延迟 50 毫秒，画面落后？",o:["0.5 度","5 度","50 度","500 度"],a:1,e:"100×0.05。"},
+ {id:"7.11-09",q:"把计算从眼镜转到手机的代价？",o:["更耗眼镜电","依赖连接、延迟变长","更重","更贵"],a:1,e:"分工取舍。"},
+ {id:"7.11-10",q:"为什么眼镜普遍配充电盒？",o:["好看","眼镜电池小，一天使用往往不够","法规","防丢"],a:1,e:"本课日常组合只够 51%。"},
+ {id:"7.11-11",q:"行业对 AR 眼镜的共识方向？",o:["越重越好","从重而强的头显和轻而弱的 AI 眼镜向“轻而够用”靠拢","放弃显示","只做 VR"],a:1,e:"最难做。"},
+ {id:"7.11-12",q:"工业 AR 最早落地的场景之一？",o:["游戏","远程专家指导和装配指引","看电影","社交"],a:1,e:"省差旅和停机。"}
+ ]},
+{id:"7.12",title:"第 7.12 课：场景理解：从“几何”到“语义”",
+ pts:["场景理解分四层：几何（平面、点云）→ 语义（这是桌子）→ 关系（杯子在桌上）→ 功能（桌面能放东西）。","RANSAC：随机抽 3 点定一个平面，数有多少点贴在上面，重复多次取支持者最多的；能抗离群点。","贴语义标签：简单用规则（法向量朝上 + 高度），复杂用神经网络（2D 分割投影到 3D）。","场景图：物体是节点、关系是边，让 AI 能回答“我的钥匙在哪”。","前沿：SpatialLM 用大模型直接从点云输出结构化场景（墙、门窗、物体框）。"],
+ qs:[
+ {id:"7.12-01",q:"场景理解从低到高的四层是？",o:["像素→颜色→形状→名字","几何→语义→关系→功能","点→线→面→体","输入→计算→输出→存储"],a:1,e:"先知道形状，再知道是什么、谁和谁什么关系、能干什么。"},
+ {id:"7.12-02",q:"“杯子在桌子上”属于哪一层？",o:["几何","语义","关系","功能"],a:2,e:"两个物体之间的关系。"},
+ {id:"7.12-03",q:"RANSAC 每次随机抽几个点来确定一个平面？",o:["1","2","3","10"],a:2,e:"不共线的 3 点刚好确定一个平面。"},
+ {id:"7.12-04",q:"RANSAC 怎么判断一个候选平面好不好？",o:["看它是否水平","数有多少点到它的距离小于阈值（支持者）","看抽的点是否在中间","随便选"],a:1,e:"支持者越多越好。"},
+ {id:"7.12-05",q:"RANSAC 最大的优点是？",o:["速度最快","不怕离群点（杂乱物体）干扰","不需要随机","能识别物体名字"],a:1,e:"杂点分散，凑不出大量支持者。"},
+ {id:"7.12-06",q:"本课代码找到第一个平面后，为什么用 pts[~in1] 再找一次？",o:["重复验证","去掉地面的点，才能找出第二大的平面（桌面）","为了加速","删除错误数据"],a:1,e:"否则还是会找到地面。"},
+ {id:"7.12-07",q:"法向量约为 [0,0,1]、高度 0.75 米的平面，规则判断为？",o:["地面","墙","桌面","天花板"],a:2,e:"水平且在 0.6～1.1 米之间。"},
+ {id:"7.12-08",q:"法向量的 z 分量绝对值很小（如 0.05），说明这个面？",o:["水平","竖直，比如墙","倾斜 45 度","不存在"],a:1,e:"法向量水平，面就是竖直的。"},
+ {id:"7.12-09",q:"把杂点从 400 加到 3000，RANSAC 结果？",o:["完全失败","仍能找到地面，但需要的迭代次数会更多","找到的全是杂点","报错"],a:1,e:"本课验证：仍找到 3040 个支持点的地面。"},
+ {id:"7.12-10",q:"场景图里，节点和边分别是？",o:["像素和颜色","物体和它们之间的关系","文件和文件夹","时间和地点"],a:1,e:"类似 ERP 主数据的层级加关联。"},
+ {id:"7.12-11",q:"场景图对 AI 眼镜有什么用？",o:["让画面更亮","让 AI 回答空间问题，如“钥匙放在哪”","省电","提高分辨率"],a:1,e:"把空间变成可以查询的结构。"},
+ {id:"7.12-12",q:"SpatialLM 这类新方法的思路是？",o:["只用规则","用大语言模型直接从点云输出结构化的场景描述","只用 GPS","人工标注每个房间"],a:1,e:"把 3D 场景当成一种输入“语言”。"}
+ ]},
+{id:"7.13",title:"第 7.13 课：空间锚点与共享空间",
+ pts:["空间锚点 = 虚拟内容 + 它周围环境的特征“指纹”，把内容钉在真实位置上。","持久：存下指纹，下次开机靠重定位（比对特征）找回。","共享：两副眼镜坐标原点不同，用共同看到的地标算出旋转 + 平移（Kabsch），把内容换算过去。像两个工厂的物料编码对照表。","对齐至少要 3 个不共线的地标；离地标越远，误差越大。","锚点要挂在附近地标上，避开 SLAM 全局漂移。前沿：OpenXR 空间实体扩展统一跨平台锚点接口。"],
+ qs:[
+ {id:"7.13-01",q:"空间锚点的作用是？",o:["给眼镜充电","把虚拟内容钉在真实世界的固定位置","提高屏幕亮度","压缩视频"],a:1,e:"转头、走开再回来，内容还在原处。"},
+ {id:"7.13-02",q:"为什么两副眼镜的“(2, 0, 1)”不是同一个点？",o:["单位不同","每副眼镜都以自己开机的位置为坐标原点","屏幕不同","时区不同"],a:1,e:"所以需要对齐坐标系。"},
+ {id:"7.13-03",q:"眼镜第二天开机后，怎么找回昨天的锚点？",o:["靠 GPS","把当前看到的特征和存下的特征指纹比对（重定位）","靠用户手动输入坐标","靠 Wi-Fi 名字"],a:1,e:"认出“这就是那块白板”。"},
+ {id:"7.13-04",q:"共享空间最适合哪个财务类比？",o:["折旧","两个工厂物料编码的对照表","银行对账余额","发票号"],a:1,e:"用共同认识的东西建立对应关系。"},
+ {id:"7.13-05",q:"对齐两个坐标系，需要求出什么？",o:["一个颜色","一次旋转和一次平移","一个缩放比例","一个时间差"],a:1,e:"R 和 t。"},
+ {id:"7.13-06",q:"至少需要几个不共线的共同地标才能对齐？",o:["1","2","3","10"],a:2,e:"2 个点绕连线怎么转都对得上。"},
+ {id:"7.13-07",q:"本课 Kabsch 算法里用到了哪个前面学过的工具？",o:["傅里叶变换","SVD 奇异值分解","卷积","注意力"],a:1,e:"3.4 课学过。"},
+ {id:"7.13-08",q:"本课 B 眼镜换算出的便签误差约是？",o:["0.39 厘米","5 厘米","50 厘米","2 米"],a:0,e:"测量误差 5 毫米时。"},
+ {id:"7.13-09",q:"为什么锚点要挂在附近的地标上，而不是只存全局坐标？",o:["更好看","SLAM 全局坐标会随走动漂移，附近地标的相对位置几乎不受影响","省内存","法规要求"],a:1,e:"本课示意：50 厘米对 0.78 厘米。"},
+ {id:"7.13-10",q:"便签离对齐用的地标越远，误差会？",o:["越小","越大，角度误差被距离放大","不变","变成 0"],a:1,e:"5 米外约 2.7 厘米。"},
+ {id:"7.13-11",q:"OpenXR 空间实体扩展的意义是？",o:["让眼镜更轻","把各平台不同的平面、锚点、持久化接口统一成标准，降低开发成本","取代 SLAM","免费送眼镜"],a:1,e:"标准统一，生态更容易起量。"},
+ {id:"7.13-12",q:"多人看同一台样机并互相标注，需要眼镜具备什么？",o:["只要麦克风","显示 + SLAM + 共享锚点","只要扬声器","只要蓝牙"],a:1,e:"无显示 AI 眼镜做不到。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
