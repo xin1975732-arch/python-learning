@@ -733,6 +733,751 @@ print(len(set(vendors)))                    # 3 家</pre><p>以后数据多了�
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.6 课：条件判断与循环。</strong>学会让程序“如果金额超过 5000 就标红”“把 200 张发票一张张过一遍”。有了今天的容器 + 明天的循环，就能开始写真正替你干活的小脚本了。</p>
 </template>
+<template id="tpl-1.6">
+<h2>第 1.6 课：条件判断与循环（让程序自己做决定、自己干重复活）</h2>
+<p class="mute">计划学习日：12 月 9 日（周三） · 第一阶段 · Python 速通 · 约 60 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 <code>if / elif / else</code> 让程序“看情况办事”。</li>
+<li>会用 <code>for</code> 把一堆数据一条条过一遍，会用 <code>while</code> 重复到满足条件为止。</li>
+<li>知道 <code>break</code>、<code>continue</code> 怎么用，知道缩进为什么在 Python 里是“语法”。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：IF 公式 + 往下拖公式</h3>
+<table class="stack"><thead><tr><th>Python</th><th>Excel 里的对应</th><th>一句话</th></tr></thead><tbody>
+<tr><td><code>if</code></td><td><code>=IF(B2&gt;5000,"需审批","自动通过")</code></td><td>满足条件走一条路，不满足走另一条</td></tr>
+<tr><td><code>elif</code></td><td>嵌套 IF，或 <code>IFS</code></td><td>多个条件，从上往下挨个判断</td></tr>
+<tr><td><code>for</code></td><td>把公式往下拖到最后一行</td><td>对每一行都做一遍同样的事</td></tr>
+<tr><td><code>while</code></td><td>“一直做，直到余额为 0”</td><td>不知道要做几次，只知道什么时候停</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住</b><p><strong>if 管“选哪条路”，for 管“每一条都过一遍”，while 管“做到什么时候停”。</strong></p></div>
+
+<h3 id="p3"><small>三</small>底层原理：计算机怎么“做决定”和“重复”</h3>
+<h4>1. 判断的本质：先算出 True 或 False</h4>
+<p><code>if amount &gt; 5000:</code> 执行时，计算机先算 <code>amount &gt; 5000</code>，得到 <code>True</code> 或 <code>False</code>（1.3 课的 bool）。是 True 就进入下面那段代码，是 False 就<strong>跳过</strong>这段。</p>
+<p>在 1.1 课我们说过，CPU 是一条条往下执行指令的。“跳过”在底层就是一条<mark>跳转指令</mark>：“如果结果是 False，下一条直接跳到第 N 行”。所以 if 不是什么魔法，就是“算一下 + 跳一下”。</p>
+
+<h4>2. 循环的本质：执行到底，再跳回开头</h4>
+<p>for 循环在底层也是跳转：做完一遍，<strong>跳回开头</strong>取下一个元素；取不到了（列表走完了），就跳出去继续往下。</p>
+<div class="flow">
+<div>取列表下一个元素</div><i>还有吗？</i>
+<div>有 → 执行循环体</div><i>做完跳回开头</i>
+<div>没有了 → 跳出循环</div>
+</div>
+<p>这就是 1.5 课说“在列表里找一个值要一格一格比”的原因：<code>in</code> 背后就是一个 for 循环。</p>
+
+<h4>3. 缩进就是“范围”</h4>
+<p>Excel 用括号决定公式范围，Python 用<strong>缩进</strong>（行首 4 个空格）决定“哪些代码属于这个 if / for”。缩进不对，程序要么报 <code>IndentationError</code>，要么逻辑悄悄错掉。</p>
+<pre>for amt in [800, 6000]:
+    if amt &gt; 5000:
+        print(amt, "需审批")   <span class="cmt"># 缩进 8 格：属于 if</span>
+    print("已检查", amt)        <span class="cmt"># 缩进 4 格：属于 for，每条都执行</span>
+print("全部完成")               <span class="cmt"># 没缩进：循环结束后只执行一次</span></pre>
+<div class="box warn"><b>易错</b><p>if、for、while 那一行末尾<mark>必须有英文冒号 <code>:</code></mark>，下一行必须缩进。VS Code 里按 Tab 会自动变成 4 个空格。</p></div>
+
+<h4>4. while 会不会停不下来？</h4>
+<p>会。如果条件永远是 True，程序就一直转，这叫<strong>死循环</strong>。在终端里按 <code>Ctrl + C</code> 可以强行停下。写 while 时，要确保循环里有东西在一步步改变条件。</p>
+
+<h3 id="p4"><small>四</small>代码实操：费用单审批 + 分期还款</h3>
+<pre>bills = [{"no": "B01", "amt": 1200}, {"no": "B02", "amt": 6800},
+         {"no": "B03", "amt": 0},    {"no": "B04", "amt": 15000}]
+
+total = 0
+for b in bills:
+    if b["amt"] == 0:
+        continue                      <span class="cmt"># 金额为 0，跳过这一条</span>
+    if b["amt"] &gt; 10000:
+        level = "总经理审批"
+    elif b["amt"] &gt; 5000:
+        level = "部门经理审批"
+    else:
+        level = "自动通过"
+    total += b["amt"]
+    print(b["no"], b["amt"], level)
+print("合计", total)
+
+balance = 10000                       <span class="cmt"># 借款 1 万，每月还 3000</span>
+month = 0
+while balance &gt; 0:
+    balance -= 3000
+    month += 1
+print("要还", month, "个月")</pre>
+<p>运行结果：</p>
+<pre>B01 1200 自动通过
+B02 6800 部门经理审批
+B04 15000 总经理审批
+合计 23000
+要还 4 个月</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>for b in bills:</code></td><td>每次从列表里取出一张单（一个字典），贴上标签 <code>b</code>，执行下面缩进的代码。4 张单就执行 4 遍。</td></tr>
+<tr><td><code>if b["amt"] == 0: continue</code></td><td><code>==</code> 是比较（1.4 课）。<code>continue</code> = <strong>这一条不做了，直接跳到下一条</strong>。所以 B03 没打印。</td></tr>
+<tr><td><code>if ... elif ... else</code></td><td>从上往下判断，<mark>只走第一个满足的分支</mark>。15000 先满足 &gt;10000，就不会再看 &gt;5000。</td></tr>
+<tr><td><code>total += b["amt"]</code></td><td>等于 <code>total = total + b["amt"]</code>，像 Excel 里的“累计”列。</td></tr>
+<tr><td><code>while balance &gt; 0:</code></td><td>每转一圈先检查余额是否大于 0，是就再还一期。</td></tr>
+<tr><td><code>balance -= 3000</code></td><td>每月减 3000：10000 → 7000 → 4000 → 1000 → -2000，第 4 次后不再大于 0，停止。</td></tr>
+</tbody></table>
+<div class="box key"><b>break 和 continue</b><p><code>continue</code>：跳过<strong>这一条</strong>，继续下一条。<br><code>break</code>：<strong>整个循环</strong>到此结束，比如“找到第一张超过 1 万的单就停”。</p></div>
+<div class="box key"><b>常用搭档</b><p><code>range(12)</code>：生成 0～11，用来“做 12 次”，比如 12 个月。<br><code>enumerate(列表)</code>：同时拿到编号和内容，像 Excel 的行号 + 数据。<br><code>for k, v in 字典.items()</code>：一次拿到键和值。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：批量标记异常</b><p>月底从 SAP 导出 3000 条采购收货记录，规则是“单价比上月高 10% 以上标红、数量为 0 的跳过、金额超 5 万的要附合同”。Excel 里要写三层嵌套 IF 再往下拖；Python 里就是一个 for 套几个 if，规则改了改一行就行，下个月直接重跑。</p></div>
+<div class="box eg"><b>AI 眼镜场景：一直在听的唤醒词</b><p>眼镜上的“嘿，XX”唤醒功能，底层就是一个<strong>永不结束的 while 循环</strong>：每隔几十毫秒取一小段声音 → 用一个很小的模型判断是不是唤醒词 → 不是就继续下一段，是就 break 出来叫醒大模型。这个循环要一直跑，所以必须用极省电的小芯片跑，8.7 课会细讲。</p></div>
+<div class="box eg"><b>前沿连接：AI Agent 本质上就是一个循环</b><p>2026 年最火的 AI Agent（能自己查资料、调用工具、完成任务的 AI），核心结构就是今天学的循环加判断：<br><code>while 任务没完成: 模型想下一步 → 调用工具 → 看结果 → if 完成: break</code><br>Agent 能接上各种工具，靠的是 MCP 这类标准接口，2026 年它已经从“插件连接器”变成 Agent 系统的基础设施。6.13 课会细讲。<br>来源：<a href="https://pub.towardsai.net/mcp-in-2026-it-stopped-being-a-tool-connector-c16f246f96aa" target="_blank" rel="noopener">MCP in 2026: It Stopped Being a Tool Connector</a>；<a href="https://news.agentcommunity.org/issues/2026-07-27-from-chatbots-to" target="_blank" rel="noopener">From Chatbots to Autonomous Workers（2026-07）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><code>if / elif / else</code>：从上往下判断，<mark>只走第一个满足的分支</mark>。</li>
+<li><code>for</code>：对列表、字典、range 里的每个元素做一遍，像往下拖公式。</li>
+<li><code>while</code>：条件为 True 就一直做，要确保条件会变，否则死循环（Ctrl+C 停）。</li>
+<li><code>continue</code> 跳过这一条，<code>break</code> 结束整个循环。</li>
+<li>行末冒号 + 缩进决定代码属于谁。底层都是“算 True/False + 跳转”。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>写一段代码：变量 <code>amt = 3200</code>，大于等于 5000 打印“需审批”，否则打印“自动通过”。
+<details><summary>点击查看参考答案</summary><pre>amt = 3200
+if amt &gt;= 5000:
+    print("需审批")
+else:
+    print("自动通过")</pre><p>注意冒号和缩进，<code>&gt;=</code> 是“大于等于”。</p></details></li>
+<li>读代码，屏幕显示什么？<pre>for m in range(1, 4):
+    print(m, "月")</pre>
+<details><summary>点击查看参考答案</summary><p>显示三行：<code>1 月</code>、<code>2 月</code>、<code>3 月</code>。<code>range(1, 4)</code> 从 1 开始，到 4 <strong>之前</strong>停，和 1.4 课切片的规则一样“含头不含尾”。</p></details></li>
+<li>有列表 <code>sales = [120, 0, 300, 0, 80]</code>，用 for 循环算出不为 0 的月份有几个。
+<details><summary>点击查看参考答案</summary><pre>count = 0
+for s in sales:
+    if s != 0:
+        count += 1
+print(count)   # 3</pre><p><code>!=</code> 是“不等于”。</p></details></li>
+<li>下面代码会怎样？为什么？<pre>stock = 10
+while stock &gt; 0:
+    print("还有", stock)</pre>
+<details><summary>点击查看参考答案</summary><p><strong>死循环</strong>，一直打印“还有 10”。循环里没有改变 stock，条件 <code>stock &gt; 0</code> 永远为 True。应该在循环里加 <code>stock -= 1</code>。按 Ctrl+C 可以停下。</p></details></li>
+<li>break 和 continue 有什么区别？各举一个财务例子。
+<details><summary>点击查看参考答案</summary><p><code>continue</code> 跳过当前这一条、继续下一条，比如“金额为 0 的单不处理”。<code>break</code> 直接结束整个循环，比如“在 3000 张发票里找到第一张重复发票号就停下报警”。</p></details></li>
+<li><strong>真实工作题</strong>：从系统导出一份你本月要审核的单据（费用报销、采购收货、付款申请都行），挑 10 条，把金额抄成一个列表。用 for + if 把它们分成“&lt;1000 / 1000～10000 / &gt;10000”三档，分别数一数各有几张、合计多少钱。把结果和你在 Excel 里用 COUNTIFS / SUMIFS 算的对一下。
+<details><summary>点击查看参考写法</summary><pre>amts = [350, 1200, 8800, 15000, 600, 2300, 12000, 90, 4500, 760]
+small = mid = big = 0
+small_sum = mid_sum = big_sum = 0
+for a in amts:
+    if a &lt; 1000:
+        small += 1; small_sum += a
+    elif a &lt;= 10000:
+        mid += 1; mid_sum += a
+    else:
+        big += 1; big_sum += a
+print("小额", small, small_sum)
+print("中额", mid, mid_sum)
+print("大额", big, big_sum)</pre><p>一行里用分号 <code>;</code> 可以写两句，但平时最好一行一句。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 1.7 课：函数。</strong>把今天“分档审批”的逻辑打包成一个自己的小工具 <code>approve(amount)</code>，以后哪里要用就调用一下，像 Excel 里自己定义一个公式。</p>
+</template>
+<template id="tpl-1.7">
+<h2>第 1.7 课：函数（把一段逻辑打包成自己的小工具）</h2>
+<p class="mute">计划学习日：12 月 10 日（周四） · 第一阶段 · Python 速通 · 约 60 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 <code>def</code> 定义函数，会传参数、拿返回值。</li>
+<li>分清 <code>print</code> 和 <code>return</code>，分清函数里外的变量（作用域）。</li>
+<li>会用默认参数和 <code>lambda</code>，知道“调用一个函数”在计算机里发生了什么。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：自己做一个 Excel 公式</h3>
+<p>Excel 里的 <code>SUM</code>、<code>VLOOKUP</code> 都是别人写好的函数：你给它材料（参数），它还你结果（返回值）。Python 让你<strong>自己做公式</strong>：</p>
+<pre>def tax(amount, rate=0.13):     <span class="cmt"># 定义：名字 tax，要两个材料</span>
+    return amount * rate        <span class="cmt"># 交回结果</span>
+
+print(tax(1000))                <span class="cmt"># 用它：130.0</span>
+print(tax(1000, 0.06))          <span class="cmt"># 换个税率：60.0</span></pre>
+<table class="stack"><thead><tr><th>概念</th><th>Excel 里的对应</th></tr></thead><tbody>
+<tr><td>函数名 <code>tax</code></td><td>公式名，比如 SUM</td></tr>
+<tr><td>参数 <code>amount, rate</code></td><td>括号里填的单元格</td></tr>
+<tr><td>默认参数 <code>rate=0.13</code></td><td>可选参数，比如 VLOOKUP 最后那个 FALSE 不填也有默认值</td></tr>
+<tr><td>返回值 <code>return</code></td><td>公式算出来、显示在单元格里的结果</td></tr>
+</tbody></table>
+<div class="box key"><b>为什么要用函数</b><p><strong>写一次，到处用；改一处，处处改。</strong>审批规则从 5000 改成 8000，只改函数里一行，所有调用它的地方都跟着变。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理：调用函数时发生了什么</h3>
+<h4>1. def 只是“登记”，不是“执行”</h4>
+<p>执行到 <code>def tax(...)</code> 时，Python 只是把这段代码打包成一个<strong>函数对象</strong>，贴上标签 <code>tax</code>（和 1.3 课的变量一样）。里面的代码<mark>此时一行都没跑</mark>，等到 <code>tax(1000)</code> 被调用时才跑。</p>
+
+<h4>2. 每次调用都开一张“临时工作底稿”</h4>
+<p>调用 <code>tax(1000)</code> 时，计算机做了 4 件事：</p>
+<ol>
+<li>在内存里开一块新的临时区域，叫<strong>栈帧</strong>（可以想成一张临时工作底稿）。</li>
+<li>把 1000 贴上 <code>amount</code> 标签放进去，<code>rate</code> 没给就用默认的 0.13。</li>
+<li>跳到函数里面一行行执行（又是 1.6 课的跳转）。</li>
+<li>遇到 <code>return</code>，把结果交回去，<mark>这张临时底稿随即撕掉</mark>，跳回原来的位置继续。</li>
+</ol>
+<p>这就解释了<strong>作用域</strong>：函数里面新建的变量只活在那张临时底稿上，函数一结束就没了，外面看不到。</p>
+<pre>def f():
+    x = 100      <span class="cmt"># 只在 f 的临时底稿上</span>
+f()
+print(x)         <span class="cmt"># NameError: name 'x' is not defined</span></pre>
+
+<h4>3. print 和 return 的区别</h4>
+<table class="stack"><thead><tr><th></th><th>print</th><th>return</th></tr></thead><tbody>
+<tr><td>做什么</td><td>把东西<strong>显示在屏幕</strong>上给人看</td><td>把结果<strong>交回给调用的地方</strong>，程序还能接着用</td></tr>
+<tr><td>像什么</td><td>在会上口头念一遍数字</td><td>把数字写进单元格，别的公式能引用</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p>函数里只 print 没 return，调用它得到的是 <code>None</code>（空）。<code>y = f()</code> 之后 y 就是 None，拿去计算会报错。</p></div>
+
+<h4>4. lambda：一次性的小公式</h4>
+<p><code>lambda x: x * 1.13</code> 是一个没名字的超短函数，只能写一个表达式。最常见的用法是排序时告诉 Python “按什么排”：</p>
+<pre>bills = [("B01", 800), ("B02", 5000), ("B03", 1200)]
+bills.sort(key=lambda b: b[1], reverse=True)   <span class="cmt"># 按金额从大到小</span>
+print(bills)   <span class="cmt"># [('B02', 5000), ('B03', 1200), ('B01', 800)]</span></pre>
+
+<h3 id="p4"><small>四</small>代码实操：把 1.6 课的审批规则做成函数</h3>
+<pre>def approve(amount, limit1=5000, limit2=10000):
+    """根据金额返回审批级别"""
+    if amount &gt; limit2:
+        return "总经理审批"
+    if amount &gt; limit1:
+        return "部门经理审批"
+    return "自动通过"
+
+def summary(amounts):
+    result = {}
+    for a in amounts:
+        level = approve(a)
+        result[level] = result.get(level, 0) + 1
+    return result
+
+print(approve(6800))                 <span class="cmt"># 部门经理审批</span>
+print(approve(6800, limit1=8000))    <span class="cmt"># 自动通过</span>
+print(summary([1200, 6800, 15000, 300]))
+<span class="cmt"># {'自动通过': 2, '部门经理审批': 1, '总经理审批': 1}</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def approve(amount, limit1=5000, limit2=10000):</code></td><td>定义函数。<code>amount</code> 必须给；两个限额有默认值，不给就用 5000 和 10000。</td></tr>
+<tr><td><code>"""根据金额..."""</code></td><td>文档字符串，说明这个函数干嘛的。写给半年后的自己看。</td></tr>
+<tr><td><code>return "总经理审批"</code></td><td>一遇到 return，<strong>函数立刻结束</strong>，后面的不再执行。所以这里不需要 elif。</td></tr>
+<tr><td><code>level = approve(a)</code></td><td>函数里调用另一个函数。大程序就是这样一层层搭起来的。</td></tr>
+<tr><td><code>result.get(level, 0) + 1</code></td><td>1.5 课的字典计数写法：没有就当 0，再加 1。</td></tr>
+<tr><td><code>approve(6800, limit1=8000)</code></td><td>按名字传参（关键字参数），只改 limit1，其他用默认值。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：一个函数管全厂的标准成本</b><p>写一个 <code>std_cost(material, qty)</code>：查物料单价字典、乘数量、加损耗率。采购、生产、仓库三个报表都调用它。哪天损耗率从 2% 改成 3%，只改函数里一行，三张表的数字自动全对。Excel 里同样的公式散落在三个文件里，改漏一个就对不上。</p></div>
+<div class="box eg"><b>AI 眼镜场景：眼镜上的“功能”就是函数</b><p>“拍照”“翻译”“记一笔账”在眼镜的程序里都是一个个函数，比如 <code>translate(text, to="zh")</code>。语音助手听懂你的话之后，做的事就是决定<strong>调用哪个函数、填什么参数</strong>。</p></div>
+<div class="box eg"><b>前沿连接：大模型的“函数调用”和 MCP</b><p>现在的大模型可以“调用函数”：开发者把函数的名字、参数说明告诉模型，模型回复时不直接回答，而是输出“请调用 <code>get_weather(city="杭州")</code>”，程序真的去调用，再把结果还给模型。把各种工具包装成模型能调用的函数，业界有一套开放标准叫 <strong>MCP</strong>，2025 年底它满一周年，已经成为 AI Agent 接工具的通用接口。今天学的“函数名 + 参数 + 返回值”，就是这一切的地基。<br>来源：<a href="https://blog.modelcontextprotocol.io/posts/2025-11-25-first-mcp-anniversary/" target="_blank" rel="noopener">MCP 官方博客：一周年回顾</a>；<a href="https://pub.towardsai.net/mcp-in-2026-it-stopped-being-a-tool-connector-c16f246f96aa" target="_blank" rel="noopener">MCP in 2026</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><code>def 名字(参数):</code> 定义函数，<code>return</code> 交回结果；<code>def</code> 只登记不执行。</li>
+<li>每次调用都开一张临时底稿（栈帧），结束就撕掉，所以函数内的变量外面看不到。</li>
+<li><code>print</code> 给人看，<code>return</code> 给程序用；没 return 得到 None。</li>
+<li>默认参数让函数更灵活，关键字参数 <code>limit1=8000</code> 让调用更清楚。</li>
+<li><code>lambda</code> 是一次性小公式，常用于排序的 <code>key</code>。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>写函数 <code>net(gross, rate=0.13)</code>，输入含税金额，返回不含税金额（gross / (1 + rate)），保留 2 位小数。
+<details><summary>点击查看参考答案</summary><pre>def net(gross, rate=0.13):
+    return round(gross / (1 + rate), 2)
+
+print(net(1130))         # 1000.0
+print(net(1060, 0.06))   # 1000.0</pre></details></li>
+<li>下面代码显示什么？为什么？<pre>def f(x):
+    print(x * 2)
+y = f(5)
+print(y)</pre>
+<details><summary>点击查看参考答案</summary><p>先显示 <code>10</code>（函数里的 print），再显示 <code>None</code>。因为 f 只 print 没 return，所以 y 得到 None。</p></details></li>
+<li>下面代码会怎样？<pre>def g():
+    total = 500
+g()
+print(total)</pre>
+<details><summary>点击查看参考答案</summary><p>报 <code>NameError</code>。total 是 g 里面的局部变量，函数结束时那张临时底稿被撕掉了，外面找不到它。</p></details></li>
+<li>用 lambda 把 <code>[("A", 300), ("B", 1200), ("C", 50)]</code> 按金额从小到大排序。
+<details><summary>点击查看参考答案</summary><pre>items = [("A", 300), ("B", 1200), ("C", 50)]
+items.sort(key=lambda x: x[1])
+print(items)   # [('C', 50), ('A', 300), ('B', 1200)]</pre></details></li>
+<li>用自己的话说：为什么“改一处、处处改”对财务模型特别重要？
+<details><summary>点击查看参考答案</summary><p>财务规则（税率、审批限额、汇率、损耗率）会变。如果同样的计算复制在很多地方，改的时候容易漏，导致不同报表数字对不上。放进一个函数里，只有一个“真相来源”，改一次全部生效。</p></details></li>
+<li><strong>真实工作题</strong>：想一个你每月都要算的公式（比如不含税金额、标准成本 = 用量 × 单价 × (1 + 损耗率)、折旧），写成一个 Python 函数，用 3 个真实数字调用它，结果和 Excel 对一下。
+<details><summary>点击查看参考写法</summary><pre>def std_cost(qty, price, loss=0.02):
+    return round(qty * price * (1 + loss), 2)
+
+print(std_cost(1000, 3.5))         # 3570.0
+print(std_cost(200, 12.8, 0.05))   # 2688.0</pre></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 1.8 课：类与对象。</strong>函数是“一个动作”，类是“一种东西”：比如“供应商”既有数据（名称、账期、余额），又有动作（下单、付款、对账）。PyTorch 里每个神经网络都是一个类。</p>
+</template>
+<template id="tpl-1.8">
+<h2>第 1.8 课：类与对象（把“数据”和“动作”装进同一个盒子）</h2>
+<p class="mute">计划学习日：12 月 11 日（周五） · 第一阶段 · Python 速通 · 约 60 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>分清<strong>类</strong>（模板）和<strong>对象</strong>（按模板做出来的具体一个）。</li>
+<li>会写 <code>class</code>、<code>__init__</code>、方法，会用 <code>self</code>。</li>
+<li>知道“继承”是什么，以及为什么 PyTorch 里每个神经网络都是一个类。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：供应商主数据模板</h3>
+<p>SAP 里建供应商，有一张固定的<strong>主数据模板</strong>：名称、账期、币种、余额……这张模板就是<mark>类</mark>。按模板建出来的“S001 华东光学”“S002 深圳电池”，每一个都是一个<mark>对象</mark>。</p>
+<table class="stack"><thead><tr><th>概念</th><th>SAP / 财务里的对应</th></tr></thead><tbody>
+<tr><td>类 <code>class Vendor</code></td><td>供应商主数据模板</td></tr>
+<tr><td>对象 <code>s1 = Vendor(...)</code></td><td>一个具体的供应商</td></tr>
+<tr><td>属性 <code>s1.balance</code></td><td>这个供应商的某个字段，比如应付余额</td></tr>
+<tr><td>方法 <code>s1.pay(5000)</code></td><td>能对它做的操作，比如付款、对账</td></tr>
+</tbody></table>
+<div class="box key"><b>为什么需要类</b><p>前几课的数据（列表、字典）和动作（函数）是分开的。类把<strong>“一个东西有什么”和“能对它做什么”</strong>放在一起，东西一多，代码也不会乱。</p></div>
+<p>其实你早就在用对象了：字符串 <code>"6602".split("-")</code>、列表 <code>bills.append(500)</code> 里的 <code>.split</code>、<code>.append</code>，就是字符串类、列表类自带的方法。</p>
+
+<h3 id="p3"><small>三</small>底层原理：对象在内存里是什么</h3>
+<h4>1. 对象 = 一个装属性的小字典 + 一张指向类的标签</h4>
+<p>每创建一个对象，Python 就在内存里开一块地方，里面有一个小字典存它自己的属性（<code>{"name": "华东光学", "balance": 0}</code>），外加一个指针说明“我是 Vendor 类做出来的”。</p>
+<p>方法（比如 <code>pay</code>）<strong>不在每个对象里各存一份</strong>，只在类里存一份。调用 <code>s1.pay(5000)</code> 时，Python 先在 s1 自己身上找 pay，找不到就去它的类 Vendor 里找，找到后执行，并把 s1 自己作为第一个参数传进去。</p>
+
+<h4>2. self 是什么</h4>
+<p><code>s1.pay(5000)</code> 在底层其实等于 <code>Vendor.pay(s1, 5000)</code>。方法定义里的第一个参数 <code>self</code>，接住的就是“<strong>当前这个对象</strong>”。所以方法里写 <code>self.balance</code>，就是“这个供应商自己的余额”，不会改到别的供应商。</p>
+
+<h4>3. __init__：建档时自动执行</h4>
+<p><code>Vendor("华东光学", 60)</code> 会自动调用 <code>__init__</code>，用来填初始字段，像在 SAP 里新建供应商时必须填的那几栏。前后各两个下划线，Python 里这类名字都有特殊用途。</p>
+
+<h4>4. 继承：在别人的模板上改</h4>
+<p><code>class ForeignVendor(Vendor):</code> 表示“境外供应商”继承“供应商”：自动拥有父类的所有属性和方法，只需补上不同的部分（比如币种、汇率换算）。不用从头抄一遍。</p>
+
+<h3 id="p4"><small>四</small>代码实操：供应商应付台账</h3>
+<pre>class Vendor:
+    def __init__(self, name, terms=30):
+        self.name = name          <span class="cmt"># 名称</span>
+        self.terms = terms        <span class="cmt"># 账期（天）</span>
+        self.balance = 0          <span class="cmt"># 应付余额</span>
+
+    def receive(self, amount):    <span class="cmt"># 收货入账，应付增加</span>
+        self.balance += amount
+
+    def pay(self, amount):        <span class="cmt"># 付款，应付减少</span>
+        if amount &gt; self.balance:
+            print(self.name, "付款超过余额，拒绝")
+            return
+        self.balance -= amount
+
+    def __repr__(self):
+        return f"{self.name}（账期 {self.terms} 天）应付 {self.balance:,.2f}"
+
+s1 = Vendor("华东光学")
+s2 = Vendor("深圳电池", terms=60)
+s1.receive(12000)
+s1.pay(5000)
+s2.receive(8000)
+s2.pay(9000)
+print(s1)
+print(s2)</pre>
+<p>运行结果：</p>
+<pre>深圳电池 付款超过余额，拒绝
+华东光学（账期 30 天）应付 7,000.00
+深圳电池（账期 60 天）应付 8,000.00</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>class Vendor:</code></td><td>定义一个类（模板）。类名习惯首字母大写。</td></tr>
+<tr><td><code>def __init__(self, name, terms=30):</code></td><td>建档时自动执行。<code>terms</code> 默认 30 天（1.7 课的默认参数）。</td></tr>
+<tr><td><code>self.balance = 0</code></td><td>给<strong>这个对象</strong>加一个属性，初始应付为 0。</td></tr>
+<tr><td><code>def pay(self, amount):</code></td><td>方法就是写在类里的函数，第一个参数永远是 self。</td></tr>
+<tr><td><code>return</code>（后面没东西）</td><td>直接结束方法，不再往下扣余额。</td></tr>
+<tr><td><code>def __repr__(self):</code></td><td>规定 print 这个对象时显示成什么样。<code>:,.2f</code> 是 1.4 课的千分位 + 2 位小数。</td></tr>
+<tr><td><code>s1 = Vendor("华东光学")</code></td><td>按模板建一个对象，贴上标签 s1。</td></tr>
+<tr><td><code>s2.pay(9000)</code></td><td>s2 余额只有 8000，触发“拒绝”。s1 和 s2 各管各的余额，互不影响。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：一台设备就是一个对象</b><p>写一个 <code>Asset</code> 类：属性有原值、残值、使用年限、已提折旧；方法有 <code>depreciate()</code>（计提一个月）、<code>dispose()</code>（报废）。全厂 500 台设备就是 500 个对象，每月循环调用一次 <code>depreciate()</code>，折旧表自动出来。</p></div>
+<div class="box eg"><b>AI 眼镜场景：一条“记忆”也可以是对象</b><p>1.5 课里 WARM 的一条记忆是字典；做大了更适合写成 <code>Memory</code> 类：属性有时间、地点、内容、标签，方法有 <code>summarize()</code>（让大模型总结）、<code>similar_to(other)</code>（找相似记忆）。数据和操作放在一起，代码更好维护。</p></div>
+<div class="box eg"><b>前沿连接：PyTorch 里每个神经网络都是一个类</b><p>当今几乎所有 AI 模型都用 PyTorch 写。写一个神经网络，就是写一个继承 <code>nn.Module</code> 的类：<code>__init__</code> 里放网络的各层，<code>forward</code> 方法写数据怎么一层层算过去。从手机上的小模型到大语言模型都是这个写法，PyTorch 2026 年仍在频繁发新版本（2.14 等）。5.6 课你会亲手写一个。<br>来源：<a href="https://pytorch.org/blog/pytorch-2-14-release-blog/" target="_blank" rel="noopener">PyTorch 官方博客：2.14 版本发布</a>；<a href="https://en.wikipedia.org/wiki/PyTorch" target="_blank" rel="noopener">PyTorch（维基百科）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><strong>类</strong>是模板，<strong>对象</strong>是按模板做出来的具体一个。</li>
+<li><strong>属性</strong>是对象的数据，<strong>方法</strong>是对象能做的动作，调用都用点号。</li>
+<li><code>__init__</code> 在建对象时自动执行；<code>self</code> 指“当前这个对象”。</li>
+<li>方法只在类里存一份，<code>s1.pay(5000)</code> 等于 <code>Vendor.pay(s1, 5000)</code>。</li>
+<li>继承：<code>class 子类(父类)</code>，自动拥有父类的一切，只补不同的部分。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用 SAP 的例子说说类和对象的区别。
+<details><summary>点击查看参考答案</summary><p>类像“物料主数据模板”，规定一个物料有哪些字段（编码、名称、单位、单价）；对象是按模板建出来的某一个物料，比如“M1001 镜框”，它的字段有具体的值。</p></details></li>
+<li>读代码，显示什么？<pre>a = Vendor("A")
+b = Vendor("B")
+a.receive(100)
+print(b.balance)</pre>
+<details><summary>点击查看参考答案</summary><p>显示 <code>0</code>。a 和 b 是两个独立的对象，各有各的 balance。改 a 不影响 b。</p></details></li>
+<li>给 Vendor 类加一个方法 <code>is_overdue(days)</code>：如果 days 大于账期，返回 True，否则 False。
+<details><summary>点击查看参考答案</summary><pre>    def is_overdue(self, days):
+        return days &gt; self.terms
+
+s2 = Vendor("深圳电池", terms=60)
+print(s2.is_overdue(45))   # False</pre><p>注意这个 def 要缩进在 class 里面。</p></details></li>
+<li><code>s1.pay(5000)</code> 在底层等于什么？self 是谁？
+<details><summary>点击查看参考答案</summary><p>等于 <code>Vendor.pay(s1, 5000)</code>。self 就是 s1 这个对象本身。</p></details></li>
+<li>写一个 <code>ForeignVendor</code> 继承 Vendor，多一个属性 <code>currency</code>，默认 "USD"。
+<details><summary>点击查看参考答案</summary><pre>class ForeignVendor(Vendor):
+    def __init__(self, name, terms=30, currency="USD"):
+        super().__init__(name, terms)   # 先让父类把通用字段填好
+        self.currency = currency
+
+f = ForeignVendor("Sony Japan", 90, "JPY")
+f.receive(500000)
+print(f, f.currency)</pre><p><code>super()</code> 指父类，先调用父类的 __init__，再补自己的字段。</p></details></li>
+<li><strong>真实工作题</strong>：挑你工厂里的一种“东西”（一台设备、一个客户、一张采购订单），写一个类：至少 3 个属性、2 个方法（比如设备的“计提一个月折旧”“显示净值”）。用你手上的 2 条真实数据建两个对象试一试。
+<details><summary>点击查看参考写法</summary><pre>class Asset:
+    def __init__(self, name, cost, years, salvage=0):
+        self.name, self.cost, self.years, self.salvage = name, cost, years, salvage
+        self.acc = 0   # 累计折旧
+    def depreciate(self):
+        monthly = (self.cost - self.salvage) / (self.years * 12)
+        self.acc += monthly
+        return round(monthly, 2)
+    def net(self):
+        return round(self.cost - self.acc, 2)
+
+cnc = Asset("CNC 加工中心", 600000, 10, 30000)
+print(cnc.depreciate(), cnc.net())   # 4750.0 595250.0</pre></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 1.9 课：模块、pip、虚拟环境、文件读写。</strong>终于不用手抄数据了：直接让 Python 读 CSV、JSON 文件，把结果写回文件，还能装别人写好的工具包。</p>
+</template>
+<template id="tpl-1.9-1.11">
+<h2>周末合集 · 12 月 12 日（周六）：第 1.9～1.11 课</h2>
+<p class="mute">计划学习日：12 月 12 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L19" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.9 课：模块、pip、虚拟环境、文件读写（CSV、JSON）</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 <code>import</code> 借用别人写好的代码，会用 <code>pip</code> 安装工具包。</li>
+<li>知道虚拟环境是干什么的，会建一个。</li>
+<li>会读写文本、CSV、JSON 文件，不再手抄数据。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：插件、隔离账套、导入导出</h3>
+<table class="stack"><thead><tr><th>概念</th><th>像什么</th></tr></thead><tbody>
+<tr><td><strong>模块</strong>（module）</td><td>一个 .py 文件里写好的函数和类，像 Excel 的“加载项”。Python 自带的叫<strong>标准库</strong>（如 csv、json、datetime）。</td></tr>
+<tr><td><strong>pip</strong></td><td>Python 的“应用商店”，从网上下载别人的工具包，比如 pandas、openpyxl。</td></tr>
+<tr><td><strong>虚拟环境</strong>（venv）</td><td>每个项目一个独立“账套”。A 项目装的包不会影响 B 项目，就像测试账套和正式账套分开。</td></tr>
+<tr><td><strong>CSV</strong></td><td>最朴素的表格文件：每行一条记录，逗号分隔。Excel 能直接打开。</td></tr>
+<tr><td><strong>JSON</strong></td><td>字典套列表写成的文本（1.5 课），App、接口、配置文件最常用。</td></tr>
+</tbody></table>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. import 时发生了什么</h4>
+<p><code>import json</code> 执行时，Python 按顺序去几个文件夹找 <code>json.py</code>（或同名文件夹）：先找<strong>当前脚本所在的文件夹</strong>，再找标准库，再找 pip 装的包（site-packages）。找到后执行一遍、把里面的函数和类打包成一个模块对象，贴上标签 <code>json</code>。以后再 import 不会重复执行。</p>
+<div class="box warn"><b>易错</b><p>千万别把自己的脚本命名成 <code>json.py</code>、<code>pandas.py</code>、<code>csv.py</code>。Python 会先找到你的文件，真正的库就被“挡住”了，报一些莫名其妙的错。</p></div>
+
+<h4>2. pip 和虚拟环境</h4>
+<p><code>pip install pandas</code> 就是去 PyPI（Python 官方包仓库）下载压缩包，解开放进当前 Python 的 site-packages 文件夹。虚拟环境本质上就是<mark>项目里一个独立的 site-packages 文件夹 + 一份 Python 的“快捷方式”</mark>。激活它以后，pip 装的东西只进这个文件夹。</p>
+<pre><span class="cmt"># Windows PowerShell，在项目文件夹里</span>
+py -m venv .venv                 <span class="cmt"># 建虚拟环境（文件夹 .venv）</span>
+.venv\Scripts\Activate.ps1       <span class="cmt"># 激活，提示符前出现 (.venv)</span>
+pip install pandas openpyxl      <span class="cmt"># 只装进这个项目</span>
+pip freeze &gt; requirements.txt    <span class="cmt"># 记下装了哪些包和版本</span></pre>
+<p>VS Code 会自动发现 .venv，右下角选它当解释器即可。如果激活时报“禁止运行脚本”，先执行一次 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>。</p>
+
+<h4>3. 文件读写：打开、读写、关上</h4>
+<p>文件在硬盘上（1.1 课的档案室）。读文件就是把内容<strong>从硬盘搬进内存</strong>，写文件反过来。操作系统给你一个“文件句柄”（像档案室发的借阅单），用完必须还。<code>with open(...) as f:</code> 会在缩进块结束时<mark>自动还</mark>，哪怕中途出错。</p>
+<p>文本文件本质是字节，要按<strong>编码</strong>翻译成文字（1.1 课：“财”在 UTF-8 里 3 个字节）。中文 Windows 上 Excel 另存的 CSV 常是 GBK 编码，用 UTF-8 读就乱码，要写 <code>encoding="gbk"</code> 或 <code>"utf-8-sig"</code>。</p>
+
+<h3><small>四</small>代码实操：读 CSV、汇总、写 JSON</h3>
+<p>假设 <code>bills.csv</code> 内容是：</p>
+<pre>单号,科目,金额
+B01,差旅费,1200
+B02,办公费,350
+B03,差旅费,800</pre>
+<pre>import csv, json
+from datetime import date
+
+totals = {}
+with open("bills.csv", encoding="utf-8-sig", newline="") as f:
+    for row in csv.DictReader(f):            <span class="cmt"># 每行变成一个字典</span>
+        acct = row["科目"]
+        totals[acct] = totals.get(acct, 0) + float(row["金额"])
+
+result = {"日期": str(date.today()), "按科目合计": totals}
+with open("summary.json", "w", encoding="utf-8") as f:
+    json.dump(result, f, ensure_ascii=False, indent=2)
+
+print(totals)    <span class="cmt"># {'差旅费': 2000.0, '办公费': 350.0}</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>import csv, json</code></td><td>借用标准库里的两个模块，不用 pip 装。</td></tr>
+<tr><td><code>from datetime import date</code></td><td>只从 datetime 模块里拿 date 这一个东西，之后直接写 <code>date</code>。</td></tr>
+<tr><td><code>with open("bills.csv", encoding="utf-8-sig", newline="") as f:</code></td><td>打开文件，句柄叫 f。<code>utf-8-sig</code> 能处理 Excel 存 UTF-8 时开头加的隐藏标记。CSV 要加 <code>newline=""</code>。</td></tr>
+<tr><td><code>csv.DictReader(f)</code></td><td>第一行当表头，之后每行变成 <code>{"单号": "B01", "科目": "差旅费", "金额": "1200"}</code>。</td></tr>
+<tr><td><code>float(row["金额"])</code></td><td>读进来的全是<strong>字符串</strong>，要转成数字才能加（1.3 课）。</td></tr>
+<tr><td><code>open("summary.json", "w", ...)</code></td><td><code>"w"</code> 是写模式：文件不存在就新建，<mark>存在就清空重写</mark>。追加用 <code>"a"</code>。</td></tr>
+<tr><td><code>json.dump(..., ensure_ascii=False, indent=2)</code></td><td>把字典写成 JSON。<code>ensure_ascii=False</code> 让中文正常显示，<code>indent=2</code> 让格式好看。</td></tr>
+</tbody></table>
+<div class="box key"><b>读 JSON 反过来</b><p><code>with open("summary.json", encoding="utf-8") as f: data = json.load(f)</code>，读出来就是字典，可以直接 <code>data["按科目合计"]["差旅费"]</code>。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：每月几十个 CSV 一次合并</b><p>各车间每月交一个耗用 CSV。用 <code>import glob</code>，<code>for path in glob.glob("耗用/*.csv"):</code> 挨个读、合计，写出一个汇总文件。以前要开 30 个文件复制粘贴，现在双击脚本几秒钟。第二阶段学了 pandas 会更短。</p></div>
+<div class="box eg"><b>AI 眼镜场景：眼镜和手机之间传的是 JSON</b><p>眼镜拍到一张照片、识别出“发票 85 元”，传给手机 App 的数据通常就是一段 JSON：<code>{"type":"receipt","amount":85,"time":"..."}</code>。App 收到后 <code>json.loads</code> 变成字典再处理。设置、日志、模型配置文件也基本都是 JSON。</p></div>
+<div class="box eg"><b>前沿连接：AI 眼镜开放给开发者了</b><p>Meta 推出了 Wearables Device Access Toolkit，让第三方手机 App 能调用 Ray-Ban Meta 等眼镜的摄像头和麦克风，做自己的“眼镜应用”。开发者拿到的就是一个个模块和函数（今天的 import），眼镜和 App 之间的数据交换离不开今天的文件和 JSON 处理。<br>来源：<a href="https://developers.meta.com/blog/introducing-meta-wearables-device-access-toolkit/" target="_blank" rel="noopener">Meta 开发者博客：Introducing the Meta Wearables Device Access Toolkit</a>；<a href="https://www.uploadvr.com/meta-wearables-device-access-toolkit-public-preview/" target="_blank" rel="noopener">UploadVR：公开预览报道</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li><code>import</code> 借用模块；标准库自带，第三方包用 <code>pip install</code>。</li>
+<li>Python 先在当前文件夹找模块，所以别把脚本取名 json.py、pandas.py。</li>
+<li>每个项目一个虚拟环境：<code>py -m venv .venv</code>，激活后再 pip。</li>
+<li><code>with open(...) as f:</code> 自动关文件；<code>"w"</code> 覆盖写，<code>"a"</code> 追加。</li>
+<li>CSV 读出来全是字符串，要转数字；中文乱码多半是编码问题（utf-8-sig / gbk）。</li>
+<li><code>json.load / json.dump</code> 读写 JSON，读出来就是字典和列表。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用自己的话说：虚拟环境解决什么问题？
+<details><summary>点击查看参考答案</summary><p>不同项目可能需要同一个包的不同版本（比如一个要 pandas 2，一个要 pandas 3）。虚拟环境让每个项目有自己独立的包文件夹，互不干扰，像测试账套和正式账套分开。</p></details></li>
+<li>同事把脚本命名为 <code>csv.py</code>，里面写了 <code>import csv</code>，运行报错说 csv 模块没有 DictReader。为什么？
+<details><summary>点击查看参考答案</summary><p>Python 先在当前文件夹找模块，找到的是他自己的 csv.py，而不是标准库的 csv，所以没有 DictReader。把文件改名（比如 read_bills.py）并删掉同目录的 __pycache__ 即可。</p></details></li>
+<li>写代码：把 <code>{"供应商": "华东光学", "余额": 7000}</code> 写进 <code>vendor.json</code>，中文不转义。
+<details><summary>点击查看参考答案</summary><pre>import json
+with open("vendor.json", "w", encoding="utf-8") as f:
+    json.dump({"供应商": "华东光学", "余额": 7000}, f, ensure_ascii=False, indent=2)</pre></details></li>
+<li>用 <code>"w"</code> 模式打开一个已有 100 行的文件，只写一行就关闭，文件里剩几行？
+<details><summary>点击查看参考答案</summary><p>只剩 <strong>1 行</strong>。<code>"w"</code> 打开时会先清空原内容。想在后面加内容要用 <code>"a"</code>。</p></details></li>
+<li>用 Excel 另存的 CSV，Python 读出来中文全是乱码，可能是什么原因？怎么改？
+<details><summary>点击查看参考答案</summary><p>编码不一致。中文 Windows 的 Excel 另存“CSV（逗号分隔）”通常是 GBK 编码，用 UTF-8 读就乱。改成 <code>open(..., encoding="gbk")</code>；如果是另存为“CSV UTF-8”，就用 <code>encoding="utf-8-sig"</code>。</p></details></li>
+<li><strong>真实工作题</strong>：从 SAP/ERP 导出一份你常用的明细（成本中心费用、收货、应付都行），在 Excel 里另存为 CSV。在 VS Code 里建一个项目文件夹和虚拟环境，用今天的代码读它，按某一列（科目、供应商、物料组）汇总金额，结果写成 JSON。和 Excel 数据透视表的结果对一下。
+<details><summary>点击查看提示</summary><p>把代码里的 <code>"科目"</code>、<code>"金额"</code> 换成你表头里的真实列名。金额列如果有千分位逗号，先 <code>.replace(",", "")</code> 再转 float（1.3 课）。报 UnicodeDecodeError 就换编码试试。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.10 课：异常处理与 API 基础。</strong>文件找不到、数字格式不对时程序不再直接崩掉；再学会用代码去网上“问”数据，比如自动查汇率。</p>
+<h3 id="L110" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.10 课：异常处理与 API 基础（程序出错不崩溃，学会上网“取数”）</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>看懂报错信息（Traceback），会用 <code>try / except</code> 处理错误。</li>
+<li>知道 HTTP、API、JSON 是怎么配合工作的。</li>
+<li>会用 <code>requests</code> 调一个真实的接口（查汇率）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释</h3>
+<table class="stack"><thead><tr><th>概念</th><th>像什么</th></tr></thead><tbody>
+<tr><td><strong>异常</strong>（Exception）</td><td>程序遇到办不了的事，比如“文件找不到”“把‘一千’转成数字”。不处理，程序就停下。</td></tr>
+<tr><td><strong>try / except</strong></td><td>Excel 的 <code>IFERROR</code>：先试着做，出错就走备用方案。</td></tr>
+<tr><td><strong>API</strong></td><td>别的系统开的“服务窗口”。你按规定格式递一张申请单，它按规定格式回你结果。</td></tr>
+<tr><td><strong>HTTP</strong></td><td>递申请单的“邮政规则”。浏览器打开网页、App 刷新数据，都在用它。</td></tr>
+</tbody></table>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 异常是怎么“冒”上来的</h4>
+<p>1.7 课说过，函数调用会一层层开临时底稿。某一层出错时，Python 创建一个<strong>异常对象</strong>（记录错误类型和信息），然后<mark>一层层往外找有没有 except 能接住</mark>：当前函数没有就撕掉这张底稿，交给调用它的那层……一直到最外层还没人接，程序停止，把一路经过的位置打印出来，这就是 <strong>Traceback</strong>。</p>
+<pre>Traceback (most recent call last):
+  File "report.py", line 8, in &lt;module&gt;
+    total += float(row["金额"])
+ValueError: could not convert string to float: '1,200'</pre>
+<div class="box key"><b>看报错的诀窍</b><p><strong>从最后一行往上看</strong>：最后一行是错误类型和原因（这里是 ValueError，“1,200”带逗号转不了），往上一行告诉你出错的是第几行代码。</p></div>
+<table class="stack"><thead><tr><th>常见异常</th><th>通常的原因</th></tr></thead><tbody>
+<tr><td><code>FileNotFoundError</code></td><td>文件名或路径写错，或文件不在当前文件夹</td></tr>
+<tr><td><code>ValueError</code></td><td>值的格式不对，比如 <code>float("1,200")</code></td></tr>
+<tr><td><code>KeyError</code></td><td>字典里没有这个键（1.5 课）</td></tr>
+<tr><td><code>TypeError</code></td><td>类型不对，比如 <code>"100" + 5</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>除以 0，比如销量为 0 时算单价</td></tr>
+</tbody></table>
+
+<h4>2. 调一次 API 时发生了什么</h4>
+<div class="flow">
+<div>你的程序</div><i>发出 HTTP 请求：GET + 网址 + 参数</i>
+<div>经过网络到对方服务器</div><i>服务器查数据库、算结果</i>
+<div>返回 HTTP 响应：状态码 + JSON</div><i>你的程序 json 解析成字典</i>
+<div>拿到数据继续算</div>
+</div>
+<p>状态码是对方的“回执章”：<strong>200</strong> 成功；<strong>404</strong> 找不到这个地址；<strong>401/403</strong> 没权限（要密钥）；<strong>429</strong> 请求太频繁；<strong>500</strong> 对方服务器出错。</p>
+<p><strong>GET</strong> 是“查询”，参数写在网址里；<strong>POST</strong> 是“提交”，内容放在请求体里（比如把一段文字交给大模型）。</p>
+
+<h3><small>四</small>代码实操：安全地读金额 + 查实时汇率</h3>
+<pre>def to_amount(text):
+    try:
+        return float(text.replace(",", ""))
+    except ValueError:
+        print("无法识别的金额：", text)
+        return 0.0
+
+print(to_amount("1,200.50"))   <span class="cmt"># 1200.5</span>
+print(to_amount("一千"))        <span class="cmt"># 无法识别的金额： 一千  然后 0.0</span></pre>
+<p>先在虚拟环境里 <code>pip install requests</code>（1.9 课），再：</p>
+<pre>import requests
+
+url = "https://api.frankfurter.app/latest"
+try:
+    resp = requests.get(url, params={"from": "USD", "to": "CNY"}, timeout=10)
+    resp.raise_for_status()                <span class="cmt"># 状态码不是 2xx 就抛异常</span>
+    data = resp.json()                     <span class="cmt"># JSON → 字典</span>
+    rate = data["rates"]["CNY"]
+    print(data["date"], "1 美元 =", rate, "人民币")
+except requests.RequestException as e:
+    print("查询失败，用上月汇率 7.10。原因：", e)
+    rate = 7.10
+finally:
+    print("汇率查询步骤结束")</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>try:</code></td><td>把可能出错的代码放进来，“先试试”。</td></tr>
+<tr><td><code>except ValueError:</code></td><td>只接住 ValueError 这一种错。<mark>别写光秃秃的 <code>except:</code></mark>，会把拼写错误等真问题也藏起来。</td></tr>
+<tr><td><code>requests.get(url, params=..., timeout=10)</code></td><td>发 GET 请求，参数自动拼成 <code>?from=USD&amp;to=CNY</code>；最多等 10 秒，不然网络卡住会一直等。</td></tr>
+<tr><td><code>resp.raise_for_status()</code></td><td>状态码是 404、500 等就主动抛异常，交给 except 处理。</td></tr>
+<tr><td><code>resp.json()</code></td><td>把返回的 JSON 文本变成字典，形如 <code>{"date": "...", "rates": {"CNY": 7.1}}</code>。</td></tr>
+<tr><td><code>except requests.RequestException as e:</code></td><td>网络断了、超时、状态码不对，都会到这里。<code>e</code> 是异常对象，打印出来看原因。</td></tr>
+<tr><td><code>finally:</code></td><td>不管成功还是失败，最后都执行，常用来关文件、写日志。</td></tr>
+</tbody></table>
+<div class="box warn"><b>注意</b><p>这个汇率接口是免费公开的（数据来自欧洲央行），网址以后可能变。如果报 404，搜“Frankfurter API”找最新地址。公司里用汇率，以财务系统或银行的官方牌价为准。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：脚本跑 3000 行，不因 1 行坏数据停下</b><p>导出数据里总有几行金额是空的、写成“暂估”、带了单位。用 <code>try/except</code> 把坏行记进一个“问题清单”列表，其余照常汇总，跑完再把问题清单写成 CSV 交给业务核对。比整批报错重来高效得多。</p></div>
+<div class="box eg"><b>AI 眼镜场景：网断了怎么办</b><p>眼镜问大模型，本质是向云端 API 发一个 POST 请求。地铁里信号差、请求超时很常见。好的产品会 <code>except</code> 超时，然后改用眼镜或手机上的小模型给个简化回答，或者提示“稍后重试”，而不是直接卡死。这就是 8.6 课“端、边、云切分”要讨论的问题。</p></div>
+<div class="box eg"><b>前沿连接：调用大模型就是一次 API 请求</b><p>你在 App 里和大模型聊天，背后就是程序向模型服务商的 API 发一个 HTTP POST：请求体是 JSON（模型名、你的问题），返回也是 JSON（模型的回答）。和今天查汇率是同一套流程，只是多了一个 API 密钥。状态码 429（太频繁）和超时处理，是所有 AI 应用都要写的异常处理。<br>来源：<a href="https://docs.anthropic.com/en/api/messages" target="_blank" rel="noopener">Anthropic Messages API 文档</a>；<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status" target="_blank" rel="noopener">MDN：HTTP 状态码</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>报错从最后一行往上看：最后一行是错误类型和原因。</li>
+<li><code>try / except 具体异常 / finally</code>，像 IFERROR；不要写光秃秃的 except。</li>
+<li>异常会一层层往外冒，没人接住程序才停止。</li>
+<li>API = 别的系统的服务窗口；HTTP 请求 + JSON 响应；看状态码 200/404/429/500。</li>
+<li><code>requests.get(url, params=..., timeout=...)</code>，<code>resp.json()</code> 变成字典。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>看报错说原因：<code>KeyError: '6699'</code>，出错行是 <code>name = accounts[code]</code>。
+<details><summary>点击查看参考答案</summary><p>字典 accounts 里没有键 "6699"。可改用 <code>accounts.get(code, "未知科目")</code>，或者用 try/except KeyError 记下这个编码。</p></details></li>
+<li>写函数 <code>unit_price(amount, qty)</code>，qty 为 0 时返回 None 并打印提示，不让程序崩溃。
+<details><summary>点击查看参考答案</summary><pre>def unit_price(amount, qty):
+    try:
+        return amount / qty
+    except ZeroDivisionError:
+        print("数量为 0，无法计算单价")
+        return None</pre></details></li>
+<li>为什么不推荐写 <code>except:</code>（后面不跟异常类型）？
+<details><summary>点击查看参考答案</summary><p>它会接住所有错误，包括你写错变量名（NameError）这种真 bug，程序看起来“正常跑完”，结果却是错的，很难发现。应该只接住你预料到、知道怎么处理的那几种。</p></details></li>
+<li>调 API 返回状态码 429 和 404 分别是什么意思？
+<details><summary>点击查看参考答案</summary><p>429：请求太频繁，被限流，等一会儿再试。404：地址不存在，多半是网址写错或接口已改版。</p></details></li>
+<li>GET 和 POST 有什么区别？查汇率和让大模型总结一段文字各用哪个？
+<details><summary>点击查看参考答案</summary><p>GET 是查询，参数放在网址里；POST 是提交，内容放在请求体里，适合大段数据。查汇率用 GET；把长文字交给大模型用 POST。</p></details></li>
+<li><strong>真实工作题</strong>：拿 1.9 课的真实工作题脚本，故意在 CSV 里改坏 2 行（金额写成“暂估”、留空），给读取金额那一步加上 try/except：坏行记进 <code>problems</code> 列表（行号 + 原值），最后把问题清单写成 <code>问题清单.csv</code>。如果你的工作涉及外币，再加上查汇率的代码，把美元金额折成人民币。
+<details><summary>点击查看参考写法</summary><pre>problems = []
+for i, row in enumerate(csv.DictReader(f), start=2):   # 第 1 行是表头
+    try:
+        amt = float(row["金额"].replace(",", ""))
+    except ValueError:
+        problems.append({"行号": i, "原值": row["金额"]})
+        continue
+    totals[row["科目"]] = totals.get(row["科目"], 0) + amt</pre></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.11 课：命令行与 Git。</strong>你的 GitHub 学习网页背后就是 Git。学会给代码“存版本”，改坏了能一键退回，就像 Excel 的版本历史，但强大得多。</p>
+<h3 id="L111" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.11 课：命令行与 Git（给代码存版本，改坏了能退回）</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 60 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>会在 PowerShell 里切换文件夹、看文件、运行脚本。</li>
+<li>理解 Git 的三个区域和“提交”是什么。</li>
+<li>会用 Git 存版本、看历史、推到 GitHub（就是你的学习网页那个仓库）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释</h3>
+<table class="stack"><thead><tr><th>概念</th><th>像什么</th></tr></thead><tbody>
+<tr><td><strong>命令行</strong></td><td>不用鼠标、直接打字下命令，像 SAP 里直接输入事务码（1.2 课）。</td></tr>
+<tr><td><strong>Git</strong></td><td>代码的“版本历史 + 凭证系统”：每次存档都有编号、时间、谁改的、改了什么。</td></tr>
+<tr><td><strong>提交</strong>（commit）</td><td>过一张凭证：把这一批改动正式记账，附一句摘要。</td></tr>
+<tr><td><strong>GitHub</strong></td><td>放在网上的 Git 仓库，相当于异地备份 + 展示窗口。</td></tr>
+</tbody></table>
+<div class="box key"><b>为什么不用“报表_v3_最终版_真最终版.xlsx”</b><p>文件名管版本，说不清每版改了什么，也合并不了两个人的修改。Git 每个版本都记着<strong>改了哪几行</strong>，随时能对比、能退回。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 命令行在干什么</h4>
+<p>终端里有一个“当前所在文件夹”（提示符里显示的路径）。你敲的命令就是运行一个程序，比如 <code>python report.py</code> 就是运行 python.exe，并把 report.py 交给它。相对路径都从当前文件夹算起，所以 1.9 课的 <code>open("bills.csv")</code> 找不到文件，常常是因为你不在那个文件夹里。</p>
+<table class="stack"><thead><tr><th>命令（PowerShell）</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>我现在在哪个文件夹</td></tr>
+<tr><td><code>ls</code></td><td>列出当前文件夹里的文件</td></tr>
+<tr><td><code>cd 文件夹名</code> / <code>cd ..</code></td><td>进入某个文件夹 / 回到上一级</td></tr>
+<tr><td><code>mkdir 名字</code></td><td>新建文件夹</td></tr>
+<tr><td><code>python 脚本.py</code></td><td>运行 Python 脚本</td></tr>
+<tr><td>按 ↑ 键 / Tab 键</td><td>翻出上一条命令 / 自动补全文件名</td></tr>
+</tbody></table>
+
+<h4>2. Git 的三个区域</h4>
+<div class="flow">
+<div>工作区<small>你正在改的文件</small></div><i>git add：挑选这次要记账的改动</i>
+<div>暂存区<small>待过账的凭证草稿</small></div><i>git commit：正式过账，生成版本号</i>
+<div>本地仓库<small>完整的版本历史</small></div><i>git push：同步到网上</i>
+<div>GitHub</div>
+</div>
+<p>每个提交都有一个 40 位的编号（哈希值，比如 <code>a039f48...</code>），是根据内容算出来的（和 1.5 课字典的 hash 是同一类思想）。内容只要改一个字，编号就完全不同，所以历史<strong>无法悄悄篡改</strong>，这一点很像会计凭证的连续编号。</p>
+<p>Git 存的是每个版本的<strong>完整快照</strong>，没变的文件只存一个指向旧版的引用，所以不占太多空间。</p>
+
+<h3><small>四</small>代码实操：给你的脚本建仓库</h3>
+<p>先装 Git：在 PowerShell 里运行 <code>winget install Git.Git</code>，装完重开终端。然后：</p>
+<pre>cd D:\python-work                      <span class="cmt"># 进入你的项目文件夹</span>
+git init                                <span class="cmt"># 建仓库（只做一次）</span>
+git config --global user.name "Money"
+git config --global user.email "你的邮箱"   <span class="cmt"># 只做一次</span>
+
+git status                              <span class="cmt"># 看哪些文件变了</span>
+git add report.py                       <span class="cmt"># 放进暂存区</span>
+git commit -m "按科目汇总费用"            <span class="cmt"># 过账，附摘要</span>
+
+<span class="cmt"># ……改了代码之后</span>
+git diff                                <span class="cmt"># 看具体改了哪几行</span>
+git add . ; git commit -m "加上坏数据清单"
+git log --oneline                       <span class="cmt"># 看历史：编号 + 摘要</span>
+git restore report.py                   <span class="cmt"># 改坏了还没提交：退回上次提交的样子</span></pre>
+<table class="stack"><thead><tr><th>命令</th><th>解释</th></tr></thead><tbody>
+<tr><td><code>git init</code></td><td>在当前文件夹建一个隐藏的 <code>.git</code> 文件夹，所有历史都存在里面。</td></tr>
+<tr><td><code>git add .</code></td><td>点号表示“当前文件夹下所有改动”。</td></tr>
+<tr><td><code>git commit -m "..."</code></td><td>摘要要写清楚“做了什么”，像凭证摘要。</td></tr>
+<tr><td><code>git diff</code></td><td>红色是删掉的行，绿色是新增的行。</td></tr>
+<tr><td><code>git log --oneline</code></td><td>每行一个版本，最新的在最上面。</td></tr>
+</tbody></table>
+<div class="box warn"><b>重要</b><p>加一个 <code>.gitignore</code> 文件，写上 <code>.venv/</code>、<code>*.xlsx</code>、<code>*.csv</code>。虚拟环境不用存；<mark>公司的真实数据绝对不要提交，更不要推到公开的 GitHub</mark>。只提交代码。</p></div>
+<p>推到 GitHub：在 GitHub 网页上建一个空仓库，然后 <code>git remote add origin 仓库地址</code>，<code>git push -u origin main</code>。你的学习网页仓库就是这样来的。</p>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：月结脚本的“审计轨迹”</b><p>月结用的汇总脚本放进 Git。哪个月改了分摊规则、为什么改、改了哪几行，<code>git log</code> 一查就清楚。审计问“三月份的数为什么和二月口径不同”，你能直接拿出那次提交。</p></div>
+<div class="box eg"><b>AI 眼镜场景：硬件公司离不开版本管理</b><p>眼镜固件、手机 App、云端服务、AI 模型，每个都有版本号。用户反馈“升级后续航变差”，工程师就靠 Git 历史找到是哪次提交引入的问题。财务 BP 看到的“版本发布节奏”，背后就是这套东西。</p></div>
+<div class="box eg"><b>前沿连接：AI 正在改变谁在写代码</b><p>GitHub 年度报告 Octoverse 2025 显示：平均每秒有一个新开发者加入 GitHub，大量开发者用 AI 辅助写代码；TypeScript 首次超过 Python 成为 GitHub 上使用最多的语言，报告认为这和 AI 写代码更偏好“有类型”的语言有关。Python 仍是 AI 和数据领域的主力。对你来说，会用 Git、看得懂 AI 写的代码，比自己从零手写更重要。<br>来源：<a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/" target="_blank" rel="noopener">GitHub 博客：Octoverse 2025</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>命令行有“当前文件夹”，相对路径从这里算；<code>pwd / ls / cd / python 脚本.py</code>。</li>
+<li>Git 三步：<code>add</code>（挑选）→ <code>commit</code>（过账）→ <code>push</code>（上传）。</li>
+<li>每个提交有由内容算出的哈希编号，历史不能悄悄篡改。</li>
+<li><code>status / diff / log / restore</code> 看状态、看改动、看历史、退回。</li>
+<li><code>.gitignore</code> 排除虚拟环境和数据；公司数据绝不上传。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>运行 <code>python report.py</code> 报 “No such file or directory”，但文件明明存在。最可能的原因？怎么查？
+<details><summary>点击查看参考答案</summary><p>终端的当前文件夹不是脚本所在的文件夹。用 <code>pwd</code> 看当前位置，<code>ls</code> 看有没有这个文件，用 <code>cd</code> 切过去再运行。</p></details></li>
+<li>用财务的话解释 add 和 commit 的区别。
+<details><summary>点击查看参考答案</summary><p>add 像把单据放进待过账清单（还能调整）；commit 像正式过账，生成凭证号和摘要，进入历史记录。</p></details></li>
+<li>为什么 Git 的历史很难被悄悄篡改？
+<details><summary>点击查看参考答案</summary><p>每个提交的编号是根据内容（包括上一个提交的编号）算出来的哈希值。改动任何一个旧版本，它和之后所有提交的编号都会变，一眼就能看出来。</p></details></li>
+<li>代码改坏了还没提交，想退回上次提交的样子，用什么命令？
+<details><summary>点击查看参考答案</summary><p><code>git restore 文件名</code>。注意没提交的改动会丢掉，执行前确认。</p></details></li>
+<li>哪些东西应该写进 .gitignore？
+<details><summary>点击查看参考答案</summary><p>虚拟环境 <code>.venv/</code>、缓存 <code>__pycache__/</code>、数据文件（<code>*.xlsx</code>、<code>*.csv</code>）、密码和密钥文件。原则：只提交代码和说明，不提交数据和机密。</p></details></li>
+<li><strong>真实工作题</strong>：在你电脑上建一个 <code>python-work</code> 文件夹，把 1.6～1.10 课写过的真实工作脚本放进去，加 .gitignore（排除数据），<code>git init</code> 后做第一次提交。然后改一处（比如审批限额），用 <code>git diff</code> 看改动、再提交一次，最后 <code>git log --oneline</code> 截图发我。
+<details><summary>点击查看提示</summary><p>.gitignore 文件内容可以是：<br><code>.venv/</code><br><code>__pycache__/</code><br><code>*.csv</code><br><code>*.xlsx</code><br><code>*.json</code><br>这些是本地私人练习仓库，不用推到 GitHub。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 1.12 课：第一阶段复习 + 综合测试。</strong>用前 11 课的全部知识，写一个真正能用的“发票核对脚本”。</p>
+</template>
 
 
 
@@ -837,6 +1582,97 @@ const LESSONS=[
  {id:"1.5-13",q:"银行流水交易号集合 bank，账上交易号集合 book。找出“银行有、账上没有”的写法是？",o:["bank & book","bank | book","bank - book","book - bank"],a:2,e:"a - b 表示在 a 里、不在 b 里。& 是两边都有，| 是合起来。"},
  {id:"1.5-14",q:"在 100 万个编号里判断某个编号在不在，哪种写法通常最快？",o:["放在列表里用 in","放在集合里用 in","两者一样快","用元组"],a:1,e:"列表要从头一个个比；集合靠哈希直接定位，实测能快几十万倍。"},
  {id:"1.5-15",q:"AI 眼镜记下的一条记忆 {\"时间\": \"12:30\", \"内容\": \"午饭 85 元\"}，用的是哪种容器？",o:["列表","元组","字典","集合"],a:2,e:"花括号加“键: 值”就是字典。很多条记忆放进列表，就是记忆库；App 和云端传的 JSON 本质也是字典套列表。"}
+ ]},
+{id:"1.6",title:"第 1.6 课：条件判断与循环",
+ pts:["if / elif / else 从上往下判断，只走第一个满足的分支，像 Excel 的 IF / IFS。","for 对列表里每个元素做一遍，像把公式往下拖。","while 条件为 True 就一直做；条件永远不变就是死循环，Ctrl+C 停。","continue 跳过这一条继续下一条；break 结束整个循环。","行末必须有英文冒号，下一行缩进 4 个空格，缩进决定代码属于谁。","range(1, 4) 生成 1、2、3，含头不含尾。","底层原理：先算出 True/False，再用跳转指令决定执行哪段、要不要跳回开头。"],
+ qs:[
+ {id:"1.6-01",q:"下面代码显示什么？",c:"amt = 6000\nif amt > 10000:\n    print(\"总经理\")\nelif amt > 5000:\n    print(\"部门经理\")\nelse:\n    print(\"自动通过\")",o:["总经理","部门经理","自动通过","部门经理 和 自动通过"],a:1,e:"6000 不大于 10000，但大于 5000，走 elif；只走第一个满足的分支。"},
+ {id:"1.6-02",q:"下面代码显示什么？",c:"amt = 20000\nif amt > 5000:\n    print(\"A\")\nelif amt > 10000:\n    print(\"B\")",o:["A","B","A 和 B","什么都不显示"],a:0,e:"20000 先满足第一个条件 > 5000，就不再看后面的 elif。所以条件顺序要从严到宽写。"},
+ {id:"1.6-03",q:"for 循环最像 Excel 里的哪个操作？",o:["合并单元格","把公式往下拖到每一行","冻结窗格","插入图表"],a:1,e:"for 对每个元素做同样的事，就像把一个公式套到每一行。"},
+ {id:"1.6-04",q:"range(1, 4) 生成哪些数？",o:["1, 2, 3, 4","1, 2, 3","0, 1, 2, 3","2, 3, 4"],a:1,e:"含头不含尾：从 1 开始，到 4 之前停。"},
+ {id:"1.6-05",q:"下面代码显示什么？",c:"total = 0\nfor x in [100, 200, 300]:\n    total += x\nprint(total)",o:["300","600","100200300","报错"],a:1,e:"total 依次累加 100、200、300，得 600。+= 就是“在原来基础上加”。"},
+ {id:"1.6-06",q:"下面代码显示几行？",c:"for x in [5, 0, 8]:\n    if x == 0:\n        continue\n    print(x)",o:["1 行","2 行","3 行","0 行"],a:1,e:"continue 跳过 0 这一条，只打印 5 和 8 两行。"},
+ {id:"1.6-07",q:"下面代码显示什么？",c:"for x in [5, 0, 8]:\n    if x == 0:\n        break\n    print(x)",o:["5","5 和 8","0","什么都不显示"],a:0,e:"遇到 0 时 break 结束整个循环，后面的 8 不会处理。"},
+ {id:"1.6-08",q:"下面代码会怎样？",c:"n = 3\nwhile n > 0:\n    print(n)",o:["打印 3、2、1","一直打印 3，停不下来","打印一次 3","报错"],a:1,e:"循环里没有改变 n，条件永远为 True，是死循环。应加 n -= 1。"},
+ {id:"1.6-09",q:"if amt > 5000 这一行末尾漏了冒号会怎样？",o:["正常运行","报 SyntaxError","只是警告","自动补上"],a:1,e:"if、for、while、def 这些行末尾必须有英文冒号，否则语法错误。"},
+ {id:"1.6-10",q:"下面代码中，“完成”打印几次？",c:"for x in [1, 2, 3]:\n    print(x)\nprint(\"完成\")",o:["0 次","1 次","3 次","4 次"],a:1,e:"print(\"完成\") 没有缩进，不属于 for，循环结束后只执行一次。"},
+ {id:"1.6-11",q:"借款 10000，每月还 3000，用 while 计算，要还几个月？",o:["3","4","3.33","5"],a:1,e:"10000→7000→4000→1000→-2000，第 4 次后余额不再大于 0。"},
+ {id:"1.6-12",q:"if 判断在计算机底层本质上是什么？",o:["CPU 猜一个结果","先算出 True/False，再用跳转指令决定执行哪段","把两段代码都执行一遍","交给操作系统决定"],a:1,e:"条件先算成 bool，False 就跳过这段，这就是跳转指令。"},
+ {id:"1.6-13",q:"眼镜的唤醒词功能，最接近哪种程序结构？",o:["只执行一次的 if","不停运行的 while 循环，听到唤醒词就 break","for 循环 3 次","没有循环"],a:1,e:"要一直监听，所以是持续循环；识别到唤醒词才跳出、叫醒大模型。"}
+ ]},
+{id:"1.7",title:"第 1.7 课：函数：参数、返回值、作用域、lambda",
+ pts:["def 名字(参数): 定义函数；def 只是登记，调用时才执行。","return 把结果交回给调用处并立刻结束函数；没有 return 得到 None。","print 给人看，return 给程序用。","默认参数 rate=0.13 不填就用默认值；关键字参数 limit1=8000 按名字传。","每次调用开一张临时底稿（栈帧），函数里的变量出了函数就没了，这叫作用域。","lambda x: x * 2 是一次性小公式，常用在 sort(key=...)。","函数的好处：写一次到处用，改一处处处改。"],
+ qs:[
+ {id:"1.7-01",q:"下面代码显示什么？",c:"def tax(a, rate=0.13):\n    return a * rate\nprint(tax(1000))",o:["1000","130.0","0.13","报错"],a:1,e:"rate 没给就用默认值 0.13，1000 × 0.13 = 130.0。"},
+ {id:"1.7-02",q:"下面代码显示什么？",c:"def tax(a, rate=0.13):\n    return a * rate\nprint(tax(1000, 0.06))",o:["130.0","60.0","1000.06","报错"],a:1,e:"传了第二个参数 0.06，就不用默认值。"},
+ {id:"1.7-03",q:"执行到 def 那一行时，函数里的代码会运行吗？",o:["会，全部运行","不会，只是登记，调用时才运行","只运行第一行","看情况"],a:1,e:"def 只是把代码打包成函数对象、贴上名字；调用 f() 时才执行。"},
+ {id:"1.7-04",q:"下面代码最后显示什么？",c:"def f(x):\n    print(x)\ny = f(3)\nprint(y)",o:["3","None","3 和 None 两行","报错"],a:2,e:"函数里 print 显示 3；没有 return，所以 y 是 None。"},
+ {id:"1.7-05",q:"下面代码会怎样？",c:"def g():\n    total = 500\ng()\nprint(total)",o:["显示 500","显示 None","报 NameError","显示 0"],a:2,e:"total 是函数内的局部变量，函数结束就没了。"},
+ {id:"1.7-06",q:"下面代码显示什么？",c:"def level(a):\n    if a > 10000:\n        return \"高\"\n    return \"低\"\n    print(\"结束\")\nprint(level(20000))",o:["高","高 结束","低","结束"],a:0,e:"return 会立刻结束函数，后面的代码不执行。"},
+ {id:"1.7-07",q:"print 和 return 的区别，下面哪个说法对？",o:["没区别","print 显示给人看；return 把结果交回给程序继续用","return 也会显示在屏幕上","print 会结束函数"],a:1,e:"像口头念数字 vs 把数字写进单元格供别的公式引用。"},
+ {id:"1.7-08",q:"approve(6800, limit1=8000) 中 limit1=8000 叫什么？",o:["默认参数","关键字参数（按名字传参）","返回值","局部变量"],a:1,e:"按参数名传值，顺序可以不管，一眼看出改的是哪个。"},
+ {id:"1.7-09",q:"下面代码显示什么？",c:"items = [(\"A\", 300), (\"B\", 50)]\nitems.sort(key=lambda x: x[1])\nprint(items[0][0])",o:["A","B","300","50"],a:1,e:"按第 2 个元素（金额）从小到大排，50 在前，所以第一个是 B。"},
+ {id:"1.7-10",q:"调用函数时，计算机为它开的临时内存区域叫？",o:["硬盘","栈帧","字典","缓存"],a:1,e:"栈帧像一张临时工作底稿，调用结束就撕掉。"},
+ {id:"1.7-11",q:"把审批规则写成函数，最大的好处是？",o:["运行更快","改一处，所有用到的地方都跟着改","不用写 if","不需要参数"],a:1,e:"规则只有一个来源，避免复制在多处、改漏导致数字对不上。"},
+ {id:"1.7-12",q:"大模型的“函数调用（function calling）”是指？",o:["模型自己运行 Python","模型输出要调用的函数名和参数，由程序真正去执行","模型改写函数代码","模型删除函数"],a:1,e:"模型只负责决定调用哪个函数、填什么参数，执行和返回结果由程序完成。"}
+ ]},
+{id:"1.8",title:"第 1.8 课：类与对象",
+ pts:["类是模板（像 SAP 主数据模板），对象是按模板建出来的具体一个。","属性是对象的数据（s1.balance），方法是对象能做的动作（s1.pay(5000)）。","__init__ 在创建对象时自动执行，用来填初始字段。","self 指当前这个对象；s1.pay(5000) 底层等于 Vendor.pay(s1, 5000)。","方法只在类里存一份，属性每个对象各存一份，所以对象之间互不影响。","继承 class 子类(父类)：自动拥有父类的一切，用 super() 调父类方法。","你早就在用对象：\"a-b\".split、列表.append 都是方法。"],
+ qs:[
+ {id:"1.8-01",q:"在 SAP 的比喻里，“类”最像什么？",o:["一个具体的供应商","供应商主数据模板","一张凭证","一次付款"],a:1,e:"类规定有哪些字段和操作；按它建出来的具体供应商才是对象。"},
+ {id:"1.8-02",q:"s1 = Vendor(\"华东光学\") 这一行做了什么？",o:["定义一个类","按 Vendor 模板创建一个对象，贴上标签 s1","调用 pay 方法","删除 s1"],a:1,e:"类名加括号就是创建对象，同时会自动执行 __init__。"},
+ {id:"1.8-03",q:"__init__ 方法什么时候执行？",o:["程序结束时","创建对象时自动执行","调用 print 时","永远不会自动执行"],a:1,e:"__init__ 用来给新对象填初始值，像建档时必填的栏位。"},
+ {id:"1.8-04",q:"方法定义里的 self 指的是？",o:["类本身","当前调用这个方法的对象","Python 解释器","上一个对象"],a:1,e:"s1.pay(5000) 时 self 就是 s1，所以 self.balance 是 s1 自己的余额。"},
+ {id:"1.8-05",q:"下面代码显示什么？",c:"a = Vendor(\"A\")\nb = Vendor(\"B\")\na.receive(100)\nprint(b.balance)",o:["100","0","None","报错"],a:1,e:"a、b 是两个独立对象，各有各的 balance。"},
+ {id:"1.8-06",q:"s1.pay(5000) 在底层等于？",o:["pay(5000)","Vendor.pay(s1, 5000)","s1(5000)","Vendor(5000)"],a:1,e:"Python 在类里找到 pay，把 s1 作为第一个参数 self 传进去。"},
+ {id:"1.8-07",q:"关于方法在内存里的存放，哪个说法对？",o:["每个对象各存一份方法代码","方法只在类里存一份，对象调用时去类里找","方法存在硬盘上","方法存在 self 里"],a:1,e:"属性每个对象各一份，方法共用类里那一份，省内存。"},
+ {id:"1.8-08",q:"class ForeignVendor(Vendor): 表示什么？",o:["ForeignVendor 和 Vendor 无关","ForeignVendor 继承 Vendor，自动拥有它的属性和方法","Vendor 继承 ForeignVendor","创建一个对象"],a:1,e:"括号里写父类，子类只需补充不同的部分。"},
+ {id:"1.8-09",q:"子类的 __init__ 里 super().__init__(name, terms) 的作用？",o:["删除父类","先让父类把通用字段填好","创建一个新类","结束程序"],a:1,e:"super() 指父类，复用父类的初始化逻辑，避免重复写。"},
+ {id:"1.8-10",q:"下面哪个是在调用“方法”？",o:["len(bills)","bills.append(500)","print(x)","x = 5"],a:1,e:"对象.方法名() 的形式就是调用方法；len、print 是普通内置函数。"},
+ {id:"1.8-11",q:"__repr__ 方法的作用是？",o:["删除对象","规定 print 这个对象时显示的样子","计算余额","创建对象"],a:1,e:"不写的话 print 只会显示类似 <Vendor object at 0x...> 的地址。"},
+ {id:"1.8-12",q:"在 PyTorch 里定义一个神经网络，通常是？",o:["写一个函数","写一个继承 nn.Module 的类","写一个字典","写一个 for 循环"],a:1,e:"__init__ 里放各层，forward 方法写计算过程，5.6 课会写。"}
+ ]},
+{id:"1.9-1.11",title:"周末合集：第 1.9～1.11 课（模块、pip、虚拟环境、文件读写（CSV、JSON）、异常处理与 API 基础（HTTP、JSON）、命令行与 Git）",
+ pts:["import 借用模块；标准库（csv、json、datetime）自带，第三方包用 pip install 从 PyPI 下载。", "Python 先在当前文件夹找模块，所以不要把脚本命名成 json.py、pandas.py。", "虚拟环境 = 项目自己的包文件夹：py -m venv .venv，激活后再 pip。", "with open(...) as f: 用完自动关文件；\"w\" 清空重写，\"a\" 追加，默认 \"r\" 读。", "CSV 读出来全是字符串，要 float()/int() 转换；中文乱码多是编码问题（utf-8-sig / gbk）。", "json.load 读成字典，json.dump 写出；ensure_ascii=False 让中文正常显示。", "读文件 = 把数据从硬盘搬进内存。", "报错（Traceback）从最后一行往上看：最后一行是错误类型和原因。", "try / except 具体异常 像 IFERROR；finally 无论成败都执行；不要写光秃秃的 except。", "异常会一层层往外冒，直到被 except 接住；都没接住程序才停止。", "常见异常：FileNotFoundError、ValueError、KeyError、TypeError、ZeroDivisionError。", "API 是别的系统的服务窗口；HTTP 请求 → JSON 响应。", "状态码：200 成功，404 地址不存在，401/403 没权限，429 太频繁，500 对方出错。", "GET 查询（参数在网址），POST 提交（内容在请求体）；调大模型就是一次 POST。", "命令行有“当前文件夹”，相对路径从这里算：pwd 看位置、ls 看文件、cd 切换。", "Git 是代码的版本历史：add 挑选改动 → commit 过账 → push 上传 GitHub。", "每个提交有一个由内容算出的哈希编号，历史无法悄悄篡改。", "git status 看状态，git diff 看改了哪几行，git log --oneline 看历史，git restore 退回。", "commit -m 的摘要要写清楚做了什么，像凭证摘要。", ".gitignore 排除 .venv、数据文件；公司真实数据绝不提交到公开仓库。", "Octoverse 2025：AI 辅助写代码普及，TypeScript 超过 Python 成为 GitHub 最常用语言。"],
+ qs:[
+ {id:"1.9-01",q:"pip 最像什么？",o:["Python 的应用商店，下载第三方工具包","一种文件格式","Python 解释器","代码编辑器"],a:0,e:"pip 从 PyPI 下载包，装进当前 Python 的 site-packages。"},
+ {id:"1.9-02",q:"下面哪个模块不需要 pip 安装就能用？",o:["pandas","json","openpyxl","numpy"],a:1,e:"json、csv、datetime 是标准库，随 Python 一起安装。"},
+ {id:"1.9-03",q:"虚拟环境主要解决什么问题？",o:["让代码跑得更快","不同项目的包互不干扰","自动备份代码","加密文件"],a:1,e:"每个项目一个独立包文件夹，像测试账套和正式账套分开。"},
+ {id:"1.9-04",q:"在 Windows 上建虚拟环境的命令是？",o:["pip venv","py -m venv .venv","python new env","venv install"],a:1,e:"-m venv 调用标准库的 venv 模块，在当前目录建 .venv 文件夹。"},
+ {id:"1.9-05",q:"脚本命名为 json.py，里面 import json 会怎样？",o:["正常导入标准库","导入的是自己这个文件，真正的 json 库被挡住","自动改名","报 pip 错误"],a:1,e:"Python 先在当前文件夹找模块，你的文件优先。"},
+ {id:"1.9-06",q:"with open(\"a.txt\") as f: 的好处是？",o:["读得更快","缩进块结束时自动关闭文件，出错也会关","可以同时打开所有文件","自动转换编码"],a:1,e:"文件句柄像借阅单，with 保证用完一定归还。"},
+ {id:"1.9-07",q:"用 \"w\" 模式打开一个有内容的文件会怎样？",o:["在末尾追加","先清空原内容","只读不写","报错"],a:1,e:"\"w\" 覆盖写；追加要用 \"a\"。"},
+ {id:"1.9-08",q:"csv.DictReader 读出来的每一行是什么？",o:["列表","以表头为键的字典","元组","整数"],a:1,e:"第一行当表头，之后每行变成 {列名: 值} 的字典。"},
+ {id:"1.9-09",q:"CSV 里读出的金额 \"1200\" 直接相加会怎样？",o:["正常求和","变成字符串拼接或报错，要先 float()","自动转数字","变成 0"],a:1,e:"CSV 里一切都是文本，计算前要转换类型。"},
+ {id:"1.9-10",q:"Excel 另存的 CSV 读出中文乱码，最可能的原因是？",o:["Python 不支持中文","文件编码（GBK）和读取编码（UTF-8）不一致","文件太大","CSV 不能存中文"],a:1,e:"按文件真实编码读：gbk 或 utf-8-sig。"},
+ {id:"1.9-11",q:"json.dump(data, f, ensure_ascii=False) 中 ensure_ascii=False 的作用？",o:["压缩文件","让中文原样写出，不变成 \\u 编码","只写英文","加密"],a:1,e:"默认会把中文转成 \\u8d22 这样的转义，加上它中文才可读。"},
+ {id:"1.9-12",q:"json.load(f) 读出来通常是什么？",o:["一个字符串","字典和列表组成的 Python 对象","CSV 表格","二进制"],a:1,e:"JSON 就是字典套列表的文本，读回来直接是字典/列表。"},
+ {id:"1.9-13",q:"眼镜把识别结果传给手机 App，最常用哪种数据格式？",o:["Word","JSON","PDF","MP3"],a:1,e:"接口和设备之间传结构化数据，JSON 最常见。"},
+ {id:"1.10-01",q:"看 Traceback 报错，应该先看哪里？",o:["第一行","最后一行：错误类型和原因","中间随便一行","不用看"],a:1,e:"最后一行告诉你是什么错，往上一行告诉你哪行代码出错。"},
+ {id:"1.10-02",q:"float(\"1,200\") 会抛出什么异常？",o:["KeyError","ValueError","TypeError","没有异常"],a:1,e:"带逗号的字符串不是合法数字格式，属于值错误。"},
+ {id:"1.10-03",q:"\"100\" + 5 会抛出什么异常？",o:["ValueError","TypeError","KeyError","ZeroDivisionError"],a:1,e:"字符串和整数不能直接相加，是类型错误。"},
+ {id:"1.10-04",q:"下面代码显示什么？",c:"try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    x = 0\nprint(x)",o:["10","0","报错","None"],a:1,e:"除以 0 被 except 接住，x 设为 0。"},
+ {id:"1.10-05",q:"try/except 在 Excel 里最像哪个函数？",o:["SUM","IFERROR","VLOOKUP","ROUND"],a:1,e:"先尝试，出错就用备用结果。"},
+ {id:"1.10-06",q:"finally 块里的代码什么时候执行？",o:["只在成功时","只在出错时","无论成功还是出错都执行","从不执行"],a:2,e:"常用来关文件、写日志等收尾工作。"},
+ {id:"1.10-07",q:"为什么不推荐写不带类型的 except:？",o:["语法错误","会把真正的 bug 也藏起来","运行更慢","Python 3 不支持"],a:1,e:"拼写错误等也会被吞掉，程序看似正常但结果错误。"},
+ {id:"1.10-08",q:"HTTP 状态码 404 表示？",o:["成功","请求的地址不存在","没有权限","请求太频繁"],a:1,e:"多半是网址写错或接口改版。"},
+ {id:"1.10-09",q:"HTTP 状态码 429 表示？",o:["服务器出错","请求太频繁被限流","成功","需要登录"],a:1,e:"调 AI 接口时很常见，要等一会儿再重试。"},
+ {id:"1.10-10",q:"resp.json() 的作用是？",o:["把字典发给服务器","把返回的 JSON 文本变成 Python 字典/列表","保存成文件","检查状态码"],a:1,e:"之后就能用 data[\"rates\"][\"CNY\"] 取值。"},
+ {id:"1.10-11",q:"requests.get(..., timeout=10) 中 timeout 的作用？",o:["每 10 秒请求一次","最多等 10 秒，超时就抛异常","重试 10 次","延迟 10 秒再发"],a:1,e:"不设超时，网络卡住时程序会一直等。"},
+ {id:"1.10-12",q:"把一大段文字交给大模型总结，通常用哪种 HTTP 方法？",o:["GET","POST","DELETE","不需要 HTTP"],a:1,e:"POST 把大段内容放在请求体里提交。"},
+ {id:"1.10-13",q:"一个函数里出了异常但没有 except，会怎样？",o:["程序立即退出，不管外层","异常往外冒到调用它的那层，看那里有没有 except","自动忽略","返回 None"],a:1,e:"异常会沿着调用链一层层往外传，直到被接住或程序结束。"},
+ {id:"1.11-01",q:"在 PowerShell 里查看“我现在在哪个文件夹”，用哪个命令？",o:["ls","pwd","cd","git"],a:1,e:"pwd = print working directory。"},
+ {id:"1.11-02",q:"cd .. 的作用是？",o:["删除文件夹","回到上一级文件夹","列出文件","新建文件夹"],a:1,e:"两个点代表上一级目录。"},
+ {id:"1.11-03",q:"脚本存在却报找不到文件，最常见的原因？",o:["Python 坏了","终端当前文件夹不对","文件太大","没装 Git"],a:1,e:"相对路径从当前文件夹算起，先 cd 到脚本所在位置。"},
+ {id:"1.11-04",q:"Git 里，把改动“正式记账、生成版本号”的命令是？",o:["git add","git commit","git status","git diff"],a:1,e:"add 只是放进暂存区，commit 才生成版本。"},
+ {id:"1.11-05",q:"git add 最像财务里的？",o:["正式过账","把单据放进待过账清单","删除凭证","打印报表"],a:1,e:"暂存区就是待过账清单，还可以调整。"},
+ {id:"1.11-06",q:"想看这次具体改了哪几行，用什么命令？",o:["git log","git diff","git init","git push"],a:1,e:"diff 用红绿显示删除和新增的行。"},
+ {id:"1.11-07",q:"git push 的作用？",o:["在本地建仓库","把本地提交同步到 GitHub","撤销修改","查看历史"],a:1,e:"push 把本地仓库的新提交上传到远程。"},
+ {id:"1.11-08",q:"为什么 Git 历史很难被悄悄篡改？",o:["有密码保护","提交编号由内容算出，改一个字编号全变","存在 GitHub 上","不能删除文件"],a:1,e:"哈希值像凭证连续编号，篡改会让后续编号全部对不上。"},
+ {id:"1.11-09",q:"下面哪个最不应该提交到公开 GitHub？",o:["report.py","README.md","公司的应付明细.xlsx",".gitignore"],a:2,e:"公司真实数据涉及机密，只提交代码。"},
+ {id:"1.11-10",q:".venv/ 写进 .gitignore 的原因？",o:["虚拟环境很重要必须保密","虚拟环境可以按 requirements.txt 重建，不需要存","Git 不支持文件夹","会让代码出错"],a:1,e:"包文件很大且可重建，只需记录 requirements.txt。"},
+ {id:"1.11-11",q:"git log --oneline 显示什么？",o:["当前文件夹文件","每个提交的编号和摘要，最新的在上","未提交的改动","远程仓库地址"],a:1,e:"一行一个版本，方便快速浏览历史。"},
+ {id:"1.11-12",q:"根据 Octoverse 2025，GitHub 上使用最多的语言变成了？",o:["Python","TypeScript","Java","C++"],a:1,e:"报告认为 AI 辅助编程推动了有类型语言的增长，Python 仍是 AI/数据主力。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
