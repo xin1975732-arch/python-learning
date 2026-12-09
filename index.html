@@ -3877,6 +3877,889 @@ print(round(np.mean((q &gt; 0.5) == y), 3), y.mean())
 <h3><small>八</small>下一节预告</h3>
 <p><strong>第 4.1 课：什么是机器学习；训练集与测试集。</strong>进入第四阶段。为什么模型在“练习题”上考满分，到了“考试”却不及格？</p>
 </template>
+<template id="tpl-4.1-4.3">
+<h2>周末合集 · 12 月 27 日（周日）：第 4.1～4.3 课</h2>
+<p class="mute">计划学习日：12 月 27 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L41" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.1 课：什么是机器学习；训练集与测试集</h3>
+<p class="mute">第四阶段 · 机器学习 · 约 70 分钟 · 需要先 pip install scikit-learn</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清楚机器学习是什么，和“人写规则”有什么不同；分清监督、无监督、强化学习。</li>
+<li>理解为什么要把数据分成训练集和测试集，什么是过拟合。</li>
+<li>会用 scikit-learn 的标准四步：分数据 → 建模型 → fit 训练 → predict 预测，并评估。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：从“写规则”到“给例子”</h3>
+<p>传统程序：人写规则。“金额大于 5 万且是新供应商，就报警”。</p>
+<p>机器学习：人给<strong>例子</strong>（历史数据和正确答案），程序<strong>自己找规律</strong>。第三阶段的梯度下降，就是“自己找规律”的方法。</p>
+<table class="stack"><thead><tr><th>类型</th><th>给什么</th><th>学什么</th><th>例子</th></tr></thead><tbody>
+<tr><td>监督学习</td><td>数据 + 正确答案（标签）</td><td>输入到答案的规律</td><td>预测销量（回归）、判断是否退货（分类）</td></tr>
+<tr><td>无监督学习</td><td>只有数据，没有答案</td><td>数据自己的结构</td><td>客户分群、异常检测</td></tr>
+<tr><td>强化学习</td><td>环境 + 奖励</td><td>怎么行动得分最高</td><td>机器人走路、下棋、大模型推理训练</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住</b><p><mark>机器学习 = 从历史例子里学规律，用在没见过的新数据上。</mark>所以关键是“新数据上准不准”，不是“历史数据上准不准”。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 为什么要留一份“考试题”</h4>
+<p>学生把练习册答案背下来，练习册能考满分，换一套题就不会。模型也一样：它可能把历史数据“背”下来，而不是学到规律。这叫<strong>过拟合</strong>。</p>
+<p>所以要把数据分成两份：</p>
+<ul>
+<li><strong>训练集</strong>（通常 70%～80%）：给模型学习，像练习册。</li>
+<li><strong>测试集</strong>（20%～30%）：训练时<strong>绝对不能看</strong>，最后用来考试，看模型在新数据上的真实水平。</li>
+</ul>
+<div class="box warn"><b>易错：数据泄漏</b><p>测试集的信息不小心混进了训练（比如先用全部数据算平均值再拆分，或者用了“未来才知道”的字段），测试成绩会虚高，上线后就露馅。财务场景常见的泄漏：用“是否已坏账核销”去预测“是否会坏账”。</p></div>
+<h4>2. 时间序列要按时间切</h4>
+<p>预测未来的问题（销量、现金流），测试集要用<strong>最近的</strong>一段时间，训练集用更早的。不能随机打乱，否则等于用“未来”预测“过去”。</p>
+<h4>3. scikit-learn 的统一接口</h4>
+<p>scikit-learn（简称 sklearn）是最常用的机器学习库。所有模型用法都一样：<code>model.fit(X, y)</code> 训练，<code>model.predict(X)</code> 预测。X 是特征表格（输入），y 是答案（标签）。换一个模型只要改一行。</p>
+
+<h3><small>四</small>代码实操：预测门店月收入</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.metrics import mean_absolute_error
+
+rng = np.random.default_rng(42)                 <span class="cmt"># 造 120 家门店的模拟数据</span>
+n = 120
+df = pd.DataFrame({
+    "客流": rng.uniform(2000, 9000, n).round(),
+    "面积": rng.uniform(60, 220, n).round(),
+    "促销": rng.integers(0, 2, n),               <span class="cmt"># 0 没促销，1 有促销</span>
+})
+df["收入"] = (0.012 * df["客流"] + 0.15 * df["面积"] + 18 * df["促销"]
+              + rng.normal(0, 12, n)).round(1)  <span class="cmt"># 万元，含随机波动</span>
+
+X = df[["客流", "面积", "促销"]]                <span class="cmt"># 特征</span>
+y = df["收入"]                                  <span class="cmt"># 标签</span>
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+print(len(X_train), len(X_test))                <span class="cmt"># 90 30</span>
+
+lr = LinearRegression().fit(X_train, y_train)
+print(lr.coef_.round(3).tolist(), round(lr.intercept_, 2))   <span class="cmt"># [0.011, 0.135, 18.806] 9.07</span>
+print(round(mean_absolute_error(y_train, lr.predict(X_train)), 2),
+      round(mean_absolute_error(y_test, lr.predict(X_test)), 2))   <span class="cmt"># 8.82 10.23</span>
+
+tree = DecisionTreeRegressor(random_state=0).fit(X_train, y_train)
+print(round(mean_absolute_error(y_train, tree.predict(X_train)), 2),
+      round(mean_absolute_error(y_test, tree.predict(X_test)), 2)) <span class="cmt"># 0.0 13.62  过拟合！</span>
+
+new_store = pd.DataFrame({"客流": [6000], "面积": [150], "促销": [1]})
+print(lr.predict(new_store).round(1))           <span class="cmt"># [113.6] 新门店预测收入</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>train_test_split(X, y, test_size=0.25, random_state=0)</code></td><td>随机拿 25% 当测试集。random_state 固定随机种子，每次拆得一样，结果可复现。</td></tr>
+<tr><td><code>LinearRegression().fit(X_train, y_train)</code></td><td>线性回归：自动找出每个特征的权重和截距（第三阶段学的 w、b）。</td></tr>
+<tr><td><code>lr.coef_</code>、<code>lr.intercept_</code></td><td>学到的权重：客流每多 1 人，收入多 0.011 万元；有促销多 18.8 万。和造数据时的真实规律（0.012、0.15、18）很接近。</td></tr>
+<tr><td><code>mean_absolute_error</code></td><td>平均绝对误差 MAE：平均每家店预测差几万元。财务最好懂的指标。</td></tr>
+<tr><td>线性回归：8.82 / 10.23</td><td>训练和测试误差接近，说明学到的是规律。</td></tr>
+<tr><td>决策树：0.0 / 13.62</td><td>训练集误差为 0（把答案全背下来了），测试反而更差：典型过拟合。</td></tr>
+<tr><td><code>lr.predict(new_store)</code></td><td>预测时输入的列名和顺序要和训练时一致。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：新店选址的收入预测</b><p>零售和消费电子品牌开新店前，财务要做投资回报测算。用现有门店的客流、面积、商圈数据训练模型，预测新店收入，比“参照某家类似门店”更有依据。关键是在测试集上验证：如果平均误差 10 万、新店盈亏平衡点是 90 万，预测 95 万就要谨慎。</p></div>
+<div class="box eg"><b>AI 眼镜场景：三种学习都在用</b><p>监督学习：识别手势、物体、语音。无监督学习：从海量使用日志里发现用户分群。强化学习：训练大模型更好地推理和回答。一副眼镜背后，三种都有。</p></div>
+<div class="box eg"><b>前沿连接：scikit-learn 仍在快速演进</b><p>即使在大模型时代，表格数据的预测（销量、风控、财务）主力仍然是 scikit-learn 这类经典机器学习。它在 2025 年底发布 1.8 版、2026 年又发布 1.9 版，持续增加在 GPU 上运行、模型概率校准等功能。本课程代码在 1.9 上测试通过。<br>来源：<a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_8_0.html" target="_blank" rel="noopener">scikit-learn 1.8 版本亮点</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>机器学习：给例子，让程序自己找规律；监督、无监督、强化三类。</li>
+<li>训练集学习，测试集考试；测试集训练时不能看。</li>
+<li>过拟合：训练集很准、测试集很差，等于背答案。</li>
+<li>防数据泄漏；时间序列按时间切分。</li>
+<li>sklearn 统一接口：fit 训练、predict 预测；MAE 衡量平均误差。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>下面哪些是监督学习？(a) 预测下月销量 (b) 把客户分成 4 群 (c) 判断发票是否异常（有历史标注）。
+<details><summary>点击查看参考答案</summary><p>(a)、(c) 是监督学习（有正确答案）；(b) 是无监督学习。</p></details></li>
+<li>一个模型训练集 MAE 2 万、测试集 MAE 25 万，说明什么？
+<details><summary>点击查看参考答案</summary><p>严重过拟合：把训练数据背下来了，在新数据上不靠谱。要简化模型或增加数据（4.6 课）。</p></details></li>
+<li>用过去 36 个月的数据预测未来 3 个月销量，测试集应该怎么选？
+<details><summary>点击查看参考答案</summary><p>用最后几个月（比如最近 6 个月）当测试集，前面的当训练集，不能随机打乱。</p></details></li>
+<li>把代码里的 DecisionTreeRegressor 改成 <code>DecisionTreeRegressor(max_depth=3, random_state=0)</code>，训练和测试误差怎么变？
+<details><summary>点击查看提示</summary><p>结果：训练误差从 0 变成 9.36（不能再背答案了），测试误差 14.52，并没有变好。原因是这份数据本来就是“直线关系”，决策树天生只会画“台阶”，不如线性回归合适。结论：<strong>先看数据的形状，再选模型</strong>。4.4、4.6 课会细讲。</p></details></li>
+<li><strong>真实工作题</strong>：想一个你工作中可以用机器学习预测的东西（比如下月某物料用量、某费用科目金额），写下：标签 y 是什么、可能的特征 X 有哪些、有多少历史数据、怎么切训练和测试、有没有泄漏风险。
+<details><summary>点击查看提示</summary><p>泄漏检查：每个特征在“做预测的那一天”是否已经知道？如果要等月结后才知道，就不能用。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 4.2 课：线性回归与手写梯度下降。</strong>多个特征的线性回归，从零用梯度下降写一遍，再和 sklearn 对答案。</p>
+<h3 id="L42" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.2 课：线性回归与手写梯度下降</h3>
+<p class="mute">第四阶段 · 机器学习 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解多元线性回归：y = w1x1 + w2x2 + … + b，每个权重的业务含义。</li>
+<li>用矩阵写法手写梯度下降，训练多特征模型，并和 sklearn 的结果对答案。</li>
+<li>会用 R² 评价回归，知道线性回归的几个前提和陷阱（共线性、因果）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：一个公式拆出每个因素的贡献</h3>
+<p>门店收入受客流、面积、促销影响。线性回归给出一个公式：</p>
+<p><code>收入 = 0.011 × 客流 + 0.138 × 面积 + 17.7 × 促销 + 7.3</code></p>
+<p>它告诉你：<strong>其他条件不变时</strong>，客流多 1000 人收入多 11 万；做促销平均多 17.7 万。这正是经营分析最想要的“驱动因素拆分”，也是 Excel 数据分析工具里“回归”做的事。</p>
+<div class="box key"><b>一句话记住</b><p><mark>线性回归 = 找一组权重，让“预测值和实际值的误差平方和”最小。</mark>权重 = 每个因素的边际贡献。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 矩阵写法</h4>
+<p>n 家门店、3 个特征，X 是 n×3 矩阵，w 是 3 个权重。全部预测 = <code>X @ w + b</code>，一行算完（3.3 课）。</p>
+<p>损失 MSE = mean((X @ w + b − y)²)；梯度 = <code>2 × Xᵀ @ 误差 ÷ n</code>（链式法则化简，3.8 课）。</p>
+<h4>2. 先标准化，再下山</h4>
+<p>客流几千、促销 0 或 1，大小差几千倍，直接梯度下降会很慢甚至发散（3.9 课）。先把每列标准化成“平均 0、标准差 1”，训练完再把权重换算回原单位：</p>
+<p><code>原始权重 = 标准化权重 ÷ 该列标准差</code></p>
+<p>标准化后的权重还有一个好处：可以直接比大小，看哪个因素影响最大。</p>
+<h4>3. 另一条路：直接解方程</h4>
+<p>线性回归有“标准答案公式”（最小二乘法），sklearn 的 LinearRegression 就是直接解出来，不用梯度下降。但特征上百万、数据上亿时，梯度下降更实用，神经网络也只能用梯度下降。</p>
+<h4>4. R²：解释了多少</h4>
+<p>R² = 1 − 误差平方和 ÷ 总波动。R² = 0.8 表示模型解释了收入 80% 的波动。1 是完美，0 等于“全猜平均值”。</p>
+<div class="box warn"><b>易错：相关不等于因果；共线性</b><p>回归说“促销时收入高 17.7 万”，不代表促销<strong>导致</strong>了 17.7 万：可能是旺季才做促销。另外，如果两个特征高度相关（比如面积和店员数），权重会很不稳定，甚至符号反过来，这叫<strong>共线性</strong>。解释权重前，先看特征之间的相关系数。</p></div>
+
+<h3><small>四</small>代码实操：手写 vs sklearn</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+np.set_printoptions(suppress=True)               <span class="cmt"># 不用科学计数法显示</span>
+
+rng = np.random.default_rng(42)                  <span class="cmt"># 和 4.1 课同一份门店数据</span>
+n = 120
+df = pd.DataFrame({"客流": rng.uniform(2000, 9000, n).round(),
+                   "面积": rng.uniform(60, 220, n).round(),
+                   "促销": rng.integers(0, 2, n)})
+df["收入"] = (0.012 * df["客流"] + 0.15 * df["面积"] + 18 * df["促销"]
+              + rng.normal(0, 12, n)).round(1)
+X = df[["客流", "面积", "促销"]].to_numpy(float)
+y = df["收入"].to_numpy()
+
+mu, sd = X.mean(axis=0), X.std(axis=0)
+Xs = (X - mu) / sd                               <span class="cmt"># 标准化</span>
+w = np.zeros(3); b = 0.0; lr = 0.1
+for step in range(1000):
+    err = Xs @ w + b - y
+    w -= lr * 2 * Xs.T @ err / n                 <span class="cmt"># 矩阵形式的梯度</span>
+    b -= lr * 2 * err.mean()
+print(w.round(2), round(b, 2))                   <span class="cmt"># [21.26 6.63 8.86] 96.74 标准化权重</span>
+
+w_orig = w / sd                                  <span class="cmt"># 换算回原单位</span>
+b_orig = b - (w_orig * mu).sum()
+print(w_orig.round(4), round(b_orig, 2))         <span class="cmt"># [0.0111 0.1381 17.7228] 7.34</span>
+
+sk = LinearRegression().fit(X, y)
+print(sk.coef_.round(4), round(sk.intercept_, 2))   <span class="cmt"># 完全一致</span>
+print(round(r2_score(y, Xs @ w + b), 3))         <span class="cmt"># 0.808</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>to_numpy(float)</code></td><td>DataFrame 转成 NumPy 矩阵，方便做矩阵运算。</td></tr>
+<tr><td><code>X.mean(axis=0)</code></td><td>每列的平均值（2.1 课 axis）。</td></tr>
+<tr><td><code>Xs.T @ err</code></td><td>Xᵀ（3×120）@ 误差（120）→ 3 个数，每个特征一个梯度。</td></tr>
+<tr><td>标准化权重 [21.26, 6.63, 8.86]</td><td>客流的影响最大：客流变动一个标准差，收入变 21 万。</td></tr>
+<tr><td><code>w / sd</code>、<code>b - (w_orig * mu).sum()</code></td><td>换算回“每 1 人、每 1 平方米”的原单位，方便业务解读。</td></tr>
+<tr><td><code>LinearRegression().fit(X, y)</code></td><td>sklearn 直接解方程，和手写梯度下降结果一致，说明你写对了。</td></tr>
+<tr><td><code>r2_score</code></td><td>R² = 0.808：模型解释了 80.8% 的收入波动，剩下是随机因素。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：成本性态分析</b><p>制造费用 = a × 机器工时 + b × 产量 + 固定部分。用过去 24 个月数据做回归，就能把混合成本拆成变动和固定两部分，用于弹性预算和定价。这比“高低点法”稳健得多。</p></div>
+<div class="box eg"><b>消费电子场景：营销投入回报</b><p>AI 眼镜品牌每月在抖音、小红书、线下活动分别投钱，回归能估计每个渠道“多投 1 元带来多少销量”，帮助财务 BP 和市场部分配预算。实际中还要考虑广告的滞后效应和边际递减。</p></div>
+<div class="box eg"><b>前沿连接：营销组合模型（MMM）开源了</b><p>谷歌在 2025 年把营销组合模型 Meridian 向所有人开放，它的核心就是回归：把销量拆成各个营销渠道的贡献，再加上季节、价格等因素，并处理滞后和饱和效应。品牌方和财务都用它来回答“营销钱花得值不值”。<br>来源：<a href="https://blog.google/products/ads-commerce/meridian-marketing-mix-model-open-to-everyone/" target="_blank" rel="noopener">Google：Meridian is now available to everyone</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>多元线性回归：y = X @ w + b，权重 = 其他条件不变时的边际贡献。</li>
+<li>梯度下降矩阵写法：w −= lr × 2Xᵀ(误差)/n。</li>
+<li>先标准化再训练；标准化权重可比大小，再换算回原单位解读。</li>
+<li>R² 衡量解释了多少波动。</li>
+<li>相关不等于因果；共线性会让权重不稳定。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>收入 = 0.011 × 客流 + 0.138 × 面积 + 17.7 × 促销 + 7.3，客流 5000、面积 100、无促销，预测收入？
+<details><summary>点击查看参考答案</summary><p>55 + 13.8 + 0 + 7.3 = 76.1 万元。</p></details></li>
+<li>R² = 0.3 说明什么？
+<details><summary>点击查看参考答案</summary><p>模型只解释了 30% 的波动，还有很多重要因素没放进来，或者关系不是线性的。</p></details></li>
+<li>为什么不能直接比较原始权重 0.011（客流）和 17.7（促销）来判断谁更重要？
+<details><summary>点击查看参考答案</summary><p>单位不同：客流每 1 人，促销是 0/1。要看标准化权重（21.26 vs 8.86），客流影响更大。</p></details></li>
+<li>给数据加一列“店员数 = 面积 ÷ 25 + 小随机数”，再做回归，面积的权重会怎样？
+<details><summary>点击查看提示</summary><p>面积和店员数高度相关（共线性），两者会“分摊”影响，权重变得不稳定，甚至一个变负。可以用 <code>df.corr()</code> 先看相关系数。</p></details></li>
+<li><strong>真实工作题</strong>：拿你工厂过去 12～24 个月的制造费用（或电费、维修费），和产量、机器工时等做回归，拆出固定部分和变动部分。把结果和你们现在的预算口径比一比。
+<details><summary>点击查看提示</summary><p>月度数据点少，特征不要超过 2～3 个，否则容易过拟合。注意剔除停产月份这种异常点（2.4 课）。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 4.3 课：逻辑回归与分类。</strong>预测“是不是”：会不会退货、发票有没有问题。还有比准确率更重要的指标：精确率和召回率。</p>
+<h3 id="L43" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.3 课：逻辑回归与分类</h3>
+<p class="mute">第四阶段 · 机器学习 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解逻辑回归：线性打分 + sigmoid 变成概率，再用阈值判断“是/否”。</li>
+<li>会读混淆矩阵，分清准确率、精确率、召回率，知道为什么准确率会骗人。</li>
+<li>会根据业务成本调整阈值，用 sklearn 的 Pipeline 把标准化和模型串起来。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：给每张发票打一个“可疑分”</h3>
+<p>3.12 课你已经从零写过逻辑回归。现在用它做一件实事：给每张发票算一个“异常概率”。新供应商、没有采购订单、周末录入、金额大，都会让分数升高。</p>
+<p>然后定一条线（<strong>阈值</strong>）：概率超过 0.5 就标“可疑”，交给人工复核。线定低一点，抓得多但误报多；定高一点，误报少但会漏掉。<strong>线定在哪，是业务决定，不是数学决定。</strong></p>
+<div class="box key"><b>一句话记住</b><p><mark>精确率 = 报出来的里面真有问题的比例；召回率 = 真有问题的里面被抓到的比例。</mark>异常检测通常更看重召回率。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 逻辑回归 = 线性回归 + sigmoid + 交叉熵</h4>
+<p>分数 z = X @ w + b，概率 = sigmoid(z)，训练用交叉熵损失（3.11、3.12 课）。名字里有“回归”，其实是<strong>分类</strong>模型。</p>
+<h4>2. 混淆矩阵</h4>
+<table class="stack"><thead><tr><th></th><th>预测：异常</th><th>预测：正常</th></tr></thead><tbody>
+<tr><td>实际：异常</td><td>TP 真阳性（抓对了）</td><td>FN 假阴性（漏掉了）</td></tr>
+<tr><td>实际：正常</td><td>FP 假阳性（误报）</td><td>TN 真阴性</td></tr>
+</tbody></table>
+<ul>
+<li>准确率 = (TP + TN) ÷ 全部</li>
+<li>精确率 = TP ÷ (TP + FP)：报出来的准不准（3.5 课贝叶斯算的就是它）</li>
+<li>召回率 = TP ÷ (TP + FN)：该抓的抓到多少</li>
+</ul>
+<div class="box warn"><b>准确率会骗人</b><p>只有 10% 的发票异常时，一个“全部判正常”的笨模型，准确率也有 90%，但一张异常都抓不到。<mark>样本不平衡时，别只看准确率。</mark></p></div>
+<h4>3. 阈值的取舍</h4>
+<p>阈值越低：召回率上升，精确率下降（多抓，也多误报）。选哪个，看两种错误各自的代价：漏掉一张虚假发票可能损失几十万，误报一张只是多花 5 分钟复核，那就把阈值调低。</p>
+<h4>4. Pipeline：把步骤串成一条线</h4>
+<p><code>make_pipeline(StandardScaler(), LogisticRegression())</code>：先标准化、再建模，打包成一个整体。好处是测试集会自动用训练集的平均值和标准差来标准化，<strong>不会数据泄漏</strong>（4.1 课）。</p>
+
+<h3><small>四</small>代码实操：发票异常识别</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, accuracy_score
+
+rng = np.random.default_rng(5)                    <span class="cmt"># 造 2000 张模拟发票</span>
+n = 2000
+df = pd.DataFrame({
+    "金额": rng.lognormal(9, 1, n).round(),        <span class="cmt"># 金额分布右偏，大多几千到几万</span>
+    "新供应商": rng.integers(0, 2, n),
+    "无采购订单": (rng.random(n) &lt; 0.15).astype(int),
+    "周末录入": (rng.random(n) &lt; 0.1).astype(int),
+})
+z = -6 + 0.00006 * df["金额"] + 2.0 * df["新供应商"] + 3.5 * df["无采购订单"] + 2.0 * df["周末录入"]
+df["异常"] = (rng.random(n) &lt; 1 / (1 + np.exp(-z))).astype(int)
+
+X = df.drop(columns="异常"); y = df["异常"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+model = make_pipeline(StandardScaler(), LogisticRegression())
+model.fit(X_tr, y_tr)
+p = model.predict_proba(X_te)[:, 1]               <span class="cmt"># 每张发票的异常概率</span>
+
+for th in (0.5, 0.2, 0.1):
+    pred = (p &gt;= th).astype(int)
+    print(th, confusion_matrix(y_te, pred).ravel(), round(accuracy_score(y_te, pred), 3),
+          round(precision_score(y_te, pred), 3), round(recall_score(y_te, pred), 3))
+<span class="cmt"># 阈值 [TN FP FN TP]          准确率 精确率 召回率</span>
+<span class="cmt"># 0.5 [523  13  37  27]  0.917  0.675  0.422</span>
+<span class="cmt"># 0.2 [489  47  17  47]  0.893  0.5    0.734</span>
+<span class="cmt"># 0.1 [446  90   9  55]  0.835  0.379  0.859</span>
+print(round(accuracy_score(y_te, np.zeros(len(y_te))), 3))   <span class="cmt"># 0.893 “全判正常”的准确率</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>rng.lognormal(9, 1, n)</code></td><td>对数正态分布：大部分金额不大，少数很大，像真实发票。</td></tr>
+<tr><td><code>stratify=y</code></td><td>分层拆分：训练集和测试集的异常比例保持一致。不平衡数据一定要加。</td></tr>
+<tr><td><code>make_pipeline(...)</code></td><td>标准化 + 逻辑回归打包，fit 和 predict 时自动按顺序执行。</td></tr>
+<tr><td><code>predict_proba(X_te)[:, 1]</code></td><td>返回两列（正常概率、异常概率），取第 2 列。</td></tr>
+<tr><td><code>(p &gt;= th).astype(int)</code></td><td>按阈值把概率变成 0/1。默认的 <code>predict</code> 就是阈值 0.5。</td></tr>
+<tr><td><code>confusion_matrix(...).ravel()</code></td><td>混淆矩阵展平成 [TN, FP, FN, TP]。</td></tr>
+</tbody></table>
+<div class="box eg"><b>结果解读</b><p>阈值 0.5：准确率 91.7%，看起来不错，但只比“全判正常”的 89.3% 高一点，64 张异常只抓到 27 张（召回 42%）。阈值降到 0.2：抓到 47 张（召回 73%），代价是多复核 34 张误报。如果复核一张 5 分钟，多花不到 3 小时，换来多抓 20 张问题发票，通常很划算。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：AP 发票风险分级</b><p>实际项目里不会只给“是/否”，而是按概率分三档：高风险必须复核，中风险抽查，低风险自动过账。这样审核人力用在刀刃上。模型的权重还能告诉内控团队哪些因素最危险（本例：无采购订单 &gt; 新供应商）。</p></div>
+<div class="box eg"><b>AI 眼镜场景：召回率和精确率的产品取舍</b><p>“拍照提醒你忘带钥匙”这种功能，漏报（召回低）用户无感，误报（精确低）会很烦，所以阈值要高。跌倒检测则相反，漏报可能出人命，宁可多误报。同一个数学，不同的产品取舍。</p></div>
+<div class="box eg"><b>前沿连接：概率要“校准”才可信</b><p>模型说“异常概率 0.8”，真的有 80% 是异常吗？不一定，这叫校准问题（3.5 课）。scikit-learn 近期版本的 CalibratedClassifierCV 支持 sigmoid、isotonic 和大模型领域常用的 temperature scaling 三种校准方法，让输出的概率更接近真实频率，按概率分档才有意义。<br>来源：<a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_8_0.html" target="_blank" rel="noopener">scikit-learn 1.8 版本亮点</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>逻辑回归 = 线性打分 + sigmoid + 交叉熵，是分类模型。</li>
+<li>混淆矩阵：TP、FP、FN、TN。</li>
+<li>精确率看“报得准不准”，召回率看“抓得全不全”；不平衡时准确率会骗人。</li>
+<li>阈值按两种错误的代价来定。</li>
+<li>Pipeline 串联预处理和模型，防止泄漏；不平衡数据用 stratify 分层拆分。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>混淆矩阵 TN=900、FP=50、FN=20、TP=30，算准确率、精确率、召回率。
+<details><summary>点击查看参考答案</summary><p>准确率 930/1000 = 93%；精确率 30/80 = 37.5%；召回率 30/50 = 60%。</p></details></li>
+<li>为什么异常只占 5% 时，95% 的准确率可能毫无意义？
+<details><summary>点击查看参考答案</summary><p>全部判“正常”就能得 95%，但一个异常都抓不到。要看召回率和精确率。</p></details></li>
+<li>阈值从 0.5 降到 0.2，召回率和精确率分别怎么变？
+<details><summary>点击查看参考答案</summary><p>召回率上升（0.42 → 0.73），精确率下降（0.68 → 0.50）。</p></details></li>
+<li>代码里看 <code>model[-1].coef_</code>，哪个因素权重最大？对内控有什么启发？
+<details><summary>点击查看参考答案</summary><p>约 [0.96, 1.0, 1.3, 0.65]（标准化后），“无采购订单”最大。启发：加强“无 PO 不付款”的控制，对无 PO 发票全部复核。</p></details></li>
+<li><strong>真实工作题</strong>：估算你们发票审核中“漏掉一张问题发票”和“误报一张正常发票”的代价（金额或时间），算出两者的比值。比值越大，阈值应该设得越低。写下你的估算和理由。
+<details><summary>点击查看提示</summary><p>如果漏报代价是误报的 20 倍，理论上的最优阈值大约在 1/(1+20) ≈ 0.05 附近（前提是概率经过校准）。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 4.4 课：决策树与集成学习。</strong>像审批流程一样一层层判断的模型；以及“三个臭皮匠顶个诸葛亮”的随机森林和梯度提升。</p>
+</template>
+<template id="tpl-4.4">
+<h2>第 4.4 课：决策树与集成学习</h2>
+<p class="mute">计划学习日：12 月 28 日（周一） · 第四阶段 · 机器学习 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解决策树：像审批流程一样，一层层“是/否”判断；会读树的规则。</li>
+<li>理解集成学习：随机森林（很多树投票）和梯度提升（一棵接一棵改错）。</li>
+<li>会比较几种模型的训练/测试成绩，会看特征重要性。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：采购审批流程就是一棵树</h3>
+<p>“金额 &gt; 10 万？是 → 总监审批；否 → 是新供应商？是 → 经理审批；否 → 自动通过。”这就是一棵<strong>决策树</strong>：每个节点问一个问题，按答案往下走，走到叶子得到结论。</p>
+<p>不同的是，审批规则是人定的，决策树的规则是<strong>从数据里自动学出来的</strong>：问哪个问题、阈值定多少，程序自己找。</p>
+<div class="box key"><b>一句话记住</b><p><mark>一棵树容易背答案（过拟合）；很多棵树一起决策（集成学习）就稳得多。</mark>表格数据上，梯度提升树往往是最强的经典模型。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 树是怎么“长”出来的</h4>
+<p>每一步，程序试遍所有特征和所有可能的切分点，挑一个让两边数据<strong>最“纯”</strong>的切法（比如一边几乎全是延迟、另一边几乎全是准时）。“纯不纯”常用基尼系数或熵（3.11 课）衡量。切完再对两边分别重复，直到达到深度上限。</p>
+<p>树天生能处理“如果……而且……”的组合规律（交互作用），不用标准化，规则人能看懂，这些是它的优点。</p>
+<h4>2. 树的缺点：太会背</h4>
+<p>不限深度的树会一直切到每个叶子只剩一条数据，训练集 100% 正确，测试集却变差（4.1 课已经见过）。所以要限制深度、或者用集成。</p>
+<h4>3. 两种集成方法</h4>
+<table class="stack"><thead><tr><th>方法</th><th>怎么做</th><th>类比</th></tr></thead><tbody>
+<tr><td>随机森林</td><td>训练几百棵树，每棵只看随机抽的一部分数据和特征，最后投票</td><td>请 200 个各有偏好的评委投票，个人偏见互相抵消</td></tr>
+<tr><td>梯度提升（XGBoost、LightGBM、sklearn 的 HistGradientBoosting）</td><td>一棵接一棵：每棵新树专门学前面所有树“还没做对的部分”</td><td>月结时一轮轮复核：每一轮只追查上一轮剩下的差异</td></tr>
+</tbody></table>
+<h4>4. 特征重要性</h4>
+<p>森林会统计每个特征在切分时帮了多大忙，叫特征重要性。它告诉你“模型主要靠哪些因素做判断”，但只是“有用程度”，不代表因果方向。</p>
+
+<h3 id="p4"><small>四</small>代码实操：预测供应商交货延迟</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+rng = np.random.default_rng(11)                  <span class="cmt"># 3000 张模拟采购订单</span>
+n = 3000
+df = pd.DataFrame({
+    "交期天数": rng.integers(3, 60, n),
+    "订单数量": rng.integers(100, 20000, n),
+    "供应商评分": rng.uniform(60, 100, n).round(1),
+    "海外供应商": rng.integers(0, 2, n),
+})
+risk = ((df["交期天数"] &lt; 10) &amp; (df["订单数量"] &gt; 8000)) | \
+       ((df["海外供应商"] == 1) &amp; (df["供应商评分"] &lt; 75))   <span class="cmt"># 真实规律：两种组合会延迟</span>
+noise = rng.random(n) &lt; 0.08                    <span class="cmt"># 8% 的随机例外</span>
+df["延迟"] = (risk ^ noise).astype(int)
+
+X = df.drop(columns="延迟"); y = df["延迟"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+models = {
+    "逻辑回归": LogisticRegression(max_iter=1000),
+    "决策树(深3)": DecisionTreeClassifier(max_depth=3, random_state=0),
+    "决策树(不限)": DecisionTreeClassifier(random_state=0),
+    "随机森林": RandomForestClassifier(n_estimators=200, random_state=0),
+    "梯度提升": HistGradientBoostingClassifier(random_state=0),
+}
+for name, m in models.items():
+    m.fit(X_tr, y_tr)
+    print(name, round(accuracy_score(y_tr, m.predict(X_tr)), 3),
+          round(accuracy_score(y_te, m.predict(X_te)), 3))
+print(export_text(models["决策树(深3)"], feature_names=list(X.columns)))</pre>
+<table class="stack"><thead><tr><th>模型</th><th>训练准确率</th><th>测试准确率</th><th>解读</th></tr></thead><tbody>
+<tr><td>逻辑回归</td><td>0.831</td><td>0.848</td><td>只会画直线，抓不住“而且”的组合规律</td></tr>
+<tr><td>决策树（深 3）</td><td>0.915</td><td>0.896</td><td>规则简单又准，还能读懂</td></tr>
+<tr><td>决策树（不限）</td><td>1.000</td><td>0.826</td><td>背答案，过拟合</td></tr>
+<tr><td>随机森林</td><td>1.000</td><td>0.896</td><td>每棵树都背，但投票后测试成绩稳</td></tr>
+<tr><td>梯度提升</td><td>0.966</td><td>0.889</td><td>表格数据的常用强模型</td></tr>
+</tbody></table>
+<p>因为有 8% 的随机例外，测试准确率的天花板大约就是 92%，几个好模型都接近了。树的规则（节选）：</p>
+<pre>|--- 供应商评分 &lt;= 74.95
+|   |--- 海外供应商 &gt;  0.50
+|   |   |--- class: 1            <span class="cmt"># 海外 + 评分低 → 延迟</span>
+|--- 供应商评分 &gt;  74.95
+|   |--- 交期天数 &lt;= 9.50
+|   |   |--- 订单数量 &gt;  7994.00
+|   |   |   |--- class: 1        <span class="cmt"># 交期短 + 量大 → 延迟</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>risk ^ noise</code></td><td>^ 是“异或”：noise 为 True 时把结果翻转，模拟 8% 的例外情况。</td></tr>
+<tr><td><code>models = {...}</code></td><td>用字典装多个模型，循环里统一 fit 和评分。sklearn 接口统一的好处。</td></tr>
+<tr><td><code>max_depth=3</code></td><td>最多问 3 层问题，防止过拟合。</td></tr>
+<tr><td><code>n_estimators=200</code></td><td>森林里种 200 棵树。</td></tr>
+<tr><td><code>export_text(...)</code></td><td>把树的规则打印成文字，可以直接给业务看。</td></tr>
+<tr><td><code>rf.feature_importances_</code></td><td>特征重要性（本例：供应商评分 0.37、海外 0.22、交期 0.21、数量 0.21）。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：把模型变成内控规则</b><p>深度 3 的树学出来的规则，可以直接写进采购系统：“海外 + 评分低于 75 的供应商，必须提前备货或加急跟催”。这比黑箱模型更容易让采购和审计接受。需要更高准确率时，再用梯度提升做打分。</p></div>
+<div class="box eg"><b>消费电子场景：信用与渠道风险</b><p>经销商信用评级、坏账预测、门店关店预警，业界最常用的就是梯度提升树（XGBoost、LightGBM）。数据是一张表，特征有几十个，树模型不用标准化、能处理缺失值，非常适合财务数据。</p></div>
+<div class="box eg"><b>前沿连接：表格数据的“基础模型” TabPFN</b><p>表格数据长期是梯度提升树的天下。TabPFN 系列是用海量模拟数据预训练的 Transformer，拿到一张新表格不用训练，直接“看一眼”就能预测。2025 年底的 TabPFN-2.5 已能处理上万行数据，在中小表格上和调好参的梯度提升树打平甚至更好。这可能改变财务数据建模的方式。<br>来源：<a href="https://arxiv.org/abs/2511.08667" target="_blank" rel="noopener">TabPFN-2.5 论文（arXiv 2511.08667）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>决策树：一层层是/否判断，规则从数据中自动学，能处理组合规律，规则可读。</li>
+<li>不限深度的树会过拟合；限制深度或用集成。</li>
+<li>随机森林：很多树投票；梯度提升：一棵接一棵改错。</li>
+<li>树模型不用标准化，适合表格和财务数据。</li>
+<li>特征重要性 = 有用程度，不等于因果。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>为什么逻辑回归在这份数据上比决策树差？
+<details><summary>点击查看参考答案</summary><p>延迟规律是“交期短<strong>而且</strong>量大”这种组合（交互作用），逻辑回归只是把各因素加权相加，表达不了；树天生按条件一层层切，正好能表达。</p></details></li>
+<li>随机森林训练准确率 1.0，为什么不算过拟合得很严重？
+<details><summary>点击查看参考答案</summary><p>判断过拟合要看测试成绩。它的测试准确率 0.896，和最好的模型一样。每棵树单独会背答案，但投票让错误互相抵消。</p></details></li>
+<li>梯度提升和随机森林的主要区别？
+<details><summary>点击查看参考答案</summary><p>随机森林的树是并行、独立训练再投票；梯度提升的树是串行，每棵专门修正前面的错误。</p></details></li>
+<li>把 noise 的比例从 0.08 改成 0.2，各模型的测试准确率会怎么变？
+<details><summary>点击查看提示</summary><p>都会下降，天花板降到约 80%；不限深度的树下降最多，因为它连噪声都背进去了。</p></details></li>
+<li><strong>真实工作题</strong>：你们采购或收货里，有没有“满足某几个条件就容易出问题”的经验规则？把它画成一棵深度 2～3 的树。以后有数据时，用 DecisionTreeClassifier 学一棵，对比你的经验和数据学到的规则。
+<details><summary>点击查看提示</summary><p>常见的：某类物料 + 某几个供应商 + 月底集中收货 → 容易出现收货差异。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 4.5 课：聚类与降维。</strong>没有标准答案时，怎么让数据自己“分群”？客户分层、物料分类、经销商画像。</p>
+</template>
+<template id="tpl-4.5">
+<h2>第 4.5 课：聚类与降维</h2>
+<p class="mute">计划学习日：12 月 29 日（周二） · 第四阶段 · 机器学习 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解聚类：没有标准答案时，让数据按“相似”自动分群；掌握 K-Means 的原理。</li>
+<li>会用肘部法和轮廓系数辅助选群数，会给每个群“起名字”。</li>
+<li>会用 PCA 把多维数据降到 2 维来观察，复习 3.4 课。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：客户分层不用再拍脑袋</h3>
+<p>你可能做过 ABC 分类：按金额排序，前 80% 是 A 类。这是<strong>一个维度、人定界线</strong>。如果想同时看“多久没来买、买了几次、花了多少”（零售里叫 RFM），人很难画线。</p>
+<p><strong>聚类</strong>让程序按这三个数的相似程度，把客户自动分成几群。分完后你再看每群的特点，给它起名字：“忠实高价值”“流失风险”……</p>
+<div class="box key"><b>一句话记住</b><p><mark>聚类 = 物以类聚，程序负责分，人负责解读和起名。</mark>群数没有标准答案，指标只是参考，最终看业务能不能用。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. K-Means 四步</h4>
+<ol>
+<li>随机选 K 个点当“群中心”。</li>
+<li>每个客户归到最近的中心（距离，3.2 课）。</li>
+<li>每个群重新算平均位置，作为新中心。</li>
+<li>重复 2、3，直到中心不再移动。</li>
+</ol>
+<p>它在最小化“每个点到自己中心的距离平方和”（叫 inertia）。和梯度下降一样，是一步步逼近，结果可能和起点有关，所以 sklearn 默认会多试几次起点（n_init）。</p>
+<div class="box warn"><b>易错：一定要标准化</b><p>累计消费几千几万，购买次数个位数。不标准化，距离几乎全由消费金额决定，等于只按金额分群。</p></div>
+<h4>2. 群数 K 怎么选</h4>
+<ul>
+<li><strong>肘部法</strong>：K 越大 inertia 越小，看曲线在哪里“拐弯”变平。</li>
+<li><strong>轮廓系数</strong>（−1～1）：每个点和自己群有多近、和别的群有多远。越高越好。</li>
+<li><strong>业务可用性</strong>：分 4 群，每群都能对应一个运营动作，比分 3 群更有用，就选 4。</li>
+</ul>
+<h4>3. 降维看全局</h4>
+<p>3 个以上维度画不出来。用 PCA（3.4 课）降到 2 维，画散点图、按群上色，一眼看出群和群是否分得开。另外 t-SNE、UMAP 也常用于把高维数据（比如文字的嵌入向量）画到平面上。</p>
+
+<h3 id="p4"><small>四</small>代码实操：AI 眼镜品牌的客户分群</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.decomposition import PCA
+
+rng = np.random.default_rng(8)                      <span class="cmt"># 造 580 个客户（模拟 4 种人群）</span>
+def group(n, r, f, m):
+    return pd.DataFrame({"最近购买天数": rng.normal(r, 8, n).clip(1),
+                         "购买次数": rng.normal(f, 1.5, n).clip(1).round(),
+                         "累计消费": rng.normal(m, m * 0.2, n).clip(100).round()})
+df = pd.concat([group(150, 20, 8, 12000), group(250, 45, 2, 2500),
+                group(100, 200, 1, 1800), group(80, 15, 3, 9000)], ignore_index=True)
+
+Z = StandardScaler().fit_transform(df)             <span class="cmt"># 标准化</span>
+for k in range(2, 7):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(Z)
+    print(k, round(km.inertia_), round(silhouette_score(Z, km.labels_), 3))
+<span class="cmt"># 2 738 0.545</span>
+<span class="cmt"># 3 288 0.657   轮廓系数最高</span>
+<span class="cmt"># 4 167 0.635   肘部附近，也不错</span>
+<span class="cmt"># 5 138 0.562</span>
+<span class="cmt"># 6 111 0.509</span>
+
+km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Z)
+df["群"] = km.labels_
+print(df.groupby("群").agg(人数=("累计消费", "size"), 最近购买天数=("最近购买天数", "mean"),
+                          购买次数=("购买次数", "mean"), 累计消费=("累计消费", "mean")).round(0))
+print(PCA(n_components=2).fit(Z).explained_variance_ratio_.round(3))   <span class="cmt"># [0.735 0.2]</span></pre>
+<table class="stack"><thead><tr><th>群</th><th>人数</th><th>最近购买（天前）</th><th>购买次数</th><th>累计消费</th><th>起个名字 → 动作</th></tr></thead><tbody>
+<tr><td>3</td><td>139</td><td>19</td><td>8</td><td>12160</td><td>忠实高价值 → 新品优先体验、会员权益</td></tr>
+<tr><td>1</td><td>87</td><td>17</td><td>3</td><td>9362</td><td>新晋大客户 → 推配件和服务订阅</td></tr>
+<tr><td>0</td><td>254</td><td>45</td><td>2</td><td>2489</td><td>普通客户 → 常规营销</td></tr>
+<tr><td>2</td><td>100</td><td>200</td><td>约 1</td><td>1710</td><td>流失风险 → 召回券、调研流失原因</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>.clip(1)</code></td><td>小于 1 的改成 1，防止出现负的天数。</td></tr>
+<tr><td><code>pd.concat([...], ignore_index=True)</code></td><td>把 4 群上下拼起来，重新编号。</td></tr>
+<tr><td><code>StandardScaler().fit_transform(df)</code></td><td>一步完成“学习平均值和标准差 + 标准化”。</td></tr>
+<tr><td><code>KMeans(n_clusters=k, n_init=10)</code></td><td>分 k 群，试 10 组随机起点取最好的。</td></tr>
+<tr><td><code>km.inertia_</code></td><td>各点到中心的距离平方和，用于肘部法。</td></tr>
+<tr><td><code>silhouette_score</code></td><td>轮廓系数。</td></tr>
+<tr><td><code>groupby("群").agg(...)</code></td><td>2.3 课：每群的平均画像，这是“起名字”的依据。</td></tr>
+<tr><td><code>explained_variance_ratio_</code></td><td>前两个主成分解释了 93.5%，画 2 维图基本不丢信息。</td></tr>
+</tbody></table>
+<p>注意：轮廓系数建议分 3 群，但 4 群把“新晋大客户”单独分出来了，它对应一个独特的运营动作，所以业务上选 4。<strong>群的编号（0、1、2、3）是随机的</strong>，每次可能不同，要看画像不看编号。</p>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：物料分类与费用分析</b><p>按“单价、用量波动、交期、供应商数量”给几千个物料聚类，比 ABC 分类多看了风险维度，帮助制定不同的库存策略。也可以对费用报销单聚类，找出和大多数不一样的“小群”，这是另一种异常检测思路。</p></div>
+<div class="box eg"><b>AI 眼镜场景：用户行为分群</b><p>按使用日志（拍照次数、翻译时长、每日佩戴小时）把用户分群：重度拍摄党、商务翻译党、偶尔佩戴党。产品据此决定下一代加强什么功能，财务据此预测哪类用户会买订阅服务。</p></div>
+<div class="box eg"><b>前沿连接：用聚类理解几百万次 AI 对话</b><p>Anthropic 的 Clio 系统，把用户和 Claude 的大量对话先变成嵌入向量（3.2 课），再做聚类和多层归纳，在保护隐私的前提下看出“人们主要用 AI 做什么”（例如编程、写作、分析）。这是本课方法在大模型时代的规模化应用。<br>来源：<a href="https://www.anthropic.com/research/clio" target="_blank" rel="noopener">Anthropic：Clio</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>聚类是无监督学习：没有答案，按相似度分群。</li>
+<li>K-Means：选中心 → 归最近 → 更新中心 → 重复。</li>
+<li>先标准化；群数参考肘部法和轮廓系数，最终看业务可用性。</li>
+<li>分完群用 groupby 看画像、起名字、对应动作；编号是随机的。</li>
+<li>PCA 降到 2 维方便画图检查。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>为什么不标准化时，聚类结果几乎只由“累计消费”决定？
+<details><summary>点击查看参考答案</summary><p>距离是各维度差的平方和开根号。消费差几千，次数差几次，消费的平方差大几百万倍，其他维度的影响可以忽略。</p></details></li>
+<li>K-Means 的 inertia 随 K 增大一直下降，为什么不能选 K 越大越好？
+<details><summary>点击查看参考答案</summary><p>K 等于客户数时 inertia 为 0，但每人一群毫无意义。要找“再加一群收益很小”的拐点，并且群数要业务上能用。</p></details></li>
+<li>运行两次代码，群编号变了，结论会变吗？
+<details><summary>点击查看参考答案</summary><p>不会。编号只是标签，看的是每群的画像。固定 random_state 可以让编号稳定。</p></details></li>
+<li>画出 PCA 2 维散点图并按群上色（提示：<code>xy = PCA(2).fit_transform(Z)</code>，<code>plt.scatter(xy[:,0], xy[:,1], c=df["群"])</code>）。
+<details><summary>点击查看提示</summary><p>能看到 4 团点，“流失风险”那团离其他最远。记得设置中文字体（2.5 课）。</p></details></li>
+<li><strong>真实工作题</strong>：选你工厂 100 个以上的物料，每个用 3～4 个数字描述（年用量金额、月用量波动系数、采购交期、供应商数），做一次 K-Means 分群，给每群起名并写一个库存策略。
+<details><summary>点击查看提示</summary><p>波动系数 = 月用量标准差 ÷ 月用量平均值。这是对 ABC 分类的升级，可以拿去和计划部门讨论。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 4.6 课：过拟合、正则化与模型评估。</strong>怎样让模型“学规律不背答案”？交叉验证、正则化、学习曲线，一次讲清。</p>
+</template>
+<template id="tpl-4.6">
+<h2>第 4.6 课：过拟合、正则化与模型评估</h2>
+<p class="mute">计划学习日：12 月 30 日（周三） · 第四阶段 · 机器学习 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>分清欠拟合、刚好、过拟合，理解“偏差-方差”的取舍。</li>
+<li>会用交叉验证更可靠地评估模型，会用正则化（岭回归）给模型“降温”。</li>
+<li>建立一套模型评估习惯：和基准比、看训练/测试差距、选对指标。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：预算模型的“刚刚好”</h3>
+<p>做费用预测：</p>
+<ul>
+<li>只用“去年平均数”：太粗，什么都预测不准，叫<strong>欠拟合</strong>。</li>
+<li>考虑季节、业务量：刚刚好。</li>
+<li>把去年每个月的偶然事件（某月搬家、某月罚款）都当规律写进公式：去年完美复现，明年完全不准，叫<strong>过拟合</strong>。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>模型太简单学不到规律，太复杂会把噪声当规律。</mark>评估一定看“没见过的数据”上的成绩。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 三种状态</h4>
+<table class="stack"><thead><tr><th>状态</th><th>训练误差</th><th>测试误差</th><th>对策</th></tr></thead><tbody>
+<tr><td>欠拟合（偏差大）</td><td>高</td><td>高</td><td>换更复杂的模型、加特征</td></tr>
+<tr><td>刚好</td><td>较低</td><td>较低，和训练接近</td><td>保持</td></tr>
+<tr><td>过拟合（方差大）</td><td>很低</td><td>明显高于训练</td><td>简化模型、加数据、正则化</td></tr>
+</tbody></table>
+<h4>2. 交叉验证：一次考试不够</h4>
+<p>只拆一次训练/测试，测试集小的时候成绩靠运气。<strong>K 折交叉验证</strong>：把数据分成 5 份，轮流拿 1 份当测试、4 份训练，做 5 次取平均。像审计换几个样本反复抽查，结论更可靠。</p>
+<h4>3. 正则化：给权重加“罚款”</h4>
+<p>过拟合的模型常有很大、很极端的权重。<strong>正则化</strong>在损失里加一项“权重越大罚越多”：</p>
+<p><code>损失 = 预测误差 + alpha × 权重平方和</code>（岭回归 Ridge，也叫 L2）</p>
+<p>alpha 越大，罚得越狠，模型越“保守”。另一种 Lasso（L1）用权重绝对值罚，会把不重要的特征权重直接压成 0，顺便做了特征筛选。</p>
+<div class="box warn"><b>易错</b><p>alpha 太大会矫枉过正，变成欠拟合。alpha 这种“训练前人定的参数”叫<strong>超参数</strong>（学习率、树深度也是），要用交叉验证挑，不能看测试集挑，否则测试集就被“偷看”了。</p></div>
+<h4>4. 评估清单</h4>
+<ol>
+<li>先算一个简单基准（猜平均值、去年同期、全判多数类），模型必须明显更好。</li>
+<li>看训练和测试的差距，判断过拟合。</li>
+<li>选对指标：回归看 MAE（好解释），分类看精确率、召回率（4.3 课）。</li>
+<li>时间序列用“滚动”的方式验证：用过去预测未来。</li>
+</ol>
+
+<h3 id="p4"><small>四</small>代码实操：曲线拟合的三种状态</h3>
+<pre>import numpy as np
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import cross_validate, KFold
+
+rng = np.random.default_rng(0)
+x = rng.uniform(0, 10, 30)                       <span class="cmt"># 30 个月的数据，量很少</span>
+y = 50 + 8 * x - 0.4 * x**2 + rng.normal(0, 4, 30)   <span class="cmt"># 真实规律是一条弯曲线 + 噪声</span>
+X = x.reshape(-1, 1)                             <span class="cmt"># sklearn 要求 X 是二维（n 行 1 列）</span>
+cv = KFold(n_splits=5, shuffle=True, random_state=0)
+
+def report(name, model):
+    r = cross_validate(model, X, y, cv=cv, scoring="neg_mean_absolute_error",
+                       return_train_score=True)
+    print(name, round(-r["train_score"].mean(), 2), round(-r["test_score"].mean(), 2))
+
+for deg in (1, 2, 15):
+    report(f"多项式{deg}次", make_pipeline(PolynomialFeatures(deg), StandardScaler(), LinearRegression()))
+for a in (0.01, 1, 1000):
+    report(f"15次+岭回归 alpha={a}", make_pipeline(PolynomialFeatures(15), StandardScaler(), Ridge(alpha=a)))</pre>
+<table class="stack"><thead><tr><th>模型</th><th>训练 MAE</th><th>交叉验证 MAE</th><th>状态</th></tr></thead><tbody>
+<tr><td>多项式 1 次（直线）</td><td>3.46</td><td>3.99</td><td>欠拟合：画直线抓不住弯</td></tr>
+<tr><td>多项式 2 次</td><td>2.90</td><td>3.25</td><td>刚好（和真实规律同形状），最好</td></tr>
+<tr><td>多项式 15 次</td><td>2.02</td><td>3.53</td><td>过拟合：训练最好，验证变差</td></tr>
+<tr><td>15 次 + 岭回归 alpha=0.01</td><td>2.57</td><td>3.42</td><td>正则化把过拟合拉回一些</td></tr>
+<tr><td>15 次 + 岭回归 alpha=1000</td><td>10.46</td><td>11.08</td><td>罚得太狠，欠拟合</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>x.reshape(-1, 1)</code></td><td>把一维数组变成 30 行 1 列；-1 表示“自动算行数”。</td></tr>
+<tr><td><code>PolynomialFeatures(deg)</code></td><td>自动造出 x、x²、x³…… 这些新特征，让线性回归能画曲线。次数越高越灵活。</td></tr>
+<tr><td><code>KFold(5, shuffle=True)</code></td><td>5 折，先打乱再分。（时间序列不打乱，用 TimeSeriesSplit。）</td></tr>
+<tr><td><code>cross_validate(..., return_train_score=True)</code></td><td>一次得到 5 折的训练和验证成绩。</td></tr>
+<tr><td><code>neg_mean_absolute_error</code></td><td>sklearn 约定“分数越大越好”，所以误差取负数，打印时再取反。</td></tr>
+<tr><td><code>Ridge(alpha=a)</code></td><td>岭回归，alpha 是罚款力度。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：预测模型的“回测”</b><p>做现金流或销量预测模型，要像量化投资一样“回测”：假装站在去年 1 月，只用之前的数据预测 2 月，再站在 2 月预测 3 月……把 12 次误差平均。这就是时间序列版的交叉验证。拿回测误差和“去年同期 × 增长率”的老方法比，赢了才值得上线。</p></div>
+<div class="box eg"><b>AI 眼镜场景：数据少时更要防过拟合</b><p>新功能（比如识别某种新手势）刚开发时数据只有几百条，大模型很容易背答案。工程师会用预训练模型 + 少量微调 + 正则化，并严格用没见过的用户的数据做测试（不能同一个人既在训练集又在测试集）。</p></div>
+<div class="box eg"><b>前沿连接：大模型的“考试作弊”问题</b><p>大模型训练数据几乎覆盖整个互联网，公开评测题很可能早就被它“见过”，这叫<strong>数据污染</strong>，本质就是测试集泄漏（4.1 课）。于是出现了 LiveBench 这类评测：题目定期从最新的资料中出、并保留不公开的部分，防止被背下来。看任何“刷榜”新闻，都要问一句：有没有污染？<br>来源：<a href="https://arxiv.org/abs/2406.19314" target="_blank" rel="noopener">LiveBench 论文（arXiv 2406.19314）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>欠拟合：训练、测试都差；过拟合：训练好、测试差；刚好：两者都较好且接近。</li>
+<li>K 折交叉验证：轮流当测试，取平均，更可靠。</li>
+<li>正则化：损失里加权重罚款；Ridge(L2) 压小权重，Lasso(L1) 能压成 0。</li>
+<li>超参数（alpha、树深度、学习率）用交叉验证挑，不能偷看测试集。</li>
+<li>先和简单基准比；时间序列用回测。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>训练 MAE 50、测试 MAE 52；另一个模型训练 MAE 5、测试 MAE 80。分别是什么状态？
+<details><summary>点击查看参考答案</summary><p>第一个两者接近但都高，可能欠拟合（要和基准比才知道高不高）；第二个是典型过拟合。</p></details></li>
+<li>为什么不能用测试集来挑 alpha？
+<details><summary>点击查看参考答案</summary><p>挑 alpha 的过程等于让测试集参与了“训练决策”，测试成绩会偏乐观，失去“新数据”的意义。应该在训练集内部用交叉验证挑，最后只用测试集考一次。</p></details></li>
+<li>Lasso 和 Ridge 的主要区别？
+<details><summary>点击查看参考答案</summary><p>Ridge 把权重整体压小但一般不为 0；Lasso 会把不重要特征的权重压成 0，相当于自动筛选特征。</p></details></li>
+<li>把代码里的样本数从 30 改成 300，15 次多项式的过拟合会更严重还是减轻？
+<details><summary>点击查看提示</summary><p>减轻。数据越多，噪声越难被“背”下来。这就是“加数据”是对付过拟合最好的办法之一。</p></details></li>
+<li><strong>真实工作题</strong>：选一个你每月都做的预测（费用、用量、收货金额），用过去 12 个月做一次“回测”：每个月只用之前的数据，用“上月值”和“过去 3 个月平均”两种简单方法预测，算出各自的平均误差。这就是你以后任何模型必须打败的基准。
+<details><summary>点击查看提示</summary><p>Pandas：<code>df["上月值"] = df["金额"].shift(1)</code>，<code>df["3月均"] = df["金额"].rolling(3).mean().shift(1)</code>，再算 <code>(df["金额"] - df["上月值"]).abs().mean()</code>。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 4.7 课：卡尔曼滤波与传感器融合。</strong>眼镜和机器人怎么在“传感器都不太准”的情况下，算出自己准确的位置？</p>
+</template>
+<template id="tpl-4.7">
+<h2>第 4.7 课：卡尔曼滤波与传感器融合</h2>
+<p class="mute">计划学习日：12 月 31 日（周四） · 第四阶段 · 机器学习 · 约 80 分钟 · 眼镜和机器人都靠它定位</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解“传感器融合”：两个都不太准的信息源，合起来比任何一个都准。</li>
+<li>掌握卡尔曼滤波的两步循环：预测 → 更新，以及“卡尔曼增益”决定更信谁。</li>
+<li>用 NumPy 写一个一维卡尔曼滤波，看它如何同时压住 GPS 的跳动和 IMU 的漂移。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：账面库存和盘点数，信谁？</h3>
+<p>月底库存有两个数：</p>
+<ul>
+<li><strong>系统账面数</strong>：上月结存 + 本月收 − 本月发。连续、平滑，但每笔都可能有小误差，<strong>越累计越偏</strong>。</li>
+<li><strong>盘点数</strong>：直接数出来，没有累计误差，但<strong>每次盘点本身有误差</strong>（数错、漏数）。</li>
+</ul>
+<p>聪明的做法是两者加权：账面一直很准的仓库，更信账面；盘点很规范的仓库，更信盘点。<strong>卡尔曼滤波就是把这个“加权”算得最优，并且每一步自动更新权重。</strong></p>
+<p>眼镜也一样：IMU（陀螺仪、加速度计）推算位置，平滑但会越飘越远，像账面数；GPS 或摄像头定位，不漂移但每次有跳动，像盘点数。</p>
+<div class="box key"><b>一句话记住</b><p><mark>预测（用模型往前推，不确定度变大）→ 更新（用测量修正，不确定度变小），一直循环。</mark>谁的误差小，就更信谁。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 用“方差”表示有多不确定</h4>
+<p>卡尔曼滤波给每个估计配一个方差 P（3.6 课）：P 大表示“我也不太确定”。预测的噪声方差叫 Q，测量的噪声方差叫 R。</p>
+<h4>2. 两步循环</h4>
+<table class="stack"><thead><tr><th>步骤</th><th>公式（一维）</th><th>含义</th></tr></thead><tbody>
+<tr><td>预测</td><td>x = x + 速度；P = P + Q</td><td>用运动模型往前推，不确定度增加</td></tr>
+<tr><td>算增益</td><td>K = P ÷ (P + R)</td><td>K 在 0～1 之间：越接近 1 越信测量</td></tr>
+<tr><td>更新</td><td>x = x + K × (测量 − x)；P = (1 − K) × P</td><td>按增益把估计往测量拉，不确定度减小</td></tr>
+</tbody></table>
+<p>看 K 的公式：测量很差（R 很大）时，K 接近 0，基本不理测量；预测很差（P 很大）时，K 接近 1，基本听测量。这就是“谁准信谁”的数学版。</p>
+<h4>3. 和前面学的关系</h4>
+<p>更新这一步其实就是贝叶斯（3.5 课）：先验（预测）+ 证据（测量）→ 后验（新估计），在正态分布假设下能算出精确的公式。多维版本里 x 是向量（位置、速度、朝向），P 是矩阵，公式里的除法变成矩阵运算（3.3 课），原理不变。</p>
+<div class="box warn"><b>易错</b><p>卡尔曼滤波假设误差是正态的、运动是线性的。眼镜转头是非线性的旋转，所以实际用的是“扩展卡尔曼滤波”（EKF）等变体，把非线性部分在每一步局部近似成线性（用导数，3.7 课）。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：一维定位</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(3)
+T = 50
+true_pos = np.cumsum(np.full(T, 1.0))            <span class="cmt"># 真实：每秒往前走 1 米</span>
+gps = true_pos + rng.normal(0, 3, T)             <span class="cmt"># GPS：每次误差约 3 米</span>
+imu_speed = 1.0 + rng.normal(0, 0.3, T)          <span class="cmt"># IMU 测的速度，有小误差</span>
+
+x, P = 0.0, 10.0                                 <span class="cmt"># 初始估计和不确定度</span>
+Q, R = 0.3**2, 3**2                              <span class="cmt"># 预测噪声、测量噪声</span>
+est = []
+for t in range(T):
+    x = x + imu_speed[t]                         <span class="cmt"># 1. 预测</span>
+    P = P + Q
+    K = P / (P + R)                              <span class="cmt"># 2. 卡尔曼增益</span>
+    x = x + K * (gps[t] - x)                     <span class="cmt"># 3. 更新</span>
+    P = (1 - K) * P
+    est.append(x)
+est = np.array(est)
+dead = np.cumsum(imu_speed)                      <span class="cmt"># 对比：只靠 IMU 累加</span>
+print(round(np.mean(np.abs(gps - true_pos)), 2),     <span class="cmt"># 2.42 只用 GPS 的平均误差</span>
+      round(np.mean(np.abs(dead - true_pos)), 2),    <span class="cmt"># 1.65 只用 IMU</span>
+      round(np.mean(np.abs(est - true_pos)), 2))     <span class="cmt"># 0.78 融合后</span>
+print(round(K, 3))                               <span class="cmt"># 0.095 稳定后的增益：更信 IMU 预测，GPS 只修正一点</span></pre>
+<p><img src="data:image/png;base64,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" alt="三条误差曲线：GPS 误差散乱跳动，只靠 IMU 的误差逐渐偏离，卡尔曼滤波的误差最接近 0" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.cumsum(...)</code></td><td>累加：每秒走 1 米，位置是 1, 2, 3……</td></tr>
+<tr><td><code>Q, R = 0.3**2, 3**2</code></td><td>方差 = 标准差的平方。告诉滤波器两种信息源各有多不准。</td></tr>
+<tr><td><code>x = x + imu_speed[t]</code></td><td>预测：上一秒位置 + 这一秒速度，像账面数“上月结存 + 收 − 发”。</td></tr>
+<tr><td><code>K = P / (P + R)</code></td><td>增益。R 是 9、P 很小，K 只有 0.095：主要信预测。</td></tr>
+<tr><td><code>x + K * (gps[t] - x)</code></td><td>把估计往 GPS 拉 9.5% 的距离。GPS 偶尔跳 8 米，估计只动不到 1 米。</td></tr>
+<tr><td><code>P = (1 - K) * P</code></td><td>融合后更确定了。</td></tr>
+</tbody></table>
+<p>结果：融合后的平均误差 0.78 米，比单用 GPS（2.42）和单用 IMU（1.65）都好。而且 IMU 的误差会随时间越积越大，跑得越久，融合的优势越明显。</p>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>AI 眼镜场景：头部追踪和 VIO</b><p>眼镜里 IMU 每秒上千次报告转动，摄像头每秒 30 次看环境。用扩展卡尔曼滤波把两者融合，叫视觉惯性里程计（VIO）：IMU 负责“快和平滑”，摄像头负责“不漂移”。虚拟画面不抖、不飘，全靠它（7.9 课详讲）。</p></div>
+<div class="box eg"><b>财务场景：滚动预测</b><p>每月的滚动预测本质也是“预测 + 更新”：年初预算是模型预测，每月实际数是测量，下一版预测在两者之间加权。实际数波动大（一次性事件多）时少调整，预算模型不靠谱时多参考实际，和卡尔曼增益的思路一样。</p></div>
+<div class="box eg"><b>前沿连接：研究眼镜上的实时 VIO</b><p>Meta 的 Aria Gen 2 研究眼镜，在眼镜内部的定制芯片上实时运行视觉惯性里程计，持续输出 6DoF 位姿（3.10 课），供研究者做机器感知、机器人和情境 AI 研究。传感器融合已经从“服务器上的算法”变成“眼镜里的芯片功能”。<br>来源：<a href="https://www.meta.com/blog/aria-gen-2-research-glasses-under-the-hood-reality-labs/" target="_blank" rel="noopener">Meta：Inside Aria Gen 2</a>；<a href="https://facebookresearch.github.io/projectaria_tools/gen2/research-tools/projectariatools/pythontutorials/vio" target="_blank" rel="noopener">Project Aria 工具文档：设备端 VIO 数据</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>传感器融合：两个不完美的信息源加权合并，比单个都准。</li>
+<li>卡尔曼滤波循环：预测（P 增加）→ 增益 K = P/(P+R) → 更新（P 减小）。</li>
+<li>K 接近 1 信测量，接近 0 信预测；谁误差小信谁。</li>
+<li>本质是贝叶斯更新；非线性情况用扩展卡尔曼滤波 EKF。</li>
+<li>IMU 平滑但漂移，摄像头/GPS 不漂移但跳动，融合 = VIO。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>P = 4、R = 4 时，K 是多少？估计会往测量拉多少？
+<details><summary>点击查看参考答案</summary><p>K = 4/8 = 0.5，正好取预测和测量的中间。两者一样准，各信一半。</p></details></li>
+<li>把代码中 GPS 的误差从 3 米改成 0.5 米（R 也相应改为 0.5²），K 会怎么变？
+<details><summary>点击查看参考答案</summary><p>K 变大（约 0.4 以上），更相信 GPS，因为它变准了。</p></details></li>
+<li>为什么只靠 IMU 推算的位置会越来越偏？
+<details><summary>点击查看参考答案</summary><p>每一步的小误差被累加，不会自己抵消，越累越大（漂移），就像账面库存不盘点，差异越积越多。</p></details></li>
+<li>如果把 R 故意设得很大（比如 100），滤波结果会更像谁？
+<details><summary>点击查看参考答案</summary><p>更像只靠 IMU 推算的结果，几乎不理 GPS，于是也会慢慢漂移。参数设错，融合的好处就没了。</p></details></li>
+<li><strong>真实工作题</strong>：你们仓库的“账面库存”和“盘点数”经常差多少？挑一个物料，回顾最近几次盘点差异，想想：如果按卡尔曼思路，平时该多信账面还是多信盘点？盘点频率应该怎么定？
+<details><summary>点击查看提示</summary><p>账面差异小且稳定 → 少盘点、多信账面；差异大、波动大 → 增加循环盘点。这就是 R 和 Q 的业务含义。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 4.8 课：项目：销售预测与财务异常识别。</strong>用第四阶段学过的方法，为“镜界科技”做下季度销量预测，并自动找出可疑的费用和凭证。</p>
+</template>
+<template id="tpl-4.8">
+<h2>第 4.8 课：项目：销售预测与财务异常识别</h2>
+<p class="mute">计划学习日：1 月 1 日（周五） · 第四阶段 · 机器学习 · 综合项目 · 约 120 分钟，可分两天</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>为“镜界科技”做下半年月度销量预测：建基准、造特征、回测、比较。</li>
+<li>用孤立森林（Isolation Forest）自动找出可疑的费用报销，和规则方法配合。</li>
+<li>体会项目里最重要的经验：<strong>业务知识造出的特征，往往比换更复杂的模型更有用</strong>。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：财务 BP 每月都在做的两件事</h3>
+<p>一是<strong>预测</strong>：下半年每月能卖多少，决定备货、排产、现金。二是<strong>找异常</strong>：几千张报销单里，哪些值得人工看一眼。第四阶段学的方法，正好对应这两件事：回归做预测，无监督异常检测做筛查。</p>
+<div class="box key"><b>一句话记住</b><p><mark>先建一个简单基准，模型打不赢基准就不上线。</mark>异常检测只负责“排队”，最后判断还是人。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 销量预测的三个方案</h4>
+<table class="stack"><thead><tr><th>方案</th><th>思路</th></tr></thead><tbody>
+<tr><td>A. 线性回归 + 月份哑变量</td><td>趋势 + 每个月一个固定“加成”（1 月 −x、11 月 +y）</td></tr>
+<tr><td>B. 去年同期 × 增长率（基准）</td><td>财务最常用的老方法</td></tr>
+<tr><td>C. 线性回归：去年同月销量 + 趋势</td><td>把“去年同期”当特征，让模型学出最合适的倍数</td></tr>
+</tbody></table>
+<p><strong>哑变量（独热编码）</strong>：把“月份”这种类别变成 12 列 0/1，每行只有自己月份那列是 1，模型才能用（数字 11 不代表比 10 大）。</p>
+<h4>2. 孤立森林：越容易被“孤立”越可疑</h4>
+<p>随机选一个特征、随机切一刀，不断切。正常数据挤在一堆，要切很多刀才能把某一条单独分出来；异常数据离群，几刀就被孤立了。<strong>平均几刀就被孤立的，异常分数高。</strong>它不需要标签，适合“没人标注过哪些是问题单”的财务数据。</p>
+<p><code>contamination=0.02</code> 是告诉模型“大约 2% 是异常”，它据此划线。</p>
+
+<h3 id="p4"><small>四</small>完整代码</h3>
+<pre>import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import mean_absolute_error
+
+rng = np.random.default_rng(21)
+<span class="cmt"># ===== 第一部分：销量预测 =====</span>
+months = pd.period_range("2024-01", "2026-12", freq="M")     <span class="cmt"># 36 个月</span>
+t = np.arange(len(months))
+season = np.array([0.8, 0.7, 0.9, 0.95, 1.0, 1.1, 1.0, 1.05, 1.1, 1.15, 1.6, 1.4])  <span class="cmt"># 双 11、年底旺季</span>
+sales = (2000 + 60 * t) * season[months.month - 1] + rng.normal(0, 120, len(t))
+df = pd.DataFrame({"月份": months, "销量": sales.round()})
+
+X = pd.get_dummies(pd.Series(months.month, name="月"), prefix="M").astype(int)   <span class="cmt"># 月份哑变量</span>
+X["趋势"] = t
+train, test = slice(0, 30), slice(30, 36)       <span class="cmt"># 前 30 个月训练，最后 6 个月回测</span>
+model = LinearRegression().fit(X.iloc[train], df["销量"].iloc[train])
+pred = model.predict(X.iloc[test])                                             <span class="cmt"># 方案 A</span>
+naive = df["销量"].shift(12).iloc[test] * (df["销量"].iloc[18:30].sum() / df["销量"].iloc[6:18].sum())  <span class="cmt"># 方案 B</span>
+F = pd.DataFrame({"去年同月": df["销量"].shift(12), "趋势": t})
+m2 = LinearRegression().fit(F.iloc[12:30], df["销量"].iloc[12:30])              <span class="cmt"># 方案 C</span>
+pred2 = m2.predict(F.iloc[test])
+y_true = df["销量"].iloc[test]
+print(round(mean_absolute_error(y_true, pred)),     <span class="cmt"># 273 方案 A</span>
+      round(mean_absolute_error(y_true, naive)),    <span class="cmt"># 223 方案 B 基准</span>
+      round(mean_absolute_error(y_true, pred2)))    <span class="cmt"># 210 方案 C</span>
+
+<span class="cmt"># ===== 第二部分：费用报销异常 =====</span>
+n = 1000
+exp = pd.DataFrame({"金额": rng.lognormal(6.5, 0.6, n).round(),
+                    "距月底天数": rng.integers(0, 28, n),
+                    "同日同人笔数": rng.poisson(1.1, n) + 1})
+bad = rng.choice(n, 15, replace=False)          <span class="cmt"># 埋 15 张问题单（演示用）</span>
+exp.loc[bad, "金额"] *= 8
+exp.loc[bad[:8], "同日同人笔数"] += 5            <span class="cmt"># 拆单</span>
+exp.loc[bad[8:], "距月底天数"] = 0               <span class="cmt"># 月底突击报销</span>
+iso = IsolationForest(contamination=0.02, random_state=0).fit(exp)
+exp["可疑"] = iso.predict(exp) == -1             <span class="cmt"># -1 表示异常</span>
+exp["真异常"] = False; exp.loc[bad, "真异常"] = True
+print(exp["可疑"].sum(), (exp["可疑"] &amp; exp["真异常"]).sum())    <span class="cmt"># 20 14</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐段解释</th></tr></thead><tbody>
+<tr><td><code>pd.period_range(..., freq="M")</code></td><td>生成月份序列。<code>months.month</code> 取出 1～12。</td></tr>
+<tr><td><code>season[months.month - 1]</code></td><td>每个月对应的季节系数（数组下标从 0 开始，所以减 1）。</td></tr>
+<tr><td><code>pd.get_dummies(...)</code></td><td>月份变成 12 列 0/1 哑变量。</td></tr>
+<tr><td><code>slice(30, 36)</code></td><td>最后 6 个月做测试，按时间切（4.1 课）。</td></tr>
+<tr><td><code>df["销量"].shift(12)</code></td><td>往下挪 12 行，得到“去年同月”。前 12 个月没有去年数据，所以方案 C 从第 13 个月开始训练。</td></tr>
+<tr><td><code>iloc[18:30].sum() / iloc[6:18].sum()</code></td><td>最近 12 个月 ÷ 再前 12 个月 = 年增长率。</td></tr>
+<tr><td><code>IsolationForest(contamination=0.02)</code></td><td>孤立森林，预计 2% 异常。</td></tr>
+<tr><td><code>iso.predict(exp) == -1</code></td><td>predict 返回 1（正常）或 −1（异常）。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>结果解读（项目的重点）</h3>
+<div class="box eg"><b>预测：为什么“老方法”赢了方案 A</b><p>方案 A 的月份哑变量给每个月加一个<strong>固定的数</strong>（11 月 +1500）。但真实情况是旺季<strong>按比例放大</strong>（11 月是平时的 1.6 倍），销量越来越大，旺季多出来的也越来越多。“去年同期 × 增长”天然是按比例的，所以赢了。方案 C 把“去年同月”作为特征，既保留了比例关系，又让模型学出最合适的系数，误差最小（210）。</p><p><strong>结论：搞懂业务规律（季节是按比例的），比换更复杂的模型更重要。</strong>另外 11 月三种方法都低估了，说明“双 11”这种大促要单独考虑促销力度等因素。</p></div>
+<div class="box eg"><b>异常：20 张可疑里 14 张是真问题</b><p>精确率 70%，召回率 14/15 ≈ 93%。人工只需要看 20 张而不是 1000 张。实际工作中再配合规则（同人同日多笔、月底集中、整数金额），把模型分数和规则结合排序，审核效率更高。<strong>孤立森林说“可疑”，不等于“违规”，最后要人判断，并且把判断结果记下来</strong>，积累标签后就可以升级成监督学习（4.3 课）。</p></div>
+<div class="box eg"><b>前沿连接：时间序列基础模型</b><p>像大模型一样，时间序列也出现了预训练的“基础模型”：Chronos-2、TimesFM 等用海量时间序列预训练，拿到你的销量数据不用训练就能直接预测（零样本），还能同时考虑促销、价格等外部因素。但用之前一样要回测，和“去年同期 × 增长”比一比。<br>来源：<a href="https://arxiv.org/abs/2510.15821" target="_blank" rel="noopener">Chronos-2 论文（arXiv 2510.15821）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>预测项目：基准 → 造特征 → 按时间回测 → 比较 → 打不赢基准不上线。</li>
+<li>类别变量用哑变量；“去年同月”“上月”等滞后特征用 shift。</li>
+<li>业务规律（季节按比例放大）决定特征怎么造，比模型选择更重要。</li>
+<li>孤立森林：越容易被随机切分孤立越可疑，无需标签。</li>
+<li>异常检测负责排序和筛查，人负责判断并积累标签。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>为什么月份不能直接当一个 1～12 的数字特征放进线性回归？
+<details><summary>点击查看参考答案</summary><p>线性回归会认为 12 月比 1 月“大 11 倍的月份效应”，而且效应随月份线性增加，这不符合实际。月份是类别，要用哑变量。</p></details></li>
+<li>方案 C 学到的系数约为：去年同月 1.123、趋势 −8.25。“1.123”的业务含义？
+<details><summary>点击查看参考答案</summary><p>大约是“今年 = 去年同月 × 1.12”，即约 12% 的同比增长（趋势项做了一点微调）。</p></details></li>
+<li>把 contamination 从 0.02 改成 0.05，可疑单数和抓到的真问题数会怎么变？
+<details><summary>点击查看参考答案</summary><p>可疑单变成约 50 张，真问题可能抓到 15 张全部，但精确率下降。和 4.3 课的阈值取舍一样。</p></details></li>
+<li>孤立森林为什么不需要标签？
+<details><summary>点击查看参考答案</summary><p>它只看数据本身的分布：离群的点容易被孤立。不需要知道哪些是真异常，这是无监督学习。</p></details></li>
+<li><strong>真实工作题</strong>：选你工厂一个月度指标（某费用科目、某物料用量），用方案 B 和方案 C 各做一次最近 6 个月的回测，看哪个误差小。如果你能拿到报销或付款明细（只在自己电脑上），试着跑一次孤立森林，看前 20 张可疑单里有没有你没注意到的问题。
+<details><summary>点击查看提示</summary><p>公司数据不要上传到公开仓库或网上。孤立森林的特征可以用：金额、距月底天数、同人同日笔数、是否整数金额、供应商是否新建。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 4.9 课：第四阶段复习与综合测试。</strong>把机器学习的全流程串起来，然后进入第五阶段：深度学习。</p>
+</template>
 
 
 
@@ -4400,6 +5283,127 @@ const LESSONS=[
  {id:"3.12-10",q:"预测概率 0.2 但实际退货，损失约？",o:["0.22","1.61","0.2","0"],a:1,e:"−ln0.2 ≈ 1.61。"},
  {id:"3.12-11",q:"学出的 w ≈ [4.96, 4.01] 而真实是 [6, 4]，主要原因？",o:["代码错了","数据只有 200 条且有随机性","学习率为 0","sigmoid 错了"],a:1,e:"数据越多越接近。"},
  {id:"3.12-12",q:"本项目的模型在第四阶段叫？",o:["线性回归","逻辑回归","决策树","CNN"],a:1,e:"sigmoid + 交叉熵的分类模型。"}
+ ]},
+{id:"4.1-4.3",title:"周末合集：第 4.1～4.3 课（什么是机器学习；训练集与测试集、线性回归与手写梯度下降、逻辑回归与分类）",
+ pts:["机器学习：给例子（数据 + 答案），程序自己找规律，用在新数据上。", "监督学习（有标签：回归、分类）、无监督学习（无标签：分群、异常）、强化学习（奖励）。", "训练集学习，测试集考试，训练时不能看测试集。", "过拟合：训练集很准、测试集很差，等于背答案。", "数据泄漏：测试信息或“未来才知道”的字段混进训练，成绩虚高。", "时间序列按时间切，最近一段做测试。", "sklearn：model.fit(X, y) 训练，model.predict(X) 预测；MAE = 平均绝对误差。", "多元线性回归 y = X @ w + b；权重 = 其他条件不变时每个因素的边际贡献。", "训练目标：误差平方和（MSE）最小；梯度 = 2Xᵀ(误差)/n。", "先标准化再梯度下降；标准化权重可比较影响大小，原始权重 = 标准化权重 ÷ 标准差。", "sklearn LinearRegression 用最小二乘直接求解，结果与梯度下降一致。", "R² = 1 − 误差平方和/总波动：解释了多少波动，1 完美，0 等于猜平均。", "相关不等于因果；特征高度相关（共线性）时权重不稳定。", "逻辑回归 = 线性打分 X@w+b + sigmoid 变概率 + 交叉熵训练，是分类模型。", "混淆矩阵：TP 抓对、FP 误报、FN 漏掉、TN 正常判对。", "准确率 = (TP+TN)/全部；精确率 = TP/(TP+FP) 报得准不准；召回率 = TP/(TP+FN) 抓得全不全。", "样本不平衡时准确率会骗人：全判多数类也很高。", "阈值越低召回越高、精确越低；按两种错误的业务代价定阈值。", "make_pipeline(StandardScaler(), LogisticRegression()) 防泄漏；不平衡数据拆分加 stratify=y。", "predict_proba(X)[:, 1] 取正类概率；概率要校准才可按概率分档。"],
+ qs:[
+ {id:"4.1-01",q:"机器学习和传统编程最大的区别？",o:["用 Python","人给例子，程序自己找规律，而不是人写规则","运行更快","不需要数据"],a:1,e:"规律从数据里学。"},
+ {id:"4.1-02",q:"把客户分成几群（没有标签），属于？",o:["监督学习","无监督学习","强化学习","不是机器学习"],a:1,e:"只有数据没有答案。"},
+ {id:"4.1-03",q:"预测下月销量（有历史销量），属于？",o:["监督学习（回归）","无监督学习","强化学习","分类"],a:0,e:"预测数值叫回归。"},
+ {id:"4.1-04",q:"测试集的作用？",o:["给模型多学一点","模拟新数据，评估真实水平，训练时不能看","备份数据","加快训练"],a:1,e:"像考试题。"},
+ {id:"4.1-05",q:"训练误差 0、测试误差很大，叫？",o:["欠拟合","过拟合","正常","数据泄漏"],a:1,e:"背下了答案。"},
+ {id:"4.1-06",q:"用“是否已坏账核销”预测“是否会坏账”的问题？",o:["没问题","数据泄漏：用了结果才知道的信息","过拟合","特征太少"],a:1,e:"预测时这个字段还不知道。"},
+ {id:"4.1-07",q:"时间序列预测，测试集应选？",o:["随机抽","最近的一段时间","最早的一段","全部数据"],a:1,e:"不能用未来预测过去。"},
+ {id:"4.1-08",q:"sklearn 训练模型的方法？",o:["model.train()","model.fit(X, y)","model.learn()","model.run()"],a:1,e:"预测用 model.predict(X)。"},
+ {id:"4.1-09",q:"train_test_split 中 random_state=0 的作用？",o:["不拆分","固定随机种子，每次拆分结果一样","测试集为 0","删除数据"],a:1,e:"结果可复现。"},
+ {id:"4.1-10",q:"MAE = 10.23 万元的意思？",o:["总误差 10.23 万","平均每家店预测差约 10.23 万元","准确率 10.23%","10.23 家店预测错"],a:1,e:"平均绝对误差，单位和标签一样。"},
+ {id:"4.1-11",q:"lr.coef_ 中“促销”的权重 18.8 的含义？",o:["促销 18.8 次","有促销时收入平均多约 18.8 万元","促销费用 18.8 万","无意义"],a:1,e:"其他条件相同的情况下。"},
+ {id:"4.1-12",q:"强化学习的例子？",o:["预测销量","客户分群","机器人学走路、大模型推理训练","算平均数"],a:2,e:"通过奖励学会行动。"},
+ {id:"4.2-01",q:"线性回归的训练目标？",o:["准确率最高","预测与实际的误差平方和最小","权重最大","特征最多"],a:1,e:"最小二乘。"},
+ {id:"4.2-02",q:"促销权重 17.7 的正确解读？",o:["促销导致收入多 17.7 万","其他条件不变时，有促销的门店收入平均高约 17.7 万（相关，不一定是因果）","促销 17.7 次","促销成本 17.7 万"],a:1,e:"相关不等于因果。"},
+ {id:"4.2-03",q:"R² = 0.8 的意思？",o:["准确率 80%","模型解释了 80% 的波动","80% 的预测正确","误差 0.8"],a:1,e:"剩下 20% 是没解释的。"},
+ {id:"4.2-04",q:"为什么梯度下降前要标准化？",o:["好看","特征大小差异大时，下降慢甚至发散","sklearn 要求","减少数据"],a:1,e:"3.9 课特征缩放。"},
+ {id:"4.2-05",q:"标准化权重的好处？",o:["更准","可以直接比较各特征影响大小","不用换算","更快"],a:1,e:"单位统一了。"},
+ {id:"4.2-06",q:"标准化权重 21.26，该列标准差 1915，原始权重约？",o:["0.0111","21.26","40711","1915"],a:0,e:"21.26 ÷ 1915 ≈ 0.0111。"},
+ {id:"4.2-07",q:"共线性是指？",o:["特征和标签相关","两个特征之间高度相关，导致权重不稳定","数据在一条线上","模型是线性的"],a:1,e:"如面积和店员数。"},
+ {id:"4.2-08",q:"Xs.T @ err 的形状（120 行、3 特征）？",o:["(120,)","(3,)","(120, 3)","(3, 120)"],a:1,e:"(3×120) @ (120,) → 3 个梯度。"},
+ {id:"4.2-09",q:"sklearn 的 LinearRegression 怎么求解？",o:["梯度下降","最小二乘直接解方程","随机猜","决策树"],a:1,e:"数据量巨大时梯度下降更实用。"},
+ {id:"4.2-10",q:"成本性态分析中，回归的截距 b 通常对应？",o:["变动成本","固定成本部分","收入","税费"],a:1,e:"产量为 0 时的成本。"},
+ {id:"4.2-11",q:"R² = 0.3 时最可能的原因？",o:["模型完美","漏掉了重要因素或关系不是线性","数据太多","代码错误"],a:1,e:"要补特征或换模型。"},
+ {id:"4.2-12",q:"营销组合模型（MMM，如 Meridian）的核心方法？",o:["聚类","回归：把销量拆成各渠道贡献","SQL","四元数"],a:1,e:"还会处理滞后和饱和。"},
+ {id:"4.3-01",q:"逻辑回归是？",o:["回归模型，预测数值","分类模型，输出属于某类的概率","聚类模型","数据库"],a:1,e:"名字有“回归”，实为分类。"},
+ {id:"4.3-02",q:"精确率的公式？",o:["TP/(TP+FN)","TP/(TP+FP)","(TP+TN)/全部","TN/(TN+FP)"],a:1,e:"报出来的里面真有问题的比例。"},
+ {id:"4.3-03",q:"召回率的公式？",o:["TP/(TP+FN)","TP/(TP+FP)","FP/(FP+TN)","TN/全部"],a:0,e:"真有问题的里面被抓到的比例。"},
+ {id:"4.3-04",q:"TN=900, FP=50, FN=20, TP=30，精确率？",o:["60%","37.5%","93%","30%"],a:1,e:"30/80。"},
+ {id:"4.3-05",q:"上题召回率？",o:["60%","37.5%","93%","50%"],a:0,e:"30/50。"},
+ {id:"4.3-06",q:"异常只占 10%，“全判正常”的准确率？",o:["10%","90%","50%","0%"],a:1,e:"所以准确率会骗人。"},
+ {id:"4.3-07",q:"降低阈值，通常？",o:["召回率下降","召回率上升、精确率下降","两者都上升","没变化"],a:1,e:"多抓，也多误报。"},
+ {id:"4.3-08",q:"漏掉一张假发票损失很大，误报只花几分钟复核，阈值应？",o:["调高","调低","设为 1","不用阈值"],a:1,e:"宁可多误报，不要漏。"},
+ {id:"4.3-09",q:"stratify=y 的作用？",o:["加快速度","让训练集和测试集的类别比例一致","删除异常","标准化"],a:1,e:"不平衡数据必加。"},
+ {id:"4.3-10",q:"Pipeline 的好处之一？",o:["更好看","测试数据自动用训练集的参数做标准化，防止泄漏","不需要训练","提高准确率到 100%"],a:1,e:"步骤打包，顺序执行。"},
+ {id:"4.3-11",q:"predict_proba(X)[:, 1] 返回？",o:["预测类别","属于正类（如“异常”）的概率","损失","权重"],a:1,e:"第 1 列是负类概率。"},
+ {id:"4.3-12",q:"跌倒检测功能应该更看重？",o:["精确率","召回率（不能漏）","速度","准确率"],a:1,e:"漏报代价太大。"},
+ {id:"4.3-13",q:"“概率校准”解决什么问题？",o:["训练太慢","模型输出的概率与真实频率不一致","数据缺失","特征太多"],a:1,e:"说 0.8 就应该约 80% 真的是。"}
+ ]},
+{id:"4.4",title:"第 4.4 课：决策树与集成学习",
+ pts:["决策树：每个节点问一个是/否问题，规则从数据中自动学；能处理组合规律，不用标准化，可读。","长树：每步挑让两边最“纯”的切分（基尼系数或熵）。","不限深度会过拟合（训练 100%、测试变差）；用 max_depth 限制或集成。","随机森林：几百棵树各看随机数据和特征，投票，偏差互相抵消。","梯度提升（XGBoost/LightGBM/HistGradientBoosting）：一棵接一棵修正前面的错误，表格数据常用最强模型。","feature_importances_ 看各特征有用程度，不等于因果；export_text 打印规则。"],
+ qs:[
+ {id:"4.4-01",q:"决策树最像财务里的？",o:["凭证","审批流程：一层层是/否判断","资产负债表","现金流"],a:1,e:"不同的是规则从数据学。"},
+ {id:"4.4-02",q:"树选择切分点的标准？",o:["随机","让两边数据最“纯”（基尼或熵最低）","按列顺序","选最大的数"],a:1,e:"试遍所有特征和切分点。"},
+ {id:"4.4-03",q:"不限深度的决策树常见问题？",o:["欠拟合","过拟合：训练 100%，测试变差","太慢","不能分类"],a:1,e:"切到每个叶子只剩一条数据。"},
+ {id:"4.4-04",q:"随机森林的原理？",o:["一棵很深的树","很多棵各看随机数据和特征的树投票","一棵接一棵改错","线性模型"],a:1,e:"评委团投票。"},
+ {id:"4.4-05",q:"梯度提升的原理？",o:["很多树同时独立训练","一棵接一棵，每棵专门学前面还没做对的部分","只训练一棵","随机猜"],a:1,e:"像一轮轮追查剩余差异。"},
+ {id:"4.4-06",q:"“交期短而且量大才延迟”，哪个模型天生更合适？",o:["逻辑回归","决策树/树模型","线性回归","都一样"],a:1,e:"树能表达组合（交互）规律。"},
+ {id:"4.4-07",q:"树模型需要标准化吗？",o:["必须","一般不需要，只比较大小切分","只对文字需要","只对 0/1 需要"],a:1,e:"这是它适合财务表格的原因之一。"},
+ {id:"4.4-08",q:"特征重要性高说明？",o:["该特征导致了结果","模型判断时这个特征很有用，但不代表因果","该特征有错误","应该删掉"],a:1,e:"有用程度 ≠ 因果。"},
+ {id:"4.4-09",q:"export_text 的用途？",o:["导出 Excel","把树的规则打印成可读文字","保存模型","画图"],a:1,e:"可直接给业务看。"},
+ {id:"4.4-10",q:"数据有 8% 随机例外时，测试准确率天花板大约？",o:["100%","92%","50%","8%"],a:1,e:"随机部分谁也预测不了。"},
+ {id:"4.4-11",q:"信用评级、坏账预测业界常用？",o:["CNN","梯度提升树（XGBoost、LightGBM）","四元数","SQL"],a:1,e:"表格数据强模型。"},
+ {id:"4.4-12",q:"TabPFN 的特点？",o:["是一种数据库","预训练的表格基础模型，新表格不训练直接预测","只能处理图片","是决策树的一种"],a:1,e:"TabPFN-2.5 在中小表格上与调好的梯度提升树相当。"}
+ ]},
+{id:"4.5",title:"第 4.5 课：聚类与降维",
+ pts:["聚类是无监督学习：没有标准答案，按相似度自动分群；程序分，人解读起名。","K-Means：随机选 K 个中心 → 每点归最近中心 → 更新中心为群平均 → 重复到稳定；最小化 inertia。","聚类前必须标准化，否则大数值的维度主导距离。","选群数：肘部法（inertia 拐点）+ 轮廓系数（−1～1 越高越好）+ 业务可用性。","groupby 看每群画像；群编号是随机标签，看画像不看编号。","PCA/t-SNE/UMAP 把高维数据降到 2 维画图检查。"],
+ qs:[
+ {id:"4.5-01",q:"聚类属于？",o:["监督学习","无监督学习","强化学习","SQL"],a:1,e:"没有标签。"},
+ {id:"4.5-02",q:"K-Means 每一轮做什么？",o:["随机分组","每点归到最近中心，再把中心更新为群平均","按金额排序","删除离群点"],a:1,e:"重复直到中心不动。"},
+ {id:"4.5-03",q:"RFM 指？",o:["收入、费用、利润","最近购买、购买频次、消费金额","风险、频率、模型","零售、工厂、市场"],a:1,e:"Recency、Frequency、Monetary。"},
+ {id:"4.5-04",q:"聚类前不标准化会怎样？",o:["没影响","数值大的维度（如金额）主导距离","报错","更准"],a:1,e:"等于只按金额分群。"},
+ {id:"4.5-05",q:"inertia 随 K 增大会？",o:["一直变大","一直变小","先大后小","不变"],a:1,e:"所以要看拐点，不能选最大 K。"},
+ {id:"4.5-06",q:"轮廓系数越高说明？",o:["群越多","群内越紧密、群间越分开","数据越多","越慢"],a:1,e:"范围 −1 到 1。"},
+ {id:"4.5-07",q:"轮廓系数建议 3 群，但 4 群每群都能对应运营动作，选？",o:["必须 3","可以选 4，业务可用性优先","选 10","不分群"],a:1,e:"指标只是参考。"},
+ {id:"4.5-08",q:"两次运行群编号不同，说明？",o:["结果错了","编号只是随机标签，看画像即可","数据变了","要重新标准化"],a:1,e:"可固定 random_state。"},
+ {id:"4.5-09",q:"n_init=10 的作用？",o:["分 10 群","试 10 组随机起点，取最好的结果","迭代 10 次","10% 测试集"],a:1,e:"结果可能和起点有关。"},
+ {id:"4.5-10",q:"把高维数据画在平面上常用？",o:["四元数","PCA、t-SNE、UMAP 降维","SQL","决策树"],a:1,e:"降维后上色看分群。"},
+ {id:"4.5-11",q:"“最近购买 200 天前、只买过 1 次”的群，适合起名？",o:["忠实高价值","流失风险","新晋大客户","企业客户"],a:1,e:"对应召回动作。"},
+ {id:"4.5-12",q:"Anthropic 的 Clio 用到了哪些本课方法？",o:["只用 SQL","把对话变成嵌入向量后聚类、归纳","决策树","线性回归"],a:1,e:"在保护隐私前提下理解 AI 用途。"}
+ ]},
+{id:"4.6",title:"第 4.6 课：过拟合、正则化与模型评估",
+ pts:["欠拟合：训练、测试都差（太简单）；过拟合：训练好、测试差（把噪声当规律）。","K 折交叉验证：数据分 K 份轮流当测试，取平均，比单次拆分可靠；时间序列用 TimeSeriesSplit/回测。","正则化：损失 = 误差 + alpha × 权重惩罚；Ridge(L2) 压小权重，Lasso(L1) 可把权重压成 0。","alpha 太大会欠拟合；alpha、树深度、学习率是超参数，用交叉验证挑，不能偷看测试集。","评估清单：先和简单基准比、看训练/测试差距、选对指标。","大模型的数据污染 = 测试集泄漏，LiveBench 等用新题防作弊。"],
+ qs:[
+ {id:"4.6-01",q:"训练误差很低、测试误差高很多，是？",o:["欠拟合","过拟合","刚好","数据太多"],a:1,e:"把噪声当成规律。"},
+ {id:"4.6-02",q:"训练和测试误差都很高，是？",o:["欠拟合","过拟合","刚好","泄漏"],a:0,e:"模型太简单。"},
+ {id:"4.6-03",q:"5 折交叉验证怎么做？",o:["训练 5 次同一份数据","数据分 5 份，轮流 1 份测试 4 份训练，取平均","只用 5 条数据","测试 5 个模型"],a:1,e:"像换样本反复抽查。"},
+ {id:"4.6-04",q:"岭回归（Ridge）的正则化是？",o:["删除数据","在损失中加 alpha × 权重平方和","增加特征","提高学习率"],a:1,e:"权重越大罚越多。"},
+ {id:"4.6-05",q:"Lasso 的特点？",o:["权重变大","能把不重要特征的权重压成 0","只能分类","不需要数据"],a:1,e:"顺便做特征筛选。"},
+ {id:"4.6-06",q:"alpha 设成 1000，结果训练和验证 MAE 都很高，说明？",o:["过拟合","正则化太强导致欠拟合","刚好","数据泄漏"],a:1,e:"矫枉过正。"},
+ {id:"4.6-07",q:"超参数应该怎么选？",o:["看测试集成绩挑","在训练数据内用交叉验证挑","随便选","越大越好"],a:1,e:"测试集只在最后考一次。"},
+ {id:"4.6-08",q:"PolynomialFeatures(15) 的作用？",o:["删特征","造出 x 到 x¹⁵ 的特征，让线性模型画复杂曲线","标准化","分 15 群"],a:1,e:"次数越高越灵活，越易过拟合。"},
+ {id:"4.6-09",q:"对付过拟合的方法不包括？",o:["加更多数据","简化模型","正则化","把模型做得更复杂"],a:3,e:"更复杂只会更过拟合。"},
+ {id:"4.6-10",q:"时间序列交叉验证应该？",o:["随机打乱","用过去预测未来（滚动回测）","只用最早数据","不用验证"],a:1,e:"TimeSeriesSplit。"},
+ {id:"4.6-11",q:"sklearn 评分里 neg_mean_absolute_error 为负数的原因？",o:["误差是负的","约定分数越大越好，误差取负","bug","单位换算"],a:1,e:"打印时取反即可。"},
+ {id:"4.6-12",q:"大模型“数据污染”本质上是？",o:["数据有病毒","评测题被训练数据见过，即测试集泄漏","数据太脏","数据太少"],a:1,e:"LiveBench 用新题防止。"}
+ ]},
+{id:"4.7",title:"第 4.7 课：卡尔曼滤波与传感器融合",
+ pts:["传感器融合：两个都不太准的信息源加权合并，比任何一个都准。","IMU 推算平滑但会累积漂移（像账面库存）；GPS/摄像头不漂移但每次有跳动（像盘点数）。","卡尔曼循环：预测 x=x+速度、P=P+Q → 增益 K=P/(P+R) → 更新 x=x+K(测量−x)、P=(1−K)P。","K 接近 1 更信测量，接近 0 更信预测；R 是测量噪声方差，Q 是预测噪声方差。","本质是贝叶斯更新（正态假设）；非线性用扩展卡尔曼滤波 EKF。","眼镜里 IMU + 摄像头融合 = 视觉惯性里程计 VIO。"],
+ qs:[
+ {id:"4.7-01",q:"传感器融合的核心思想？",o:["只用最好的传感器","把多个不完美的信息源按准确程度加权合并","取最大值","取最新值"],a:1,e:"合起来比单个更准。"},
+ {id:"4.7-02",q:"只靠 IMU 推算位置的问题？",o:["跳动大","误差累积，越来越偏（漂移）","太慢","没有数据"],a:1,e:"像不盘点的账面库存。"},
+ {id:"4.7-03",q:"卡尔曼滤波的两步循环？",o:["训练和测试","预测和更新","分组和汇总","编码和解码"],a:1,e:"预测时不确定度增加，更新时减小。"},
+ {id:"4.7-04",q:"卡尔曼增益 K = ？",o:["P × R","P ÷ (P + R)","R ÷ P","P + R"],a:1,e:"在 0～1 之间。"},
+ {id:"4.7-05",q:"P = 4、R = 4，K = ？",o:["1","0.5","0","4"],a:1,e:"一样准，各信一半。"},
+ {id:"4.7-06",q:"测量噪声 R 很大时，K 会？",o:["接近 1，信测量","接近 0，基本不理测量","不变","变负"],a:1,e:"测量不靠谱就少听它。"},
+ {id:"4.7-07",q:"更新步骤 x = x + K × (测量 − x) 的意思？",o:["直接用测量","把估计往测量方向拉 K 的比例","忽略测量","取平均"],a:1,e:"K=0.1 就拉 10%。"},
+ {id:"4.7-08",q:"更新后不确定度 P 会？",o:["变大","变小","不变","变负"],a:1,e:"P = (1−K)P。"},
+ {id:"4.7-09",q:"卡尔曼滤波的数学本质是？",o:["聚类","贝叶斯更新：先验（预测）+ 证据（测量）→ 后验","决策树","矩阵分解"],a:1,e:"在正态分布假设下有精确公式。"},
+ {id:"4.7-10",q:"眼镜转头是非线性运动，常用？",o:["普通线性回归","扩展卡尔曼滤波 EKF","K-Means","SQL"],a:1,e:"每步局部线性近似。"},
+ {id:"4.7-11",q:"VIO 指？",o:["视频输入输出","视觉惯性里程计：摄像头 + IMU 融合定位","虚拟接口","语音识别"],a:1,e:"IMU 快而平滑，摄像头不漂移。"},
+ {id:"4.7-12",q:"财务里和卡尔曼滤波思路最像的是？",o:["记账凭证","滚动预测：预算（预测）和实际（测量）加权调整","税务申报","银行对账"],a:1,e:"也是预测 + 更新的循环。"}
+ ]},
+{id:"4.8",title:"第 4.8 课：项目：销售预测与财务异常识别",
+ pts:["预测项目流程：建基准 → 造特征 → 按时间回测 → 比较 → 打不赢基准不上线。","月份等类别变量用哑变量（pd.get_dummies）；“去年同月”用 shift(12)。","季节性按比例放大时，固定加成的哑变量模型会输给“去年同期 × 增长”；加入“去年同月”特征效果最好。","业务规律决定特征怎么造，往往比换复杂模型更重要。","孤立森林：随机切分，越快被孤立越可疑，无需标签；contamination 设预计异常比例；predict 返回 −1 为异常。","异常检测负责排序筛查，人负责判断，判断结果积累成标签后可升级为监督学习。"],
+ qs:[
+ {id:"4.8-01",q:"预测模型上线的前提？",o:["模型足够复杂","回测误差明显优于简单基准","用了最新算法","训练误差为 0"],a:1,e:"打不赢基准就不上线。"},
+ {id:"4.8-02",q:"哑变量（独热编码）的用途？",o:["删除数据","把类别（如月份）变成多列 0/1，供模型使用","标准化","求和"],a:1,e:"月份不是大小关系。"},
+ {id:"4.8-03",q:"df[\"销量\"].shift(12) 得到？",o:["12 个月后的销量","去年同月的销量","12 倍销量","滚动平均"],a:1,e:"往下挪 12 行。"},
+ {id:"4.8-04",q:"方案 A（月份哑变量）输给“去年同期 × 增长”的原因？",o:["代码错了","季节效应是按比例放大的，哑变量只加固定的数","数据太多","模型太复杂"],a:1,e:"销量越大，旺季多出来的越多。"},
+ {id:"4.8-05",q:"本项目最重要的经验？",o:["模型越复杂越好","懂业务规律、造对特征，比换模型更重要","不需要基准","只看训练误差"],a:1,e:"方案 C 用“去年同月”特征就赢了。"},
+ {id:"4.8-06",q:"孤立森林判断异常的依据？",o:["金额最大","越容易被随机切分孤立（需要的刀数越少）越可疑","按标签","按时间"],a:1,e:"离群点几刀就被分出来。"},
+ {id:"4.8-07",q:"孤立森林属于？",o:["监督学习","无监督学习","强化学习","SQL"],a:1,e:"不需要标签。"},
+ {id:"4.8-08",q:"IsolationForest 的 predict 返回 −1 表示？",o:["正常","异常","缺失","错误"],a:1,e:"1 表示正常。"},
+ {id:"4.8-09",q:"20 张可疑中 14 张是真问题，总共 15 张问题单，召回率约？",o:["70%","93%","14%","20%"],a:1,e:"14/15。"},
+ {id:"4.8-10",q:"孤立森林标出“可疑”后，正确做法？",o:["直接处罚","人工复核判断，并记录结果积累标签","删除数据","忽略"],a:1,e:"可疑 ≠ 违规。"},
+ {id:"4.8-11",q:"时间序列基础模型（如 Chronos-2）的特点？",o:["只能画图","预训练后可对新序列零样本预测","是数据库","只能分类"],a:1,e:"用前仍需回测比较。"},
+ {id:"4.8-12",q:"三种方案都低估了 11 月，说明？",o:["模型都错了不能用","双 11 大促需要额外的特征（如促销力度）","数据造假","应该删掉 11 月"],a:1,e:"特殊事件要单独建模。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
