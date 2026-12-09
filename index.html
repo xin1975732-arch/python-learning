@@ -1478,6 +1478,479 @@ git restore report.py                   <span class="cmt"># 改坏了还没提�
 <h3><small>八</small>下一节预告</h3>
 <p><strong>第 1.12 课：第一阶段复习 + 综合测试。</strong>用前 11 课的全部知识，写一个真正能用的“发票核对脚本”。</p>
 </template>
+<template id="tpl-1.12-2.2">
+<h2>周末合集 · 12 月 13 日（周日）：第 1.12～2.2 课</h2>
+<p class="mute">计划学习日：12 月 13 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L112" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.12 课：第一阶段复习 + 综合测试（小项目：发票核对脚本）</h3>
+<p class="mute">第一阶段 · Python 速通 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把第一阶段 11 课串成一张图，查漏补缺。</li>
+<li>独立读懂并改写一个 60 行左右的真实小项目：发票核对脚本。</li>
+<li>完成综合测试（闯关题混合了 1.1～1.11 的重点）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：第一阶段一张图</h3>
+<table class="stack"><thead><tr><th>课</th><th>学了什么</th><th>一句话</th></tr></thead><tbody>
+<tr><td>1.1</td><td>计算机如何执行代码</td><td>代码 → 字节码 → 虚拟机 → CPU；内存放正在用的，硬盘长期存</td></tr>
+<tr><td>1.2</td><td>语言区别与环境</td><td>Python 写得快、库最全；解释器执行，VS Code 编辑，终端下命令</td></tr>
+<tr><td>1.3</td><td>变量与类型</td><td>变量是标签；int/float/str/bool；财务精确计算用 Decimal</td></tr>
+<tr><td>1.4</td><td>运算符与字符串</td><td>// % == 切片 split strip f-string</td></tr>
+<tr><td>1.5</td><td>四种容器</td><td>列表排队、元组锁死、字典查表、集合去重；哈希表让查找极快</td></tr>
+<tr><td>1.6</td><td>条件与循环</td><td>if 选路，for 每条过一遍，while 做到停；break / continue</td></tr>
+<tr><td>1.7</td><td>函数</td><td>def + return；写一次到处用，改一处处处改</td></tr>
+<tr><td>1.8</td><td>类与对象</td><td>类是模板，对象是实例；self 是当前对象</td></tr>
+<tr><td>1.9</td><td>模块与文件</td><td>import、pip、虚拟环境；读写 CSV、JSON</td></tr>
+<tr><td>1.10</td><td>异常与 API</td><td>try/except 像 IFERROR；HTTP 请求 + JSON 响应</td></tr>
+<tr><td>1.11</td><td>命令行与 Git</td><td>add → commit → push；数据不上传</td></tr>
+</tbody></table>
+
+<h3><small>三</small>底层原理回顾：一个脚本跑起来的全过程</h3>
+<p>当你在终端敲 <code>python check_invoices.py</code>：</p>
+<ol>
+<li>操作系统在<strong>当前文件夹</strong>找到脚本，启动 python.exe（1.11）。</li>
+<li>解释器把整份 .py 编译成<strong>字节码</strong>，虚拟机开始一条条执行（1.1）。</li>
+<li><code>import csv</code> 时去标准库找模块并执行一次（1.9）。</li>
+<li><code>def</code> 只登记函数，真正调用时才开<strong>栈帧</strong>执行（1.7）。</li>
+<li><code>open</code> 把 CSV 从<strong>硬盘搬进内存</strong>，每行变成<strong>字典</strong>（1.9、1.5）。</li>
+<li><code>for</code> 循环一行行过，<code>if</code> 用 True/False 决定跳转（1.6）。</li>
+<li>发票号放进<strong>集合</strong>，查重靠哈希一步定位（1.5）。</li>
+<li>坏数据抛出<strong>异常</strong>，被 except 接住记进问题清单（1.10）。</li>
+<li>结果写回硬盘，程序结束，内存释放。</li>
+</ol>
+
+<h3><small>四</small>代码实操：发票核对脚本</h3>
+<p>场景：财务收到供应商发票清单 <code>invoices.csv</code>，要和系统里的采购订单 <code>po.csv</code> 核对，检查 4 件事：<strong>发票号重复、找不到订单、金额不符、税额算错</strong>。</p>
+<pre>invoices.csv：
+发票号,订单号,不含税金额,税率,税额
+INV001,PO100,10000,0.13,1300
+INV002,PO101,5000,0.13,650
+INV001,PO100,10000,0.13,1300
+INV003,PO999,800,0.13,104
+INV004,PO102,2000,0.13,200
+INV005,PO103,暂估,0.13,0
+
+po.csv：
+订单号,供应商,订单金额
+PO100,华东光学,10000
+PO101,深圳电池,4800
+PO102,宁波模具,2000
+PO103,杭州芯片,3000</pre>
+<pre>import csv
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+def check(invoices, pos, tolerance=1.0):
+    po_amt = {p["订单号"]: float(p["订单金额"]) for p in pos}   <span class="cmt"># 订单号 → 金额 字典</span>
+    seen = set()
+    problems = []
+    for row in invoices:
+        no = row["发票号"]
+        if no in seen:
+            problems.append((no, "发票号重复"))
+            continue
+        seen.add(no)
+        try:
+            amt = float(row["不含税金额"])
+            tax = float(row["税额"])
+            rate = float(row["税率"])
+        except ValueError:
+            problems.append((no, "金额格式错误：" + row["不含税金额"]))
+            continue
+        if row["订单号"] not in po_amt:
+            problems.append((no, "找不到订单 " + row["订单号"]))
+            continue
+        if abs(amt - po_amt[row["订单号"]]) &gt; tolerance:
+            problems.append((no, f"金额不符：发票 {amt:,.2f} / 订单 {po_amt[row['订单号']]:,.2f}"))
+        if abs(round(amt * rate, 2) - tax) &gt; 0.01:
+            problems.append((no, f"税额应为 {amt * rate:,.2f}，发票写 {tax:,.2f}"))
+    return problems
+
+if __name__ == "__main__":
+    result = check(read_csv("invoices.csv"), read_csv("po.csv"))
+    with open("核对结果.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["发票号", "问题"])
+        w.writerows(result)
+    print(f"共发现 {len(result)} 个问题，已写入 核对结果.csv")
+    for no, msg in result:
+        print(no, msg)</pre>
+<p>运行结果：</p>
+<pre>共发现 5 个问题，已写入 核对结果.csv
+INV002 金额不符：发票 5,000.00 / 订单 4,800.00
+INV001 发票号重复
+INV003 找不到订单 PO999
+INV004 税额应为 260.00，发票写 200.00
+INV005 金额格式错误：暂估</pre>
+<table class="stack"><thead><tr><th>新出现的写法</th><th>解释</th></tr></thead><tbody>
+<tr><td><code>{p["订单号"]: float(p["订单金额"]) for p in pos}</code></td><td><strong>字典推导式</strong>：一行 for 循环直接造出字典。等于先建空字典再循环赋值。列表也有同样写法 <code>[x*2 for x in nums]</code>。</td></tr>
+<tr><td><code>abs(a - b) &gt; tolerance</code></td><td>abs 取绝对值。比较金额要留容差，因为 1.3 课讲过小数有存储误差，不能直接用 ==。</td></tr>
+<tr><td><code>if __name__ == "__main__":</code></td><td>直接运行这个文件时才执行下面的代码；被别的脚本 import 时不执行。这样 check 函数可以被别处复用。</td></tr>
+<tr><td><code>csv.writer / writerows</code></td><td>写 CSV：一次写一行或一次写多行。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：三单匹配</b><p>真实工作里叫“三单匹配”：采购订单、收货单、发票三者核对数量和金额。今天的脚本是“两单匹配”，再读一份收货单 CSV、按订单号多比一列数量，就是三单匹配。SAP 的 MIRO 发票校验背后做的也是这件事。</p></div>
+<div class="box eg"><b>AI 眼镜场景：拍一张发票就核对</b><p>WARM 的设想之一：出差时眼镜拍下纸质发票，视觉模型读出发票号、金额、税额，变成一行 JSON，再交给今天这类核对函数，马上告诉你“这张发票税额不对”或“这张已经报过了”。识别部分是 7.5 课的视觉语言模型，核对部分就是今天的代码。</p></div>
+<div class="box eg"><b>前沿连接：发票本身正在全面数字化</b><p>国家税务总局 2024 年 11 月公告，自 2024 年 12 月 1 日起在全国正式推广应用“全面数字化的电子发票”（数电发票）。发票从纸张变成结构化数据，像今天这样用程序自动核对、查重、算税，会成为财务的日常工作方式。<br>来源：<a href="https://jiangsu.chinatax.gov.cn/art/2024/11/25/art_8349_480232.html" target="_blank" rel="noopener">国家税务总局关于推广应用全面数字化电子发票的公告</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>一个脚本用到了第一阶段几乎所有知识：文件、字典、集合、循环、判断、函数、异常。</li>
+<li>查重用集合，查对照用字典，坏数据用 try/except 记下来而不是让程序崩。</li>
+<li>金额比较留容差，不要直接用 ==。</li>
+<li>推导式 <code>{k: v for ...}</code>、<code>[x for ...]</code> 是循环的简写。</li>
+<li><code>if __name__ == "__main__":</code> 让文件既能直接运行，又能被别人 import。</li>
+</ol>
+
+<h3><small>七</small>综合练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>脚本里为什么用 <code>seen = set()</code> 查重，而不是列表？
+<details><summary>点击查看参考答案</summary><p>集合靠哈希一步定位，判断“在不在”和数据量基本无关；列表要从头比到尾。几万张发票时差距非常大（1.5 课）。</p></details></li>
+<li>INV001 第二次出现时，为什么后面的检查都没做？
+<details><summary>点击查看参考答案</summary><p>记下“发票号重复”后执行了 <code>continue</code>，直接跳到下一行（1.6 课）。重复的发票不需要再查金额。</p></details></li>
+<li>把容差从 1 元改成 0（必须完全相等），应该改哪里？要不要改函数里面？
+<details><summary>点击查看参考答案</summary><p>不用改函数，调用时传参：<code>check(invs, pos, tolerance=0)</code>（1.7 课默认参数）。不过更稳妥的是保留 0.01 的容差，避免小数存储误差误报。</p></details></li>
+<li>给脚本加一个检查：同一个订单号被多张发票开票，累计金额超过订单金额时报“超额开票”。说说思路。
+<details><summary>点击查看参考答案</summary><p>建一个字典 <code>billed = {}</code>，每张发票 <code>billed[订单号] = billed.get(订单号, 0) + amt</code>；累加后如果 <code>billed[订单号] &gt; po_amt[订单号] + tolerance</code>，记“超额开票”。</p></details></li>
+<li>如果要把这个脚本放到 GitHub 上展示，哪些文件不能放？
+<details><summary>点击查看参考答案</summary><p>invoices.csv、po.csv、核对结果.csv 这些真实数据不能放。可以放脚本和一份自己编的示例数据（像本课这样的假数据），并在 .gitignore 里排除真实数据（1.11 课）。</p></details></li>
+<li><strong>真实工作题</strong>：从你们系统导出一个月真实的供应商发票清单和采购订单（或收货）清单，按真实列名改写脚本跑一遍。看看它找出的问题和你们手工核对的结果是否一致，有没有手工漏掉的。
+<details><summary>点击查看提示</summary><p>先只改 <code>read_csv</code> 的文件名和 <code>check</code> 里的列名。金额带千分位就先 <code>.replace(",", "")</code>。跑通后用 Git 提交一版（1.11 课），这就是你作品集里的第一个真实项目。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第二阶段开始！第 2.1 课：NumPy。</strong>为什么一行 NumPy 能比 for 循环快 100 倍？这是所有 AI 计算的地基。</p>
+<h3 id="L21" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 2.1 课：NumPy（数组和“向量化”为什么快）</h3>
+<p class="mute">第二阶段 · 数据工具 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>会建 NumPy 数组，会做整列计算、筛选、汇总。</li>
+<li>弄懂 NumPy 为什么比 Python 列表快得多（内存布局 + 向量化）。</li>
+<li>知道它为什么是 Pandas、PyTorch 和所有 AI 计算的地基。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：一整列一起算</h3>
+<p>Excel 里给一列单价都乘 1.13，你可以写一个公式往下拖（1.6 课的 for 循环）；也可以选中整列，用“选择性粘贴 → 乘”一次搞定。NumPy 就是第二种：<mark>对整列数据一次性下指令</mark>，这叫<strong>向量化</strong>。</p>
+<pre>import numpy as np
+prices = np.array([100, 250, 80, 1200])
+print(prices * 1.13)          <span class="cmt"># [ 113.   282.5   90.4 1356. ]</span>
+print(prices.sum(), prices.mean(), prices.max())   <span class="cmt"># 1630 407.5 1200</span>
+print(prices[prices &gt; 200])   <span class="cmt"># [ 250 1200]  像 Excel 筛选</span></pre>
+<p>安装：在虚拟环境里 <code>pip install numpy</code>（1.9 课）。<code>import numpy as np</code> 是全世界统一的写法，<code>np</code> 是简称。</p>
+
+<h3><small>三</small>底层原理：为什么快</h3>
+<h4>1. 列表 vs 数组：散放的卡片 vs 整齐的账本</h4>
+<p>1.5 课说过，Python 列表的每一格放的是一张“指向对象的标签”，数字本身散落在内存各处，而且每个数字都是一个完整的 Python 对象（带类型、引用计数等，约 24～32 字节）。</p>
+<p>NumPy 数组则是：<strong>所有数字类型相同、紧挨着排在一整块连续内存里</strong>，一个 64 位小数就占 8 字节。100 万个数，列表约 30 多 MB，数组只要 8 MB。</p>
+<table class="stack"><thead><tr><th></th><th>Python 列表</th><th>NumPy 数组</th></tr></thead><tbody>
+<tr><td>存放</td><td>散放各处，格子里是标签</td><td>一整块连续内存，直接是数字</td></tr>
+<tr><td>类型</td><td>每个元素可以不同</td><td>全部相同（dtype）</td></tr>
+<tr><td>计算</td><td>解释器一个个取、判断类型、算</td><td>交给 C 写好的循环一口气算完</td></tr>
+</tbody></table>
+
+<h4>2. 向量化：把循环从 Python 挪到 C 里</h4>
+<p>列表算 <code>x * 1.13</code> 100 万次，每一次解释器都要：取出对象 → 查它是什么类型 → 找乘法怎么做 → 新建一个结果对象（1.1 课的字节码逐条执行）。NumPy 的 <code>prices * 1.13</code> 只在 Python 里执行<strong>一次</strong>，真正的 100 万次乘法在编译好的 C 代码里跑，类型早就确定了，不用每次查。</p>
+<p>更进一步，CPU 有 <strong>SIMD</strong> 指令：一条指令同时算 4 个或 8 个数（像一个会计同时按好几个计算器）。数据连续排列，CPU 才能这样批量取数、批量计算，缓存也命中得多。</p>
+<div class="box eg"><b>实测（本课作者电脑上的真实数字）</b><p>100 万个数先乘 1.13 再求和：Python 列表约 <strong>19 毫秒</strong>，NumPy 约 <strong>1.2 毫秒</strong>，快约 <strong>16 倍</strong>。运算越复杂、数据越大，差距越大，几十到上百倍很常见。</p></div>
+
+<h4>3. 形状（shape）：从一列到一张表</h4>
+<p>数组可以是一维（一列）、二维（一张表：行 × 列）、三维（一摞表，比如一张彩色图片 = 高 × 宽 × 3 个颜色）。<code>arr.shape</code> 告诉你形状。AI 里的“张量”就是多维数组。</p>
+<pre>sales = np.array([[120, 150, 90],     <span class="cmt"># 产品 A 1-3 月</span>
+                  [200, 180, 210]])   <span class="cmt"># 产品 B 1-3 月</span>
+print(sales.shape)          <span class="cmt"># (2, 3)  2 行 3 列</span>
+print(sales.sum(axis=1))    <span class="cmt"># [360 590]  每行合计（按产品）</span>
+print(sales.sum(axis=0))    <span class="cmt"># [320 330 300]  每列合计（按月）</span></pre>
+<div class="box key"><b>axis 怎么记</b><p><code>axis=0</code>：沿着行的方向往下压，得到<strong>每列</strong>的结果（像 Excel 底部合计行）。<code>axis=1</code>：沿着列的方向往右压，得到<strong>每行</strong>的结果（像右边合计列）。</p></div>
+
+<h4>4. 广播：形状不同也能一起算</h4>
+<p><code>sales * np.array([10, 12, 11])</code>：2×3 的销量乘一个 3 个数的单价，NumPy 会自动把单价“复制”给每一行再相乘，这叫<strong>广播</strong>。不用真的复制，所以不费内存。</p>
+
+<h3><small>四</small>代码实操：一张小小的经营表</h3>
+<pre>import numpy as np
+
+qty   = np.array([[120, 150, 90], [200, 180, 210]])   <span class="cmt"># 2 个产品 × 3 个月销量</span>
+price = np.array([[899], [1299]])                      <span class="cmt"># 每个产品的单价（2 行 1 列）</span>
+cost  = np.array([[520], [760]])                       <span class="cmt"># 单位成本</span>
+
+revenue = qty * price               <span class="cmt"># 广播：每行乘自己的单价</span>
+margin  = (price - cost) / price    <span class="cmt"># 毛利率</span>
+print(revenue)
+print(revenue.sum(axis=0))          <span class="cmt"># 每月总收入</span>
+print(np.round(margin.ravel(), 3))  <span class="cmt"># [0.422 0.415]</span>
+print(np.where(qty &lt; 100, "补货", "正常"))</pre>
+<p>运行结果：</p>
+<pre>[[107880 134850  80910]
+ [259800 233820 272790]]
+[367680 368670 353700]
+[0.422 0.415]
+[['正常' '正常' '补货']
+ ['正常' '正常' '正常']]</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.array([[...], [...]])</code></td><td>列表套列表变成二维数组，像一张 2 行 3 列的表。</td></tr>
+<tr><td><code>price = np.array([[899], [1299]])</code></td><td>写成 2 行 1 列，这样和 2×3 的销量相乘时，每一行乘自己那个单价（广播）。</td></tr>
+<tr><td><code>revenue.sum(axis=0)</code></td><td>每列（每个月）合计。</td></tr>
+<tr><td><code>margin.ravel()</code></td><td>把 2×1 摊平成一维，方便看。<code>np.round(..., 3)</code> 保留 3 位小数。</td></tr>
+<tr><td><code>np.where(条件, A, B)</code></td><td>整张表一次做 IF：满足条件填 A，否则填 B，就是 Excel 的 IF 公式对整个区域。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p>数组里只能放一种类型。<code>np.array([1, 2, "3"])</code> 会把所有数都变成字符串，再算就出错。还要注意整数数组的“溢出”：<code>np.int8</code> 最大只能到 127，超过会绕回负数。财务数据默认用 float64 或 int64 就不会有问题。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：BOM 展开一步到位</b><p>5 个成品 × 40 种物料的用量表是一个 5×40 的数组，40 种物料单价是一个长度 40 的数组。<code>bom @ price</code>（<code>@</code> 是矩阵乘法，3.3 课细讲）一行算出 5 个成品的标准材料成本。物料涨价时改单价数组重算，一眨眼。</p></div>
+<div class="box eg"><b>AI 眼镜场景：一张照片就是一个三维数组</b><p>眼镜摄像头拍的一张 1920×1080 彩色照片，在程序里就是一个形状为 <code>(1080, 1920, 3)</code> 的 NumPy 数组，约 600 万个 0～255 的数字。调亮度就是整个数组乘一个数，裁剪就是切片 <code>img[100:500, 200:800]</code>。7.1 课会讲摄像头如何产生这些数字。</p></div>
+<div class="box eg"><b>前沿连接：NumPy 仍在快速演进</b><p>NumPy 2.x 系列在 2025-2026 年持续更新（2.4 版于 2025 年底发布，2026 年还在发小版本），改进了类型系统、对新版 Python 的支持和对无 GIL 多线程 Python 的支持。Pandas、PyTorch、各种 AI 库都建立在它的“连续内存数组”思想上，PyTorch 的张量和 NumPy 数组可以几乎零成本互相转换。<br>来源：<a href="https://numpy.org/devdocs/release/2.4.0-notes.html" target="_blank" rel="noopener">NumPy 2.4.0 发布说明</a>；<a href="https://numpy.org/news/" target="_blank" rel="noopener">NumPy 官方新闻</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>NumPy 数组：同一种类型、连续内存，比列表省内存得多。</li>
+<li>向量化：对整个数组一次下指令，循环在 C 里跑，还能用 SIMD 批量算，所以快。</li>
+<li><code>shape</code> 看形状；<code>axis=0</code> 得每列结果，<code>axis=1</code> 得每行结果。</li>
+<li>广播：形状不同的数组按规则自动对齐计算。</li>
+<li>布尔筛选 <code>arr[arr &gt; 200]</code>、<code>np.where</code> 相当于整区域的筛选和 IF。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用自己的话解释：为什么 NumPy 比 for 循环处理列表快？说出两个原因。
+<details><summary>点击查看参考答案</summary><p>① 数据类型统一、连续存放，不用每次查类型、找对象，CPU 缓存命中高；② 循环在编译好的 C 代码里执行（还能用 SIMD 一次算多个数），而不是 Python 解释器一条条执行字节码。</p></details></li>
+<li><code>a = np.array([[1, 2, 3], [4, 5, 6]])</code>，<code>a.sum(axis=0)</code> 和 <code>a.sum(axis=1)</code> 分别是多少？
+<details><summary>点击查看参考答案</summary><p><code>axis=0</code>：每列合计 <code>[5 7 9]</code>；<code>axis=1</code>：每行合计 <code>[6 15]</code>。</p></details></li>
+<li>有费用数组 <code>fee = np.array([300, 12000, 800, 6500])</code>，写一行取出大于 5000 的费用，再写一行把大于 5000 的标成“审批”、其他标成“通过”。
+<details><summary>点击查看参考答案</summary><pre>print(fee[fee &gt; 5000])                      # [12000  6500]
+print(np.where(fee &gt; 5000, "审批", "通过"))</pre></details></li>
+<li><code>np.array([1, 2, "3"]) * 2</code> 会怎样？为什么？
+<details><summary>点击查看参考答案</summary><p>报错。数组只能有一种类型，混了字符串后所有元素都变成字符串，字符串数组不能直接做乘法数值运算。读数据时要先确保是数字。</p></details></li>
+<li>一张彩色照片数组形状是 (1080, 1920, 3)，一共有多少个数字？每个数字用 1 字节存，大约多少 MB？
+<details><summary>点击查看参考答案</summary><p>1080 × 1920 × 3 = 6,220,800 个，约 6.2 MB。眼镜每秒拍 30 帧就是每秒约 187 MB 原始数据，这就是为什么眼镜要压缩、要在芯片上直接处理（第八阶段）。</p></details></li>
+<li><strong>真实工作题</strong>：拿你手上一个产品（或一个车间）近 6 个月的产量和总成本，做成两个 NumPy 数组，算出每月单位成本、6 个月平均单位成本，以及哪些月份单位成本高于平均值 5% 以上。和 Excel 算的对一下。
+<details><summary>点击查看参考写法</summary><pre>import numpy as np
+qty  = np.array([1200, 1350, 980, 1500, 1420, 1100])
+cost = np.array([360000, 391500, 313600, 420000, 411800, 341000])
+unit = cost / qty
+avg = cost.sum() / qty.sum()          # 加权平均，比简单平均更准确
+print(np.round(unit, 2), round(avg, 2))
+print(np.where(unit &gt; avg * 1.05)[0] + 1)   # 高出 5% 的月份</pre><p>注意：平均单位成本应该用“总成本 ÷ 总产量”（加权），而不是 6 个单位成本直接平均。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 2.2 课：Pandas 一：DataFrame、读写 Excel、筛选。</strong>NumPy 是“只有数字的矩阵”，Pandas 给它加上行名、列名，变成一张真正的“Python 里的 Excel 表”。</p>
+<h3 id="L22" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 2.2 课：Pandas 一：DataFrame、读写 Excel、筛选</h3>
+<p class="mute">第二阶段 · 数据工具 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 DataFrame 和 Series 是什么，以及它们和 NumPy 的关系。</li>
+<li>会读写 Excel/CSV，会看数据概况。</li>
+<li>会选列、筛选行、排序、新增计算列。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：Python 里的一张 Excel 表</h3>
+<table class="stack"><thead><tr><th>Pandas</th><th>Excel</th></tr></thead><tbody>
+<tr><td><strong>DataFrame</strong></td><td>一张工作表：有行、有列、有表头</td></tr>
+<tr><td><strong>Series</strong></td><td>工作表里的一列</td></tr>
+<tr><td><strong>index</strong>（索引）</td><td>最左边的行号，也可以换成单号、日期</td></tr>
+<tr><td><code>df[df["金额"] &gt; 5000]</code></td><td>自动筛选</td></tr>
+<tr><td><code>df.sort_values("金额")</code></td><td>排序</td></tr>
+<tr><td><code>df["含税"] = df["金额"] * 1.13</code></td><td>新加一列公式并拖到底</td></tr>
+</tbody></table>
+<p>安装：<code>pip install pandas openpyxl</code>（openpyxl 负责读写 .xlsx）。习惯写法 <code>import pandas as pd</code>。</p>
+
+<h3><small>三</small>底层原理：DataFrame 在内存里长什么样</h3>
+<h4>1. 按列存放，每列是一个 NumPy 数组</h4>
+<p>Excel 在你眼里是一格一格的；DataFrame 在内存里是<mark>一列一列</mark>存的：每一列是一个数组（2.1 课），同一列类型相同、连续存放。所以“整列乘 1.13”“整列求和”极快，而“一行一行地循环”就慢，<strong>能按列算就别按行循环</strong>。</p>
+<p>每列有自己的类型（dtype）：<code>int64</code> 整数、<code>float64</code> 小数、<code>str</code> 文本、<code>datetime64</code> 日期、<code>bool</code> 真假。<code>df.dtypes</code> 能看到。数字列被读成文本（比如带千分位逗号），就没法求和，这是最常见的坑。</p>
+
+<h4>2. 筛选的原理：一列 True/False 当“过滤网”</h4>
+<p><code>df["金额"] &gt; 5000</code> 先算出一列 True/False（布尔 Series），再用它去挑行：True 的留下，False 的丢掉。多个条件用 <code>&amp;</code>（并且）、<code>|</code>（或者），<mark>每个条件要加括号</mark>。</p>
+<pre>df[(df["金额"] &gt; 5000) &amp; (df["科目"] == "差旅费")]</pre>
+
+<h4>3. 读 Excel 时发生了什么</h4>
+<p>.xlsx 其实是一个压缩包，里面是 XML 文本。<code>pd.read_excel</code> 用 openpyxl 解压、解析每个单元格，再按列整理成数组。所以大文件读 Excel 比读 CSV 慢很多；数据量大时，先另存成 CSV 或更高效的 Parquet 格式。</p>
+
+<h3><small>四</small>代码实操：费用明细分析</h3>
+<pre>import pandas as pd
+
+df = pd.DataFrame({
+    "单号": ["B01", "B02", "B03", "B04", "B05"],
+    "部门": ["生产", "销售", "生产", "研发", "销售"],
+    "科目": ["差旅费", "招待费", "办公费", "差旅费", "差旅费"],
+    "金额": [1200, 8800, 350, 6200, 900],
+})
+<span class="cmt"># 真实工作中换成：df = pd.read_excel("费用明细.xlsx", sheet_name="Sheet1")</span>
+
+print(df.shape)            <span class="cmt"># (5, 4)  5 行 4 列</span>
+print(df.head(3))          <span class="cmt"># 看前 3 行</span>
+df.info()                  <span class="cmt"># 每列类型、有没有空值</span>
+print(df["金额"].describe())   <span class="cmt"># 计数、平均、最小、最大、分位数</span>
+
+big = df[df["金额"] &gt; 5000]                                   <span class="cmt"># 筛选</span>
+trip = df[(df["科目"] == "差旅费") &amp; (df["部门"] != "研发")]    <span class="cmt"># 多条件</span>
+df["含税"] = (df["金额"] * 1.13).round(2)                      <span class="cmt"># 新增一列</span>
+df = df.sort_values("金额", ascending=False)                   <span class="cmt"># 从大到小</span>
+print(df[["单号", "金额", "含税"]])                             <span class="cmt"># 只看几列</span>
+df.to_excel("费用_处理后.xlsx", index=False)                    <span class="cmt"># 写回 Excel</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>pd.DataFrame({...})</code></td><td>用字典建表：键是列名，值是这一列的列表。真实工作里用 read_excel / read_csv。</td></tr>
+<tr><td><code>df.head(3)</code> / <code>df.info()</code> / <code>describe()</code></td><td>拿到新数据先做的三件事：看几行、看类型和空值、看统计概况。</td></tr>
+<tr><td><code>df["金额"]</code></td><td>取一列，得到 Series。取多列要用两层方括号 <code>df[["单号", "金额"]]</code>。</td></tr>
+<tr><td><code>df[df["金额"] &gt; 5000]</code></td><td>里层算出 True/False，外层用它挑行。</td></tr>
+<tr><td><code>&amp;</code>、<code>!=</code></td><td>并且、不等于。<mark>不能用 and</mark>，因为要对整列逐行判断。</td></tr>
+<tr><td><code>df["含税"] = ...</code></td><td>整列一次计算，不用循环。</td></tr>
+<tr><td><code>sort_values(..., ascending=False)</code></td><td>排序，False 是降序。返回新表，所以要 <code>df = </code> 接住。</td></tr>
+<tr><td><code>to_excel(..., index=False)</code></td><td>写出 Excel；<code>index=False</code> 不把左边的行号写进去。</td></tr>
+</tbody></table>
+<div class="box key"><b>按位置 vs 按标签取行</b><p><code>df.iloc[0]</code>：按位置取第 1 行（像 Excel 第几行）。<code>df.loc[行标签, "列名"]</code>：按标签取。把单号设成索引 <code>df = df.set_index("单号")</code> 后，<code>df.loc["B02", "金额"]</code> 就能直接查到 8800，像 VLOOKUP。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：10 万行收货明细，Excel 卡死</b><p>Excel 打开 10 万行、加几列公式就开始卡。Pandas 读进来、筛出“单价比标准价高 5% 的收货”、加一列差异金额、按金额排序、写出一个只有几百行的“异常清单.xlsx”，整个过程几秒。每个月换个文件名重跑即可。</p></div>
+<div class="box eg"><b>AI 眼镜场景：从销售明细看新品表现</b><p>假设你是 AI 眼镜公司的经营分析：把各渠道导出的销售明细读进 DataFrame，筛出“新款 + 线上渠道 + 首月”的行，看退货率和客单价。2.8 课的项目就做这个，用的是我们模拟的眼镜公司数据库。</p></div>
+<div class="box eg"><b>前沿连接：Pandas 3.0 来了</b><p>2026 年 1 月 Pandas 发布 3.0 大版本：默认启用“写时复制”（Copy-on-Write，改一份数据不会意外改到另一份，和 1.5 课 <code>b = a</code> 的坑正好相关），文本列有了专门的 <code>str</code> 类型，底层更多用 Apache Arrow 提速。你现在 <code>pip install pandas</code> 装的就是 3.x，网上很多老教程里的写法会有警告。<br>来源：<a href="https://pandas.pydata.org/community/blog/pandas-3.0.html" target="_blank" rel="noopener">Pandas 官方博客：pandas 3.0 released</a>；<a href="https://pandas.pydata.org/docs/dev/whatsnew/v3.0.0.html" target="_blank" rel="noopener">What's new in 3.0.0</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>DataFrame = 一张表，Series = 一列；底层每列是一个 NumPy 数组。</li>
+<li>拿到数据三件事：<code>head()</code>、<code>info()</code>、<code>describe()</code>。</li>
+<li>筛选：<code>df[条件]</code>，多条件用 <code>&amp;</code> <code>|</code> 并且每个条件加括号。</li>
+<li>按列计算新列，别逐行循环；排序 <code>sort_values</code>。</li>
+<li><code>read_excel / to_excel</code> 读写 Excel，需要 openpyxl；大数据优先 CSV/Parquet。</li>
+</ol>
+
+<h3><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用本课的 df，写出“销售部门且金额大于 1000”的筛选。
+<details><summary>点击查看参考答案</summary><pre>df[(df["部门"] == "销售") &amp; (df["金额"] &gt; 1000)]</pre><p>结果只有 B02（8800）。每个条件都要加括号，用 &amp; 不用 and。</p></details></li>
+<li><code>df["金额"]</code> 和 <code>df[["金额"]]</code> 有什么区别？
+<details><summary>点击查看参考答案</summary><p>一层方括号得到 Series（一列）；两层方括号得到只有一列的 DataFrame（一张表）。取多列必须两层。</p></details></li>
+<li>读进来的“金额”列 dtype 显示为 str（文本），可能是什么原因？怎么办？
+<details><summary>点击查看参考答案</summary><p>多半有千分位逗号、空格、“暂估”之类的文字。可以 <code>df["金额"] = pd.to_numeric(df["金额"].str.replace(",", ""), errors="coerce")</code>：去逗号后转数字，转不了的变成空值（NaN），再单独查这些行。2.4 课会细讲。</p></details></li>
+<li>为什么说“能按列算就别逐行循环”？
+<details><summary>点击查看参考答案</summary><p>每列是连续的 NumPy 数组，整列运算在 C 里批量完成；逐行循环每次都要经过 Python 解释器，速度可能差上百倍（2.1 课）。</p></details></li>
+<li>把单号设为索引后，怎么查 B04 的科目？
+<details><summary>点击查看参考答案</summary><pre>df2 = df.set_index("单号")
+print(df2.loc["B04", "科目"])   # 差旅费</pre></details></li>
+<li><strong>真实工作题</strong>：从 SAP/ERP 导出一份你常看的明细（成本中心费用、收货、库存都行）存成 Excel，用 Pandas 读进来，做三件事：① 用 info() 检查有没有被读成文本的数字列；② 筛出你平时最关心的那类异常（金额大、单价高、某些物料）；③ 加一列计算列，结果写成新 Excel。把用时和你手工做的时间比一比。
+<details><summary>点击查看提示</summary><p>SAP 导出的 Excel 前几行常有标题和空行，用 <code>pd.read_excel("x.xlsx", skiprows=3)</code> 跳过；列名有空格可以 <code>df.columns = df.columns.str.strip()</code>。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 2.3 课：Pandas 二：分组、透视、合并。</strong>Excel 里最常用的 SUMIFS、数据透视表、VLOOKUP，在 Pandas 里各是一行代码。</p>
+</template>
+<template id="tpl-2.3">
+<h2>第 2.3 课：Pandas 二：分组、透视、合并（SUMIFS、数据透视表、VLOOKUP）</h2>
+<p class="mute">计划学习日：12 月 14 日（周一） · 第二阶段 · 数据工具 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 <code>groupby</code> 做分组汇总（替代 SUMIFS / COUNTIFS）。</li>
+<li>会用 <code>pivot_table</code> 做透视表。</li>
+<li>会用 <code>merge</code> 把两张表按关键字段连起来（替代 VLOOKUP），并能检查“没对上”的行。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：财务最常用的三板斧</h3>
+<table class="stack"><thead><tr><th>Excel</th><th>Pandas</th><th>一句话</th></tr></thead><tbody>
+<tr><td>SUMIFS / COUNTIFS</td><td><code>df.groupby("部门")["金额"].sum()</code></td><td>按某一列分组，每组算一个数</td></tr>
+<tr><td>数据透视表</td><td><code>pd.pivot_table(df, index="部门", columns="月份", values="金额", aggfunc="sum")</code></td><td>行一个维度、列一个维度，交叉汇总</td></tr>
+<tr><td>VLOOKUP / XLOOKUP</td><td><code>pd.merge(明细, 主数据, on="物料号", how="left")</code></td><td>按关键字段把另一张表的信息“拉”过来</td></tr>
+</tbody></table>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. groupby：拆分 → 计算 → 合并</h4>
+<div class="flow">
+<div>拆分<small>按部门把行分成几堆</small></div><i></i>
+<div>计算<small>每堆各自求和/计数/平均</small></div><i></i>
+<div>合并<small>拼成一张结果表</small></div>
+</div>
+<p>拆分这一步用的正是 1.5 课的<strong>哈希表</strong>：每个部门名算出哈希，同一个部门的行编号被放进同一个格子，所以不管有多少行，分组都很快。SUMIFS 是每个单元格都把整列扫一遍，10 个部门就扫 10 遍；groupby 只扫一遍。</p>
+
+<h4>2. merge：用字典当“索引卡”</h4>
+<p>VLOOKUP 在没排序的区域里查找，是一行行往下找（1.5 课列表的慢办法）。merge 先把右表的关键字段建成哈希表（像字典：物料号 → 行号），再拿左表每一行的物料号去“一步定位”。10 万行对 1 万行，Excel 可能转半天，Pandas 一两秒。</p>
+<table class="stack"><thead><tr><th>how=</th><th>结果保留哪些行</th><th>财务里什么时候用</th></tr></thead><tbody>
+<tr><td><code>"left"</code></td><td>左表全部保留，右表没对上的填空值</td><td>明细表拉主数据（最常用，等于 VLOOKUP）</td></tr>
+<tr><td><code>"inner"</code></td><td>只留两边都有的</td><td>只要能对上的</td></tr>
+<tr><td><code>"outer"</code></td><td>两边全部保留</td><td>对账：看哪边多了、哪边少了</td></tr>
+</tbody></table>
+<div class="box warn"><b>最大的坑：一对多会“放大”行数</b><p>如果主数据里同一个物料号出现了两次，merge 后明细里这个物料的每一行都会<mark>变成两行</mark>，金额合计凭空翻倍。VLOOKUP 只取第一个，所以你在 Excel 里不会遇到。<strong>每次 merge 前后都对比一下行数和金额合计</strong>，或者加 <code>validate="many_to_one"</code> 让 Pandas 帮你检查。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：收货明细 × 物料主数据</h3>
+<pre>import pandas as pd
+
+rcv = pd.DataFrame({                       <span class="cmt"># 收货明细</span>
+    "月份": ["11月", "11月", "11月", "12月", "12月", "12月"],
+    "物料号": ["M01", "M02", "M01", "M03", "M02", "M09"],
+    "数量": [100, 50, 80, 200, 60, 10],
+    "金额": [3500, 6400, 2800, 1800, 7680, 500],
+})
+mat = pd.DataFrame({                       <span class="cmt"># 物料主数据</span>
+    "物料号": ["M01", "M02", "M03"],
+    "物料名称": ["镜框", "镜片", "电池"],
+    "物料组": ["结构件", "光学", "电子"],
+})
+
+df = pd.merge(rcv, mat, on="物料号", how="left", validate="many_to_one")
+print(df[df["物料名称"].isna()])           <span class="cmt"># 没对上的：M09</span>
+
+print(df.groupby("物料组")["金额"].sum())   <span class="cmt"># 按物料组合计</span>
+print(df.groupby("物料组").agg(笔数=("金额", "count"), 合计=("金额", "sum"), 均价=("金额", "mean")))
+
+pt = pd.pivot_table(df, index="物料组", columns="月份", values="金额",
+                    aggfunc="sum", fill_value=0, margins=True, margins_name="合计")
+print(pt)</pre>
+<p>透视表结果：</p>
+<pre>月份      11月    12月     合计
+物料组
+光学     6400   7680  14080
+电子        0   1800   1800
+结构件    6300      0   6300
+合计    12700   9480  22180</pre>
+<p>注意：合计 22180 比收货总额 22680 少 500，正是没对上主数据的 M09。<mark>差额要能解释</mark>，这就是财务的对账习惯。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>pd.merge(rcv, mat, on="物料号", how="left")</code></td><td>以收货明细为准，按物料号把名称、物料组拉过来。</td></tr>
+<tr><td><code>validate="many_to_one"</code></td><td>要求主数据里物料号不重复，否则直接报错，防止行数被放大。</td></tr>
+<tr><td><code>df["物料名称"].isna()</code></td><td>找出没对上的行（空值），等于 VLOOKUP 的 #N/A。</td></tr>
+<tr><td><code>groupby("物料组")["金额"].sum()</code></td><td>等于对每个物料组写一个 SUMIFS。</td></tr>
+<tr><td><code>.agg(笔数=("金额","count"), ...)</code></td><td>一次算多个指标，并给结果列起中文名。</td></tr>
+<tr><td><code>pivot_table(..., fill_value=0, margins=True)</code></td><td>空格填 0，加上“合计”行和列，和 Excel 透视表一样。分组时没对上的 M09 被自动排除了。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂财务场景：月度成本分析一条龙</b><p>收货明细 merge 物料主数据（拿物料组）→ merge 标准价表（算价差）→ groupby 物料组和供应商汇总价差 → pivot_table 做“物料组 × 月份”的价差趋势表 → to_excel 出报告。以前要 VLOOKUP 三次、透视两次、手工检查 #N/A，现在一个脚本，每月重跑。</p></div>
+<div class="box eg"><b>AI 眼镜场景：渠道 × 型号的销售透视</b><p>眼镜公司的销售明细 merge 产品主数据（型号、上市时间）和渠道主数据（线上/线下/运营商），再透视成“型号 × 渠道”的销量和毛利，就是经营分析周报的核心表。2.8 课会完整做一遍。</p></div>
+<div class="box eg"><b>前沿连接：Excel 里也能直接跑 Python 和 AI 了</b><p>微软已经在 Excel 里内置了 Python（单元格里写 <code>=PY(...)</code>，背后就是 Pandas），Copilot 也能用 Python 帮你做高级分析，Excel 的 Agent Mode 还能按一句话自动完成多步操作。会 Pandas 的人能看懂 AI 生成的代码、判断它对不对，这比只会点按钮的人更有优势。<br>来源：<a href="https://support.microsoft.com/office/copilot-in-excel-with-python-364e4ae9-9343-4d56-952a-5f62b0f70db6" target="_blank" rel="noopener">微软支持：Copilot in Excel with Python</a>；<a href="https://techcommunity.microsoft.com/blog/excelblog/agent-mode-in-excel-is-now-generally-available-on-desktop/4457408" target="_blank" rel="noopener">Excel 博客：Agent Mode 正式发布</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li><code>groupby(...)[列].sum()</code> = SUMIFS；<code>.agg()</code> 一次算多个指标。</li>
+<li><code>pivot_table(index, columns, values, aggfunc)</code> = 数据透视表。</li>
+<li><code>merge(左, 右, on=, how="left")</code> = VLOOKUP；用 isna() 找没对上的。</li>
+<li>groupby 和 merge 都靠哈希表，所以比 SUMIFS、VLOOKUP 快得多。</li>
+<li>merge 小心一对多放大行数：用 validate，merge 前后核对行数和合计。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习（先自己想，再点开参考答案；也可以在聊天里发答案给我批改）</h3>
+<ol>
+<li>用 groupby 算本课 rcv 表每个月的收货金额合计。
+<details><summary>点击查看参考答案</summary><pre>rcv.groupby("月份")["金额"].sum()
+# 11月 12700，12月 9980</pre></details></li>
+<li>为什么 groupby 通常比写很多个 SUMIFS 快？
+<details><summary>点击查看参考答案</summary><p>SUMIFS 每个结果单元格都要把整列扫一遍；groupby 只扫一遍，用哈希表把行分到各组，再一次性计算。</p></details></li>
+<li>merge 后金额合计从 22680 变成了 25480，最可能的原因？怎么查？
+<details><summary>点击查看参考答案</summary><p>右表（主数据）里某个关键字段有重复，一对多把明细行放大了。查法：<code>mat["物料号"].duplicated().sum()</code> 看有几个重复；以后 merge 加 <code>validate="many_to_one"</code>。</p></details></li>
+<li>对账时想同时看到“银行有账上没有”和“账上有银行没有”，merge 用哪种 how？
+<details><summary>点击查看参考答案</summary><p><code>how="outer", indicator=True</code>。结果会多一列 <code>_merge</code>，值为 left_only / right_only / both，一眼看出两边各多了什么。</p></details></li>
+<li>写出“物料组 × 月份、数量合计”的透视表代码。
+<details><summary>点击查看参考答案</summary><pre>pd.pivot_table(df, index="物料组", columns="月份", values="数量",
+               aggfunc="sum", fill_value=0)</pre></details></li>
+<li><strong>真实工作题</strong>：找一个你每月都要做的 VLOOKUP + 透视表的报表（比如收货明细拉物料组再按月汇总、费用明细拉成本中心负责人再按部门汇总）。用 Pandas 重做一遍：merge → 检查没对上的 → groupby/pivot_table → to_excel。核对结果和你 Excel 版本的合计是否一致，差额能不能解释。
+<details><summary>点击查看提示</summary><p>关键字段类型要一致：一边物料号是数字 1001、另一边是文本 "1001"，会全部对不上。可以先统一 <code>df["物料号"] = df["物料号"].astype(str).str.strip()</code>。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 2.4 课：数据清洗：日期、缺失值、异常值。</strong>真实数据永远是脏的：日期格式五花八门、金额有空、单价有离谱值。清洗占数据工作 80% 的时间，也是 AI 训练数据的核心。</p>
+</template>
 
 
 
@@ -1673,6 +2146,66 @@ const LESSONS=[
  {id:"1.11-10",q:".venv/ 写进 .gitignore 的原因？",o:["虚拟环境很重要必须保密","虚拟环境可以按 requirements.txt 重建，不需要存","Git 不支持文件夹","会让代码出错"],a:1,e:"包文件很大且可重建，只需记录 requirements.txt。"},
  {id:"1.11-11",q:"git log --oneline 显示什么？",o:["当前文件夹文件","每个提交的编号和摘要，最新的在上","未提交的改动","远程仓库地址"],a:1,e:"一行一个版本，方便快速浏览历史。"},
  {id:"1.11-12",q:"根据 Octoverse 2025，GitHub 上使用最多的语言变成了？",o:["Python","TypeScript","Java","C++"],a:1,e:"报告认为 AI 辅助编程推动了有类型语言的增长，Python 仍是 AI/数据主力。"}
+ ]},
+{id:"1.12-2.2",title:"周末合集：第 1.12～2.2 课（第一阶段复习 + 综合测试（发票核对脚本）、NumPy：数组和向量化为什么快、Pandas 一：DataFrame、读写 Excel、筛选）",
+ pts:["脚本执行全过程：当前文件夹找到脚本 → 编译字节码 → import 模块 → 调函数开栈帧 → 读文件进内存 → 循环判断 → 写回硬盘。", "查重用集合，查对照用字典，坏数据用 try/except 记进问题清单。", "金额比较要留容差（abs(a-b) > 0.01），不要直接 ==。", "推导式：{k: v for x in 列表}、[x*2 for x in 列表] 是循环的简写。", "if __name__ == \"__main__\": 直接运行才执行，被 import 时不执行。", "三单匹配：订单、收货、发票核对数量和金额，SAP MIRO 背后就是这个逻辑。", "数电发票 2024-12-01 起全国推广，发票变成结构化数据，适合程序核对。", "NumPy 数组：所有元素同一类型，存在一整块连续内存里；100 万个 float64 只占 8 MB。", "向量化：对整个数组一次下指令，循环在编译好的 C 代码里跑，还能用 SIMD 一次算多个数。", "arr.shape 看形状；一维是一列，二维是一张表，三维如彩色照片 (高, 宽, 3)。", "axis=0 沿行往下压得到每列结果；axis=1 得到每行结果。", "广播：形状不同的数组自动对齐计算，比如 2×3 销量 × 2×1 单价。", "arr[arr > 200] 是筛选；np.where(条件, A, B) 是整区域的 IF。", "数组只能一种类型，混入字符串会全部变字符串。", "DataFrame 是一张表，Series 是一列；底层每列是一个 NumPy 数组，按列存放。", "拿到数据先做三件事：head() 看几行、info() 看类型和空值、describe() 看统计。", "df[\"列\"] 得 Series；df[[\"列1\",\"列2\"]] 两层方括号得多列表格。", "筛选 df[df[\"金额\"] > 5000]；多条件用 & 和 |，每个条件加括号，不能用 and。", "新增列 df[\"含税\"] = df[\"金额\"] * 1.13 整列计算，别逐行循环。", "iloc 按位置取，loc 按标签取；set_index 后 loc 就像 VLOOKUP。", "pandas 3.0（2026-01）：默认写时复制、文本列有专门的 str 类型。"],
+ qs:[
+ {id:"1.12-01",q:"发票号查重，用哪种容器最快？",o:["列表","集合","元组","字符串"],a:1,e:"集合靠哈希直接定位，和数据量基本无关。"},
+ {id:"1.12-02",q:"{p[\"订单号\"]: p[\"金额\"] for p in pos} 造出来的是？",o:["列表","字典","集合","元组"],a:1,e:"花括号 + 键: 值 的推导式生成字典。"},
+ {id:"1.12-03",q:"[x * 2 for x in [1, 2, 3]] 的结果？",o:["[1, 2, 3, 1, 2, 3]","[2, 4, 6]","6","[3, 4, 5]"],a:1,e:"列表推导式：对每个元素乘 2。"},
+ {id:"1.12-04",q:"比较两个金额是否相等，更稳妥的写法是？",o:["a == b","abs(a - b) <= 0.01","a is b","str(a) == str(b)"],a:1,e:"小数有存储误差（0.1+0.2≠0.3），要留容差。"},
+ {id:"1.12-05",q:"if __name__ == \"__main__\": 下面的代码什么时候执行？",o:["每次 import 时","直接运行这个文件时","从不执行","出错时"],a:1,e:"被别的脚本 import 时不执行，方便复用函数。"},
+ {id:"1.12-06",q:"读 CSV 遇到“暂估”这种金额，最合适的处理是？",o:["让程序崩溃","try/except ValueError 记进问题清单，继续处理下一行","把它当 0 不告诉任何人","删除文件"],a:1,e:"坏数据要留痕给业务核对，其余数据照常处理。"},
+ {id:"1.12-07",q:"复习 1.5：下面代码显示什么？",c:"a = [1, 2]\nb = a\nb.append(3)\nprint(len(a))",o:["2","3","1","报错"],a:1,e:"b = a 不是复制，两个名字指向同一个列表。"},
+ {id:"1.12-08",q:"复习 1.6：下面代码显示什么？",c:"n = 0\nfor x in [3, 0, 5]:\n    if x == 0:\n        continue\n    n += x\nprint(n)",o:["3","8","0","5"],a:1,e:"跳过 0，3 + 5 = 8。"},
+ {id:"1.12-09",q:"复习 1.7：没有 return 的函数，调用结果是？",o:["0","None","空字符串","报错"],a:1,e:"Python 函数默认返回 None。"},
+ {id:"1.12-10",q:"复习 1.8：self 指的是？",o:["类本身","当前这个对象","父类","模块"],a:1,e:"s1.pay(100) 时，self 就是 s1。"},
+ {id:"1.12-11",q:"复习 1.9：open(\"a.csv\", \"w\") 打开已有文件会？",o:["追加","清空后重写","只读","报错"],a:1,e:"\"w\" 覆盖写，追加用 \"a\"。"},
+ {id:"1.12-12",q:"复习 1.10：HTTP 状态码 200 表示？",o:["成功","找不到","没权限","服务器错误"],a:0,e:"2xx 都表示成功。"},
+ {id:"1.12-13",q:"复习 1.11：Git 里正式生成一个版本的命令？",o:["git add","git commit","git status","git diff"],a:1,e:"commit 像正式过账。"},
+ {id:"1.12-14",q:"复习 1.3：财务里要精确得到 0.3，应该用？",o:["0.1 + 0.2","Decimal(\"0.1\") + Decimal(\"0.2\")","round(0.1+0.2)","int(0.3)"],a:1,e:"Decimal 传字符串才精确。"},
+ {id:"1.12-15",q:"复习 1.1：Python 代码执行的正确顺序？",o:[".py → CPU → 字节码",".py → 字节码 → 虚拟机 → CPU","字节码 → .py → CPU",".py 直接给 CPU"],a:1,e:"解释器先编译成字节码，虚拟机执行，最终由 CPU 运行。"},
+ {id:"2.1-01",q:"NumPy 数组和 Python 列表最大的区别是？",o:["数组能存更多种类型","数组元素类型相同、连续存放","列表更快","数组不能修改"],a:1,e:"统一类型 + 连续内存，是它快和省内存的根本原因。"},
+ {id:"2.1-02",q:"下面代码显示什么？",c:"import numpy as np\na = np.array([100, 200])\nprint(a * 2)",o:["[100, 200, 100, 200]","[200 400]","400","报错"],a:1,e:"数组乘数字是每个元素都乘；列表 * 2 才是重复拼接。"},
+ {id:"2.1-03",q:"“向量化”为什么快？",o:["用了 GPU","循环挪到编译好的 C 代码里执行，不用每次查类型","数据存在硬盘上","Python 自动多开线程"],a:1,e:"Python 只下一次指令，真正的循环在 C 里批量完成。"},
+ {id:"2.1-04",q:"a = np.array([[1,2,3],[4,5,6]])，a.shape 是？",o:["(3, 2)","(2, 3)","6","(2,)"],a:1,e:"2 行 3 列。"},
+ {id:"2.1-05",q:"a = np.array([[1,2,3],[4,5,6]])，a.sum(axis=0) 是？",o:["[6 15]","[5 7 9]","21","[1 4]"],a:1,e:"axis=0 往下压，得到每列合计。"},
+ {id:"2.1-06",q:"a = np.array([[1,2,3],[4,5,6]])，a.sum(axis=1) 是？",o:["[6 15]","[5 7 9]","21","[3 6]"],a:0,e:"axis=1 往右压，得到每行合计。"},
+ {id:"2.1-07",q:"fee = np.array([300, 12000, 800])，fee[fee > 500] 是？",o:["[300]","[12000 800]","[False True True]","报错"],a:1,e:"布尔筛选，相当于 Excel 筛选出大于 500 的值。"},
+ {id:"2.1-08",q:"np.where(qty < 100, \"补货\", \"正常\") 相当于 Excel 的？",o:["SUM","对整个区域用 IF","VLOOKUP","排序"],a:1,e:"满足条件填第一个值，否则填第二个值。"},
+ {id:"2.1-09",q:"2×3 的销量数组乘 2×1 的单价数组，NumPy 会怎样？",o:["报错，形状不同","广播：每行乘自己那个单价","只算第一行","转成列表"],a:1,e:"单价自动对齐到每一列，这叫广播。"},
+ {id:"2.1-10",q:"np.array([1, 2, \"3\"]) 里的元素是什么类型？",o:["都是整数","都变成字符串","混合类型","报错"],a:1,e:"数组只能一种类型，有字符串就全部转成字符串。"},
+ {id:"2.1-11",q:"一张 1080×1920 的彩色照片在 NumPy 里形状通常是？",o:["(1920, 1080)","(1080, 1920, 3)","(3,)","(1080, 1920)"],a:1,e:"高 × 宽 × 3 个颜色通道（红绿蓝）。"},
+ {id:"2.1-12",q:"6 个月平均单位成本，正确算法是？",o:["6 个单位成本直接平均","总成本 ÷ 总产量（加权平均）","最高减最低","取中位数"],a:1,e:"产量不同的月份权重不同，要加权。"},
+ {id:"2.1-13",q:"CPU 的 SIMD 指令能做什么？",o:["一条指令同时算多个数","把数据存到硬盘","联网","显示图片"],a:0,e:"数据连续存放时，CPU 可以一次取多个数并行计算。"},
+ {id:"2.2-01",q:"DataFrame 最像 Excel 里的什么？",o:["一个单元格","一张工作表","一个公式","一个图表"],a:1,e:"有行、有列、有表头的一张表；Series 是其中一列。"},
+ {id:"2.2-02",q:"DataFrame 在内存里是怎么存的？",o:["一格一格分散存","按列存，每列是一个 NumPy 数组","按行存成字符串","存在硬盘上"],a:1,e:"所以整列计算很快，逐行循环很慢。"},
+ {id:"2.2-03",q:"拿到一份新数据，想看每列类型和有没有空值，用？",o:["df.head()","df.info()","df.sort_values()","df.to_excel()"],a:1,e:"info() 显示每列 dtype 和非空数量。"},
+ {id:"2.2-04",q:"取“单号”和“金额”两列，正确写法？",o:["df[\"单号\", \"金额\"]","df[[\"单号\", \"金额\"]]","df.单号金额","df(\"单号\", \"金额\")"],a:1,e:"多列要两层方括号：外层是取列，里层是列名列表。"},
+ {id:"2.2-05",q:"筛选金额大于 5000 且科目是差旅费，正确写法？",o:["df[df[\"金额\"] > 5000 and df[\"科目\"] == \"差旅费\"]","df[(df[\"金额\"] > 5000) & (df[\"科目\"] == \"差旅费\")]","df.filter(5000, \"差旅费\")","df[df[\"金额\"] > 5000][\"差旅费\"]"],a:1,e:"整列逐行判断要用 &，每个条件加括号。"},
+ {id:"2.2-06",q:"df[\"金额\"] > 5000 的结果是什么？",o:["筛选后的表","一列 True/False","一个数字","报错"],a:1,e:"布尔 Series 像过滤网，再放进 df[...] 才挑出行。"},
+ {id:"2.2-07",q:"df.sort_values(\"金额\") 之后 df 本身变了吗？",o:["变了","没变，它返回一张新表，要 df = df.sort_values(...) 接住","删除了金额列","报错"],a:1,e:"大多数 Pandas 操作返回新对象。"},
+ {id:"2.2-08",q:"读写 .xlsx 文件，除了 pandas 还需要装？",o:["numpy","openpyxl","requests","git"],a:1,e:"openpyxl 负责解析 Excel 文件格式。"},
+ {id:"2.2-09",q:"df.to_excel(\"a.xlsx\", index=False) 中 index=False 的作用？",o:["不写表头","不把左边的行号写进 Excel","只写第一行","覆盖原文件"],a:1,e:"否则会多出一列 0、1、2…"},
+ {id:"2.2-10",q:"金额列 dtype 显示为 str，最可能原因？",o:["金额太大","数据里有千分位逗号或文字","Pandas 坏了","列名写错"],a:1,e:"有一个非数字值，整列就会被当成文本。"},
+ {id:"2.2-11",q:"df.iloc[0] 和 df.loc[\"B02\"] 的区别？",o:["没区别","iloc 按位置，loc 按标签","iloc 按标签，loc 按位置","都按列"],a:1,e:"iloc 像 Excel 第几行，loc 像按单号查找。"},
+ {id:"2.2-12",q:"pandas 3.0 默认启用的“写时复制”主要避免什么问题？",o:["文件损坏","改一份数据意外改到另一份","中文乱码","内存不足"],a:1,e:"和 1.5 课 b = a 指向同一对象的坑相关。"}
+ ]},
+{id:"2.3",title:"第 2.3 课：Pandas 二：分组、透视、合并",
+ pts:["groupby(\"部门\")[\"金额\"].sum() 相当于 SUMIFS；.agg() 一次算多个指标。","groupby 的原理：拆分 → 计算 → 合并；拆分靠哈希表，只扫一遍数据。","pivot_table(index=, columns=, values=, aggfunc=) 相当于数据透视表；margins=True 加合计。","merge(左, 右, on=, how=\"left\") 相当于 VLOOKUP；isna() 找没对上的（#N/A）。","how：left 保留左表全部，inner 只留两边都有，outer 全保留（对账用，配合 indicator=True）。","一对多会放大行数和金额：merge 加 validate=\"many_to_one\"，前后核对行数和合计。","关键字段类型要一致：数字 1001 和文本 \"1001\" 对不上。"],
+ qs:[
+ {id:"2.3-01",q:"Excel 的 SUMIFS 在 Pandas 里最接近？",o:["merge","groupby(...).sum()","sort_values","head"],a:1,e:"按某一列分组，每组求和。"},
+ {id:"2.3-02",q:"Excel 的 VLOOKUP 在 Pandas 里最接近？",o:["groupby","merge(..., how=\"left\")","pivot_table","describe"],a:1,e:"按关键字段把另一张表的信息拉过来。"},
+ {id:"2.3-03",q:"groupby 比写很多 SUMIFS 快的主要原因？",o:["用了 GPU","只扫一遍数据，用哈希表分组","数据更少","不需要计算"],a:1,e:"SUMIFS 每个结果单元格都要扫一遍整列。"},
+ {id:"2.3-04",q:"merge 后某些行的“物料名称”是 NaN，说明？",o:["计算出错","这些物料号在主数据里没找到","主数据重复","金额为 0"],a:1,e:"相当于 VLOOKUP 的 #N/A，要查原因。"},
+ {id:"2.3-05",q:"merge 后金额合计凭空变大，最可能原因？",o:["汇率变了","右表关键字段有重复，一对多放大了行数","NaN 被当成大数","排序错了"],a:1,e:"主数据里同一物料号出现两次，明细每行会变成两行。"},
+ {id:"2.3-06",q:"validate=\"many_to_one\" 的作用？",o:["加快速度","要求右表关键字段不重复，否则报错","删除重复行","只保留一行"],a:1,e:"提前拦住一对多放大的问题。"},
+ {id:"2.3-07",q:"对账要同时看到两边各多出的记录，how 用？",o:["left","inner","outer","right"],a:2,e:"outer 两边都保留，indicator=True 标出 left_only / right_only。"},
+ {id:"2.3-08",q:"pivot_table 中 columns=\"月份\" 的作用？",o:["按月份排序","月份作为列方向的维度","删除月份列","月份作为数值"],a:1,e:"index 是行维度，columns 是列维度，values 是要汇总的数。"},
+ {id:"2.3-09",q:"pivot_table(..., margins=True) 会增加什么？",o:["边框","合计行和合计列","图表","空行"],a:1,e:"和 Excel 透视表的总计一样。"},
+ {id:"2.3-10",q:"一边物料号是数字 1001，另一边是文本 \"1001\"，merge 会？",o:["自动匹配","对不上，全是 NaN","报错退出","只匹配一半"],a:1,e:"类型不同就不相等，要先统一成文本并去空格。"},
+ {id:"2.3-11",q:"df.groupby(\"组\").agg(合计=(\"金额\",\"sum\"), 笔数=(\"金额\",\"count\")) 得到？",o:["两列：合计和笔数","一个数字","原表","报错"],a:0,e:"agg 可以一次算多个指标并命名结果列。"},
+ {id:"2.3-12",q:"透视表合计比明细总额少 500，财务上应该？",o:["忽略","找出差额来源（如没对上主数据的行）并能解释","改成一样","删除明细"],a:1,e:"差额必须能解释，这是对账的基本习惯。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
