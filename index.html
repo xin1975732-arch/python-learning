@@ -4760,6 +4760,1016 @@ print(exp["可疑"].sum(), (exp["可疑"] &amp; exp["真异常"]).sum())    <spa
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 4.9 课：第四阶段复习与综合测试。</strong>把机器学习的全流程串起来，然后进入第五阶段：深度学习。</p>
 </template>
+<template id="tpl-4.9-5.2">
+<h2>周末合集 · 1 月 2 日（周六）：第 4.9～5.2 课</h2>
+<p class="mute">计划学习日：1 月 2 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L49" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.9 课：第四阶段复习与综合测试</h3>
+<p class="mute">第四阶段 · 机器学习 · 复习课 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把机器学习项目的全流程串成一张图，知道每一步用什么工具。</li>
+<li>复习模型选择：什么问题用什么模型，用什么指标。</li>
+<li>完成综合测试，为第五阶段深度学习做准备。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：机器学习项目 = 一次“有回测的分析项目”</h3>
+<p>和你做经营分析项目一样：明确问题 → 取数清洗 → 找驱动因素 → 建模型 → 回测验证 → 解释给业务 → 上线后持续监控。机器学习只是让“找规律”这一步由程序自动完成。</p>
+<div class="box key"><b>一句话记住</b><p><mark>问题定义和数据质量决定上限，模型只是逼近这个上限。</mark></p></div>
+
+<h3><small>三</small>全流程与模型地图</h3>
+<h4>1. 项目七步</h4>
+<table class="stack"><thead><tr><th>步骤</th><th>要点</th><th>课</th></tr></thead><tbody>
+<tr><td>1. 定义问题</td><td>预测数值（回归）还是类别（分类）？有没有标签？预测时哪些信息已知？</td><td>4.1</td></tr>
+<tr><td>2. 取数清洗</td><td>SQL、Pandas、缺失值、异常值</td><td>2.4、2.6</td></tr>
+<tr><td>3. 拆分数据</td><td>训练/测试；时间序列按时间；不平衡用 stratify</td><td>4.1、4.3</td></tr>
+<tr><td>4. 建基准</td><td>猜平均、去年同期、全判多数类</td><td>4.6、4.8</td></tr>
+<tr><td>5. 造特征、训练</td><td>哑变量、滞后、标准化（Pipeline）</td><td>4.2、4.8</td></tr>
+<tr><td>6. 评估、调参</td><td>交叉验证、正则化、选对指标</td><td>4.3、4.6</td></tr>
+<tr><td>7. 解释、上线、监控</td><td>权重/特征重要性、阈值、定期回测</td><td>4.3、4.4</td></tr>
+</tbody></table>
+<h4>2. 模型怎么选</h4>
+<table class="stack"><thead><tr><th>情况</th><th>先试</th><th>再试</th></tr></thead><tbody>
+<tr><td>预测数值，关系大致线性，要解释</td><td>线性回归 / 岭回归</td><td>梯度提升</td></tr>
+<tr><td>是/否分类，要解释和概率</td><td>逻辑回归</td><td>梯度提升 + 概率校准</td></tr>
+<tr><td>有“如果……而且……”的组合规律</td><td>决策树（限深度）</td><td>随机森林、梯度提升</td></tr>
+<tr><td>没有标签，想分群</td><td>K-Means（先标准化）</td><td>其他聚类方法</td></tr>
+<tr><td>没有标签，想找异常</td><td>规则 + 孤立森林</td><td>积累标签后转监督学习</td></tr>
+<tr><td>传感器数据融合、跟踪</td><td>卡尔曼滤波</td><td>扩展卡尔曼滤波</td></tr>
+</tbody></table>
+<h4>3. 指标速查</h4>
+<ul>
+<li>回归：MAE（平均差多少，好解释）、R²（解释了多少波动）。</li>
+<li>分类：精确率（报得准）、召回率（抓得全）；不平衡时别只看准确率。</li>
+<li>聚类：轮廓系数 + 业务可用性。</li>
+</ul>
+
+<h3><small>四</small>综合测试：一段代码找 5 个问题</h3>
+<p>下面是一个同事写的“预测下月坏账”的代码，至少有 5 个问题，先自己找，再看答案。</p>
+<pre>df = pd.read_excel("应收账款.xlsx")
+df["月份"] = df["月份"].astype(int)                         <span class="cmt"># 1～12</span>
+X = df[["账龄天数", "客户等级", "月份", "是否已核销"]]
+y = df["下月坏账"]                                          <span class="cmt"># 只有 2% 是 1</span>
+X = (X - X.mean()) / X.std()
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2)
+model = DecisionTreeClassifier().fit(X_tr, y_tr)
+print(accuracy_score(y_te, model.predict(X_te)))           <span class="cmt"># 0.98，效果很好！</span></pre>
+<details><summary>点击查看参考答案</summary>
+<ol>
+<li><strong>数据泄漏</strong>：“是否已核销”是坏账发生后才知道的信息，不能当特征。</li>
+<li><strong>月份当数字</strong>：应该用哑变量；“客户等级”如果是 A/B/C 也要编码。</li>
+<li><strong>先标准化再拆分</strong>：用全部数据的平均值标准化，测试集信息泄漏进训练。应该用 Pipeline。（而且决策树本来不需要标准化。）</li>
+<li><strong>随机拆分 + 没有 stratify</strong>：这是按月的时间数据，应该按时间切；不平衡数据至少要分层。</li>
+<li><strong>只看准确率</strong>：坏账只占 2%，全判“不坏账”就有 98%，0.98 毫无意义。要看召回率、精确率。</li>
+<li><strong>不限深度的决策树</strong>：容易过拟合，应限制深度或用交叉验证调参，并和基准比较。</li>
+</ol></details>
+
+<h3><small>五</small>实际案例：第四阶段学完，你能做什么</h3>
+<div class="box eg"><b>财务场景</b><p>你现在可以独立做：成本性态拆分（回归）、发票/报销风险打分（逻辑回归、孤立森林）、供应商延迟预测（树模型）、客户和物料分层（聚类）、月度预测并回测（滞后特征）。更重要的是，你能判断别人（或 AI）做的模型靠不靠谱：有没有泄漏、和基准比了没有、指标选对了没有。</p></div>
+<div class="box eg"><b>AI 眼镜场景</b><p>卡尔曼滤波让你理解眼镜为什么能稳定显示；分类、聚类让你理解用户数据分析。下一阶段的神经网络，是把“加权求和 + 拐弯”叠成几十层，能直接从像素、声音里学规律，不再需要人工造特征。</p></div>
+<div class="box eg"><b>前沿连接：AI 自己做机器学习项目</b><p>OpenAI 的 MLE-bench 用 75 个 Kaggle 机器学习比赛测试 AI 代理：让 AI 自己读题、清洗数据、训练模型、提交结果。最强的代理已经能在一部分比赛中拿到奖牌水平。这意味着以后“写模型代码”会越来越多交给 AI，而<strong>定义问题、检查泄漏、判断结果是否可信</strong>这些本阶段反复强调的能力，价值会更高。<br>来源：<a href="https://arxiv.org/abs/2410.07095" target="_blank" rel="noopener">MLE-bench 论文（arXiv 2410.07095）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>七步：定义问题 → 取数清洗 → 拆分 → 基准 → 特征训练 → 评估调参 → 解释上线监控。</li>
+<li>先用简单可解释的模型，打不赢再换复杂的。</li>
+<li>三大坑：数据泄漏、过拟合、只看准确率。</li>
+<li>问题定义和数据质量决定上限。</li>
+<li>写代码可以交给 AI，判断靠不靠谱要靠你。</li>
+</ol>
+
+<h3><small>七</small>综合测试题</h3>
+<ol>
+<li>预测“下个月哪些客户会流失”，这是什么类型的问题？用什么指标？
+<details><summary>点击查看参考答案</summary><p>监督学习中的二分类。流失客户通常是少数，看召回率和精确率（以及按概率排序的效果），不能只看准确率。</p></details></li>
+<li>交叉验证 MAE：模型 A 120、模型 B 118，模型 A 是线性回归、B 是复杂的梯度提升。选哪个？
+<details><summary>点击查看参考答案</summary><p>差距很小，通常选 A：更简单、更好解释、更稳定、维护成本低。</p></details></li>
+<li>卡尔曼滤波中，传感器变得更准（R 变小），卡尔曼增益怎么变？
+<details><summary>点击查看参考答案</summary><p>K = P/(P+R) 变大，更相信测量。</p></details></li>
+<li>K-Means 分群前忘了标准化，结果会怎样？
+<details><summary>点击查看参考答案</summary><p>数值大的特征（如金额）主导距离，基本只按金额分群。</p></details></li>
+<li><strong>真实工作题</strong>：从第四阶段的方法里，挑一个最适合你工厂工作的，写一页“项目计划”：要解决的问题、标签、特征、数据来源、基准、评估指标、上线后谁用、怎么用。这是你未来转型做“懂 AI 的财务 BP”的第一个作品。
+<details><summary>点击查看提示</summary><p>推荐从“费用或付款异常排序”开始：数据好拿、价值明确、不需要标签起步（孤立森林 + 规则），人工复核结果还能积累标签。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.1 课：神经元、权重、激活函数。</strong>进入第五阶段深度学习。一个神经元你已经会了，现在把它们连成网络。</p>
+<h3 id="L51" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.1 课：神经元、权重、激活函数</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解人工神经元：加权求和 + 激活函数；一层神经元 = 一次矩阵乘法。</li>
+<li>认识常用激活函数 ReLU、sigmoid、tanh、GELU，知道为什么现在多用 ReLU 类。</li>
+<li>用 XOR（异或）例子理解：为什么必须“多层 + 非线性”，网络才能学会复杂规律。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：一个审批人 → 一个审批委员会</h3>
+<p>一个<strong>神经元</strong>就像一个审批人：看几项指标（输入），每项有自己的看重程度（权重），加起来打个分，再按自己的标准决定“通过多少”（激活函数）。3.1 课你已经认识了它。</p>
+<p>一<strong>层</strong>是很多个审批人同时看同一份材料，各自打分。<strong>多层网络</strong>是第一层的意见交给第二层，第二层再综合……层层加工。前面的层看“基础特征”（金额、天数），后面的层组合出“高级判断”（这像不像一笔拆单）。</p>
+<div class="box key"><b>一句话记住</b><p><mark>神经元 = 加权求和 + 激活；一层 = 输入 @ 权重矩阵 + 偏置，再激活。</mark>“深度”就是层数多。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 一层的计算</h4>
+<p>输入 x 有 4 个数，这一层有 3 个神经元。权重矩阵 W 形状 4×3（每列是一个神经元的 4 个权重），偏置 b 有 3 个：</p>
+<p><code>h = 激活(x @ W + b)</code>，结果 h 有 3 个数，作为下一层的输入。</p>
+<p>参数个数 = 4×3 + 3 = 15。大模型几十亿参数，就是很多这样的矩阵。</p>
+<h4>2. 激活函数</h4>
+<table class="stack"><thead><tr><th>函数</th><th>公式</th><th>特点</th></tr></thead><tbody>
+<tr><td>sigmoid</td><td>1/(1+e⁻ᶻ)</td><td>输出 0～1；导数最大 0.25，深层会梯度消失（3.8 课）</td></tr>
+<tr><td>tanh</td><td>(eᶻ−e⁻ᶻ)/(eᶻ+e⁻ᶻ)</td><td>输出 −1～1，以 0 为中心；也会饱和</td></tr>
+<tr><td>ReLU</td><td>max(0, z)</td><td>负数变 0，正数原样；计算极快，正区间导数恒为 1，不消失。现代网络默认选择</td></tr>
+<tr><td>GELU / SiLU</td><td>ReLU 的平滑版</td><td>Transformer 和大模型里常用</td></tr>
+</tbody></table>
+<h4>3. 为什么必须有激活函数</h4>
+<p>如果没有激活函数，两层就是 <code>(x @ W1) @ W2 = x @ (W1 @ W2)</code>，等于一层。<strong>叠多少层线性运算，结果还是线性的</strong>，只能画直线。激活函数让每一层都能“拐弯”，叠起来才能拟合任意复杂的形状。</p>
+<h4>4. 经典例子：XOR（异或）</h4>
+<table class="stack"><thead><tr><th>A</th><th>B</th><th>XOR（恰好一个为 1）</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr>
+</tbody></table>
+<p>在平面上画这 4 个点，<strong>一条直线无法把 1 和 0 分开</strong>，所以单层（逻辑回归）学不会。加一个带 ReLU 的隐藏层就可以。财务里的例子：“有采购订单 XOR 有收货” 才需要关注（只有一个、没有另一个），也是这种结构。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+relu = lambda z: np.maximum(0, z)
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+z = np.array([-2.0, -0.5, 0, 0.5, 2.0])
+print(relu(z))                   <span class="cmt"># [0. 0. 0. 0.5 2.]</span>
+print(sigmoid(z).round(3))       <span class="cmt"># [0.119 0.378 0.5 0.622 0.881]</span>
+print(np.tanh(z).round(3))       <span class="cmt"># [-0.964 -0.462 0. 0.462 0.964]</span>
+
+x = np.array([0.5, -1.0, 2.0, 0.1])          <span class="cmt"># 4 个输入</span>
+W = np.array([[0.2, -0.5, 0.1],              <span class="cmt"># 4×3：3 个神经元</span>
+              [0.4, 0.3, -0.2],
+              [-0.1, 0.8, 0.5],
+              [0.6, -0.4, 0.9]])
+b = np.array([0.1, -0.2, 0.0])
+print((x @ W + b).round(2))      <span class="cmt"># [-0.34 0.81 1.34] 加权求和</span>
+print(relu(x @ W + b).round(2))  <span class="cmt"># [0. 0.81 1.34] 第一个神经元“不激活”</span>
+
+<span class="cmt"># 两层网络解决 XOR（权重是手工设的，下节课让它自己学）</span>
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+W1 = np.array([[1, 1], [1, 1]]); b1 = np.array([0, -1])
+W2 = np.array([1, -2])
+H = relu(X @ W1 + b1)            <span class="cmt"># 隐藏层：[[0 0] [1 0] [1 0] [2 1]]</span>
+print(H @ W2)                    <span class="cmt"># [0 1 1 0] 正好是 XOR</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>lambda z: np.maximum(0, z)</code></td><td>一行定义 ReLU：逐个和 0 比，取大的。</td></tr>
+<tr><td><code>x @ W + b</code></td><td>(4,) @ (4×3) = (3,)：3 个神经元的加权求和。</td></tr>
+<tr><td><code>relu(...)</code></td><td>负的变 0，即这个神经元“不发声”。</td></tr>
+<tr><td><code>H = relu(X @ W1 + b1)</code></td><td>隐藏层第 1 个神经元算“A+B”，第 2 个算“A+B−1”，只有两个都为 1 时它才大于 0。</td></tr>
+<tr><td><code>H @ W2</code></td><td>输出 = 第 1 个 − 2 × 第 2 个：(1,1) 时 2 − 2 = 0，正好把“都为 1”的情况扣掉。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：为什么 Excel 公式写不出“看图识票”</b><p>识别一张发票照片上的金额，没人能写出“像素 → 数字”的规则。神经网络用几十层自动学出来：前几层识别笔画和边缘，中间层识别数字形状，后面层读出金额。OCR 和智能财务机器人背后都是它。</p></div>
+<div class="box eg"><b>AI 眼镜场景：参数量 = 内存 = 成本</b><p>每个参数通常占 1～2 字节（量化后可以更少）。一个 10 亿参数的模型约需 1～2 GB 内存。眼镜的内存和功耗非常有限，所以眼镜上只跑几千万到几亿参数的小模型，大模型放在手机或云端。参数量直接决定芯片和内存的 BOM 成本。</p></div>
+<div class="box eg"><b>前沿连接：大模型里的激活函数 SwiGLU</b><p>现在主流大模型（如 Llama 系列）的前馈层多用 SwiGLU：把 SiLU 激活和一个“门控”结合，让网络自己决定每个信号放行多少。论文作者的实验显示它比 ReLU、GELU 效果更好。激活函数这个看似很小的选择，仍在影响最前沿的模型（6.5 课会再见到它）。<br>来源：<a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener">GLU Variants Improve Transformer（arXiv 2002.05202）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>神经元 = 加权求和 + 激活；一层 = x @ W + b 再激活。</li>
+<li>参数个数 = 输入数 × 神经元数 + 神经元数。</li>
+<li>没有激活函数，多层等于一层；激活函数让网络能拐弯。</li>
+<li>ReLU 是默认选择（快、不易梯度消失）；大模型常用 GELU、SwiGLU。</li>
+<li>XOR 单层学不会，两层 + ReLU 就可以。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>ReLU(−3)、ReLU(2.5) 各是多少？
+<details><summary>点击查看参考答案</summary><p>0 和 2.5。</p></details></li>
+<li>一层有 100 个输入、50 个神经元，有多少个参数？
+<details><summary>点击查看参考答案</summary><p>100 × 50 + 50 = 5050。</p></details></li>
+<li>为什么不加激活函数，10 层网络也只等于 1 层？
+<details><summary>点击查看参考答案</summary><p>矩阵乘法可以合并：x @ W1 @ W2 … @ W10 = x @ (W1 @ … @ W10)，还是一个矩阵，还是线性的。</p></details></li>
+<li>把 XOR 代码里的 ReLU 去掉（H = X @ W1 + b1），输出还对吗？
+<details><summary>点击查看参考答案</summary><p>不对，输出变成 [2, 1, 1, 0]：(0,0) 那行隐藏层是 [0, −1]，没有 ReLU 截成 0，−2×(−1) = 2。说明非线性是关键。</p></details></li>
+<li><strong>真实工作题</strong>：想一个你工作中“单看每个指标都正常，组合起来才异常”的情况（像 XOR），写下来。这类问题就是简单规则和线性模型难处理、需要多层网络或树模型的地方。
+<details><summary>点击查看提示</summary><p>例：“采购价低于标准价”正常，“数量远超需求”也可能正常，但两者同时出现于同一新供应商，就可能是围标或虚假采购。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.2 课：前向传播与损失函数。</strong>数据从输入一层层流到输出叫前向传播；怎么衡量网络“错了多少”？回归和分类用不同的损失。</p>
+<h3 id="L52" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.2 课：前向传播与损失函数</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>会写一个两层网络的前向传播，能说清每一步数据的形状。</li>
+<li>理解“批量”（batch）：一次算很多条数据，就是矩阵乘矩阵。</li>
+<li>会选损失函数：回归用 MSE/MAE，分类用 softmax + 交叉熵；理解 logits 是什么。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：流水线和质检员</h3>
+<p><strong>前向传播</strong>就像生产线：原料（输入）进第一道工序（第一层），半成品进第二道工序（第二层），最后出成品（输出）。每道工序就是“乘权重矩阵、加偏置、激活”。</p>
+<p><strong>损失函数</strong>是质检员：拿成品和标准答案比，给一个“差多少”的分数。分数越低越好。下节课的反向传播，就是根据质检分数，追溯每道工序该怎么调。</p>
+<div class="box key"><b>一句话记住</b><p><mark>前向传播算出预测，损失函数给预测打分；训练就是让这个分数越来越低。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 形状是理解网络的钥匙</h4>
+<p>5 张发票、每张 4 个特征，隐藏层 8 个神经元，输出 3 类（正常 / 需复核 / 退回）：</p>
+<table class="stack"><thead><tr><th>步骤</th><th>计算</th><th>形状</th></tr></thead><tbody>
+<tr><td>输入</td><td>X</td><td>(5, 4)</td></tr>
+<tr><td>隐藏层</td><td>H = ReLU(X @ W1 + b1)</td><td>(5, 4) @ (4, 8) → (5, 8)</td></tr>
+<tr><td>输出分数</td><td>logits = H @ W2 + b2</td><td>(5, 8) @ (8, 3) → (5, 3)</td></tr>
+<tr><td>概率</td><td>P = softmax(logits)</td><td>(5, 3)，每行加起来 = 1</td></tr>
+</tbody></table>
+<p>第一个维度永远是“有几条数据”（批量大小），网络对每条数据做同样的事。一次算一批，GPU 并行效率最高。</p>
+<h4>2. logits：还没变成概率的“原始分数”</h4>
+<p>最后一层直接输出的数叫 logits，可正可负，不是概率。分类时用 softmax 变成概率（3.11 课）。回归时不用 softmax，直接输出数值。</p>
+<h4>3. 损失函数怎么选</h4>
+<table class="stack"><thead><tr><th>任务</th><th>输出层</th><th>损失函数</th></tr></thead><tbody>
+<tr><td>回归（预测金额）</td><td>直接输出数值</td><td>MSE（大错罚得重）或 MAE（对异常值不敏感）</td></tr>
+<tr><td>二分类（是否异常）</td><td>1 个数 + sigmoid</td><td>二分类交叉熵</td></tr>
+<tr><td>多分类（3 类以上）</td><td>K 个数 + softmax</td><td>交叉熵 = −log(正确类的概率) 的平均</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错</b><p>多分类不要用 MSE：它对“错得很自信”惩罚不够，训练慢。还有，softmax 前要先减去每行最大值，否则 e 的几百次方会溢出变成无穷大，结果不变但计算稳定。</p></div>
+<h4>4. 随机初始化时的损失</h4>
+<p>刚初始化的网络什么都不懂，3 分类时理想情况下每类约 1/3，交叉熵 ≈ ln3 ≈ 1.10。如果一开始损失远大于这个数，说明初始权重太大、网络“乱自信”，这是检查代码的好办法。</p>
+
+<h3><small>四</small>代码实操：两层网络的前向传播</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+relu = lambda z: np.maximum(0, z)
+def softmax(z):
+    z = z - z.max(axis=1, keepdims=True)      <span class="cmt"># 防溢出</span>
+    e = np.exp(z)
+    return e / e.sum(axis=1, keepdims=True)    <span class="cmt"># 每行归一化</span>
+
+X = rng.normal(0, 1, (5, 4))                   <span class="cmt"># 5 张发票 × 4 个特征（已标准化）</span>
+W1 = rng.normal(0, 0.5, (4, 8)); b1 = np.zeros(8)
+W2 = rng.normal(0, 0.5, (8, 3)); b2 = np.zeros(3)
+
+H = relu(X @ W1 + b1)                          <span class="cmt"># (5, 8)</span>
+logits = H @ W2 + b2                           <span class="cmt"># (5, 3)</span>
+P = softmax(logits)
+print(P.round(2))
+<span class="cmt"># [[0.22 0.64 0.14]  第 1 张：网络（瞎）猜“需复核”</span>
+<span class="cmt">#  [0.05 0.94 0.01]  ...</span>
+
+y = np.array([0, 2, 1, 0, 0])                  <span class="cmt"># 正确答案：0 正常、1 需复核、2 退回</span>
+ce = -np.log(P[np.arange(5), y]).mean()
+print(round(ce, 3), round(np.log(3), 3))       <span class="cmt"># 2.162 1.099 比“均匀乱猜”还差</span>
+
+pred = np.array([105, 98, 120.0]); true = np.array([100, 100, 100.0])
+print(np.mean((pred - true) ** 2), np.mean(np.abs(pred - true)))   <span class="cmt"># MSE 143.0  MAE 9.0</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>z.max(axis=1, keepdims=True)</code></td><td>每行的最大值，keepdims 保持 (5,1) 形状，才能和 (5,3) 相减（广播）。</td></tr>
+<tr><td><code>rng.normal(0, 0.5, (4, 8))</code></td><td>随机初始化权重：小的随机数。不能全设 0，否则所有神经元一模一样，学不出区别。</td></tr>
+<tr><td><code>P[np.arange(5), y]</code></td><td>花式索引：取第 0 行第 y[0] 列、第 1 行第 y[1] 列……即每张发票“正确类”的概率。</td></tr>
+<tr><td><code>-np.log(...).mean()</code></td><td>交叉熵平均值。2.162 大于 ln3，说明随机网络在“乱自信”（第 2 行 94% 押错）。</td></tr>
+<tr><td>MSE 143 vs MAE 9</td><td>第 3 个预测差了 20，平方后是 400，MSE 被它主导；MAE 是直接平均差额。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：损失函数 = 业务目标</b><p>预测现金流时，少估 100 万（可能断流）和多估 100 万（资金闲置）代价不同。可以自己设计“不对称损失”：少估罚 3 倍。损失函数是你把业务偏好告诉模型的地方，财务 BP 在 AI 项目里最该参与的就是这一步。</p></div>
+<div class="box eg"><b>AI 眼镜场景：批量与延迟</b><p>云端训练时，批量越大 GPU 越高效。但眼镜实时识别时批量通常是 1（一帧一帧来），要的是单次延迟低。同一个网络，在数据中心和在眼镜上的优化方向完全不同。</p></div>
+<div class="box eg"><b>前沿连接：损失可以被“预测”</b><p>大模型训练前，团队会先用小模型做实验，发现损失随“参数量”和“训练数据量”按幂律平滑下降。DeepMind 的 Chinchilla 研究据此算出：同样的算力预算下，参数和数据应该按比例一起增加（大约每个参数配 20 个词）。这让“花多少钱训练能得到多低的损失”可以提前测算（6.7 课详讲）。<br>来源：<a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Chinchilla 论文（arXiv 2203.15556）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>前向传播：一层层 X @ W + b 再激活，形状 (批量, 特征) → (批量, 神经元)。</li>
+<li>logits 是原始分数；分类用 softmax 变概率，回归直接输出。</li>
+<li>回归用 MSE/MAE，分类用交叉熵；多分类不用 MSE。</li>
+<li>softmax 前减最大值防溢出；权重随机小数初始化，不能全 0。</li>
+<li>初始交叉熵约 ln(类别数)，可用于检查代码。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>批量 32、输入 10 个特征、隐藏层 64、输出 5 类，写出每一步的形状和参数总数。
+<details><summary>点击查看参考答案</summary><p>X (32,10) → H (32,64) → logits (32,5)。参数：10×64+64 + 64×5+5 = 704 + 325 = 1029。</p></details></li>
+<li>10 分类问题，随机初始化后损失约为多少才正常？
+<details><summary>点击查看参考答案</summary><p>ln10 ≈ 2.30。</p></details></li>
+<li>预测 [105, 98, 120]，实际 [100, 100, 100]，如果更在意偶尔的大错，用 MSE 还是 MAE？
+<details><summary>点击查看参考答案</summary><p>MSE：平方会放大大错（20 → 400），训练时会优先修正大错。</p></details></li>
+<li>为什么权重不能全部初始化为 0？
+<details><summary>点击查看参考答案</summary><p>所有神经元算出完全一样的输出，梯度也一样，更新后仍然一样，永远学不出区别（对称性问题）。</p></details></li>
+<li><strong>真实工作题</strong>：想一个你工作中的预测（库存、现金、费用），写下“多估”和“少估”各自的业务代价，设计一个不对称损失，例如：少估时误差 × 3，多估时误差 × 1。
+<details><summary>点击查看提示</summary><p>代码可以写成 <code>np.where(pred &lt; true, 3, 1) * np.abs(pred - true)</code> 再求平均。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.3 课：反向传播：手算一遍。</strong>拿一个最小的网络，从损失往回，一步步算出每个权重的梯度。</p>
+</template>
+<template id="tpl-5.3-5.5">
+<h2>周末合集 · 1 月 3 日（周日）：第 5.3～5.5 课</h2>
+<p class="mute">计划学习日：1 月 3 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L53" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.3 课：反向传播：手算一遍</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 90 分钟 · 难课，可以分两天 · 准备好纸笔</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>对一个 2-2-1 的小网络，手算一遍前向传播和反向传播的每个数。</li>
+<li>掌握四个反向传播“小公式”：输出层、权重、传给上一层、穿过 ReLU。</li>
+<li>用数值求导核对，并更新一次参数，亲眼看到损失下降。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：利润差异的“逐层追溯”</h3>
+<p>月度利润比目标少了，你会一层层追：利润差 → 哪个产品线 → 哪个工厂 → 哪个成本项。每往下一层，都按“这一层对上一层的影响比例”分摊差异。</p>
+<p>反向传播一样：从损失出发，往回一层层分摊“责任”，每个权重分到的责任就是它的梯度。分到的责任大，就调得多。</p>
+<div class="box key"><b>一句话记住</b><p><mark>反向传播 = 从损失往回，每层用链式法则把“误差信号”传下去，同时算出本层权重的梯度。</mark></p></div>
+
+<h3><small>三</small>底层原理：网络和数字</h3>
+<p>网络：输入 2 个数 → 隐藏层 2 个神经元（ReLU）→ 输出 1 个数，损失 MSE。</p>
+<pre>x  = [1, 2]          y（正确答案）= 3
+W1 = [[0.5, -0.3],   b1 = [0, 0.1]
+      [0.2,  0.4]]
+W2 = [1, 2]          b2 = 0.5</pre>
+<h4>第一步：前向传播</h4>
+<table class="stack"><thead><tr><th>量</th><th>算式</th><th>结果</th></tr></thead><tbody>
+<tr><td>z1（隐藏层加权和）</td><td>[1×0.5 + 2×0.2 + 0, 1×(−0.3) + 2×0.4 + 0.1]</td><td>[0.9, 0.6]</td></tr>
+<tr><td>h = ReLU(z1)</td><td>都是正数，原样保留</td><td>[0.9, 0.6]</td></tr>
+<tr><td>out</td><td>0.9×1 + 0.6×2 + 0.5</td><td>2.6</td></tr>
+<tr><td>L = (out − y)²</td><td>(2.6 − 3)²</td><td>0.16</td></tr>
+</tbody></table>
+<h4>第二步：反向传播（从后往前）</h4>
+<table class="stack"><thead><tr><th>量</th><th>公式</th><th>结果</th></tr></thead><tbody>
+<tr><td>dL/dout</td><td>2 × (out − y)</td><td>−0.8（预测小了，负号表示“往上调”）</td></tr>
+<tr><td>dL/dW2</td><td>dout × h</td><td>[−0.72, −0.48]</td></tr>
+<tr><td>dL/db2</td><td>dout</td><td>−0.8</td></tr>
+<tr><td>dL/dh（传给上一层）</td><td>dout × W2</td><td>[−0.8, −1.6]</td></tr>
+<tr><td>dL/dz1（穿过 ReLU）</td><td>dh × (z1 &gt; 0 ? 1 : 0)</td><td>[−0.8, −1.6]（z1 都大于 0，原样通过）</td></tr>
+<tr><td>dL/dW1</td><td>x 和 dz1 的外积</td><td>[[−0.8, −1.6], [−1.6, −3.2]]</td></tr>
+<tr><td>dL/db1</td><td>dz1</td><td>[−0.8, −1.6]</td></tr>
+</tbody></table>
+<h4>四个小公式（适用于任何层）</h4>
+<ol>
+<li><strong>输出层误差</strong>：MSE 是 2(预测 − 答案)；softmax + 交叉熵是 (概率 − 独热答案)，同样简洁。</li>
+<li><strong>权重梯度 = 这层的输入 × 这层收到的误差信号</strong>（外积）。输入大的连接，分到的责任大。</li>
+<li><strong>传给上一层的误差 = 误差信号 × 权重</strong>。权重大的连接，传回去的责任也大。</li>
+<li><strong>穿过 ReLU</strong>：当初激活了（z &gt; 0）就原样通过，没激活就变 0。没激活的神经元这一轮不用负责。</li>
+</ol>
+<div class="box warn"><b>易错</b><p>正负号：梯度为负表示“增大这个权重会让损失下降”，更新时 w − lr × (负数) 会让 w 变大。另外，“死掉的 ReLU”：如果某个神经元对所有数据都 z &lt; 0，它的梯度永远是 0，再也学不动了。</p></div>
+
+<h3><small>四</small>代码实操：用代码核对手算</h3>
+<pre>import numpy as np
+x = np.array([1.0, 2.0]); y = 3.0
+W1 = np.array([[0.5, -0.3],
+               [0.2,  0.4]]); b1 = np.array([0.0, 0.1])
+W2 = np.array([1.0, 2.0]); b2 = 0.5
+
+z1 = x @ W1 + b1                 <span class="cmt"># 前向</span>
+h = np.maximum(0, z1)
+out = h @ W2 + b2
+L = (out - y) ** 2               <span class="cmt"># z1 [0.9 0.6]  out 2.6  L 0.16</span>
+
+dout = 2 * (out - y)             <span class="cmt"># 反向：-0.8</span>
+dW2 = dout * h                   <span class="cmt"># [-0.72 -0.48]</span>
+db2 = dout
+dh = dout * W2                   <span class="cmt"># [-0.8 -1.6]</span>
+dz1 = dh * (z1 &gt; 0)              <span class="cmt"># 穿过 ReLU</span>
+dW1 = np.outer(x, dz1)           <span class="cmt"># [[-0.8 -1.6] [-1.6 -3.2]]</span>
+db1 = dz1
+
+eps = 1e-5                       <span class="cmt"># 数值求导核对 dW1[0,0]</span>
+def loss(W1_):
+    return ((np.maximum(0, x @ W1_ + b1) @ W2 + b2) - y) ** 2
+Wp = W1.copy(); Wp[0, 0] += eps
+Wm = W1.copy(); Wm[0, 0] -= eps
+print(round((loss(Wp) - loss(Wm)) / (2 * eps), 4))   <span class="cmt"># -0.8 一致</span>
+
+lr = 0.02                        <span class="cmt"># 更新一次</span>
+W1 -= lr * dW1; b1 -= lr * db1; W2 -= lr * dW2; b2 -= lr * db2
+out2 = np.maximum(0, x @ W1 + b1) @ W2 + b2
+print(round(out2, 3), round((out2 - y) ** 2, 4))     <span class="cmt"># 3.118 0.0139 损失从 0.16 降到 0.014</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>(z1 &gt; 0)</code></td><td>布尔数组 [True, True]，乘法时当 1/0 用，就是 ReLU 的导数。</td></tr>
+<tr><td><code>np.outer(x, dz1)</code></td><td>外积：x 的每个数乘 dz1 的每个数，得到 2×2，和 W1 形状一样。</td></tr>
+<tr><td><code>W1.copy()</code></td><td>复制一份再改，避免改到原来的 W1（1.5 课：赋值只是贴标签）。</td></tr>
+<tr><td><code>W1 -= lr * dW1</code></td><td>梯度下降更新（3.9 课）。</td></tr>
+<tr><td>3.118</td><td>一步就从 2.6 冲到了 3.118，略微超过 3，说明学习率偏大一点，但损失已大幅下降。</td></tr>
+</tbody></table>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：差异分析的“责任分摊”</b><p>反向传播的“权重梯度 = 输入 × 误差信号”，和你做差异分析时的“量差 = 数量差 × 标准价、价差 = 价格差 × 实际量”是一个思路：差异按各因素的“规模 × 影响”分摊。理解了这一点，深度学习就不神秘了。</p></div>
+<div class="box eg"><b>AI 眼镜场景：训练比推理贵得多</b><p>反向传播要保存前向的所有中间结果（z1、h），还要再算一遍反向，计算量约为前向的 2 倍、内存多很多。所以训练在数据中心的 GPU 上做，眼镜上只做前向（推理）。这就是为什么“端侧推理芯片”和“训练芯片”是两个市场。</p></div>
+<div class="box eg"><b>前沿连接：反向传播与诺贝尔奖</b><p>反向传播在 1986 年由 Rumelhart、Hinton、Williams 在《自然》杂志上推广开来，是现代深度学习的基石。2024 年诺贝尔物理学奖授予 Hopfield 和 Hinton，表彰他们为机器学习人工神经网络奠定的基础性发现。你今天手算的，就是这项工作的核心。<br>来源：<a href="https://www.nature.com/articles/323533a0" target="_blank" rel="noopener">Nature 1986：Learning representations by back-propagating errors</a>；<a href="https://www.nobelprize.org/prizes/physics/2024/summary/" target="_blank" rel="noopener">2024 年诺贝尔物理学奖</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>前向：z1 → h → out → L，记下中间结果。</li>
+<li>反向：dout → dW2、db2 → dh → dz1（过 ReLU）→ dW1、db1。</li>
+<li>权重梯度 = 输入 × 误差信号；传回上一层 = 误差信号 × 权重；ReLU 未激活处梯度为 0。</li>
+<li>数值求导核对（梯度检查）。</li>
+<li>训练需存中间结果、计算量约前向的 3 倍（前向 + 2 倍反向），推理只做前向。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把 y 改成 2（其他不变），重新手算 dout 和 dW2。
+<details><summary>点击查看参考答案</summary><p>out 仍是 2.6，dout = 2 × (2.6 − 2) = 1.2；dW2 = 1.2 × [0.9, 0.6] = [1.08, 0.72]。正号表示要减小 W2。</p></details></li>
+<li>如果 z1 = [0.9, −0.2]，dz1 是多少（dh 仍为 [−0.8, −1.6]）？
+<details><summary>点击查看参考答案</summary><p>[−0.8, 0]。第二个神经元没激活，不传梯度。</p></details></li>
+<li>为什么 dW1 中 x 的第二个分量（2）对应的那一行梯度更大？
+<details><summary>点击查看参考答案</summary><p>权重梯度 = 输入 × 误差信号。输入 2 比 1 大，这条连接对输出影响更大，分到的“责任”更多。</p></details></li>
+<li>用数值求导核对 dW2[1]（应为 −0.48）。
+<details><summary>点击查看提示</summary><p>写一个 loss(W2_) 函数，把 W2[1] 加减 1e-5，算差值除以 2e-5。</p></details></li>
+<li><strong>真实工作题</strong>：拿一次你做过的成本差异分析（量差、价差），用“输入 × 误差信号”的说法重新描述一遍：哪个是“输入”，哪个是“误差信号”。这能帮你把反向传播牢牢记住。
+<details><summary>点击查看提示</summary><p>价差 = (实际价 − 标准价) × 实际量：误差信号是价格差，输入是实际量。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.4 课：用 NumPy 从零写一个神经网络。</strong>把前向和反向写成循环，训练一个真正能用的小网络。</p>
+<h3 id="L54" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.4 课：用 NumPy 从零写一个神经网络</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 90 分钟 · 难课，可以分两天</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>用一个 Python 类把网络的参数、前向、反向打包起来（复习 1.10 课的类）。</li>
+<li>写出完整训练循环：打乱 → 分小批 → 前向 → 反向 → 更新，一轮一轮跑。</li>
+<li>亲眼看到神经网络画出“弯曲的边界”，打败逻辑回归。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：把手算变成“自动化流程”</h3>
+<p>上节课你手算了一遍。这节课把它写成程序，让电脑一秒钟算几万遍。就像你把月结里手工做的对账步骤，写成 2.8 课那样的自动化脚本。</p>
+<p>数据是两团交错的“月牙形”点（常用的教学数据），代表两类客户。直线分不开，必须画弯线。</p>
+<div class="box key"><b>一句话记住</b><p><mark>训练循环 = 反复执行：取一小批 → 前向算损失 → 反向算梯度 → 更新参数。</mark>所有深度学习框架都是这个循环。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 几个新名词</h4>
+<table class="stack"><thead><tr><th>名词</th><th>意思</th><th>类比</th></tr></thead><tbody>
+<tr><td>批量（batch）</td><td>每次拿一小批数据（如 32 条）算梯度、更新一次</td><td>每天对一部分账，而不是年底一次对全年</td></tr>
+<tr><td>轮次（epoch）</td><td>把全部训练数据完整过一遍</td><td>一个完整的对账周期</td></tr>
+<tr><td>打乱（shuffle）</td><td>每轮开始重新打乱顺序</td><td>抽样审计每次换顺序，避免规律性偏差</td></tr>
+<tr><td>He 初始化</td><td>权重按 √(2/输入数) 的标准差随机</td><td>起点不能太大也不能太小，ReLU 网络的标准做法</td></tr>
+</tbody></table>
+<h4>2. 批量版的反向传播</h4>
+<p>和上节课一样，只是一次处理一批（矩阵代替向量）：</p>
+<ul>
+<li>输出误差 d = 概率 − 独热答案，再除以批量大小（取平均）。</li>
+<li>dW2 = hᵀ @ d（一批的“输入 × 误差”加起来）；db2 = d 按列求和。</li>
+<li>dz1 = (d @ W2ᵀ) × (z1 &gt; 0)；dW1 = Xᵀ @ dz1。</li>
+</ul>
+
+<h3><small>四</small>完整代码</h3>
+<pre>import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+X, y = make_moons(n_samples=1000, noise=0.2, random_state=0)    <span class="cmt"># 两团月牙形数据</span>
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
+
+class TinyNet:
+    def __init__(self, n_in, n_hidden, n_out, seed=0):
+        rng = np.random.default_rng(seed)
+        self.W1 = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_hidden)); self.b1 = np.zeros(n_hidden)
+        self.W2 = rng.normal(0, np.sqrt(2 / n_hidden), (n_hidden, n_out)); self.b2 = np.zeros(n_out)
+
+    def forward(self, X):
+        self.X = X                                         <span class="cmt"># 记下来，反向要用</span>
+        self.z1 = X @ self.W1 + self.b1
+        self.h = np.maximum(0, self.z1)
+        logits = self.h @ self.W2 + self.b2
+        e = np.exp(logits - logits.max(axis=1, keepdims=True))
+        self.P = e / e.sum(axis=1, keepdims=True)          <span class="cmt"># softmax</span>
+        return self.P
+
+    def backward(self, y, lr):
+        n = len(y)
+        d = self.P.copy(); d[np.arange(n), y] -= 1; d /= n  <span class="cmt"># 概率 − 独热，取平均</span>
+        dW2 = self.h.T @ d; db2 = d.sum(axis=0)
+        dz1 = (d @ self.W2.T) * (self.z1 &gt; 0)               <span class="cmt"># 传回并穿过 ReLU</span>
+        dW1 = self.X.T @ dz1; db1 = dz1.sum(axis=0)
+        self.W2 -= lr * dW2; self.b2 -= lr * db2           <span class="cmt"># 梯度下降</span>
+        self.W1 -= lr * dW1; self.b1 -= lr * db1
+
+net = TinyNet(2, 32, 2)                                    <span class="cmt"># 2 输入，32 隐藏，2 类</span>
+rng = np.random.default_rng(1)
+for epoch in range(301):
+    idx = rng.permutation(len(X_tr))                       <span class="cmt"># 每轮打乱</span>
+    for start in range(0, len(idx), 32):                   <span class="cmt"># 每批 32 条</span>
+        b = idx[start:start + 32]
+        net.forward(X_tr[b])
+        net.backward(y_tr[b], lr=0.1)
+    if epoch in (0, 10, 50, 300):
+        P = net.forward(X_tr)
+        loss = -np.log(P[np.arange(len(y_tr)), y_tr]).mean()
+        acc = (net.forward(X_te).argmax(axis=1) == y_te).mean()
+        print(epoch, round(loss, 4), round(acc, 3))
+<span class="cmt"># 0   0.3558 0.823</span>
+<span class="cmt"># 10  0.2552 0.863</span>
+<span class="cmt"># 50  0.1315 0.94</span>
+<span class="cmt"># 300 0.0824 0.97</span>
+print(round(LogisticRegression().fit(X_tr, y_tr).score(X_te, y_te), 3))   <span class="cmt"># 0.837</span></pre>
+<p><img src="data:image/png;base64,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" alt="左：逻辑回归用一条直线分两类，准确率 83.7%；右：神经网络画出弯曲边界，准确率 97%" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>class TinyNet</code></td><td>把参数（W1、b1、W2、b2）和方法（forward、backward）装在一起。<code>self.</code> 开头的是对象自己的变量。</td></tr>
+<tr><td><code>np.sqrt(2 / n_in)</code></td><td>He 初始化，让每层输出的大小保持稳定。</td></tr>
+<tr><td><code>d[np.arange(n), y] -= 1</code></td><td>每行正确类的概率减 1，就是“概率 − 独热答案”。</td></tr>
+<tr><td><code>self.h.T @ d</code></td><td>(32×批量) @ (批量×2)：一批数据的梯度一次算完并加总。</td></tr>
+<tr><td><code>rng.permutation(...)</code></td><td>生成打乱的下标。</td></tr>
+<tr><td><code>idx[start:start + 32]</code></td><td>切出一小批。最后一批不足 32 条也没关系。</td></tr>
+<tr><td><code>argmax(axis=1)</code></td><td>每行概率最大的类就是预测类别。</td></tr>
+</tbody></table>
+<p>结果：训练 300 轮后测试准确率 97%，逻辑回归只有 83.7%。图里一眼能看出区别：逻辑回归只能切一刀直线，神经网络沿着月牙画出了弯曲的边界。</p>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：你已经能看懂 AI 项目的“训练日志”</b><p>以后和 IT、数据团队合作 AI 项目，他们会给你看训练日志：epoch、loss、accuracy。你现在知道：loss 应该持续下降；训练准确率高但验证准确率停滞，是过拟合；loss 不降或变成 nan，多半是学习率太大。你可以问出关键问题了。</p></div>
+<div class="box eg"><b>AI 眼镜场景：小网络也很有用</b><p>今天这个网络只有 2×32 + 32 + 32×2 + 2 = 162 个参数。眼镜里的很多功能（佩戴检测、抬手唤醒、简单手势）就是几千到几万参数的小网络，跑在专门的低功耗芯片上，几乎不耗电。不是所有 AI 都需要大模型。</p></div>
+<div class="box eg"><b>前沿连接：从零写大模型</b><p>Karpathy 的 llm.c 项目，用纯 C 语言（不用 PyTorch）从零实现了 GPT-2 的训练，原理和今天的 TinyNet 一样：前向、反向、更新，只是层数和矩阵大得多，并且用 GPU 加速。如果你学完第六阶段，可以试着读一读。<br>来源：<a href="https://github.com/karpathy/llm.c" target="_blank" rel="noopener">karpathy/llm.c（GitHub）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>用类打包参数、前向、反向。</li>
+<li>训练循环：每轮打乱 → 分小批 → 前向 → 反向 → 更新。</li>
+<li>批量反向：d = (P − 独热)/n，dW = 输入ᵀ @ 误差，偏置梯度按列求和。</li>
+<li>He 初始化适合 ReLU 网络。</li>
+<li>神经网络能画弯曲边界，在非线性数据上明显优于逻辑回归。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>这个网络总共有多少个参数？
+<details><summary>点击查看参考答案</summary><p>W1: 2×32 = 64，b1: 32，W2: 32×2 = 64，b2: 2，共 162 个。</p></details></li>
+<li>训练数据 700 条、批量 32，一轮更新多少次参数？
+<details><summary>点击查看参考答案</summary><p>700 ÷ 32 向上取整 = 22 次。</p></details></li>
+<li>把隐藏层从 32 改成 2，准确率会怎样？为什么？
+<details><summary>点击查看提示</summary><p>会明显下降。隐藏神经元太少，能拼出的“弯”太少，表达能力不够（欠拟合）。试试 4、8、64 看变化。</p></details></li>
+<li>把学习率改成 5，会看到什么？
+<details><summary>点击查看提示</summary><p>loss 可能剧烈震荡、准确率忽高忽低，甚至出现 nan（数值溢出）。这就是学习率太大（3.9 课）。</p></details></li>
+<li><strong>真实工作题</strong>：把 4.4 课的“供应商延迟”数据（4 个特征，标准化后）喂给 TinyNet(4, 32, 2)，和随机森林比一比测试准确率。写下你的观察：在表格数据上，神经网络一定更好吗？
+<details><summary>点击查看提示</summary><p>表格数据上，树模型常常和神经网络打平甚至更好，而且更简单。神经网络真正的优势在图片、声音、文字这类数据上。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.5 课：优化器与训练技巧。</strong>Adam、BatchNorm、Dropout、学习率调度：让训练更快、更稳、不过拟合。</p>
+<h3 id="L55" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.5 课：优化器与训练技巧（Adam、BatchNorm、Dropout）</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解动量和 Adam：为什么它们比普通梯度下降走得更快更稳。</li>
+<li>理解两个常用“稳定器”：BatchNorm / LayerNorm（规范化），Dropout（随机丢弃防过拟合）。</li>
+<li>知道学习率调度（预热 + 衰减）和权重衰减（AdamW），能看懂一份训练配置。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：下山的三种走法</h3>
+<p>3.9 课的梯度下降，像一个每一步都只看脚下坡度的人。遇到“细长的峡谷”（一个方向很陡、一个方向很缓），他会在陡壁之间来回撞，沿着谷底却走得很慢。</p>
+<ul>
+<li><strong>动量（Momentum）</strong>：像推着一个有惯性的球，来回撞的部分互相抵消，沿谷底的方向越滚越快。</li>
+<li><strong>Adam</strong>：再给每个方向配一个“自动档”：陡的方向自动迈小步，缓的方向自动迈大步。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>Adam = 动量（记住方向）+ 自适应步长（每个参数单独调步子）。</mark>它是深度学习的默认优化器，大模型通常用它的改良版 AdamW。</p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 动量</h4>
+<p><code>v = 0.9 × v + 梯度；参数 −= 学习率 × v</code>。v 是“过去梯度的加权累计”，就像移动平均：方向一致的部分越积越多，来回抖的部分互相抵消。</p>
+<h4>2. Adam</h4>
+<ul>
+<li>m：梯度的移动平均（方向，同动量）。</li>
+<li>s：梯度平方的移动平均（这个方向平时有多陡）。</li>
+<li>更新：<code>参数 −= 学习率 × m ÷ √s</code>。陡的方向 s 大，步子自动变小；缓的方向步子变大。</li>
+<li>前几步 m、s 从 0 开始偏小，所以除以 (1 − 0.9ᵗ) 做“偏差修正”。</li>
+</ul>
+<h4>3. 规范化：BatchNorm 和 LayerNorm</h4>
+<p>每一层的输出大小会随训练漂移，后面的层要不停适应，训练不稳。<strong>规范化</strong>就是在层与层之间把数据重新标准化成平均 0、标准差 1（再乘、加两个可学习的参数）。</p>
+<ul>
+<li>BatchNorm：按一批数据的每个特征做标准化，图像 CNN 常用。</li>
+<li>LayerNorm：按每条数据自己的所有特征做标准化，不依赖批量大小，Transformer 用它（6.5 课）。</li>
+</ul>
+<h4>4. Dropout：训练时随机“请假”</h4>
+<p>训练时每一步随机让一部分神经元输出为 0（比如 20%），其余的放大 1/0.8 倍保持总量。网络不能依赖某几个神经元，被迫学得更“分散”、更稳健，从而减少过拟合。<strong>预测时不丢弃</strong>。像轮岗：每个人都要懂别人的活，不会因为一个人请假就停摆。</p>
+<h4>5. 学习率调度和权重衰减</h4>
+<ul>
+<li><strong>预热（warmup）</strong>：开头几百步学习率从 0 慢慢升上去，避免一开始参数乱飞。</li>
+<li><strong>衰减</strong>：后期学习率逐渐降低（如余弦曲线），在谷底精细调整。</li>
+<li><strong>权重衰减（AdamW）</strong>：每步把权重稍微缩小一点，相当于正则化（4.6 课），AdamW 把它和 Adam 的更新分开做，效果更好。</li>
+</ul>
+
+<h3><small>四</small>代码实操：三种优化器比赛下山</h3>
+<pre>import numpy as np
+def grad(p):                           <span class="cmt"># 细长山谷 f = 0.5 × (x² + 25y²)，y 方向陡 25 倍</span>
+    return np.array([p[0], 25 * p[1]])
+def f(p): return 0.5 * (p[0]**2 + 25 * p[1]**2)
+start = np.array([-8.0, 1.5])
+
+def sgd(lr=0.035, steps=60):
+    p = start.copy()
+    for _ in range(steps): p -= lr * grad(p)
+    return f(p)
+
+def momentum(lr=0.035, beta=0.9, steps=60):
+    p = start.copy(); v = np.zeros(2)
+    for _ in range(steps):
+        v = beta * v + grad(p); p -= lr * v
+    return f(p)
+
+def adam(lr=0.5, b1=0.9, b2=0.999, steps=60, eps=1e-8):
+    p = start.copy(); m = np.zeros(2); s = np.zeros(2)
+    for t in range(1, steps + 1):
+        g = grad(p)
+        m = b1 * m + (1 - b1) * g                 <span class="cmt"># 方向的移动平均</span>
+        s = b2 * s + (1 - b2) * g**2              <span class="cmt"># 陡峭程度的移动平均</span>
+        mh = m / (1 - b1**t); sh = s / (1 - b2**t)  <span class="cmt"># 偏差修正</span>
+        p -= lr * mh / (np.sqrt(sh) + eps)
+    return f(p)
+
+print(round(f(start), 2), round(sgd(), 4), round(momentum(), 4), round(adam(), 4))
+<span class="cmt"># 60.12  0.4451  0.0327  0.0644   起点 / SGD / 动量 / Adam（60 步后的损失，越小越好）</span>
+
+rng = np.random.default_rng(0)                    <span class="cmt"># Dropout 示意：保留 80%</span>
+h = np.ones(10); keep = 0.8
+mask = rng.random(10) &lt; keep
+print(mask.astype(int), (h * mask / keep).round(2))
+<span class="cmt"># [1 1 1 1 0 0 1 1 1 0] [1.25 1.25 1.25 1.25 0. 0. 1.25 1.25 1.25 0.]</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>sgd(lr=0.035)</code></td><td>普通梯度下降的学习率被陡的 y 方向限制住了（超过 0.08 就发散），于是平缓的 x 方向走得很慢。</td></tr>
+<tr><td><code>v = beta * v + grad(p)</code></td><td>动量：保留 90% 的旧方向，再加上新梯度。</td></tr>
+<tr><td><code>np.sqrt(sh)</code></td><td>Adam 用“这个方向平时多陡”来缩放步子，陡方向自动刹车，所以学习率可以设到 0.5。</td></tr>
+<tr><td><code>mask / keep</code></td><td>Dropout：被保留的放大 1/0.8 = 1.25 倍，让输出的期望总量不变（3.6 课期望）。</td></tr>
+</tbody></table>
+<p>结果：同样 60 步，普通梯度下降损失还有 0.45，动量和 Adam 都降到了 0.03～0.06，快了约 10 倍。真实网络有几百万个方向，各方向陡峭程度差异巨大，Adam 的优势更明显。</p>
+
+<h3><small>五</small>实际案例：看懂一份训练配置</h3>
+<div class="box eg"><b>一份典型的配置（你会在项目文档里看到）</b><pre>optimizer: AdamW   lr: 3e-4   weight_decay: 0.1
+warmup_steps: 2000   schedule: cosine
+batch_size: 256   dropout: 0.1   epochs: 20</pre><p>翻译：用 AdamW，最大学习率 0.0003，权重衰减 0.1；前 2000 步预热，之后按余弦曲线衰减；每批 256 条，10% Dropout，训练 20 轮。你现在能看懂每一项了。</p></div>
+<div class="box eg"><b>财务 BP 视角：训练技巧 = 省钱</b><p>大模型训练一次花费几百万到上亿美元。优化器、学习率调度选得好，可能少训练 20% 的步数就达到同样效果，直接省下等比例的 GPU 费用。训练中途“发散”（loss 突然变 nan）需要回滚重来，也是实打实的损失。</p></div>
+<div class="box eg"><b>前沿连接：大模型的学习率调度 WSD</b><p>传统的余弦衰减需要提前定好总步数，中途想多训练就很麻烦。MiniCPM 团队提出的 WSD 调度（预热 → 长时间保持 → 最后快速衰减）让训练可以随时延长或在中途存档出一个好模型，已被多家大模型团队采用。优化器方面，3.9 课提到的 Muon 也在挑战 AdamW 的地位。<br>来源：<a href="https://arxiv.org/abs/2404.06395" target="_blank" rel="noopener">MiniCPM 论文（arXiv 2404.06395）</a>；<a href="https://arxiv.org/abs/1711.05101" target="_blank" rel="noopener">AdamW 论文（arXiv 1711.05101）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>动量：累积方向，抵消来回抖动。</li>
+<li>Adam = 动量 + 每个参数自适应步长；默认优化器，大模型多用 AdamW。</li>
+<li>BatchNorm / LayerNorm：层间重新标准化，训练更稳；Transformer 用 LayerNorm。</li>
+<li>Dropout：训练时随机丢弃、其余放大，预测时不丢，减少过拟合。</li>
+<li>学习率预热 + 衰减；权重衰减 = 正则化。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>为什么在“细长山谷”里普通梯度下降很慢？
+<details><summary>点击查看参考答案</summary><p>学习率必须小到不让陡的方向发散，于是平缓方向每步走得很少。一个学习率无法同时适合两个方向。</p></details></li>
+<li>Dropout 保留率 0.9 时，被保留的神经元要放大多少倍？为什么？
+<details><summary>点击查看参考答案</summary><p>1/0.9 ≈ 1.11 倍。让这一层输出的期望总量和不 Dropout 时一样，预测时（不丢弃）就不用再调整。</p></details></li>
+<li>预测时还要不要 Dropout？
+<details><summary>点击查看参考答案</summary><p>不要。预测时使用全部神经元。PyTorch 里用 model.eval() 切换到预测模式（5.7 课）。</p></details></li>
+<li>把 Adam 的学习率从 0.5 改成 0.05，60 步后结果会怎样？
+<details><summary>点击查看提示</summary><p>会慢很多（x 方向每步最多移动约 0.05）。Adam 的学习率大致就是“每步最多走多远”。运行试试。</p></details></li>
+<li><strong>真实工作题</strong>：Dropout 的“轮岗”思想在你们财务部门有没有对应的做法？想一想：哪些关键岗位只有一个人会做（单点依赖）？这在 AI 里叫过拟合于少数神经元，在内控里叫关键人员风险。
+<details><summary>点击查看提示</summary><p>例：只有一个人会做合并报表、只有一个人懂某个 SAP 事务码。可以写一份岗位 AB 角清单。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.6 课：PyTorch（一）：张量与自动求导。</strong>从这里开始用工业级工具：不用再手写反向传播，PyTorch 自动帮你算梯度。</p>
+</template>
+<template id="tpl-5.6">
+<h2>第 5.6 课：PyTorch（一）：张量与自动求导</h2>
+<p class="mute">计划学习日：1 月 4 日（周一） · 第五阶段 · 深度学习 · 约 70 分钟 · 需要先 pip install torch</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>安装 PyTorch，认识张量（tensor）：带 GPU 能力的 NumPy 数组。</li>
+<li>理解自动求导：<code>requires_grad=True</code> + <code>loss.backward()</code>，梯度自动出现在 <code>.grad</code> 里。</li>
+<li>用 PyTorch 重算 5.3 课的手算例子，结果一模一样。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：从手工账到 ERP</h3>
+<p>前几课你手写了前向和反向，就像手工记账：每一步自己算，懂原理，但慢、容易错。<strong>PyTorch</strong> 是深度学习的“ERP 系统”：你只要写前向（业务怎么发生），反向传播（总账怎么倒推）它自动完成。几乎所有研究和大部分工业界的模型都用它。</p>
+<div class="box key"><b>一句话记住</b><p><mark>张量 = 能上 GPU、能自动求导的数组；你写前向，PyTorch 记下计算过程，backward() 自动算出所有梯度。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 安装（Windows）</h4>
+<p>在命令行（PowerShell）里运行 <code>pip install torch</code>，装的是能在 CPU 上跑的版本，学习完全够用。如果你的电脑有英伟达显卡、想用 GPU，到 PyTorch 官网的安装页面选择对应的 CUDA 版本，复制它给的命令。</p>
+<h4>2. 张量和 NumPy 数组的对照</h4>
+<table class="stack"><thead><tr><th>NumPy</th><th>PyTorch</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>np.array([...])</code></td><td><code>torch.tensor([...])</code></td><td>创建</td></tr>
+<tr><td><code>a.shape</code></td><td><code>a.shape</code></td><td>形状</td></tr>
+<tr><td><code>a.mean(axis=0)</code></td><td><code>a.mean(dim=0)</code></td><td>axis 在 PyTorch 里叫 dim</td></tr>
+<tr><td><code>a @ b</code></td><td><code>a @ b</code></td><td>矩阵乘法一样</td></tr>
+<tr><td>只能在 CPU</td><td><code>a.to("cuda")</code></td><td>搬到 GPU 上计算</td></tr>
+<tr><td>互相转换</td><td><code>torch.from_numpy(n)</code>、<code>t.numpy()</code></td><td>和 NumPy 共享内存，几乎不花时间</td></tr>
+</tbody></table>
+<p>PyTorch 默认用 32 位小数（float32），比 NumPy 默认的 float64 省一半内存，GPU 上也快得多。代价是精度低一点，你会看到 2.6 打印成 2.5999999，这正是 1.3 课 0.1+0.2 的老问题。</p>
+<h4>3. 自动求导怎么做到的</h4>
+<p>给参数设 <code>requires_grad=True</code>，PyTorch 就在你做每一步运算时，偷偷记一张“计算图”：谁和谁相乘、经过了什么函数。调用 <code>loss.backward()</code> 时，它沿着这张图从后往前，用链式法则（3.8 课）把梯度算出来，存进每个参数的 <code>.grad</code>。</p>
+<div class="box warn"><b>易错</b><p>1. 梯度会<strong>累加</strong>，不会自动清零：每次 backward 前要清零（下节课用 <code>optimizer.zero_grad()</code>）。2. 更新参数时要放在 <code>with torch.no_grad():</code> 里，告诉 PyTorch“这一步别记进计算图”。</p></div>
+
+<h3 id="p4"><small>四</small>代码实操：自动求导重现 5.3 课</h3>
+<pre>import torch
+
+a = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+print(a.shape, a.dtype, a.device)      <span class="cmt"># torch.Size([2, 2]) torch.float32 cpu</span>
+print(a @ a, a.mean(dim=0))            <span class="cmt"># [[7,10],[15,22]]  [2., 3.]</span>
+
+x = torch.tensor([1.0, 2.0]); y = torch.tensor(3.0)
+W1 = torch.tensor([[0.5, -0.3], [0.2, 0.4]], requires_grad=True)
+b1 = torch.tensor([0.0, 0.1], requires_grad=True)
+W2 = torch.tensor([1.0, 2.0], requires_grad=True)
+b2 = torch.tensor(0.5, requires_grad=True)
+
+out = torch.relu(x @ W1 + b1) @ W2 + b2   <span class="cmt"># 只写前向</span>
+L = (out - y) ** 2
+L.backward()                              <span class="cmt"># 一行完成反向传播</span>
+print(out.item(), L.item())               <span class="cmt"># 2.5999999 0.16000007</span>
+print(W1.grad)                            <span class="cmt"># [[-0.8, -1.6], [-1.6, -3.2]]  和手算一样</span>
+print(W2.grad, b1.grad, b2.grad)          <span class="cmt"># [-0.72, -0.48] [-0.8, -1.6] -0.8</span>
+
+with torch.no_grad():                     <span class="cmt"># 更新时不记计算图</span>
+    W1 -= 0.02 * W1.grad
+print(torch.cuda.is_available())          <span class="cmt"># 有没有可用的英伟达 GPU</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>torch.tensor(...)</code></td><td>创建张量。写 1.0 而不是 1，得到小数类型；整数张量不能求导。</td></tr>
+<tr><td><code>requires_grad=True</code></td><td>“这是要学习的参数，帮我记录它参与的运算”。输入数据 x 不需要。</td></tr>
+<tr><td><code>torch.relu(...)</code></td><td>PyTorch 自带的 ReLU，自带求导规则。</td></tr>
+<tr><td><code>L.backward()</code></td><td>沿计算图反向传播，梯度存进每个参数的 .grad。</td></tr>
+<tr><td><code>.item()</code></td><td>把只有一个数的张量取成普通 Python 数字。</td></tr>
+<tr><td><code>with torch.no_grad():</code></td><td>这个代码块里的运算不记录、不求导，用于更新参数和预测。</td></tr>
+<tr><td><code>torch.cuda.is_available()</code></td><td>检查 GPU。没有也没关系，本课程的例子 CPU 都能跑。</td></tr>
+</tbody></table>
+<p>你在 5.3 课花了一个小时手算的 7 个梯度，PyTorch 一行 <code>backward()</code> 全部算对。区别是：你现在知道它在里面做了什么。</p>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：自动求导做敏感性分析</b><p>把利润模型写成 PyTorch 运算（收入 = 价格 × 销量，成本 = 用量 × 单价 × 汇率……），让价格、汇率、单价都 requires_grad=True，调用一次 backward，就同时得到利润对所有因素的敏感度（3.7 课），哪怕模型有上百个因素。</p></div>
+<div class="box eg"><b>AI 眼镜场景：从 PyTorch 到眼镜芯片</b><p>模型用 PyTorch 训练好后，要经过“导出 + 量化 + 编译”，变成眼镜芯片能跑的格式（如 ExecuTorch、ONNX、厂商自己的工具链）。这条链路是否顺畅，决定了一个新模型多久能上眼镜，也是芯片选型时要看的软件生态。</p></div>
+<div class="box eg"><b>前沿连接：PyTorch 的持续演进</b><p>PyTorch 大约每个季度发布一个大版本（2026 年初发布 2.10，到年底 PyPI 上已是 2.15），重点在编译加速（torch.compile）、更多种类的 GPU 和芯片支持（AMD、Intel 等）、以及大模型分布式训练。它已经是 AI 行业事实上的标准工具。<br>来源：<a href="https://pytorch.org/blog/pytorch-2-10-release-blog/" target="_blank" rel="noopener">PyTorch 2.10 发布博客</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>张量 ≈ NumPy 数组 + GPU + 自动求导；axis 叫 dim；默认 float32。</li>
+<li>参数设 requires_grad=True，PyTorch 记录计算图。</li>
+<li>loss.backward() 自动反向传播，梯度在 .grad。</li>
+<li>梯度会累加，要清零；更新参数放在 torch.no_grad() 里。</li>
+<li>.item() 取数字；to("cuda") 上 GPU。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>用 PyTorch 求 f(x) = x³ 在 x = 2 的导数。
+<details><summary>点击查看参考答案</summary><pre>x = torch.tensor(2.0, requires_grad=True)
+(x ** 3).backward()
+print(x.grad)   # tensor(12.)  因为 3x² = 12</pre></details></li>
+<li>连续调用两次 L.backward()（第二次要先重新算 L），不清零，W2.grad 会变成多少？
+<details><summary>点击查看参考答案</summary><p>变成两倍 [−1.44, −0.96]，因为梯度累加了。这就是要清零的原因。</p></details></li>
+<li>为什么 PyTorch 打印 2.5999999 而不是 2.6？
+<details><summary>点击查看参考答案</summary><p>float32 精度约 7 位有效数字，2.6 无法用二进制精确表示（1.3 课）。对神经网络来说这点误差无关紧要。</p></details></li>
+<li>利润 = (价格 − 成本) × 销量，价格 2000、成本 1200、销量 500，用自动求导求利润对三者的导数。
+<details><summary>点击查看参考答案</summary><pre>p = torch.tensor(2000., requires_grad=True)
+c = torch.tensor(1200., requires_grad=True)
+q = torch.tensor(500., requires_grad=True)
+profit = (p - c) * q
+profit.backward()
+print(p.grad, c.grad, q.grad)   # 500, -500, 800</pre><p>价格每涨 1 元利润多 500；成本每涨 1 元利润少 500；每多卖一台利润多 800。</p></details></li>
+<li><strong>真实工作题</strong>：把你工厂某产品的毛利公式（含材料、人工、汇率等 4～6 个因素）写成 PyTorch 运算，用一次 backward 得到所有敏感度，排序找出最该盯的因素。
+<details><summary>点击查看提示</summary><p>和 3.7 课的数值求导比一比，结果应该一样，但写法更简单，因素多时快得多。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 5.7 课：PyTorch（二）：训练循环。</strong>用 nn.Module、DataLoader、优化器，几十行写出标准的训练流程。</p>
+</template>
+<template id="tpl-5.7">
+<h2>第 5.7 课：PyTorch（二）：训练循环</h2>
+<p class="mute">计划学习日：1 月 5 日（周二） · 第五阶段 · 深度学习 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>会用 <code>nn.Module</code> 和 <code>nn.Sequential</code> 搭网络，用 <code>DataLoader</code> 分批喂数据。</li>
+<li>背下标准训练循环的“五行口诀”：清零 → 前向 → 算损失 → 反向 → 更新。</li>
+<li>会切换训练/评估模式，会保存和加载模型；训练一个识别手写数字的网络。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：一套标准的月结 SOP</h3>
+<p>5.4 课你手写了所有零件。PyTorch 把常用零件都做好了：</p>
+<table class="stack"><thead><tr><th>零件</th><th>PyTorch</th><th>对应 5.4 课</th></tr></thead><tbody>
+<tr><td>一层“X @ W + b”</td><td><code>nn.Linear(输入, 输出)</code></td><td>手写的 W1、b1</td></tr>
+<tr><td>激活</td><td><code>nn.ReLU()</code></td><td>np.maximum(0, z)</td></tr>
+<tr><td>损失</td><td><code>nn.CrossEntropyLoss()</code></td><td>softmax + 交叉熵（它内部自带 softmax）</td></tr>
+<tr><td>优化器</td><td><code>torch.optim.AdamW</code></td><td>W −= lr × grad（加上 Adam）</td></tr>
+<tr><td>分批打乱</td><td><code>DataLoader(..., shuffle=True)</code></td><td>rng.permutation + 切片</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住：训练五行口诀</b><p><mark>opt.zero_grad() → out = model(x) → loss = loss_fn(out, y) → loss.backward() → opt.step()</mark>。世界上几乎所有 PyTorch 训练代码，核心都是这五行。</p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. nn.Module：网络的“模板类”</h4>
+<p>自己的网络继承 <code>nn.Module</code>（1.10 课的继承），在 <code>__init__</code> 里定义层，在 <code>forward</code> 里写数据怎么流。PyTorch 会自动找到所有参数，交给优化器。<code>nn.Sequential</code> 是把几层按顺序串起来的简便写法。</p>
+<h4>2. 训练模式和评估模式</h4>
+<p><code>model.train()</code>：Dropout 生效、BatchNorm 用当前批的统计量。<code>model.eval()</code>：Dropout 关闭、BatchNorm 用训练时积累的统计量。评估时再加 <code>torch.no_grad()</code>，不记计算图，省内存、更快。</p>
+<div class="box warn"><b>易错</b><p>忘了 <code>model.eval()</code> 去评估或预测，Dropout 还在随机丢神经元，结果每次都不一样而且偏低。这是新手最常见的 bug 之一。</p></div>
+<h4>3. 保存和加载</h4>
+<p><code>torch.save(model.state_dict(), "文件.pt")</code> 只保存参数（一个“参数名 → 张量”的字典）。加载时先建一个同结构的空模型，再 <code>load_state_dict</code>。</p>
+
+<h3 id="p4"><small>四</small>代码实操：识别手写数字</h3>
+<p>sklearn 自带 1797 张 8×8 像素的手写数字图片（0～9），不用下载。每张图片拉平成 64 个数字作为输入。</p>
+<pre>import torch
+from torch import nn
+from torch.utils.data import TensorDataset, DataLoader
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+torch.manual_seed(0)                                 <span class="cmt"># 固定随机种子</span>
+digits = load_digits()
+X = torch.tensor(digits.data, dtype=torch.float32) / 16.0   <span class="cmt"># 像素 0～16 缩放到 0～1</span>
+y = torch.tensor(digits.target)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+train_loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=32, shuffle=True)
+
+class MLP(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(64, 128), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(128, 10))                       <span class="cmt"># 10 类：数字 0～9</span>
+    def forward(self, x):
+        return self.net(x)
+
+model = MLP()
+print(sum(p.numel() for p in model.parameters()))     <span class="cmt"># 9610 个参数</span>
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+
+for epoch in range(1, 21):
+    model.train()
+    total = 0
+    for xb, yb in train_loader:
+        opt.zero_grad()                  <span class="cmt"># 1. 清零</span>
+        loss = loss_fn(model(xb), yb)    <span class="cmt"># 2、3. 前向 + 损失</span>
+        loss.backward()                  <span class="cmt"># 4. 反向</span>
+        opt.step()                       <span class="cmt"># 5. 更新</span>
+        total += loss.item() * len(xb)
+    model.eval()
+    with torch.no_grad():
+        acc = (model(X_te).argmax(dim=1) == y_te).float().mean().item()
+    if epoch in (1, 5, 10, 20):
+        print(epoch, round(total / len(X_tr), 4), round(acc, 3))
+<span class="cmt"># 1  2.095  0.758</span>
+<span class="cmt"># 5  0.5    0.911</span>
+<span class="cmt"># 10 0.2318 0.942</span>
+<span class="cmt"># 20 0.1298 0.964   测试集准确率 96.4%</span>
+
+torch.save(model.state_dict(), "mlp.pt")              <span class="cmt"># 保存</span>
+m2 = MLP(); m2.load_state_dict(torch.load("mlp.pt")); m2.eval()   <span class="cmt"># 加载</span>
+print(m2(X_te[:5]).argmax(dim=1).tolist(), y_te[:5].tolist())     <span class="cmt"># [2, 8, 2, 6, 6] [2, 8, 2, 6, 6]</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>TensorDataset(X_tr, y_tr)</code></td><td>把特征和标签配对打包。</td></tr>
+<tr><td><code>DataLoader(..., batch_size=32, shuffle=True)</code></td><td>每轮自动打乱、每次吐出 32 条。</td></tr>
+<tr><td><code>super().__init__()</code></td><td>先执行父类 nn.Module 的初始化，必须写。</td></tr>
+<tr><td><code>nn.Linear(64, 128)</code></td><td>64 输入、128 输出的全连接层，参数 64×128+128，自动用合适的方式初始化。</td></tr>
+<tr><td><code>p.numel()</code></td><td>每个参数张量的元素个数，加起来是参数总数。</td></tr>
+<tr><td><code>model(xb)</code></td><td>调用模型会自动执行 forward。</td></tr>
+<tr><td><code>opt.step()</code></td><td>优化器按 AdamW 规则更新所有参数。</td></tr>
+<tr><td><code>.float().mean()</code></td><td>True/False 转成 1.0/0.0 再平均，就是准确率。</td></tr>
+</tbody></table>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：手写数字识别就是早期的票据 OCR</b><p>银行支票金额、手写报销单的识别，最早的突破就是手写数字识别。今天的发票 OCR、合同抽取，是同一思路的放大版：更多层、更多数据、加上文字理解。</p></div>
+<div class="box eg"><b>AI 眼镜场景：训练循环跑在哪里</b><p>这个小模型在笔记本 CPU 上几秒就训完。眼镜厂商的视觉模型要在几十上百张 GPU 上训几天；大模型要几万张 GPU 训几个月。代码结构和你今天写的一样，只是多了“分布式”（多卡分工）这一层。</p></div>
+<div class="box eg"><b>前沿连接：一行代码加速训练 torch.compile</b><p>PyTorch 2 起提供 <code>model = torch.compile(model)</code>：它把你的 Python 前向代码编译成更快的底层计算（把多个小操作合并、减少内存读写），很多模型不改其他代码就能快 1.5～2 倍。训练循环保持不变，这就是好的软件抽象。<br>来源：<a href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html" target="_blank" rel="noopener">PyTorch 官方教程：torch.compile 入门</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>网络继承 nn.Module，__init__ 定义层，forward 写流向；nn.Sequential 串层。</li>
+<li>DataLoader 自动分批打乱；CrossEntropyLoss 自带 softmax，输入 logits。</li>
+<li>五行口诀：zero_grad → 前向 → 损失 → backward → step。</li>
+<li>train() / eval() 切换模式，评估时配 no_grad()。</li>
+<li>state_dict 保存参数，load_state_dict 加载。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>nn.Linear(64, 128) 和 nn.Linear(128, 10) 各有多少参数？加起来是否等于 9610？
+<details><summary>点击查看参考答案</summary><p>64×128+128 = 8320；128×10+10 = 1290；合计 9610。Dropout 和 ReLU 没有参数。</p></details></li>
+<li>如果把 opt.zero_grad() 删掉，会发生什么？
+<details><summary>点击查看参考答案</summary><p>梯度一直累加，更新步子越来越大且方向混乱，训练会变差甚至发散。</p></details></li>
+<li>为什么不需要在模型最后一层加 softmax？
+<details><summary>点击查看参考答案</summary><p>nn.CrossEntropyLoss 内部已经做了 softmax（而且是数值稳定的写法）。预测类别时直接对 logits 取 argmax 也一样。</p></details></li>
+<li>把隐藏层改成两层（64→128→64→10），训练 20 轮，准确率有变化吗？
+<details><summary>点击查看提示</summary><p>在 nn.Sequential 里多加 <code>nn.Linear(128, 64), nn.ReLU(),</code>，最后一层改成 <code>nn.Linear(64, 10)</code>。这么小的数据，提升通常不大。</p></details></li>
+<li><strong>真实工作题</strong>：用本课的训练循环，训练 4.3 课的发票异常分类（4 个特征、2 类），和 sklearn 的逻辑回归比较召回率。体会一下：什么时候值得用深度学习，什么时候不值得。
+<details><summary>点击查看提示</summary><p>特征少、规律简单的表格数据，逻辑回归往往一样好，而且可解释、维护成本低。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 5.8 课：CNN：卷积为什么适合图像。</strong>不再把图片“拉平”，而是用一个小窗口扫过图片找图案。眼镜摄像头的视觉能力从这里开始。</p>
+</template>
+<template id="tpl-5.8">
+<h2>第 5.8 课：CNN：卷积为什么适合图像</h2>
+<p class="mute">计划学习日：1 月 6 日（周三） · 第五阶段 · 深度学习 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解卷积：用一个小窗口（卷积核）在图片上滑动，找局部图案。</li>
+<li>理解 CNN 的两个关键思想：局部连接、权重共享；以及池化的作用。</li>
+<li>用 PyTorch 搭一个小 CNN，在手写数字上用更少参数超过上节课的全连接网络。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：拿放大镜扫一遍报表</h3>
+<p>上节课把 8×8 的图片“拉平”成 64 个数，网络不知道哪些像素是相邻的，等于把报表打乱成一列再看。</p>
+<p><strong>卷积</strong>像拿一个 3×3 的放大镜，从左上角开始一格格扫过整张图，每个位置问同一个问题：“这里有没有竖线？”同一个放大镜扫全图，所以只要学一组 9 个数。多准备几个放大镜（竖线、横线、拐角……），就能找到各种局部图案。后面的层再把“竖线 + 横线”组合成“数字 7 的形状”。</p>
+<div class="box key"><b>一句话记住</b><p><mark>卷积 = 同一个小窗口扫遍全图找局部图案；层层叠加，从边缘 → 形状 → 物体。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 卷积怎么算</h4>
+<p>3×3 的卷积核放在图片某个位置，对应 9 个像素和 9 个权重相乘再相加（点积，3.2 课），得到一个数。滑到下一个位置再算一次。所有位置的结果排成一张新的“特征图”。</p>
+<p>例：竖边检测核 [[−1, 0, 1], [−1, 0, 1], [−1, 0, 1]]（右边减左边）。在“左黑右白”的边界处结果很大（27），在纯色区域结果为 0。</p>
+<h4>2. 为什么适合图像</h4>
+<table class="stack"><thead><tr><th>思想</th><th>含义</th><th>好处</th></tr></thead><tbody>
+<tr><td>局部连接</td><td>每个输出只看附近 3×3 的像素</td><td>符合图像特点：相邻像素才有关系</td></tr>
+<tr><td>权重共享</td><td>同一个核扫全图</td><td>参数大减；猫在左上角还是右下角都能认出（平移不变）</td></tr>
+<tr><td>池化（MaxPool）</td><td>每 2×2 取最大值，图缩小一半</td><td>减少计算量，对小位移不敏感</td></tr>
+</tbody></table>
+<p>对比：一张 1000×1000 的照片，全连接层每个神经元要 100 万个权重；一个 3×3 卷积核只要 9 个。</p>
+<h4>3. 形状变化</h4>
+<p>PyTorch 图片张量的形状是 (批量, 通道, 高, 宽)。灰度图 1 个通道，彩色图 3 个（红绿蓝）。</p>
+<table class="stack"><thead><tr><th>层</th><th>输出形状</th></tr></thead><tbody>
+<tr><td>输入</td><td>(批, 1, 8, 8)</td></tr>
+<tr><td>Conv2d(1→16, 3×3, 补边 1) + ReLU</td><td>(批, 16, 8, 8)：16 张特征图</td></tr>
+<tr><td>MaxPool2d(2)</td><td>(批, 16, 4, 4)</td></tr>
+<tr><td>Conv2d(16→32) + ReLU + MaxPool</td><td>(批, 32, 2, 2)</td></tr>
+<tr><td>Flatten + Linear(128→10)</td><td>(批, 10)</td></tr>
+</tbody></table>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 手算卷积：竖边检测</span>
+img = np.array([[0, 0, 0, 9, 9, 9],
+                [0, 0, 0, 9, 9, 9],
+                [0, 0, 0, 9, 9, 9],
+                [0, 0, 0, 9, 9, 9]], float)     <span class="cmt"># 左黑右白</span>
+k = np.array([[-1, 0, 1],
+              [-1, 0, 1],
+              [-1, 0, 1]], float)
+out = np.zeros((2, 4))
+for i in range(2):
+    for j in range(4):
+        out[i, j] = (img[i:i+3, j:j+3] * k).sum()   <span class="cmt"># 窗口和核对应相乘再相加</span>
+print(out)              <span class="cmt"># [[0 27 27 0] [0 27 27 0]] 只有边界处有响应</span>
+
+<span class="cmt"># ② 用 CNN 识别手写数字</span>
+import torch
+from torch import nn
+from torch.utils.data import TensorDataset, DataLoader
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+torch.manual_seed(0)
+d = load_digits()
+X = torch.tensor(d.images, dtype=torch.float32).unsqueeze(1) / 16.0   <span class="cmt"># (1797, 1, 8, 8)</span>
+y = torch.tensor(d.target)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=32, shuffle=True)
+
+cnn = nn.Sequential(
+    nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+    nn.Flatten(), nn.Linear(32 * 2 * 2, 10))
+print(sum(p.numel() for p in cnn.parameters()))   <span class="cmt"># 6090 个参数（上节课 MLP 是 9610）</span>
+
+opt = torch.optim.AdamW(cnn.parameters(), lr=3e-3)
+loss_fn = nn.CrossEntropyLoss()
+for epoch in range(1, 21):
+    cnn.train()
+    for xb, yb in loader:
+        opt.zero_grad(); loss = loss_fn(cnn(xb), yb); loss.backward(); opt.step()
+    if epoch in (5, 10, 20):
+        cnn.eval()
+        with torch.no_grad():
+            print(epoch, round((cnn(X_te).argmax(1) == y_te).float().mean().item(), 3))
+<span class="cmt"># 5 0.971   10 0.971   20 0.98</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>img[i:i+3, j:j+3]</code></td><td>二维切片取出 3×3 窗口。</td></tr>
+<tr><td><code>d.images</code></td><td>这次用 8×8 的原始图片，不拉平。</td></tr>
+<tr><td><code>.unsqueeze(1)</code></td><td>在第 1 维插入“通道”维：(1797, 8, 8) → (1797, 1, 8, 8)。</td></tr>
+<tr><td><code>nn.Conv2d(1, 16, kernel_size=3, padding=1)</code></td><td>1 个输入通道、16 个卷积核；padding=1 在四周补一圈 0，图片大小不变。参数 16×(1×3×3)+16 = 160。</td></tr>
+<tr><td><code>nn.MaxPool2d(2)</code></td><td>每 2×2 取最大值，长宽各减半。</td></tr>
+<tr><td><code>nn.Flatten()</code></td><td>(批, 32, 2, 2) 拉平成 (批, 128)，再接全连接层分类。</td></tr>
+</tbody></table>
+<p>结果：参数更少（6090 vs 9610），准确率更高（98% vs 96.4%），而且 5 轮就到了 97%。这就是“结构符合数据特点”的力量。</p>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：视觉质检</b><p>产线上的外观缺陷检测（划痕、漏装、错位）大多用 CNN。财务视角：一套视觉质检替代 2～3 个目检岗位，还能降低漏检导致的客诉和返工成本。做投资回报测算时，要考虑相机、算力、标注数据和误判率。</p></div>
+<div class="box eg"><b>AI 眼镜场景：端侧视觉</b><p>眼镜要在极低功耗下识别手势、物体、文字，常用为手机和眼镜设计的轻量 CNN（MobileNet 系列）。它们用“深度可分离卷积”等技巧把计算量再降一个数量级。即使大模型时代用 Transformer 做理解，前端的图像编码很多仍是 CNN。</p></div>
+<div class="box eg"><b>前沿连接：Gemma 3n 的 MobileNet-V5 视觉编码器</b><p>谷歌 2025 年为手机等端侧设备推出的多模态模型 Gemma 3n，视觉部分用的是新的 MobileNet-V5 编码器，可以在手机上实时处理视频画面。轻量卷积网络和大模型结合，正是 AI 眼镜“看懂世界”的技术路线之一。<br>来源：<a href="https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/" target="_blank" rel="noopener">Google 开发者博客：Gemma 3n 开发者指南</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>卷积：小窗口滑过全图，每个位置做点积，得到特征图。</li>
+<li>局部连接 + 权重共享：参数少、能识别任意位置的图案。</li>
+<li>池化缩小图片、减少计算；层层叠加从边缘到物体。</li>
+<li>PyTorch 图片形状 (批, 通道, 高, 宽)；Conv2d、MaxPool2d、Flatten。</li>
+<li>结构匹配数据（图像用 CNN），参数更少效果更好。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>Conv2d(3, 64, kernel_size=3) 有多少参数？（彩色图 3 通道）
+<details><summary>点击查看参考答案</summary><p>每个核 3×3×3 = 27 个权重，64 个核：64×27 + 64 = 1792。</p></details></li>
+<li>用横边检测核 [[−1,−1,−1],[0,0,0],[1,1,1]] 扫上面的“左黑右白”图，结果是多少？为什么？
+<details><summary>点击查看参考答案</summary><p>全是 0。这张图上下方向没有变化，没有横边。</p></details></li>
+<li>(批, 16, 8, 8) 经过 MaxPool2d(2) 后是什么形状？
+<details><summary>点击查看参考答案</summary><p>(批, 16, 4, 4)。通道数不变，长宽减半。</p></details></li>
+<li>为什么说 CNN 有“平移不变性”？
+<details><summary>点击查看参考答案</summary><p>同一个卷积核扫遍全图，图案出现在哪个位置都会被同样的核检测到，再经过池化，对小位移也不敏感。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有没有靠人眼检查的环节（外观、标签、包装、单据）？估算每年的人工成本和漏检损失，再查一查（或问供应商）一套视觉检测系统的价格，做一个简单的投资回收期测算。
+<details><summary>点击查看提示</summary><p>回收期 = 初始投资 ÷ 每年节省（人工 + 漏检损失 − 系统维护费）。别忘了标注数据和调试的时间成本。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 5.9 课：RNN 与序列模型，以及它的局限。</strong>语音、文字、销量都是“按顺序来的”。RNN 怎么记住前面的内容？为什么最后被 Transformer 取代？</p>
+</template>
 
 
 
@@ -5404,6 +6414,134 @@ const LESSONS=[
  {id:"4.8-10",q:"孤立森林标出“可疑”后，正确做法？",o:["直接处罚","人工复核判断，并记录结果积累标签","删除数据","忽略"],a:1,e:"可疑 ≠ 违规。"},
  {id:"4.8-11",q:"时间序列基础模型（如 Chronos-2）的特点？",o:["只能画图","预训练后可对新序列零样本预测","是数据库","只能分类"],a:1,e:"用前仍需回测比较。"},
  {id:"4.8-12",q:"三种方案都低估了 11 月，说明？",o:["模型都错了不能用","双 11 大促需要额外的特征（如促销力度）","数据造假","应该删掉 11 月"],a:1,e:"特殊事件要单独建模。"}
+ ]},
+{id:"4.9-5.2",title:"周末合集：第 4.9～5.2 课（第四阶段复习与综合测试、神经元、权重、激活函数、前向传播与损失函数）",
+ pts:["项目七步：定义问题 → 取数清洗 → 拆分 → 建基准 → 造特征训练 → 交叉验证调参 → 解释上线监控。", "模型选择：数值用线性/岭回归→梯度提升；分类用逻辑回归→梯度提升；组合规律用树；分群 K-Means；异常用规则 + 孤立森林；传感器融合用卡尔曼。", "指标：回归 MAE、R²；分类精确率、召回率；聚类轮廓系数 + 业务可用性。", "三大坑：数据泄漏、过拟合、只看准确率。", "差不多好时选更简单、可解释的模型。", "问题定义和数据质量决定上限；写代码可交给 AI，判断靠不靠谱靠你。", "神经元 = 加权求和 + 激活函数；一层 = 激活(x @ W + b)，W 形状为（输入数 × 神经元数）。", "参数个数 = 输入数 × 神经元数 + 神经元数（偏置）。", "没有激活函数，多层线性运算可合并为一层，只能表示线性关系。", "ReLU = max(0, z)：快、正区间导数恒为 1，是默认选择；sigmoid/tanh 会饱和导致梯度消失；大模型常用 GELU、SwiGLU。", "XOR（异或）线性不可分，单层学不会，两层 + ReLU 可以。", "参数量决定内存和芯片成本：10 亿参数约需 1～2 GB 内存。", "前向传播：H = ReLU(X @ W1 + b1)，logits = H @ W2 + b2；第一维是批量大小。", "logits 是原始分数，分类用 softmax 变概率（每行和为 1），回归直接输出。", "回归用 MSE（大错罚重）或 MAE（抗异常值）；二分类 sigmoid + 二分类交叉熵；多分类 softmax + 交叉熵。", "softmax 前减去每行最大值防溢出。", "权重用小随机数初始化，不能全 0（对称性问题）。", "随机初始化时交叉熵应约为 ln(类别数)，可用来检查代码。", "损失函数是把业务偏好告诉模型的地方，可设计不对称损失。"],
+ qs:[
+ {id:"4.9-01",q:"预测下月哪些客户流失，属于？",o:["回归","二分类","聚类","降维"],a:1,e:"是/否问题。"},
+ {id:"4.9-02",q:"“是否已核销”用来预测“下月坏账”，问题是？",o:["过拟合","数据泄漏","欠拟合","没问题"],a:1,e:"结果发生后才知道的信息。"},
+ {id:"4.9-03",q:"坏账只占 2%，准确率 98%，说明？",o:["模型很好","可能毫无意义，全判不坏账就有 98%","过拟合","欠拟合"],a:1,e:"看召回率和精确率。"},
+ {id:"4.9-04",q:"先用全部数据标准化再拆分，问题是？",o:["没问题","测试集信息泄漏进训练","速度慢","过拟合"],a:1,e:"用 Pipeline 解决。"},
+ {id:"4.9-05",q:"两个模型交叉验证误差几乎相同，通常选？",o:["更复杂的","更简单、可解释的","随机","都不选"],a:1,e:"更稳定，维护成本低。"},
+ {id:"4.9-06",q:"没有标签、想找可疑付款，先用？",o:["逻辑回归","规则 + 孤立森林","线性回归","CNN"],a:1,e:"积累标签后再转监督学习。"},
+ {id:"4.9-07",q:"“交期短而且量大会延迟”这类规律，优先考虑？",o:["线性回归","树模型","K-Means","PCA"],a:1,e:"树能表达组合规律。"},
+ {id:"4.9-08",q:"按月数据做预测，拆分方式？",o:["随机","按时间：前面训练，最近测试","按客户","不拆"],a:1,e:"不能用未来预测过去。"},
+ {id:"4.9-09",q:"R 变小（测量更准），卡尔曼增益 K？",o:["变小","变大","不变","变负"],a:1,e:"更信测量。"},
+ {id:"4.9-10",q:"哪项最决定一个机器学习项目的上限？",o:["模型名气","问题定义和数据质量","GPU 数量","代码长度"],a:1,e:"模型只是逼近上限。"},
+ {id:"4.9-11",q:"MLE-bench 测的是？",o:["数据库速度","AI 代理独立完成机器学习比赛的能力","芯片性能","眼镜续航"],a:1,e:"用 75 个 Kaggle 比赛。"},
+ {id:"4.9-12",q:"月份作为特征时应该？",o:["直接用 1～12","用哑变量（独热编码）","删掉","乘以 100"],a:1,e:"月份是类别不是大小。"},
+ {id:"5.1-01",q:"一个神经元做的事？",o:["存储数据","加权求和后经过激活函数","排序","查表"],a:1,e:"3.1 课已认识。"},
+ {id:"5.1-02",q:"ReLU(−3) = ？",o:["−3","0","3","1"],a:1,e:"负数变 0。"},
+ {id:"5.1-03",q:"一层 100 个输入、50 个神经元，参数个数？",o:["150","5000","5050","100"],a:2,e:"100×50 + 50。"},
+ {id:"5.1-04",q:"没有激活函数的 10 层网络等价于？",o:["10 层非线性网络","1 层线性变换","0 层","无法计算"],a:1,e:"矩阵乘法可以合并。"},
+ {id:"5.1-05",q:"现代网络默认的激活函数？",o:["sigmoid","ReLU（及其变体）","没有激活","阶跃函数"],a:1,e:"快且不易梯度消失。"},
+ {id:"5.1-06",q:"sigmoid 在深层网络中的问题？",o:["太快","导数最大 0.25，连乘导致梯度消失","输出为负","不能求导"],a:1,e:"3.8 课。"},
+ {id:"5.1-07",q:"XOR 为什么单层模型学不会？",o:["数据太少","一条直线无法把两类点分开（线性不可分）","计算太慢","需要 GPU"],a:1,e:"需要多层 + 非线性。"},
+ {id:"5.1-08",q:"x 形状 (4,)、W 形状 (4,3)，x @ W 的形状？",o:["(4,)","(3,)","(4,3)","(12,)"],a:1,e:"3 个神经元的输出。"},
+ {id:"5.1-09",q:"tanh 的输出范围？",o:["0～1","−1～1","0～无穷","任意"],a:1,e:"以 0 为中心。"},
+ {id:"5.1-10",q:"“深度学习”的“深度”指？",o:["数据多","网络层数多","训练时间长","参数是负数"],a:1,e:"层层加工。"},
+ {id:"5.1-11",q:"10 亿参数的模型大约需要多少内存？",o:["1～2 MB","1～2 GB","1～2 TB","不需要"],a:1,e:"每参数 1～2 字节。"},
+ {id:"5.1-12",q:"SwiGLU 是？",o:["一种芯片","大模型前馈层常用的带门控激活函数","一种数据库","一种损失函数"],a:1,e:"如 Llama 系列使用。"},
+ {id:"5.2-01",q:"X 形状 (32,10)，W1 形状 (10,64)，X @ W1 形状？",o:["(10,64)","(32,64)","(32,10)","(64,32)"],a:1,e:"批量维度保留。"},
+ {id:"5.2-02",q:"logits 是？",o:["概率","最后一层输出的原始分数（未经 softmax）","损失","标签"],a:1,e:"可正可负。"},
+ {id:"5.2-03",q:"多分类问题的标准损失？",o:["MSE","softmax + 交叉熵","MAE","R²"],a:1,e:"−log(正确类概率)。"},
+ {id:"5.2-04",q:"10 分类随机初始化，交叉熵正常值约？",o:["0","2.30（ln10）","10","0.1"],a:1,e:"每类约 1/10。"},
+ {id:"5.2-05",q:"softmax 前减去最大值的目的？",o:["改变结果","防止 e 的大次方溢出，结果不变","加快训练","去掉负数"],a:1,e:"数值稳定。"},
+ {id:"5.2-06",q:"权重为什么不能全初始化为 0？",o:["会报错","所有神经元输出和梯度相同，学不出区别","太慢","占内存"],a:1,e:"对称性问题。"},
+ {id:"5.2-07",q:"预测 [105,98,120] 实际 [100,100,100]，MSE？",o:["9","143","27","429"],a:1,e:"(25+4+400)/3 = 143。"},
+ {id:"5.2-08",q:"上题 MAE？",o:["9","143","27","20"],a:0,e:"(5+2+20)/3 = 9。"},
+ {id:"5.2-09",q:"更在意偶尔的大错时，优先用？",o:["MAE","MSE","准确率","R²"],a:1,e:"平方放大大错。"},
+ {id:"5.2-10",q:"P[np.arange(5), y] 取出的是？",o:["所有概率","每条数据正确类别的概率","最大概率","第 5 列"],a:1,e:"花式索引。"},
+ {id:"5.2-11",q:"眼镜实时识别时，批量通常是？",o:["1024","1（逐帧处理，重视延迟）","随机","0"],a:1,e:"云端训练才用大批量。"},
+ {id:"5.2-12",q:"Chinchilla 研究的结论？",o:["只加参数就行","同等算力下参数和数据应按比例一起增加","数据越少越好","损失无法预测"],a:1,e:"约每个参数配 20 个词。"}
+ ]},
+{id:"5.3-5.5",title:"周末合集：第 5.3～5.5 课（反向传播：手算一遍、用 NumPy 从零写一个神经网络、优化器与训练技巧（Adam、BatchNorm、Dropout））",
+ pts:["前向：z1 = x@W1+b1，h = ReLU(z1)，out = h@W2+b2，L = (out−y)²；要记下中间结果。", "反向从损失开始：MSE 时 dL/dout = 2(out−y)；softmax+交叉熵时 = 概率 − 独热答案。", "权重梯度 = 本层输入 × 收到的误差信号（外积 np.outer）。", "传给上一层的误差 = 误差信号 × 权重。", "穿过 ReLU：z>0 原样通过，否则为 0；全为负的神经元会“死掉”。", "梯度为负表示增大该权重会降低损失；用数值求导做梯度检查。", "训练要存中间结果且多算反向，比推理贵得多；端侧只做推理。", "用类打包网络：__init__ 初始化参数，forward 前向并记下中间结果，backward 反向并更新。", "训练循环：每轮（epoch）打乱 → 分小批（batch）→ 前向 → 反向 → 更新。", "批量反向：d = (P − 独热)/n；dW2 = hᵀ@d；dz1 = (d@W2ᵀ)×(z1>0)；dW1 = Xᵀ@dz1；偏置梯度按列求和。", "He 初始化：标准差 √(2/输入数)，适合 ReLU。", "argmax(axis=1) 取概率最大的类作为预测。", "月牙数据上：两层网络 97%，逻辑回归 83.7%；但表格数据上树模型常常不输神经网络。", "细长山谷里普通梯度下降慢：学习率受陡方向限制，缓方向走不动。", "动量：v = 0.9v + 梯度，累积方向、抵消抖动。", "Adam：m 记方向，s 记陡峭程度，更新 = lr × m/√s，每个参数自适应步长，含偏差修正；大模型多用 AdamW（权重衰减分离）。", "BatchNorm 按批、LayerNorm 按单条数据重新标准化，训练更稳；Transformer 用 LayerNorm。", "Dropout：训练时随机置 0 并把其余放大 1/保留率；预测时不丢弃；减少过拟合。", "学习率预热（warmup）+ 衰减（cosine、WSD）；权重衰减 = 正则化。"],
+ qs:[
+ {id:"5.3-01",q:"out = 2.6，y = 3，MSE 的 dL/dout？",o:["0.16","−0.8","0.8","−0.4"],a:1,e:"2 × (2.6 − 3)。"},
+ {id:"5.3-02",q:"权重梯度的规律？",o:["只看权重本身","本层输入 × 收到的误差信号","误差信号 × 权重","随机"],a:1,e:"像差异分析的“规模 × 影响”。"},
+ {id:"5.3-03",q:"误差传给上一层的规律？",o:["输入 × 误差","误差信号 × 权重","只传偏置","不传"],a:1,e:"权重大的连接传回的责任大。"},
+ {id:"5.3-04",q:"z1 = [0.9, −0.2]、dh = [−0.8, −1.6]，dz1 = ？",o:["[−0.8, −1.6]","[−0.8, 0]","[0, −1.6]","[0, 0]"],a:1,e:"ReLU 未激活处梯度为 0。"},
+ {id:"5.3-05",q:"dW2 = dout × h，dout = −0.8，h = [0.9, 0.6]，dW2 = ？",o:["[0.72, 0.48]","[−0.72, −0.48]","[−0.8, −0.8]","[0.9, 0.6]"],a:1,e:"逐个相乘。"},
+ {id:"5.3-06",q:"梯度为负，梯度下降后该权重会？",o:["变小","变大","不变","变 0"],a:1,e:"w − lr × 负数 = 变大。"},
+ {id:"5.3-07",q:"np.outer(x, dz1) 的作用？",o:["点积","外积：得到和 W1 同形状的梯度矩阵","求和","转置"],a:1,e:"x 每个数乘 dz1 每个数。"},
+ {id:"5.3-08",q:"“死掉的 ReLU”指？",o:["网络崩溃","某神经元对所有数据 z<0，梯度永远为 0 学不动","ReLU 被删除","学习率为 0"],a:1,e:"需要注意初始化和学习率。"},
+ {id:"5.3-09",q:"为什么反向传播要保存前向的中间结果？",o:["备份","计算梯度时要用（如 h、z1）","打印","不需要"],a:1,e:"也是训练占内存多的原因。"},
+ {id:"5.3-10",q:"为什么训练一般在数据中心，眼镜只做推理？",o:["眼镜没有网络","训练要反向传播、存中间结果，计算和内存都大得多","法律规定","推理更难"],a:1,e:"训练芯片和推理芯片是两个市场。"},
+ {id:"5.3-11",q:"softmax + 交叉熵在输出层的误差信号是？",o:["2(预测−答案)","概率 − 独热答案","log 概率","1"],a:1,e:"和 MSE 一样简洁。"},
+ {id:"5.3-12",q:"2024 年诺贝尔物理学奖与本课的关系？",o:["无关","授予 Hopfield 和 Hinton，表彰神经网络的基础性发现","授予反向传播的发明者 Rumelhart","授予 GPU"],a:1,e:"Hinton 是 1986 年反向传播论文作者之一。"},
+ {id:"5.4-01",q:"一个 epoch 指？",o:["更新一次参数","把全部训练数据完整过一遍","一个批量","一层网络"],a:1,e:"一个完整周期。"},
+ {id:"5.4-02",q:"700 条数据、批量 32，一个 epoch 更新几次？",o:["32","22","700","1"],a:1,e:"向上取整 700/32。"},
+ {id:"5.4-03",q:"为什么每个 epoch 要打乱数据？",o:["好看","避免固定顺序带来的偏差，让梯度更有代表性","加快速度","必须这样才能运行"],a:1,e:"像抽样审计换顺序。"},
+ {id:"5.4-04",q:"d[np.arange(n), y] -= 1 实现的是？",o:["概率 − 独热答案","删除数据","加 1","求和"],a:0,e:"softmax + 交叉熵的输出误差。"},
+ {id:"5.4-05",q:"dW2 = h.T @ d 的含义？",o:["随机","一批数据的“输入 × 误差”一次算完并加总","前向计算","损失"],a:1,e:"批量版的外积求和。"},
+ {id:"5.4-06",q:"He 初始化的标准差？",o:["1","√(2/输入数)","0","输入数"],a:1,e:"适合 ReLU 网络。"},
+ {id:"5.4-07",q:"2-32-2 网络的参数个数？",o:["66","162","128","96"],a:1,e:"64+32+64+2。"},
+ {id:"5.4-08",q:"隐藏层从 32 减到 2，最可能？",o:["更准","表达能力不够，准确率下降（欠拟合）","更快更准","没变化"],a:1,e:"能拼出的“弯”太少。"},
+ {id:"5.4-09",q:"训练日志中 loss 变成 nan，最可能？",o:["数据太好","学习率太大导致数值溢出","批量太小","模型太简单"],a:1,e:"先把学习率调小。"},
+ {id:"5.4-10",q:"在月牙形数据上神经网络优于逻辑回归的原因？",o:["参数多就一定好","能画弯曲的决策边界","训练时间长","用了 GPU"],a:1,e:"非线性。"},
+ {id:"5.4-11",q:"表格数据上，神经网络一定比树模型好吗？",o:["一定","不一定，树模型常常打平甚至更好","一定更差","无法比较"],a:1,e:"神经网络优势在图片、声音、文字。"},
+ {id:"5.4-12",q:"llm.c 项目说明了？",o:["大模型需要神秘算法","GPT-2 训练的原理和小网络一样：前向、反向、更新","C 语言不能做 AI","只能用 PyTorch"],a:1,e:"规模不同，原理相同。"},
+ {id:"5.5-01",q:"动量方法的作用？",o:["让梯度变 0","累积一致方向、抵消来回抖动，加速下降","增加数据","减少参数"],a:1,e:"像有惯性的球。"},
+ {id:"5.5-02",q:"Adam 的核心？",o:["只用动量","动量 + 每个参数自适应步长","随机搜索","二分法"],a:1,e:"陡的方向自动迈小步。"},
+ {id:"5.5-03",q:"Adam 中 s（梯度平方的移动平均）用来？",o:["记方向","衡量每个方向有多陡，用来缩放步长","存数据","算损失"],a:1,e:"更新除以 √s。"},
+ {id:"5.5-04",q:"Dropout 保留率 0.8，被保留的输出放大？",o:["0.8 倍","1.25 倍","2 倍","不变"],a:1,e:"1/0.8。"},
+ {id:"5.5-05",q:"预测（推理）时 Dropout？",o:["照样丢弃","不丢弃，使用全部神经元","丢弃更多","随机"],a:1,e:"model.eval() 切换。"},
+ {id:"5.5-06",q:"Dropout 主要解决？",o:["训练太慢","过拟合（依赖少数神经元）","梯度爆炸","数据缺失"],a:1,e:"像岗位轮换。"},
+ {id:"5.5-07",q:"Transformer 中常用的规范化？",o:["BatchNorm","LayerNorm","不需要","Dropout"],a:1,e:"不依赖批量大小。"},
+ {id:"5.5-08",q:"学习率预热（warmup）是？",o:["训练前加热 GPU","开头学习率从小慢慢升高","最后降低学习率","提高批量"],a:1,e:"避免开头参数乱飞。"},
+ {id:"5.5-09",q:"AdamW 中的 W 指？",o:["宽度","权重衰减（Weight decay）与更新分离","窗口","Windows"],a:1,e:"正则化效果更好。"},
+ {id:"5.5-10",q:"配置 lr: 3e-4 表示学习率？",o:["3","0.0003","0.3","3000"],a:1,e:"3 × 10⁻⁴。"},
+ {id:"5.5-11",q:"细长山谷里普通 SGD 慢的原因？",o:["梯度为 0","一个学习率无法同时适合陡和缓两个方向","数据太少","模型太大"],a:1,e:"陡方向限制了学习率。"},
+ {id:"5.5-12",q:"WSD 学习率调度的好处？",o:["不需要学习率","训练可随时延长或中途存档出好模型","不需要预热","只适用于小模型"],a:1,e:"预热 → 保持 → 快速衰减。"}
+ ]},
+{id:"5.6",title:"第 5.6 课：PyTorch（一）：张量与自动求导",
+ pts:["PyTorch 张量 ≈ NumPy 数组 + GPU + 自动求导；pip install torch 装 CPU 版即可学习。","axis 在 PyTorch 叫 dim；默认 float32（省内存、GPU 快，精度约 7 位）。","torch.from_numpy / t.numpy() 互转；t.to(\"cuda\") 上 GPU；torch.cuda.is_available() 检查 GPU。","参数设 requires_grad=True，PyTorch 记录计算图；loss.backward() 沿图反向，梯度存入 .grad。","梯度会累加，每次 backward 前要清零；更新参数放在 with torch.no_grad(): 中。",".item() 把单元素张量取成 Python 数字。"],
+ qs:[
+ {id:"5.6-01",q:"PyTorch 张量相比 NumPy 数组多了？",o:["只能存整数","能上 GPU、能自动求导","不能做矩阵乘法","更占内存"],a:1,e:"其他用法很像。"},
+ {id:"5.6-02",q:"NumPy 的 axis 在 PyTorch 里叫？",o:["axis","dim","dir","index"],a:1,e:"a.mean(dim=0)。"},
+ {id:"5.6-03",q:"想让 PyTorch 为某个参数计算梯度，要设置？",o:["grad=True","requires_grad=True","backward=True","train=True"],a:1,e:"它会记录计算图。"},
+ {id:"5.6-04",q:"loss.backward() 之后梯度在哪里？",o:["loss.grad","各参数的 .grad 属性","返回值","打印出来"],a:1,e:"如 W1.grad。"},
+ {id:"5.6-05",q:"为什么每次反向传播前要清零梯度？",o:["节省内存","梯度默认累加，不清零会叠加之前的","加快速度","不需要"],a:1,e:"optimizer.zero_grad()。"},
+ {id:"5.6-06",q:"更新参数为什么要放在 torch.no_grad() 里？",o:["更快","告诉 PyTorch 这步不要记进计算图","必须这样才能运行 GPU","为了打印"],a:1,e:"更新本身不需要求导。"},
+ {id:"5.6-07",q:"x = 2 时，x³ 的 backward 后 x.grad？",o:["8","12","6","3"],a:1,e:"3x² = 12。"},
+ {id:"5.6-08",q:"PyTorch 默认浮点类型？",o:["float64","float32","int32","float16"],a:1,e:"所以 2.6 显示为 2.5999999。"},
+ {id:"5.6-09",q:".item() 的作用？",o:["删除元素","把单元素张量变成普通 Python 数字","求和","求导"],a:1,e:"打印、记录时常用。"},
+ {id:"5.6-10",q:"利润 = (p − c) × q，p.grad 等于？",o:["p − c","q","−q","1"],a:1,e:"价格每涨 1，利润多 q。"},
+ {id:"5.6-11",q:"自动求导用的数学原理？",o:["贝叶斯","链式法则（沿计算图反向）","PCA","卡尔曼滤波"],a:1,e:"3.8 课。"},
+ {id:"5.6-12",q:"模型训练好后要上眼镜芯片，通常需要？",o:["直接复制 .py 文件","导出 + 量化 + 编译成芯片可运行格式","重新训练","不需要处理"],a:1,e:"如 ExecuTorch、ONNX、厂商工具链。"}
+ ]},
+{id:"5.7",title:"第 5.7 课：PyTorch（二）：训练循环",
+ pts:["网络继承 nn.Module：__init__ 定义层（先 super().__init__()），forward 写数据流向；nn.Sequential 按顺序串层。","nn.Linear(in, out) = X@W+b；nn.CrossEntropyLoss 输入 logits，内部自带 softmax。","DataLoader(TensorDataset(X, y), batch_size, shuffle=True) 自动分批打乱。","训练五行口诀：opt.zero_grad() → out=model(x) → loss=loss_fn(out,y) → loss.backward() → opt.step()。","model.train() 开启 Dropout；model.eval() 关闭，评估时再配 torch.no_grad()。","torch.save(model.state_dict()) 保存参数；新建同结构模型后 load_state_dict 加载。"],
+ qs:[
+ {id:"5.7-01",q:"PyTorch 训练五行的正确顺序？",o:["step → backward → zero_grad → 前向 → 损失","zero_grad → 前向 → 损失 → backward → step","前向 → step → backward → 损失 → zero_grad","backward → 前向 → step"],a:1,e:"背下来。"},
+ {id:"5.7-02",q:"nn.Linear(64, 128) 有多少参数？",o:["8192","8320","192","128"],a:1,e:"64×128 + 128。"},
+ {id:"5.7-03",q:"nn.CrossEntropyLoss 的输入应该是？",o:["softmax 后的概率","logits（原始分数）","独热编码","准确率"],a:1,e:"它内部自带 softmax。"},
+ {id:"5.7-04",q:"评估模型前忘了 model.eval()，常见后果？",o:["报错","Dropout 仍在生效，结果随机且偏低","更准","没有影响"],a:1,e:"新手常见 bug。"},
+ {id:"5.7-05",q:"DataLoader 的 shuffle=True 作用？",o:["打乱列","每轮打乱样本顺序","删除重复","标准化"],a:1,e:"5.4 课的 permutation。"},
+ {id:"5.7-06",q:"自定义网络类在 __init__ 中必须先调用？",o:["self.forward()","super().__init__()","torch.save()","opt.step()"],a:1,e:"初始化父类 nn.Module。"},
+ {id:"5.7-07",q:"model.state_dict() 是？",o:["训练数据","参数名到参数张量的字典","损失记录","优化器"],a:1,e:"保存模型时用它。"},
+ {id:"5.7-08",q:"opt.step() 做什么？",o:["计算梯度","按优化器规则更新所有参数","清零梯度","前向传播"],a:1,e:"梯度由 backward 算好。"},
+ {id:"5.7-09",q:"删掉 opt.zero_grad() 会？",o:["更快","梯度累加，训练变差甚至发散","没影响","报错"],a:1,e:"梯度默认累加。"},
+ {id:"5.7-10",q:"load_digits 的每张图片拉平后是多少个数？",o:["8","64","10","1797"],a:1,e:"8×8 像素。"},
+ {id:"5.7-11",q:"(pred == y).float().mean() 得到？",o:["损失","准确率","召回率","参数个数"],a:1,e:"True/False 转 1/0 再平均。"},
+ {id:"5.7-12",q:"torch.compile(model) 的作用？",o:["压缩模型文件","把前向代码编译成更快的底层计算，加速训练和推理","检查语法","上传到云端"],a:1,e:"训练循环不用改。"}
+ ]},
+{id:"5.8",title:"第 5.8 课：CNN：卷积为什么适合图像",
+ pts:["卷积：小窗口（卷积核）滑过全图，每个位置与像素做点积，得到特征图。","局部连接（只看附近像素）+ 权重共享（同一核扫全图）：参数少，平移不变。","池化 MaxPool2d(2)：每 2×2 取最大，长宽减半，减少计算、容忍小位移。","层层叠加：边缘 → 形状 → 物体。","PyTorch 图片形状 (批, 通道, 高, 宽)；Conv2d(in, out, kernel_size, padding)，参数 = out×(in×k×k)+out。","手写数字：CNN 6090 参数 98%，优于 MLP 9610 参数 96.4%；端侧常用 MobileNet 系列轻量 CNN。"],
+ qs:[
+ {id:"5.8-01",q:"卷积核在图片上做的运算？",o:["求最大值","窗口内像素与核权重对应相乘再相加（点积）","排序","求平均"],a:1,e:"滑到每个位置都做一次。"},
+ {id:"5.8-02",q:"“权重共享”指？",o:["多个模型共用数据","同一个卷积核扫遍整张图","共享 GPU","所有层权重相同"],a:1,e:"参数大减，且平移不变。"},
+ {id:"5.8-03",q:"Conv2d(3, 64, kernel_size=3) 的参数个数？",o:["576","1792","192","1728"],a:1,e:"64×27 + 64。"},
+ {id:"5.8-04",q:"(批,16,8,8) 经过 MaxPool2d(2)？",o:["(批,8,8,8)","(批,16,4,4)","(批,16,16,16)","(批,32,8,8)"],a:1,e:"长宽减半，通道不变。"},
+ {id:"5.8-05",q:"PyTorch 图片张量的维度顺序？",o:["(高,宽,通道,批)","(批,通道,高,宽)","(通道,批,宽,高)","(批,高,宽,通道)"],a:1,e:"NCHW。"},
+ {id:"5.8-06",q:"竖边检测核在纯色区域的输出？",o:["很大","0","负无穷","1"],a:1,e:"没有左右变化。"},
+ {id:"5.8-07",q:"padding=1 的作用（3×3 核）？",o:["删一圈像素","四周补一圈 0，输出大小与输入相同","加快速度","增加通道"],a:1,e:"否则每层都缩小。"},
+ {id:"5.8-08",q:"为什么全连接网络不适合大图片？",o:["不能处理图片","每个神经元要连接所有像素，参数巨大且不懂“相邻”","太准","需要池化"],a:1,e:"1000×1000 图一个神经元就要 100 万权重。"},
+ {id:"5.8-09",q:".unsqueeze(1) 的作用？",o:["删除维度","在第 1 维插入一个长度为 1 的维度（如通道）","求和","转置"],a:1,e:"(N,8,8) → (N,1,8,8)。"},
+ {id:"5.8-10",q:"CNN 层层叠加学到的特征顺序？",o:["物体 → 形状 → 边缘","边缘 → 形状 → 物体","随机","只有边缘"],a:1,e:"由局部到整体。"},
+ {id:"5.8-11",q:"手机/眼镜端常用的轻量 CNN 系列？",o:["GPT","MobileNet","BERT","Excel"],a:1,e:"如 Gemma 3n 的 MobileNet-V5。"},
+ {id:"5.8-12",q:"工厂里 CNN 的典型应用？",o:["做账","视觉质检（划痕、漏装）","税务申报","排班"],a:1,e:"投资回报要算标注和误判成本。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
