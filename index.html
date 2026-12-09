@@ -8213,6 +8213,835 @@ for cat, q, gold, ans in tests:
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>进入第七阶段：视觉、语音、多模态与空间计算。第 7.1 课：相机成像、图像传感器与 ISP。</strong>AI 眼镜的“眼睛”是怎么把光变成数字的？一颗摄像头模组的成本都花在哪？</p>
 </template>
+<template id="tpl-7.1">
+<h2>第 7.1 课：相机成像、图像传感器与 ISP</h2>
+<p class="mute">计划学习日：1 月 19 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解一张照片是怎么来的：镜头聚光 → 传感器把光变成电信号 → ISP 把原始数据加工成好看的图片。</li>
+<li>理解图像传感器的关键概念：像素、拜耳滤镜、噪声、动态范围。</li>
+<li>用 Python 走一遍迷你 ISP：去马赛克、白平衡、伽马；并看懂摄像头模组的成本结构。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：几百万个“接雨水的小桶”</h3>
+<p>图像传感器上整齐排着几百万个感光单元（像素）。可以把它们想成接雨水的小桶，光子就是雨滴：曝光期间，每个桶接到多少光子，就记成一个数字。</p>
+<ul>
+<li><strong>小桶只认亮度不认颜色</strong>。所以每个桶上盖一片彩色滤镜（红、绿、蓝之一），排成棋盘格，叫<strong>拜耳阵列</strong>。每个像素只知道一种颜色，另外两种要靠邻居“猜”出来（去马赛克）。</li>
+<li><strong>雨小的时候数不准</strong>：光暗时接到的光子少，随机波动占比大，就是照片上的噪点。</li>
+<li><strong>ISP（图像信号处理器）</strong>是一条“加工流水线”：补颜色、校正偏色、降噪、调亮度、锐化、压缩成 JPEG。手机拍照好不好看，ISP 和算法占了很大功劳。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>照片 = 镜头 → 传感器（光子计数，每像素一种颜色）→ ISP 流水线（去马赛克、白平衡、降噪、伽马……）。AI 看到的“图片”，已经是这条流水线加工后的结果。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 摄像头模组的组成</h4>
+<table class="stack"><thead><tr><th>部件</th><th>作用</th><th>关注点</th></tr></thead><tbody>
+<tr><td>镜头（多片镜片）</td><td>把光聚焦到传感器上</td><td>光圈大小（进光量）、视场角（看多宽）</td></tr>
+<tr><td>图像传感器（CMOS）</td><td>把光转换成电信号再变成数字</td><td>像素数、单像素尺寸（越大越能接光）、动态范围</td></tr>
+<tr><td>ISP</td><td>把原始数据（RAW）加工成图片</td><td>通常集成在手机/眼镜的主芯片里</td></tr>
+<tr><td>其他</td><td>对焦马达、防抖、红外滤光片、模组封装</td><td>眼镜上因为空间小，常用定焦</td></tr>
+</tbody></table>
+<h4>2. 为什么“像素多”不等于“拍得好”</h4>
+<p>传感器面积固定时，像素越多，每个像素越小，接到的光子越少，暗光噪声越大。所以眼镜这类小传感器，常把相邻 4 个像素合成 1 个用（像素合并），用分辨率换画质。</p>
+<h4>3. 噪声与动态范围</h4>
+<ul>
+<li><strong>光子噪声</strong>：光子到达是随机的（泊松分布）。接到 100 个光子时，波动约 ±10（10%）；接到 10000 个时约 ±100（1%）。光越暗，噪声占比越大。</li>
+<li><strong>动态范围</strong>：同一张图里最亮和最暗能同时看清的程度。逆光拍人时，人脸黑了或天空白了，就是动态范围不够。HDR 是拍几张不同曝光的照片再合成。</li>
+</ul>
+<h4>4. ISP 流水线主要步骤</h4>
+<ol>
+<li>坏点校正、黑电平校正；</li>
+<li><strong>去马赛克</strong>：每个像素补全另外两种颜色；</li>
+<li><strong>白平衡</strong>：消除灯光颜色的影响（暖光下白纸偏黄）；</li>
+<li><strong>降噪、锐化</strong>；</li>
+<li><strong>伽马和色调映射</strong>：传感器记录的是线性亮度，人眼对暗部更敏感，要调整成看起来自然的亮度；</li>
+<li>压缩（JPEG/HEIF）、视频编码。</li>
+</ol>
+<p>越来越多步骤由 AI 模型完成（AI 降噪、多帧合成），这叫“计算摄影”。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+H, W = 48, 72
+<span class="cmt"># ① 造一个“真实场景”：三块颜色 + 渐变</span>
+scene = np.zeros((H, W, 3))
+scene[:, :24] = [0.8, 0.2, 0.2]; scene[:, 24:48] = [0.2, 0.7, 0.3]; scene[:, 48:] = [0.2, 0.3, 0.8]
+scene *= np.linspace(0.3, 1.0, H)[:, None, None]
+<span class="cmt"># ② 传感器：每个像素只有一种颜色滤镜（RGGB 拜耳阵列）</span>
+mask = np.zeros((H, W, 3), bool)
+mask[0::2, 0::2, 0] = True; mask[0::2, 1::2, 1] = True; mask[1::2, 0::2, 1] = True; mask[1::2, 1::2, 2] = True
+light = scene * np.array([1.0, 1.0, 0.6])            <span class="cmt"># 暖光（室内灯）：蓝色偏弱</span>
+photons = rng.poisson(light * 200) / 200              <span class="cmt"># 光子噪声：光越暗，噪声占比越大</span>
+raw = (photons * mask).sum(2) + rng.normal(0, 0.02, (H, W))
+print(raw.shape, mask.sum(2).min(), mask.sum(2).max())   <span class="cmt"># (48, 72) 1 1  每个像素只记录 1 种颜色</span>
+<span class="cmt"># ③ 去马赛克：用 2×2 格子里的同色像素平均补全</span>
+def demosaic(raw):
+    out = np.zeros((H, W, 3))
+    for c in range(3):
+        ch = raw * mask[..., c]
+        cnt = mask[..., c].astype(float)
+        k = lambda a: a[0::2, 0::2] + a[0::2, 1::2] + a[1::2, 0::2] + a[1::2, 1::2]
+        val = k(ch) / k(cnt)
+        out[..., c] = np.repeat(np.repeat(val, 2, 0), 2, 1)
+    return out
+rgb = demosaic(raw)
+<span class="cmt"># ④ 白平衡：“灰色世界”假设，整张图平均应是灰色</span>
+gains = rgb.mean((0, 1)).mean() / rgb.mean((0, 1))
+wb = rgb * gains
+print(rgb.mean((0, 1)).round(3), gains.round(2))   <span class="cmt"># [0.257 0.261 0.17 ] [0.89 0.88 1.35] 蓝色偏弱，放大 1.35 倍</span>
+<span class="cmt"># ⑤ 伽马：把线性亮度转成人眼感觉均匀的亮度</span>
+final = np.clip(wb, 0, 1) ** (1 / 2.2)
+print(final.shape, final.min().round(2), final.max().round(2))   <span class="cmt"># (48, 72, 3) 0.0 0.95</span></pre>
+<p><img src="data:image/png;base64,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" alt="四张图：真实场景的红绿蓝三块；传感器原始数据呈棋盘格马赛克；去马赛克后整体偏暖、蓝色偏暗；白平衡加伽马后颜色恢复但噪点明显" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<p class="mute">② 每个像素只有一种颜色，所以看起来像马赛克；③ 补全颜色后，因为暖光，蓝色区域偏暗；④ 白平衡把蓝色拉回来，伽马把暗部提亮，但暗部噪点也被放大了，这就是为什么后面还需要降噪。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.zeros((H, W, 3))</code></td><td>彩色图片是三维数组：高 × 宽 × 3 个颜色通道。</td></tr>
+<tr><td><code>np.linspace(0.3, 1.0, H)[:, None, None]</code></td><td>每一行乘一个亮度系数，做出上暗下亮的渐变；<code>None</code> 增加维度以便广播（3.1 课）。</td></tr>
+<tr><td><code>mask[0::2, 0::2, 0] = True</code></td><td>拜耳排列：偶数行偶数列是红色，奇数行奇数列是蓝色，其余是绿色（绿色占一半，因为人眼对绿色最敏感）。</td></tr>
+<tr><td><code>rng.poisson(light * 200) / 200</code></td><td>模拟光子计数：亮度 × 200 是平均光子数，泊松分布产生随机波动。</td></tr>
+<tr><td><code>(photons * mask).sum(2)</code></td><td>每个像素只保留它那种颜色的值，压成一张单通道 RAW 图。</td></tr>
+<tr><td><code>demosaic</code></td><td>最简单的去马赛克：每个 2×2 格子里同色像素求平均，再填回 4 个像素。真实 ISP 用更精细的插值，避免边缘出现彩色锯齿。</td></tr>
+<tr><td><code>gains = 平均 / 各通道平均</code></td><td>灰色世界假设：让三个通道的平均值相等，偏弱的通道放大。</td></tr>
+<tr><td><code>** (1 / 2.2)</code></td><td>伽马校正，提亮暗部。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>“灰色世界”白平衡在大片单色场景（比如一整面蓝墙、草地）会出错，把真实的颜色当偏色去掉。<mark>AI 模型的训练数据都是经过 ISP 加工的图片</mark>；换一个 ISP 或一种光照，模型效果可能变差，这是端侧视觉常见的坑。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：摄像头模组的成本结构</b><p>手机和眼镜的摄像头模组成本主要由三块构成：图像传感器（通常最大的一块）、镜头、模组封装和对焦/防抖部件。图像传感器市场高度集中，索尼占据最大份额，其次是三星和国内厂商（豪威、格科微等）。做眼镜 BOM 分析时要注意：供应商集中意味着议价能力弱、交期风险高；摄像头越多，BOM 越高，功耗和发热也越大。</p></div>
+<div class="box eg"><b>AI 眼镜场景：眼镜摄像头的特殊约束</b><p>眼镜镜腿里的空间只有几毫米，模组必须极小；摄像头常开会耗电，所以多数时候关闭，只在拍照、识别时打开；还要有拍摄指示灯保护旁人隐私。很多眼镜把 ISP 和 AI 处理放在专用低功耗芯片上，或把图片传到手机处理。</p></div>
+<div class="box eg"><b>前沿连接：带显示屏的 AI 眼镜</b><p>2025 年 9 月 Meta 发布 Ray-Ban Display：右侧镜片内置一块小显示屏，配一条读取手腕肌电信号的 Neural Band 腕带做手势控制，售价 799 美元。同一时期第二代 Ray-Ban Meta 提升了摄像和续航。摄像头 + 显示 + 新交互，正是第八阶段要分析的眼镜硬件组合。<br>来源：<a href="https://www.tomsguide.com/computing/smart-glasses/meta-ray-ban-display-glasses-features-neural-link-price-and-availability" target="_blank" rel="noopener">Tom's Guide：Meta Ray-Ban Display 发布</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>成像链：镜头 → CMOS 传感器（光子计数）→ ISP → 图片/视频。</li>
+<li>拜耳阵列：每像素一种颜色，绿色占一半；去马赛克补全颜色。</li>
+<li>光子噪声：光越暗噪声占比越大；小像素噪声大，可像素合并。</li>
+<li>ISP 主要步骤：去马赛克、白平衡、降噪、伽马、压缩；越来越多由 AI 完成。</li>
+<li>传感器是模组成本大头，市场集中；眼镜摄像头受空间、功耗、隐私约束。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>一个像素平均接到 400 个光子，噪声大约占百分之几？接到 25 个呢？
+<details><summary>点击查看参考答案</summary><p>泊松噪声约为 √N：√400 = 20，占 5%；√25 = 5，占 20%。光少了 16 倍，噪声占比大了 4 倍。</p></details></li>
+<li>把代码里的光子数从 200 改成 20（模拟暗光），④ 的图会怎样？
+<details><summary>点击查看参考答案</summary><p>噪点明显增多，颜色斑驳。这就是夜景照片难拍的原因，需要更长曝光、多帧合成或 AI 降噪。</p></details></li>
+<li>为什么拜耳阵列里绿色像素是红、蓝的两倍？
+<details><summary>点击查看参考答案</summary><p>人眼对绿色（以及亮度）最敏感，多放绿色像素能让亮度细节更准确。</p></details></li>
+<li>一张 1200 万像素、每像素 10 位的 RAW 图有多大？
+<details><summary>点击查看参考答案</summary><p>1200 万 × 10 位 = 1.2 亿位 = 1500 万字节 ≈ 15 MB。所以要压缩，JPEG 通常只有几 MB。</p></details></li>
+<li><strong>真实工作题</strong>：在你们工厂的 BOM 或采购数据中，找一个“关键物料由一两家供应商垄断”的例子（如芯片、特殊材料）。写出：采购占比、主要供应商、是否有替代料、交期多久。这就是做消费电子 BOM 风险分析的基本框架。（数据只在公司电脑上处理。）
+<details><summary>点击查看提示</summary><p>评估维度：供应商集中度（前两家占比）、替代难度（需要重新认证吗）、交期和库存天数、价格趋势。眼镜的传感器、显示屏、芯片都是这类物料。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.2 课：ViT：把图片当成一句话来读。</strong>图片切成一块块，每块当作一个 token，交给 6.3 课的 Transformer。CNN 之后，视觉的新主角是怎么工作的？</p>
+</template>
+<template id="tpl-7.2">
+<h2>第 7.2 课：ViT：把图片当成一句话来读</h2>
+<p class="mute">计划学习日：1 月 20 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 ViT（Vision Transformer）：把图片切成小块，每块当作一个 token，用第六阶段的 Transformer 处理。</li>
+<li>理解 CNN 和 ViT 的区别：CNN 自带“看局部”的先验，ViT 更灵活但需要更多数据。</li>
+<li>亲手实现一个迷你 ViT，在手写数字上和 5.8 课的 CNN 对比。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：把一张报表剪成小卡片</h3>
+<p>把一张图片像剪报一样剪成一块块小方块（比如 16×16 像素一块），每块拉平成一串数字，就像一个“词”。整张图就变成了一句由几百个“词”组成的话。</p>
+<p>接下来的事情你已经会了：每块变成向量（6.2 课），加上位置编码告诉模型这块在图里的哪里（6.4 课），交给 Transformer 块（6.5 课），注意力让每一块去“看”其他所有块（6.3 课）。最后用一个特殊的“汇总 token”（CLS）来输出分类结果。</p>
+<div class="box key"><b>一句话记住</b><p><mark>ViT = 切块 → 每块线性变成向量 → 加位置编码和 CLS → Transformer → 用 CLS 输出。图片变成了 token 序列，文字和图片从此可以用同一种模型处理。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 切块的算术</h4>
+<p>一张 224×224 的图，每块 16×16，横竖各 14 块，共 196 个 token。每块有 16×16×3 = 768 个数，经一个线性层变成 d 维向量。</p>
+<h4>2. CLS token</h4>
+<p>在序列最前面加一个可学习的“空白 token”。它不代表任何图块，但通过注意力能看到所有图块，最后用它的输出做分类。像报表最上方的“汇总行”。（也可以对所有图块输出取平均。）</p>
+<h4>3. CNN vs ViT</h4>
+<table class="stack"><thead><tr><th></th><th>CNN（5.8 课）</th><th>ViT</th></tr></thead><tbody>
+<tr><td>看图方式</td><td>小窗口一层层扩大视野</td><td>第一层起每块就能看全图</td></tr>
+<tr><td>内置假设（归纳偏置）</td><td>“相邻像素相关”“图案可以出现在任何位置”</td><td>几乎没有，全靠数据学</td></tr>
+<tr><td>小数据</td><td>更好</td><td>容易不如 CNN</td></tr>
+<tr><td>大数据</td><td>提升放缓</td><td>持续提升，规模定律更明显</td></tr>
+<tr><td>和语言模型结合</td><td>需要转接</td><td>天然是 token，直接拼进大模型（7.5 课）</td></tr>
+</tbody></table>
+<p>“内置假设”像经验丰富的老会计：数据少时靠经验判断更稳；但数据足够多时，没有成见、完全从数据学的新人可能学得更全面。</p>
+<h4>4. 计算量</h4>
+<p>token 数 = (图宽 ÷ 块宽) × (图高 ÷ 块高)。分辨率翻倍，token 数变 4 倍，注意力计算变 16 倍（6.3 课的平方关系）。所以高分辨率图片对 ViT 很贵，常用的办法是缩小图片、裁剪感兴趣区域或合并相似的 token。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import torch
+from torch import nn
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from torch.utils.data import TensorDataset, DataLoader
+torch.manual_seed(0)
+d = load_digits()
+X = torch.tensor(d.images, dtype=torch.float32) / 16.0
+y = torch.tensor(d.target)
+<span class="cmt"># ① 切块：8×8 图 → 16 块 2×2，每块拉平成 4 个数</span>
+patches = X.unfold(1, 2, 2).unfold(2, 2, 2)
+print(patches.shape)   <span class="cmt"># torch.Size([1797, 4, 4, 2, 2])  4×4 个块，每块 2×2</span>
+tokens = patches.reshape(len(X), 16, 4)
+print(tokens.shape)   <span class="cmt"># torch.Size([1797, 16, 4])  每张图 = 16 个 token，每个 token 4 个数</span>
+X_tr, X_te, y_tr, y_te = train_test_split(tokens, y, test_size=0.25, random_state=0)
+loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=32, shuffle=True)
+<span class="cmt"># ② 迷你 ViT</span>
+class ViT(nn.Module):
+    def __init__(self, d=32, heads=4, layers=2):
+        super().__init__()
+        self.embed = nn.Linear(4, d)
+        self.cls = nn.Parameter(torch.zeros(1, 1, d))
+        self.pos = nn.Parameter(torch.randn(1, 17, d) * 0.02)
+        layer = nn.TransformerEncoderLayer(d, heads, 4 * d, batch_first=True, norm_first=True, dropout=0.0)
+        self.enc = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.head = nn.Linear(d, 10)
+    def forward(self, t):
+        x = self.embed(t)
+        x = torch.cat([self.cls.expand(len(x), -1, -1), x], 1) + self.pos
+        return self.head(self.enc(x)[:, 0])
+vit = ViT()
+print(sum(p.numel() for p in vit.parameters()))   <span class="cmt"># 26474 个参数（5.8 课 CNN 是 6090）</span>
+opt = torch.optim.AdamW(vit.parameters(), lr=3e-3)
+loss_fn = nn.CrossEntropyLoss()
+for epoch in range(1, 31):
+    vit.train()
+    for xb, yb in loader:
+        opt.zero_grad(); loss_fn(vit(xb), yb).backward(); opt.step()
+    if epoch in (10, 20, 30):
+        vit.eval()
+        with torch.no_grad():
+            print(epoch, round((vit(X_te).argmax(1) == y_te).float().mean().item(), 3))   <span class="cmt"># 10 0.964   20 0.964   30 0.98</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>X.unfold(1, 2, 2).unfold(2, 2, 2)</code></td><td>在高度方向每 2 行切一块（步长 2），再在宽度方向切。得到 4×4 个 2×2 的小块。</td></tr>
+<tr><td><code>reshape(len(X), 16, 4)</code></td><td>每张图变成 16 个 token，每个 token 是 4 个像素值。</td></tr>
+<tr><td><code>self.embed = nn.Linear(4, d)</code></td><td>每块线性变换成 32 维向量（对应文字的 Embedding）。</td></tr>
+<tr><td><code>self.cls</code></td><td>可学习的 CLS token，<code>expand</code> 复制到每张图前面。</td></tr>
+<tr><td><code>self.pos</code></td><td>17 个位置（1 个 CLS + 16 块）的可学习位置向量。</td></tr>
+<tr><td><code>nn.TransformerEncoderLayer(..., norm_first=True)</code></td><td>PyTorch 自带的 Transformer 块，就是 6.5 课那套（注意力 + FFN + 残差 + Pre-LN）。这里不需要因果遮罩：每块都可以看全图。</td></tr>
+<tr><td><code>self.enc(x)[:, 0]</code></td><td>取每张图第 0 个位置（CLS）的输出，交给分类层。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>ViT 用了 26474 个参数、30 轮达到 98%；5.8 课的 CNN 只用 6090 个参数、20 轮就是 98%。<mark>在小图片、小数据上，CNN 的“内置经验”更划算</mark>。ViT 的优势要在海量数据和大模型上才体现出来。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：票据识别</b><p>发票、收据、送货单的识别正在从“OCR 识别文字 + 规则提取”转向“视觉大模型直接读图”，后者的图像部分通常就是 ViT。它能结合版面位置理解“这个数字在‘合计’旁边，所以是总金额”。但高分辨率票据 token 很多，成本更高；关键字段仍需和系统数据核对。</p></div>
+<div class="box eg"><b>AI 眼镜场景：分辨率和功耗的平衡</b><p>眼镜摄像头拍的是高分辨率照片，但送进 ViT 前常要缩小，因为 token 数和计算量随分辨率快速增长。常见策略：先用小图粗看，发现感兴趣的区域（比如你注视的菜单）再裁剪放大细看。眼动追踪（7.14 课）能直接告诉系统“用户在看哪里”。</p></div>
+<div class="box eg"><b>前沿连接：DINOv3</b><p>Meta 2025 年 8 月发布 DINOv3：用 17 亿张无标注图片、自监督方式训练出 70 亿参数的 ViT，不需要人工标注，就能产生高质量的图像特征，在分割、深度估计等任务上表现很好。视觉也在走“大规模预训练 + 下游任务”的路线，和语言模型一样。<br>来源：<a href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener">arXiv 2508.10104：DINOv3</a>；ViT 原论文 <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener">arXiv 2010.11929</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>ViT：图片切块 → 线性嵌入 → 加位置编码和 CLS → Transformer 编码器 → CLS 输出分类。</li>
+<li>token 数 = (宽/块) × (高/块)；分辨率翻倍，注意力计算约 16 倍。</li>
+<li>CNN 有局部和平移的内置假设，小数据更好；ViT 假设少，大数据上更强。</li>
+<li>图片变成 token 后，可以和文字放进同一个模型（多模态）。</li>
+<li>视觉也在走自监督大规模预训练路线（DINOv3）。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>一张 336×336 的图，块大小 14×14，有多少个图块 token？
+<details><summary>点击查看参考答案</summary><p>336 ÷ 14 = 24，24 × 24 = 576 个。</p></details></li>
+<li>把代码里块大小改成 4×4（每张图 4 块，每块 16 个数），需要改哪几处？准确率会怎样？
+<details><summary>点击查看参考答案</summary><p>改 <code>unfold(1, 4, 4).unfold(2, 4, 4)</code>、<code>reshape(len(X), 4, 16)</code>、<code>nn.Linear(16, d)</code>、位置向量改成 5 个。块太大、token 太少，模型能看的细节变粗，准确率可能下降，请运行验证。</p></details></li>
+<li>为什么 ViT 不需要 6.6 课那样的因果遮罩？
+<details><summary>点击查看参考答案</summary><p>分类任务一次看完整张图，不存在“预测下一个、不能偷看”的问题，每块都可以看所有块。</p></details></li>
+<li>用“老会计 vs 新人”的比喻，解释为什么小数据时 CNN 更好、大数据时 ViT 更强。
+<details><summary>点击查看参考答案</summary><p>CNN 自带“相邻相关”的经验，数据少也能判断得不错；ViT 没有先入为主，需要大量数据自己总结规律，但数据足够时能学到经验之外的模式。</p></details></li>
+<li><strong>真实工作题</strong>：你们收到的纸质或扫描单据（送货单、发票、对账单）有哪几种版式？各自每月大约多少张、目前怎么录入？挑一种量最大的，写出它的 5 个关键字段和每个字段“在版面的哪里”。这就是评估“视觉模型读票据”项目的第一步。
+<details><summary>点击查看提示</summary><p>字段例如：供应商名称（左上）、单号（右上）、物料行（中间表格）、合计金额（右下）、签收章（底部）。版式越统一，自动识别越容易。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.3 课：检测与分割：YOLO、SAM。</strong>不只说“图里有什么”，还要框出“在哪里”，甚至精确到每个像素。眼镜怎么知道你手里拿的是哪个东西？</p>
+</template>
+<template id="tpl-7.3">
+<h2>第 7.3 课：检测与分割：YOLO、SAM</h2>
+<p class="mute">计划学习日：1 月 21 日（周四） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>区分三种视觉任务：分类（是什么）、检测（在哪里，画框）、分割（精确到每个像素）。</li>
+<li>掌握检测的两个基本工具：IoU（框得准不准）和 NMS（去掉重复的框）。</li>
+<li>了解 YOLO 和 SAM 的思路，以及它们在工厂和眼镜上的用途。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：盘点仓库的三种方式</h3>
+<ul>
+<li><strong>分类</strong>：看一眼货架说“这里有螺丝”。只回答有没有、是什么。</li>
+<li><strong>检测</strong>：在每箱螺丝外面贴一个方框标签，写上“螺丝 M3，置信度 90%”。回答是什么 + 在哪里 + 有几个。</li>
+<li><strong>分割</strong>：用荧光笔把每颗螺丝的轮廓精确描出来。精确到每个像素属于谁。</li>
+</ul>
+<p><strong>YOLO</strong>（You Only Look Once）是最流行的实时检测模型家族：看一遍就同时输出所有框，速度快，工厂和手机上广泛使用。<strong>SAM</strong>（Segment Anything Model）是 Meta 的“万物分割”模型：你点一下、画个框或说一个词，它就把对应的物体精确抠出来。</p>
+<div class="box key"><b>一句话记住</b><p><mark>分类答“是什么”，检测答“在哪里”（框 + 类别 + 置信度），分割答“哪些像素”。IoU 衡量框准不准，NMS 去掉重复框。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 检测模型输出什么</h4>
+<p>每个框 = 4 个坐标（左上角 x、y，右下角 x、y）+ 类别 + 置信度。模型会在图上很多位置同时“猜框”，所以同一个物体常被框好几次。</p>
+<h4>2. IoU（交并比）</h4>
+<p>IoU = 两个框重叠的面积 ÷ 两个框合起来的面积。1 表示完全重合，0 表示毫无重叠。通常 IoU ≥ 0.5 才算“框对了”。</p>
+<h4>3. NMS（非极大值抑制）</h4>
+<ol>
+<li>按置信度从高到低排序；</li>
+<li>取最高的框保留；</li>
+<li>和它 IoU 超过阈值（如 0.5）的其他框，认为是同一个物体，删掉；</li>
+<li>对剩下的框重复。</li>
+</ol>
+<p>就像对账时去重：同一张发票被录了三次，只保留最完整的一条。</p>
+<h4>4. 评价指标</h4>
+<p>检测用 mAP（平均精度均值）：综合考虑每个类别的精确率和召回率（4.6 课），在不同置信度阈值下取平均。分割常用像素级 IoU。</p>
+<h4>5. 从“固定类别”到“开放词汇”</h4>
+<p>传统 YOLO 只能检测训练时规定的类别（比如 80 类）。新一代模型结合了文字理解（7.4 课 CLIP 的思路）：输入任意一个词，“找出所有红色安全帽”，就能检测和分割。SAM 3 就支持用文字概念提示来分割。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+from scipy import ndimage
+<span class="cmt"># ① IoU：两个框重叠了多少</span>
+def iou(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return inter / (area(a) + area(b) - inter)
+truth = (10, 10, 50, 50)
+print(round(iou(truth, (12, 12, 52, 52)), 2), round(iou(truth, (30, 30, 70, 70)), 2), iou(truth, (60, 60, 90, 90)))   <span class="cmt"># 0.82 0.14 0.0  稍偏、偏很多、完全没框到</span>
+<span class="cmt"># ② NMS：同一个物体被框了好几次，只留最好的</span>
+boxes = np.array([[10, 10, 50, 50], [12, 11, 52, 49], [11, 13, 49, 52], [60, 20, 90, 60], [62, 22, 91, 58]])
+scores = np.array([0.90, 0.85, 0.70, 0.80, 0.60])
+def nms(boxes, scores, thr=0.5):
+    order = list(np.argsort(-scores)); keep = []
+    while order:
+        i = order.pop(0); keep.append(int(i))
+        order = [j for j in order if iou(boxes[i], boxes[j]) &lt; thr]
+    return keep
+print(nms(boxes, scores))   <span class="cmt"># [0, 3]  5 个框只留 2 个：每个物体留分数最高的</span>
+<span class="cmt"># ③ 分割：每个像素标“是不是物体”，再找出一个个连通区域</span>
+rng = np.random.default_rng(0)
+img = rng.normal(0.2, 0.05, (40, 60))
+img[5:20, 5:25] += 0.6
+img[22:35, 35:55] += 0.5
+mask = img &gt; 0.5
+labels, n = ndimage.label(mask)
+print(n, mask.sum())   <span class="cmt"># 2 560  找到 2 个物体，共 560 个像素</span>
+for k, sl in enumerate(ndimage.find_objects(labels), 1):
+    print(k, (sl[1].start, sl[0].start, sl[1].stop, sl[0].stop), int((labels == k).sum()))   <span class="cmt"># 1 (5, 5, 25, 20) 300 / 2 (35, 22, 55, 35) 260</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>max(a[0], b[0])</code> 等</td><td>两个框交集的左上角取较大值，右下角取较小值。</td></tr>
+<tr><td><code>max(0, x2 - x1)</code></td><td>没有重叠时宽度为负，取 0。</td></tr>
+<tr><td><code>area(a) + area(b) - inter</code></td><td>并集面积 = 两个面积相加再减去重复算的交集（和 Excel 去重计数一个道理）。</td></tr>
+<tr><td><code>np.argsort(-scores)</code></td><td>置信度从高到低排序。</td></tr>
+<tr><td><code>[j for j in order if iou(...) &lt; thr]</code></td><td>只保留和已选框重叠不大的框，其余视为重复删除。</td></tr>
+<tr><td><code>mask = img &gt; 0.5</code></td><td>最简单的分割：亮度超过阈值的像素算物体。真实的分割模型对每个像素输出类别概率。</td></tr>
+<tr><td><code>ndimage.label(mask)</code></td><td>把连在一起的物体像素编成同一个号，得到一个个独立物体（实例）。</td></tr>
+<tr><td><code>ndimage.find_objects</code></td><td>求每个物体的外接框：从分割结果也能得到检测框。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>NMS 阈值设太低，两个挨得很近的不同物体（比如并排的两个箱子）会被当成重复删掉一个；设太高，同一物体会留下多个框，导致计数偏多。<mark>用视觉做盘点计数时，阈值要用实际场景的照片调</mark>。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 工厂场景：视觉计数和安全合规</b><p>检测模型可以数托盘、数箱子、检查工人是否戴安全帽、识别产线上的漏装。对财务来说，视觉盘点能把月末盘点从几天缩短到几小时，但要关注：遮挡和堆叠会少数、反光包装会误判，所以要抽盘复核，并把“视觉计数 vs 系统账面”的差异单独分析。</p></div>
+<div class="box eg"><b>AI 眼镜场景：“这个是什么”</b><p>你拿起一个零件问眼镜“这是什么型号”，系统要先检测出你手里的物体（而不是背景里的其他东西），再分割出来做识别或搜索。手部检测 + 物体检测 + 分割常常串在一起用。为了省电，眼镜端用小型 YOLO 类模型做粗检测，复杂识别交给云端。</p></div>
+<div class="box eg"><b>前沿连接：SAM 3 用文字概念分割</b><p>Meta 2025 年 11 月发布 SAM 3：不仅能根据点击或框分割，还能根据一个名词短语（如“黄色校车”）或示例图，把图片和视频中所有符合这个概念的物体都分割并跟踪出来。“开放词汇的检测分割”让眼镜能识别训练时没见过的物品类别。<br>来源：<a href="https://arxiv.org/abs/2511.16719" target="_blank" rel="noopener">arXiv 2511.16719：SAM 3</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>分类：是什么；检测：框 + 类别 + 置信度；分割：每个像素属于谁。</li>
+<li>IoU = 交集 ÷ 并集，≥ 0.5 通常算框对。</li>
+<li>NMS：按置信度保留最好的框，删掉高度重叠的重复框。</li>
+<li>YOLO：实时检测；SAM：提示式万物分割；新趋势是开放词汇（文字提示）。</li>
+<li>工厂计数、安全检查、眼镜物体识别都依赖检测和分割。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>计算框 (0, 0, 10, 10) 和 (5, 0, 15, 10) 的 IoU。
+<details><summary>点击查看参考答案</summary><p>交集 5×10 = 50；并集 100 + 100 − 50 = 150；IoU = 1/3 ≈ 0.33。</p></details></li>
+<li>把 NMS 阈值从 0.5 改成 0.9，结果会怎样？为什么？
+<details><summary>点击查看参考答案</summary><p>5 个框全部保留（[0, 1, 3, 2, 4]）：同一物体的几个框 IoU 约 0.8，低于 0.9 就不会被删，计数从 2 变成 5。</p></details></li>
+<li>为什么分割结果能直接转换成检测框，反过来却不行？
+<details><summary>点击查看参考答案</summary><p>分割知道每个像素，取最小最大坐标就是外接框；检测框只是一个矩形，不知道框里哪些像素是物体、哪些是背景。</p></details></li>
+<li>代码 ③ 中如果两个物体挨在一起（连通），ndimage.label 会怎样？
+<details><summary>点击查看参考答案</summary><p>会被当成一个物体。这就是“实例分割”的难点：区分粘在一起的同类物体，需要模型学习物体边界。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂月末盘点时，哪些物料最费时间（数量多、体积小、堆放乱）？挑一种，估算：现在盘点要几个人、几小时；如果用手机拍照 + 视觉计数，可能遇到什么问题（遮挡、反光、包装相似）？写成一段可行性分析。
+<details><summary>点击查看提示</summary><p>可行性三问：拍得全吗（遮挡）、认得准吗（相似件）、差异怎么处理（抽盘复核比例）。先从“标准包装、整齐码放”的物料试点。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.4 课：CLIP 与对比学习：让图片和文字说同一种语言。</strong>为什么输入“红色安全帽”就能找出图里的安全帽？图片和文字是怎么被放进同一个向量空间的？</p>
+</template>
+<template id="tpl-7.4">
+<h2>第 7.4 课：CLIP 与对比学习：让图片和文字说同一种语言</h2>
+<p class="mute">计划学习日：1 月 22 日（周五） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 CLIP 的目标：把图片和文字都变成向量，放进同一个空间，配对的图文靠得近。</li>
+<li>理解对比学习：不需要人工标“类别”，只要大量“图片 + 配文”，让对的配对相似度高、错的配对相似度低。</li>
+<li>会用 CLIP 的思路做“零样本分类”和“以文搜图”。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：发票和入库单的配对游戏</h3>
+<p>你手里有一叠发票和一叠入库单，被打乱了。对账就是把它们一一配对：每张发票只有一张入库单是“对的”，其余都是“错的”。</p>
+<p>CLIP 玩的就是这个游戏：一批 N 张图片和 N 句配文，模型要学会让每张图和自己的配文“最像”，和其他配文“不像”。练了几亿对网上的“图片 + 说明文字”之后：</p>
+<ul>
+<li>图片编码器学会了把图片变成向量；</li>
+<li>文字编码器学会了把文字变成向量；</li>
+<li>意思相同的图和文，向量方向接近（6.2 课余弦相似度）。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>CLIP = 图片编码器 + 文字编码器 + 对比学习。同一空间里，“一张猫的照片”这句话的向量和猫照片的向量很接近。于是可以用文字去分类、去搜图。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 相似度矩阵</h4>
+<p>一批 N 对图文，算出 N×N 的相似度表：第 i 行第 j 列 = 第 i 张图和第 j 句话的相似度。目标：<strong>对角线（正确配对）高，其他格子低</strong>。</p>
+<h4>2. 对比损失（InfoNCE）</h4>
+<p>把每一行当成一道 N 选 1 的选择题：“这张图对应哪句话？”正确答案是对角线位置，用交叉熵（5.2 课）。每一列也做一遍：“这句话对应哪张图？”两个方向的损失取平均。</p>
+<p>还有一个可学习的<strong>温度</strong>参数（6.8 课 Temperature 的同类），控制相似度之间的差距被放大多少。</p>
+<h4>3. 零样本分类</h4>
+<p>训练时从没有“类别”这个概念。使用时，把每个类别写成一句话：“一张猫的照片”“一张狗的照片”……把图片和每句话比相似度，最像哪句就是哪一类。<mark>想加一个新类别，只要多写一句话，不用重新训练</mark>，这就是“零样本”。</p>
+<h4>4. 为什么重要</h4>
+<ul>
+<li>以文搜图、以图搜图：相册里搜“发票”“白板上的会议笔记”。</li>
+<li>开放词汇检测分割（7.3 课 SAM 3）的文字理解部分。</li>
+<li>多模态大模型（7.5 课）的视觉编码器，很多就是 CLIP 类模型训练出来的。</li>
+</ul>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>用手写数字模拟：每张图片的“配文”是“一张手写数字 k 的图片”。为了在普通电脑上几秒跑完，文字编码器简化成每句话一个可学习向量。</p>
+<pre>import torch
+from torch import nn
+from torch.nn import functional as F
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+torch.manual_seed(0)
+d = load_digits()
+X = torch.tensor(d.data, dtype=torch.float32) / 16.0
+y = torch.tensor(d.target)
+captions = [f"一张手写数字{k}的图片" for k in range(10)]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+<span class="cmt"># ① 两个编码器：图片 → 16 维，文字 → 16 维</span>
+img_enc = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 16))
+txt_enc = nn.Embedding(10, 16)
+log_t = nn.Parameter(torch.tensor(2.0))
+opt = torch.optim.Adam(list(img_enc.parameters()) + list(txt_enc.parameters()) + [log_t], lr=1e-2)
+def embed(x, ids):
+    return F.normalize(img_enc(x), dim=-1), F.normalize(txt_enc(ids), dim=-1)
+groups = [torch.where(y_tr == k)[0] for k in range(10)]     <span class="cmt"># 每个数字的图片编号</span>
+<span class="cmt"># ② 对比学习：一批里每张图只和自己的文字配对</span>
+for step in range(1, 301):
+    ids = torch.arange(10)                                  <span class="cmt"># 每批 10 张图，0～9 各一张</span>
+    idx = torch.stack([g[torch.randint(len(g), (1,))][0] for g in groups])   <span class="cmt"># 每类随机抽一张</span>
+    xb = X_tr[idx]
+    iv, tv = embed(xb, ids)
+    logits = iv @ tv.T * log_t.exp()
+    target = torch.arange(len(xb))
+    loss = (F.cross_entropy(logits, target) + F.cross_entropy(logits.T, target)) / 2
+    opt.zero_grad(); loss.backward(); opt.step()
+    if step in (1, 100, 300): print(step, round(loss.item(), 3))   <span class="cmt"># 1 3.047   100 0.066   300 0.059</span>
+<span class="cmt"># ③ 用文字做分类：图片和 10 句描述比相似度</span>
+with torch.no_grad():
+    iv = F.normalize(img_enc(X_te), dim=-1)
+    tv = F.normalize(txt_enc(torch.arange(10)), dim=-1)
+    sim = iv @ tv.T
+    print(round((sim.argmax(1) == y_te).float().mean().item(), 3))   <span class="cmt"># 0.947  按“和哪句描述最像”分类，准确率 94.7%</span>
+    q = 7
+    top = sim[:, q].topk(5).indices
+    print(captions[q], y_te[top].tolist())   <span class="cmt"># 一张手写数字7的图片 [7, 7, 7, 7, 7]  用文字搜图，前 5 张都对</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>img_enc</code> / <code>txt_enc</code></td><td>两个编码器，把图片和文字都变成 16 维向量。真实 CLIP 中分别是 ViT（7.2 课）和文字 Transformer。</td></tr>
+<tr><td><code>log_t</code></td><td>可学习的温度（取 log 保证 exp 后为正）。</td></tr>
+<tr><td><code>F.normalize(..., dim=-1)</code></td><td>把向量长度变成 1，这样点积就是余弦相似度。</td></tr>
+<tr><td><code>groups</code> / <code>idx</code></td><td>每批从 0～9 各抽一张图，保证一批里没有两张图对应同一句话（否则“错误配对”其实是对的）。</td></tr>
+<tr><td><code>iv @ tv.T</code></td><td>10×10 相似度矩阵。</td></tr>
+<tr><td><code>target = torch.arange(10)</code></td><td>正确答案在对角线：第 i 张图配第 i 句话。</td></tr>
+<tr><td><code>F.cross_entropy(logits, ...)</code> 和 <code>logits.T</code></td><td>按行（图找文）和按列（文找图）各做一次选择题，取平均。</td></tr>
+<tr><td><code>sim.argmax(1)</code></td><td>每张测试图选最像的那句话，就是分类结果。</td></tr>
+<tr><td><code>sim[:, q].topk(5)</code></td><td>以文搜图：找和“数字 7”这句话最像的 5 张图。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>CLIP 学的是网上“图片 + 配文”的统计关系，<mark>网上的偏见它也一起学了</mark>（比如某些职业总和某种性别配对）。另外它擅长“大概是什么”，不擅长数数、读小字、判断精确位置。这些弱点在用它做业务判断时要注意。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：按内容整理票据照片</b><p>员工报销时上传的照片五花八门：发票、小票、聊天截图、风景照。用 CLIP 类模型可以先自动分类“是不是票据、是哪类票据”，不需要提前标注几千张训练图，只需要写好几句类别描述。分错的再人工改，改过的数据又能用来改进。</p></div>
+<div class="box eg"><b>AI 眼镜场景：记忆检索里的“以文搜图”</b><p>眼镜一天可能拍下几百张照片。你问“我早上在超市看到的那款酸奶是什么牌子”，系统把问题变成向量，去照片库里找最像“超市货架上的酸奶”的照片，再交给多模态模型读出品牌。WARM 这类个人记忆产品，图片部分的检索就靠这个。</p></div>
+<div class="box eg"><b>前沿连接：从 CLIP 到 SigLIP 2</b><p>OpenAI 2021 年的 CLIP 用 4 亿对网上图文训练。谷歌后来提出 SigLIP，把“N 选 1 的交叉熵”改成“每一对单独判断是不是配对”（sigmoid 损失），更省内存、效果更好；2025 年的 SigLIP 2 进一步加强了多语言和定位能力，被很多开源多模态模型用作视觉编码器。<br>来源：<a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">arXiv 2103.00020：CLIP</a>；<a href="https://arxiv.org/abs/2502.14786" target="_blank" rel="noopener">arXiv 2502.14786：SigLIP 2</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>CLIP：图片编码器 + 文字编码器，映射到同一向量空间。</li>
+<li>对比学习：N×N 相似度矩阵，对角线是正确配对，按行、按列做交叉熵。</li>
+<li>零样本分类：类别写成句子，选最相似的；加类别不用重训。</li>
+<li>应用：以文搜图、开放词汇检测、多模态大模型的视觉编码器。</li>
+<li>局限：继承网络偏见；不擅长数数、读小字、精确定位。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>一批 32 对图文，相似度矩阵有多大？有多少个“正确配对”、多少个“错误配对”？
+<details><summary>点击查看参考答案</summary><p>32×32 = 1024 个格子；正确 32 个（对角线），错误 992 个。批量越大，每次能对比的“错误答案”越多，这也是 CLIP 喜欢大批量的原因。</p></details></li>
+<li>为什么每批要保证 0～9 各一张？如果一批里有两张“7”，会出什么问题？
+<details><summary>点击查看参考答案</summary><p>两张“7”的配文相同，模型被要求让第一张“7”和第二句“数字 7”不相似，但它们其实是对的，训练信号就矛盾了。真实 CLIP 中配文各不相同，这个问题较小。</p></details></li>
+<li>想新增一个类别“空白图片”，在 CLIP 思路下要怎么做？
+<details><summary>点击查看参考答案</summary><p>多写一句描述（如“一张空白的图片”）用文字编码器算出向量，加入比较即可，不需要重新训练图片编码器。（本课简化的文字编码器做不到，因为它不能理解新句子；真实 CLIP 的文字编码器可以。）</p></details></li>
+<li>用“发票和入库单配对”的比喻解释：为什么对比学习不需要人工标注类别？
+<details><summary>点击查看参考答案</summary><p>训练只需要知道“哪张图和哪句话是一对”，这本来就是网上图文天然具有的；不需要有人说“这是猫类”。就像发票和入库单本身通过单号成对，不需要人给它们分类。</p></details></li>
+<li><strong>真实工作题</strong>：列出你们工厂（或你自己手机相册）里最常见的 6 类工作图片（如送货单、质检照片、设备铭牌、白板笔记）。为每一类写一句“描述句”。如果用 CLIP 类模型自动归档，你觉得哪两类最容易混淆？为什么？
+<details><summary>点击查看提示</summary><p>外观相似的单据（送货单和入库单）最容易混淆，因为 CLIP 不擅长读小字。这类需要结合文字识别（OCR）或多模态大模型（7.5 课）。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 7.5 课：VLM 多模态大模型：会看图的 GPT。</strong>把图片 token 和文字 token 拼在一起交给大模型，它就能看图回答问题、读表格、理解截图。眼镜的“看懂世界”靠的就是它。</p>
+</template>
+<template id="tpl-7.5-7.7">
+<h2>周末合集 · 1 月 23 日（周六）：第 7.5～7.7 课</h2>
+<p class="mute">计划学习日：1 月 23 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L75" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.5 课：VLM 多模态大模型：会看图的 GPT</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 85 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 VLM（视觉语言模型）的结构：视觉编码器 + 投影层 + 大语言模型。</li>
+<li>理解“图片变成 token 后和文字拼在一起”这件事，以及图片 token 的成本账。</li>
+<li>亲手搭一个迷你 VLM：看手写数字图，回答三种不同的问题。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：给会计配一个“看图翻译员”</h3>
+<p>大语言模型像一位只会读文字的资深会计。要让他“看懂”一张发票照片，需要：</p>
+<ol>
+<li><strong>视觉编码器</strong>（7.2 课 ViT，常用 7.4 课 CLIP 类方法训练）：把照片切块，每块变成向量，相当于把图片“描述”成一串视觉词。</li>
+<li><strong>投影层</strong>（翻译员）：视觉词和语言模型的词不是一种“语言”，需要一个小网络把它们翻译成语言模型能理解的向量。</li>
+<li><strong>大语言模型</strong>：把翻译过来的“图片 token”和你的问题文字 token 拼成一个序列，像读一段话一样读下去，然后生成回答。</li>
+</ol>
+<div class="box key"><b>一句话记住</b><p><mark>VLM = 视觉编码器（看）+ 投影层（翻译）+ LLM（想和说）。图片变成几百上千个 token，和文字一起进 Transformer。图越大 token 越多，越贵越慢。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 训练分几步</h4>
+<table class="stack"><thead><tr><th>阶段</th><th>训练什么</th><th>数据</th></tr></thead><tbody>
+<tr><td>① 对齐</td><td>通常只训练投影层（视觉编码器和 LLM 冻结）</td><td>大量“图片 + 说明”</td></tr>
+<tr><td>② 指令微调</td><td>投影层 + LLM（有时也解冻视觉编码器）</td><td>“图片 + 问题 + 标准回答”，如读图表、看截图、数东西</td></tr>
+<tr><td>③ 对齐与强化</td><td>RLHF/DPO、可验证奖励（6.9、6.10 课）</td><td>偏好数据、有标准答案的视觉题</td></tr>
+</tbody></table>
+<p>另一种路线是“原生多模态”：从预训练开始就把图片、文字（甚至音频）混在一起训练。</p>
+<h4>2. 图片 token 的成本</h4>
+<p>一张图通常变成几百到几千个 token。高分辨率图片常被切成多块分别编码（“动态分辨率”）。按 6.3 课的平方关系，图片越大越贵。所以使用时：能裁剪就裁剪，不需要细节就缩小。</p>
+<h4>3. VLM 能做什么、容易错什么</h4>
+<ul>
+<li>擅长：描述图片、读图表和截图、看懂版面结构、结合常识推理（“这张发票的抬头和我们公司名称不一致”）。</li>
+<li>容易错：数很多小物体、读非常小的字、精确的空间位置和距离、看不清时编造（6.14 课幻觉在视觉上同样存在）。</li>
+</ul>
+
+<h3><small>四</small>代码实操</h3>
+<p>迷你 VLM：图片部分沿用 7.2 课的切块方式（每张图 16 个图块 token），问题有三种，答案是 0～9 或“是/否”。同一张图，问不同的问题，得到不同的答案。</p>
+<pre>import torch
+from torch import nn
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+torch.manual_seed(0)
+d = load_digits()
+img_tok = (torch.tensor(d.images, dtype=torch.float32) / 16).unfold(1, 2, 2).unfold(2, 2, 2).reshape(-1, 16, 4)
+y = torch.tensor(d.target)
+questions = ["这是数字几？", "是奇数吗？", "比5大吗？"]
+answers = [str(k) for k in range(10)] + ["是", "否"]
+def make(i, q):
+    k = int(y[i])
+    if q == 0: a = k                          <span class="cmt"># 答案是数字本身</span>
+    elif q == 1: a = 10 if k % 2 == 1 else 11  <span class="cmt"># 10="是"，11="否"</span>
+    else: a = 10 if k &gt; 5 else 11
+    return i, q, a
+idx_tr, idx_te = train_test_split(torch.arange(len(y)), test_size=0.25, random_state=0)
+def dataset(idx): return torch.tensor([make(int(i), q) for i in idx for q in range(3)])
+tr, te = dataset(idx_tr), dataset(idx_te)
+print(len(tr), len(te), questions[1], answers[int(tr[1, 2])])   <span class="cmt"># 4041 1350 是奇数吗？ 否</span>
+<span class="cmt"># ① 迷你 VLM：图片 token + 问题 token → Transformer → 答案</span>
+class MiniVLM(nn.Module):
+    def __init__(self, d=48):
+        super().__init__()
+        self.vision = nn.Linear(4, d)
+        self.projector = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d))
+        self.q_emb = nn.Embedding(len(questions), d)
+        self.pos = nn.Parameter(torch.randn(1, 17, d) * 0.02)
+        layer = nn.TransformerEncoderLayer(d, 4, 4 * d, batch_first=True, norm_first=True, dropout=0.0)
+        self.llm = nn.TransformerEncoder(layer, 2, enable_nested_tensor=False)
+        self.head = nn.Linear(d, len(answers))
+    def forward(self, img, q):
+        v = self.projector(self.vision(img))
+        t = self.q_emb(q)[:, None]
+        x = torch.cat([v, t], 1) + self.pos
+        return self.head(self.llm(x)[:, -1])
+m = MiniVLM()
+opt = torch.optim.AdamW(m.parameters(), lr=3e-3)
+for ep in range(1, 41):
+    perm = torch.randperm(len(tr))
+    for b in range(0, len(tr), 64):
+        bt = tr[perm[b:b+64]]
+        loss = nn.functional.cross_entropy(m(img_tok[bt[:, 0]], bt[:, 1]), bt[:, 2])
+        opt.zero_grad(); loss.backward(); opt.step()
+m.eval()
+with torch.no_grad():
+    pred = m(img_tok[te[:, 0]], te[:, 1]).argmax(1)
+for q in range(3):
+    sel = te[:, 1] == q
+    print(questions[q], round((pred[sel] == te[sel, 2]).float().mean().item(), 3))   <span class="cmt"># 这是数字几？ 0.96 / 是奇数吗？ 0.956 / 比5大吗？ 0.971</span>
+i = int(idx_te[0])
+with torch.no_grad():
+    for q in range(3):
+        print(int(y[i]), questions[q], answers[m(img_tok[i:i+1], torch.tensor([q])).argmax().item()])   <span class="cmt"># 2 这是数字几？ 2 / 2 是奇数吗？ 否 / 2 比5大吗？ 否</span>
+<span class="cmt"># ② 真实模型的 token 账（假设：图切成 448×448 的块，每块 256 个 token，部分开源模型的做法）</span>
+for w, h in [(448, 448), (1344, 896), (3024, 4032)]:
+    tiles = -(-w // 448) * -(-h // 448)
+    print(w, h, tiles, tiles * 256)   <span class="cmt"># 448×448：1 块 256 token；1344×896：6 块 1536；3024×4032（手机原图）：63 块 16128</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>img_tok</code></td><td>每张图切成 16 块、每块 4 个数（7.2 课）。</td></tr>
+<tr><td><code>make(i, q)</code></td><td>为第 i 张图和第 q 个问题生成标准答案。一张图出 3 道题。</td></tr>
+<tr><td><code>self.vision</code></td><td>视觉编码器（这里简化成一个线性层）。</td></tr>
+<tr><td><code>self.projector</code></td><td>投影层：两层小网络，把视觉向量“翻译”到语言模型的空间。真实 VLM 也常用这种两层 MLP。</td></tr>
+<tr><td><code>self.q_emb</code></td><td>问题的 token 向量（简化为每个问题一个向量）。</td></tr>
+<tr><td><code>torch.cat([v, t], 1)</code></td><td>关键一步：16 个图片 token 和 1 个问题 token 拼成一个 17 长的序列。</td></tr>
+<tr><td><code>self.llm(x)[:, -1]</code></td><td>Transformer 读完整个序列，用最后一个位置（问题 token）的输出预测答案。注意力让问题 token 去“看”图片 token。</td></tr>
+<tr><td><code>tiles * 256</code></td><td>真实模型的成本估算：手机原图如果不缩小，一张就是一万多个 token。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>VLM 读出来的金额、日期<mark>必须和系统数据核对</mark>。它“看起来”读对了，但小字、模糊、手写、盖章遮挡都可能导致它编一个合理的数字。对财务数据，常见做法是 VLM 提取 + 规则校验（合计 = 明细之和、税额 = 金额 × 税率）+ 低置信度转人工。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：看图理解比 OCR 多了什么</b><p>传统 OCR 只把图片里的字认出来，后面还要写规则判断“哪个是金额”。VLM 能直接回答“这张送货单的物料、数量、和我们订单号是否一致”，还能看懂表格结构和手写批注。适合场景：格式多样的供应商对账单、海外票据、仓库现场照片。成本：一张高清单据可能上千 token，批量处理前要先算账（6.1 课）。</p></div>
+<div class="box eg"><b>AI 眼镜场景：“看着它问”</b><p>眼镜上最自然的交互是“看着东西问问题”：看着菜单问“哪个不辣”，看着设备问“这个报警灯什么意思”。背后就是 VLM：摄像头拍一张图 + 你的语音转文字，一起送进模型。工程难点是延迟（拍照、上传、编码、生成）和功耗；所以通常只在你提问时才拍照，并且压缩、裁剪后再上传。</p></div>
+<div class="box eg"><b>前沿连接：Qwen3-VL</b><p>阿里 2025 年发布的 Qwen3-VL 系列开源视觉语言模型，技术报告介绍其原生支持超长上下文，可以处理长视频和几百页的图文文档，并在视觉推理、文档理解、图形界面操作（看懂屏幕并点击）等方面表现突出。“看懂屏幕并操作”正是让 AI 帮你操作 ERP 等软件的基础能力。<br>来源：<a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">arXiv 2511.21631：Qwen3-VL 技术报告</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>VLM = 视觉编码器 + 投影层 + LLM；图片 token 和文字 token 拼成一个序列。</li>
+<li>训练：先对齐投影层，再指令微调，再偏好对齐；也有原生多模态路线。</li>
+<li>图片 token 多：动态分辨率切块，越大越贵，能裁剪就裁剪。</li>
+<li>擅长描述、读图表、版面理解；容易错在数数、小字、精确位置，会有视觉幻觉。</li>
+<li>财务用法：VLM 提取 + 规则校验 + 低置信度转人工。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>为什么需要投影层，不能直接把视觉编码器的输出交给 LLM？
+<details><summary>点击查看参考答案</summary><p>两者是分别训练的，向量空间不同（维度也可能不同），LLM 读不懂视觉编码器的“语言”。投影层负责把视觉向量映射到 LLM 的词向量空间。</p></details></li>
+<li>按本课假设，一张 896×896 的图片是多少个 token？如果先缩小到 448×448 呢？
+<details><summary>点击查看参考答案</summary><p>896×896：2×2 = 4 块 × 256 = 1024 个；缩小后 1 块 256 个，省 75%。</p></details></li>
+<li>给迷你 VLM 加第 4 个问题“是 0 吗？”，需要改哪些地方？
+<details><summary>点击查看参考答案</summary><p>questions 列表加一项；make 里加一个分支（k == 0 时“是”，否则“否”）；dataset 中 range(3) 改成 range(4)；q_emb 会自动按 len(questions) 变大。</p></details></li>
+<li>为什么 VLM 数“货架上有多少瓶水”容易出错？
+<details><summary>点击查看参考答案</summary><p>图片被压缩成有限的 token，小物体的细节可能丢失；模型没有像 7.3 课检测那样逐个框出物体再计数，而是“整体感觉”给出数字。需要精确计数时用检测模型。</p></details></li>
+<li><strong>真实工作题</strong>：挑一份你们常见的供应商单据（如送货单），列出你希望 AI 读出的字段，并为每个字段写一条校验规则（如“数量 × 单价 = 金额，误差不超过 0.01”“订单号必须在系统中存在”）。这份规则表就是“VLM + 规则校验”方案的核心。
+<details><summary>点击查看提示</summary><p>校验规则分三类：内部一致（合计 = 明细和）、外部一致（与 PO、入库单比对）、格式（日期格式、税号位数）。有一条不过就转人工。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.6 课：语音：频谱、ASR、TTS。</strong>眼镜的“耳朵”和“嘴巴”。声音是怎么变成文字的？AI 又是怎么说话的？</p>
+<h3 id="L76" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.6 课：语音：频谱、ASR、TTS</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解声音在电脑里是什么：每秒几万个数字的波形；以及为什么要把它变成“频谱图”。</li>
+<li>理解 ASR（语音识别，声音 → 文字）和 TTS（语音合成，文字 → 声音）的基本流程。</li>
+<li>会用 NumPy 画频谱图，会算语音识别的“字错误率”。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：把一首歌拆成乐谱</h3>
+<p>麦克风记录的是空气压力随时间的变化（<strong>波形</strong>），每秒采样 16000 次，一秒就是 16000 个数。直接看波形，你只能看到“有声音”，看不出说了什么。</p>
+<p>更有用的是<strong>频谱图</strong>：把声音切成很短的片段（每段 25 毫秒），算出每段里“低音、中音、高音各有多强”。横轴是时间，纵轴是频率，颜色是强度，就像一张乐谱。不同的字、不同人的声音，在频谱图上有不同的“图案”。</p>
+<p>于是语音识别就变成了你熟悉的问题：<mark>频谱图是一张“图片”，或者说一串“帧 token”</mark>，交给 Transformer（第六阶段）去“翻译”成文字。</p>
+<div class="box key"><b>一句话记住</b><p><mark>声音 → 波形（每秒上万个数）→ 频谱图（时间 × 频率）→ Transformer 编码 → 文字（ASR）。反过来，文字 → 声学特征 → 波形，就是 TTS。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 采样率</h4>
+<p>采样率 16 kHz（每秒 16000 次）能记录最高 8000 Hz 的声音，足够听清人说话；音乐通常用 44.1 kHz。眼镜麦克风录音一般 16 kHz，省电省带宽。</p>
+<h4>2. 傅里叶变换：把声音拆成频率</h4>
+<p>任何声音都可以看成很多不同频率正弦波的叠加。傅里叶变换（FFT）就是“拆分”：算出每个频率的成分有多强。像把一笔混合付款拆回到各张发票。对每个短片段做一次，就是<strong>短时傅里叶变换（STFT）</strong>，拼起来就是频谱图。</p>
+<p>片段越长，频率分得越细，但时间越模糊；片段越短，时间越准，频率越粗。这是一个取舍。</p>
+<h4>3. 梅尔刻度</h4>
+<p>人耳对低频的变化更敏感：100 Hz 和 200 Hz 听起来差很多，4000 Hz 和 4100 Hz 几乎听不出区别。梅尔刻度按人耳感觉重新划分频率，低频分得细、高频分得粗。语音模型通常使用“梅尔频谱图”作为输入。</p>
+<h4>4. ASR：语音 → 文字</h4>
+<p>以 OpenAI 的 Whisper 为例：梅尔频谱图 → 类 ViT 的编码器（把每一小段当 token）→ 解码器像 GPT 一样逐字生成文字。用几十万小时的“音频 + 字幕”训练。</p>
+<p>评价指标：<strong>字错误率（CER）</strong>/词错误率（WER）= 需要改几个字（替换、删除、插入）才能把识别结果改成正确答案 ÷ 正确答案的字数。</p>
+<h4>5. TTS：文字 → 语音</h4>
+<p>现代 TTS 通常是：文字 → 预测声学特征（类似频谱图，或者“音频 token”）→ 声码器把它还原成波形。新一代模型可以模仿某个人的音色（几秒样本就够），这也带来了冒充诈骗的风险。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+sr = 16000
+t = np.arange(int(sr * 0.3)) / sr
+<span class="cmt"># ① 造一段“声音”：三个音高（像说了三个字）+ 噪声</span>
+notes = [262, 330, 392]
+wave = np.concatenate([0.5 * np.sin(2 * np.pi * f * t) + 0.2 * np.sin(2 * np.pi * 2 * f * t) for f in notes])
+wave += np.random.default_rng(0).normal(0, 0.05, len(wave))
+print(len(wave), len(wave) / sr)   <span class="cmt"># 14400 0.9  每秒 16000 个数，0.9 秒</span>
+<span class="cmt"># ② 短时傅里叶变换：每 25 毫秒切一帧，算这帧里有哪些频率</span>
+frame, hop = 400, 160
+win = np.hanning(frame)
+frames = np.array([wave[i:i + frame] * win for i in range(0, len(wave) - frame, hop)])
+spec = np.abs(np.fft.rfft(frames, axis=1))
+freqs = np.fft.rfftfreq(frame, 1 / sr)
+print(frames.shape, spec.shape)   <span class="cmt"># (88, 400) (88, 201)  88 帧，每帧 201 个频率格</span>
+for k in [10, 40, 80]:
+    print(k, freqs[spec[k].argmax()])   <span class="cmt"># 10 280.0 / 40 320.0 / 80 400.0（真实是 262、330、392，误差来自 40 Hz 的格子宽度）</span>
+<span class="cmt"># ③ 梅尔刻度：人耳对低频更敏感</span>
+mel = lambda f: 2595 * np.log10(1 + f / 700)
+print([round(mel(f)) for f in [100, 200, 1000, 2000, 4000, 8000]])   <span class="cmt"># [150, 283, 1000, 1521, 2146, 2840]</span>
+<span class="cmt"># ④ 语音识别的评价：字错误率 CER</span>
+def edit_distance(a, b):
+    dp = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        prev, dp[0] = dp[0], i
+        for j in range(1, len(b) + 1):
+            prev, dp[j] = dp[j], min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] != b[j - 1]))
+    return dp[-1]
+ref = "请把供应商A的发票金额改为一万二千元"
+hyp = "请把供应商诶的发票金额改为一万两千元"
+print(edit_distance(ref, hyp), round(edit_distance(ref, hyp) / len(ref), 3))   <span class="cmt"># 2 0.111  错 2 个字，字错误率 11.1%</span></pre>
+<p><img src="data:image/png;base64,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" alt="上图为 0.9 秒的波形，看不出规律；下图为频谱图，可以看到三段不同高度的亮线（三个音高）以及上方对应的二倍频亮线，分别在 0 到 0.3 秒、0.3 到 0.6 秒、0.6 到 0.9 秒" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<p class="mute">同一段声音：波形看不出什么，频谱图上三段音高和它们的“二倍频”一清二楚。真实说话的频谱图更复杂，但模型学的就是这种图案。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.sin(2 * np.pi * f * t)</code></td><td>频率为 f 的正弦波。再加一个 2f 的弱波，模拟真实声音里的“泛音”。</td></tr>
+<tr><td><code>frame, hop = 400, 160</code></td><td>每帧 400 个点（25 毫秒），每次往后移 160 个点（10 毫秒），帧之间有重叠。</td></tr>
+<tr><td><code>np.hanning(frame)</code></td><td>窗函数：让每帧两端平滑过渡到 0，避免切口处产生假的频率。</td></tr>
+<tr><td><code>np.fft.rfft</code></td><td>快速傅里叶变换，得到每帧里各频率的强度。</td></tr>
+<tr><td><code>np.fft.rfftfreq(frame, 1 / sr)</code></td><td>每个频率格对应多少 Hz。格子宽度 = 16000 ÷ 400 = 40 Hz，所以 262 Hz 被归到 280 Hz 那一格。</td></tr>
+<tr><td><code>2595 * np.log10(1 + f / 700)</code></td><td>梅尔刻度公式：1000 Hz 以下近似线性，以上按对数压缩。</td></tr>
+<tr><td><code>edit_distance</code></td><td>编辑距离（动态规划）：把一句话改成另一句最少要几步替换、删除、插入。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>字错误率 11% 听起来不高，但错的可能恰好是关键信息：“A”听成“诶”、“二”听成“两”问题不大，<mark>“一万二”听成“一万八”就是事故</mark>。语音录入金额、数量时，系统要复述确认，或者和单据数据交叉核对。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：会议纪要和电话对账</b><p>ASR 把会议录音转成文字，再交给大模型整理纪要和待办，是目前最成熟的办公 AI 应用之一。在财务场景还可以用于电话对账、仓库语音报数。要注意：方言、专业术语（物料编码、科目名称）识别率会明显下降，可以给 ASR 提供“热词表”；录音涉及隐私，要告知并遵守公司规定。</p></div>
+<div class="box eg"><b>AI 眼镜场景：麦克风阵列和你的 WARM</b><p>眼镜通常有 3～5 个麦克风，利用声音到达各个麦克风的时间差判断方向（波束成形），这样能突出佩戴者和面前说话人的声音、压制周围噪声。你的 WARM 产品“语音转文字 + 长期记忆”的第一步就是这里：录得清、分得出谁在说话（说话人分离），后面的记忆和检索才准。</p></div>
+<div class="box eg"><b>前沿连接：Whisper 与端侧语音</b><p>OpenAI 2022 年开源的 Whisper 用 68 万小时多语言音频训练，证明“大规模弱标注数据 + Transformer”在语音上同样有效，成为众多语音产品的基础。近年的趋势是把识别模型做小、做成流式（边听边出字），直接在手机和眼镜上运行，既省流量又保护隐私。<br>来源：<a href="https://arxiv.org/abs/2212.04356" target="_blank" rel="noopener">arXiv 2212.04356：Whisper</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>声音 = 波形，16 kHz 采样足够语音；频谱图把声音变成“时间 × 频率”的图。</li>
+<li>STFT：分帧 + 加窗 + FFT；帧长决定时间和频率分辨率的取舍。</li>
+<li>梅尔刻度模仿人耳；语音模型常用梅尔频谱图。</li>
+<li>ASR：频谱 → 编码器 → 解码器生成文字；用 CER/WER 评价。TTS：文字 → 声学特征 → 波形。</li>
+<li>关键数字要复述确认；眼镜用麦克风阵列定向收音。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>16 kHz 采样、16 位（2 字节）、单声道，录 1 小时未压缩音频有多大？
+<details><summary>点击查看参考答案</summary><p>16000 × 2 × 3600 = 1.152 亿字节 ≈ 115 MB。压缩后通常只有几 MB，所以眼镜录音都要压缩。</p></details></li>
+<li>把帧长 frame 从 400 改成 1600，频率格子宽度变成多少？三个音高能分得更准吗？代价是什么？
+<details><summary>点击查看参考答案</summary><p>16000 ÷ 1600 = 10 Hz，频率更准；但每帧 100 毫秒，时间上更模糊，快速变化的声音（比如辅音）会被抹平。</p></details></li>
+<li>正确：“本月应付账款三百万”，识别：“本月应付帐款三百万元”。字错误率是多少？
+<details><summary>点击查看参考答案</summary><p>“账”→“帐”1 次替换，多了“元”1 次插入，共 2 次；正确答案 9 个字，CER = 2/9 ≈ 22%。可见错误率还取决于“同义写法算不算错”的规则。</p></details></li>
+<li>为什么梅尔刻度对低频分得细、高频分得粗？
+<details><summary>点击查看参考答案</summary><p>人耳对低频变化敏感、对高频变化不敏感。按人耳感觉分配“格子”，同样数量的特征能保留更多对理解语音有用的信息。</p></details></li>
+<li><strong>真实工作题</strong>：列出你们工厂财务工作中 10 个最常说、ASR 最可能听错的专业词（物料编码、供应商简称、科目名、方言说法）。这就是给语音识别准备的“热词表”。想一想：如果仓库用语音报数，你会设计怎样的复述确认流程？
+<details><summary>点击查看提示</summary><p>例如：“盘点 A 区 M3 螺丝 1200 个” → 系统复述“A 区、M3 螺丝、一千二百个，确认吗？” → 报数人说“确认”。大数字建议逐位读或与账面差异过大时提醒。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.7 课：实时语音与多模态对话。</strong>为什么新一代语音助手可以随时被打断、语气自然、几百毫秒就回答？“语音转文字再转语音”的老路线和“端到端语音模型”有什么区别？</p>
+<h3 id="L77" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.7 课：实时语音与多模态对话</h3>
+<p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解两种语音助手架构：级联（ASR → LLM → TTS）和端到端语音模型。</li>
+<li>会算“延迟账”：用户说完到听见回答，时间花在了哪里。</li>
+<li>理解语音活动检测（VAD）、打断（barge-in）、全双工这些让对话“像人”的关键技术。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：传话游戏 vs 直接对话</h3>
+<p><strong>级联方案</strong>像三个人传话：速记员把你的话记成文字（ASR）→ 顾问读文字、写回答（LLM）→ 播音员把回答念出来（TTS）。好处是每个环节都能单独换、单独检查；坏处是慢（每人都要等上一个人），而且速记员只记字，你的语气、停顿、情绪都丢了。</p>
+<p><strong>端到端语音模型</strong>像一个人直接听你说话、直接开口回答：声音进、声音出，中间不必先写成文字。更快，也能听出语气、用合适的语气回答。</p>
+<div class="box key"><b>一句话记住</b><p><mark>对话自然的关键是低延迟（几百毫秒内回应）和能被打断。级联方案稳定可控；端到端方案更快更自然。判断“你说完了没有”本身就是延迟大户。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 延迟从哪来</h4>
+<p>人与人对话，一方说完到另一方开口，通常只隔几百毫秒。语音助手要接近这个水平，每一步都要省：</p>
+<ul>
+<li><strong>判断说完</strong>：靠一段静音来断句。等太久显得迟钝，等太短会把“我想想……”的停顿当成说完。</li>
+<li><strong>流式处理</strong>：ASR 边听边出字，LLM 一出第一个字 TTS 就开始合成，不等整句。</li>
+<li><strong>首字/首包延迟</strong>比总时长更重要：用户只要很快听到声音，就觉得“它在回应”。</li>
+</ul>
+<h4>2. VAD（语音活动检测）</h4>
+<p>判断“现在有没有人在说话”。最简单的是看能量（音量），真实产品用小型神经网络，能区分人声和噪声。它决定什么时候开始录、什么时候断句、要不要打断 AI。</p>
+<h4>3. 打断与全双工</h4>
+<ul>
+<li><strong>半双工</strong>：像对讲机，一方说完另一方才能说。</li>
+<li><strong>可打断（barge-in）</strong>：AI 说话时，VAD 检测到你开口，立刻停下来听你说。</li>
+<li><strong>全双工</strong>：边说边听，能插“嗯”“对”，能判断你是在附和还是要打断。这是目前的研究热点。</li>
+</ul>
+<h4>4. 端到端语音模型怎么做</h4>
+<p>把声音也变成 token（“音频 token”，用类似 5.11 课编码器的方法压缩），和文字 token 放进同一个 Transformer。模型直接输出音频 token，再解码成声音。这样语气、情绪、笑声都能“理解”和“表达”。</p>
+<h4>5. 多模态对话</h4>
+<p>眼镜上的对话还要加上“看”：你说“这个怎么用”的同时，摄像头的画面也作为 token 送进去（7.5 课）。理想状态是模型持续“看着、听着”，在你需要时才开口。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 延迟账：级联方案 vs 端到端语音模型（毫秒，示意数字）</span>
+cascade = {"等你说完（静音判断）": 500, "语音识别": 300, "大模型首字": 400, "语音合成首包": 200, "网络往返": 150}
+e2e = {"等你说完（静音判断）": 200, "语音模型首包": 300, "网络往返": 150}
+for name, steps in [("级联", cascade), ("端到端", e2e)]:
+    print(name, sum(steps.values()), max(steps, key=steps.get))   <span class="cmt"># 级联 1550 等你说完（静音判断） / 端到端 650 语音模型首包</span>
+<span class="cmt"># ② 语音活动检测（VAD）：用每 20 毫秒的能量判断有没有人说话</span>
+sr = 16000
+rng = np.random.default_rng(1)
+sig = rng.normal(0, 0.01, sr * 2)
+sig[4000:12000] += 0.3 * np.sin(2 * np.pi * 200 * np.arange(8000) / sr)
+sig[20000:26000] += 0.3 * np.sin(2 * np.pi * 300 * np.arange(6000) / sr)
+win = 320
+energy = np.array([np.mean(sig[i:i + win] ** 2) for i in range(0, len(sig), win)])
+speech = energy &gt; 0.005
+print(len(energy), speech.sum())   <span class="cmt"># 100 46  2 秒切成 100 小段，46 段有声音</span>
+def segments(flags, min_silence=10):
+    segs, start, silent = [], None, 0
+    for i, f in enumerate(flags):
+        if f:
+            if start is None: start = i
+            silent = 0
+        elif start is not None:
+            silent += 1
+            if silent &gt;= min_silence:
+                segs.append((start * 20, (i - silent + 1) * 20)); start, silent = None, 0
+    if start is not None: segs.append((start * 20, len(flags) * 20))
+    return segs
+print(segments(speech))   <span class="cmt"># [(240, 760), (1240, 1640)]  静音 200 毫秒就断句：两句话</span>
+print(segments(speech, min_silence=30))   <span class="cmt"># [(240, 2000)]  静音要 600 毫秒才断句：两句被合成一句，而且一直等到录音结束</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>cascade</code> / <code>e2e</code></td><td>用字典列出每一步的延迟（示意数字，真实值因产品和网络而异）。</td></tr>
+<tr><td><code>max(steps, key=steps.get)</code></td><td>找出耗时最长的一步，就是优先优化的对象（像成本分析里找最大的成本项）。</td></tr>
+<tr><td><code>sig[4000:12000] += ...</code></td><td>在 0.25～0.75 秒和 1.25～1.625 秒放两段“说话声”，其余是底噪。</td></tr>
+<tr><td><code>np.mean(sig[i:i+win] ** 2)</code></td><td>每 20 毫秒（320 个点）算一次平均能量。</td></tr>
+<tr><td><code>energy &gt; 0.005</code></td><td>能量超过阈值就算“有人说话”。</td></tr>
+<tr><td><code>segments(flags, min_silence)</code></td><td>把连续的“有声”段落合成一句；静音持续 min_silence 个小段（×20 毫秒）才算一句话结束。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清取舍</b><p>静音门槛 200 毫秒：反应快，但你说话中间稍一停顿就会被切断、被 AI 抢话。门槛 600 毫秒：不容易误切，但每次都要多等半秒才开始回答，两句话也被并成了一句。<mark>没有完美的阈值</mark>，新一代模型会结合语义判断“这句话说完了没有”。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：语音助手适合什么、不适合什么</b><p>适合：开车或在仓库时查询（“A 物料库存还有多少”）、口述备忘、会后快速记录待办。不适合：需要逐项核对的复杂数据（听不如看）、涉及大额和审批的操作（需要书面确认）。设计流程时，语音负责“快速查和记”，屏幕和系统负责“核对和留痕”。</p></div>
+<div class="box eg"><b>AI 眼镜场景：语音是眼镜的主要交互方式</b><p>眼镜没有大屏幕和键盘，语音是最主要的输入输出。延迟每多 0.5 秒，用户的“自然感”就明显下降；而眼镜算力有限，常见设计是：唤醒词和 VAD 在眼镜本地跑（省电、隐私），语音识别和回答交给手机或云端，再用流式方式回传。耳机式的开放扬声器还要注意别让旁人听到私密内容。</p></div>
+<div class="box eg"><b>前沿连接：gpt-realtime</b><p>OpenAI 2025 年 8 月正式推出 gpt-realtime 语音到语音模型及 Realtime API 更新：单个模型直接处理语音输入输出，能遵循更细的语气指令，并支持在对话中调用工具（6.13 课 Agent）、接入图片输入。实时语音 + 工具 + 视觉，正是眼镜助手需要的组合。<br>来源：<a href="https://openai.com/index/introducing-gpt-realtime/" target="_blank" rel="noopener">OpenAI：Introducing gpt-realtime</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>级联：ASR → LLM → TTS，可控但慢、丢语气；端到端：声音进声音出，快且自然。</li>
+<li>延迟账：断句等待、识别、首字、合成、网络；首包延迟最关键；流式处理。</li>
+<li>VAD 判断有没有人说话；静音阈值是“反应快”和“不抢话”的取舍。</li>
+<li>半双工 → 可打断 → 全双工，对话越来越像人。</li>
+<li>眼镜：唤醒和 VAD 本地跑，复杂任务交给手机/云端。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>级联方案中，如果把静音判断从 500 毫秒降到 300 毫秒、语音合成首包从 200 降到 100，总延迟是多少？还剩哪一步最大？
+<details><summary>点击查看参考答案</summary><p>1550 − 200 − 100 = 1250 毫秒；最大的变成“大模型首字”（400 毫秒）。</p></details></li>
+<li>把 VAD 能量阈值从 0.005 提高到 0.05，会怎样？
+<details><summary>点击查看参考答案</summary><p>本例中说话声的能量约 0.045（0.3² ÷ 2），阈值 0.05 高于它，所有段都会被判成静音，什么都检测不到。阈值要根据环境噪声和说话音量调。</p></details></li>
+<li>为什么级联方案“丢了语气”？举一个会造成误解的例子。
+<details><summary>点击查看参考答案</summary><p>ASR 只输出文字。比如用讽刺的语气说“这报表做得真好”，文字上是表扬，LLM 无法知道真实意思。</p></details></li>
+<li>用户说话时 AI 正在播报，要实现“可打断”，系统需要做哪几件事？
+<details><summary>点击查看参考答案</summary><p>一边播放一边持续监听；用回声消除去掉自己播放的声音；VAD 检测到用户开口就立刻停止播放和生成；把用户的新话作为下一轮输入。</p></details></li>
+<li><strong>真实工作题</strong>：你在工厂里有哪些“手不方便、眼睛要看别处”的时刻（巡仓、盘点、开车）？列出 3 个，设计一句语音指令和 AI 应该给的简短回答。哪一个必须加“确认”步骤？
+<details><summary>点击查看提示</summary><p>例如：“A 区 M3 螺丝账面多少？” → “账面 1200 个，上次盘点 11 月 30 日。”查询类不用确认；“把这个差异记下来”这类写入动作要复述确认。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 7.8 课：深度估计与双目视觉。</strong>眼镜怎么知道桌子离你 1 米还是 3 米？两只眼睛为什么能看出远近？</p>
+</template>
 
 
 
@@ -9275,6 +10104,110 @@ const LESSONS=[
  {id:"6.15-11",q:"位置编码解决的问题？",o:["词表太大","注意力分不清词序","梯度消失","过拟合"],a:1,e:"RoPE 是主流。"},
  {id:"6.15-12",q:"Agent 执行关键动作（付款、改主数据）前应？",o:["自动执行","人工确认","提高温度","重启"],a:1,e:"内控要求。"},
  {id:"6.15-13",q:"推理模型擅长的任务？",o:["闲聊","数学、代码等可验证答案的多步任务","写诗","翻译俚语"],a:1,e:"可验证奖励训练。"}
+ ]},
+{id:"7.1",title:"第 7.1 课：相机成像、图像传感器与 ISP",
+ pts:["成像链：镜头聚光 → CMOS 传感器把光子计数成数字 → ISP 加工成图片/视频。","拜耳阵列：每像素只有一种颜色滤镜（RGGB，绿色占一半），去马赛克补全另两种颜色。","光子噪声≈√N：光越暗噪声占比越大；小像素噪声大，可用像素合并换画质。","ISP 步骤：坏点/黑电平校正 → 去马赛克 → 白平衡 → 降噪锐化 → 伽马/色调映射 → 压缩；越来越多由 AI 完成（计算摄影）。","动态范围：亮暗同时看清的能力，HDR 用多次曝光合成。","传感器是模组成本大头，市场集中（索尼领先）；眼镜摄像头受空间、功耗、隐私约束。"],
+ qs:[
+ {id:"7.1-01",q:"图像传感器每个像素原始记录的是？",o:["完整 RGB 颜色","一种颜色滤镜下的光强","深度","温度"],a:1,e:"拜耳阵列。"},
+ {id:"7.1-02",q:"拜耳阵列中哪种颜色像素最多？",o:["红","绿","蓝","一样多"],a:1,e:"人眼对绿色最敏感。"},
+ {id:"7.1-03",q:"去马赛克的作用？",o:["压缩图片","为每个像素补全缺失的两种颜色","去除水印","降噪"],a:1,e:"用邻近像素插值。"},
+ {id:"7.1-04",q:"平均 100 个光子的噪声约？",o:["1%","10%","50%","0"],a:1,e:"√100=10。"},
+ {id:"7.1-05",q:"暖光下白纸偏黄，需要哪一步校正？",o:["伽马","白平衡","锐化","压缩"],a:1,e:"调整通道增益。"},
+ {id:"7.1-06",q:"“灰色世界”白平衡的假设？",o:["图片是黑白的","整张图各颜色通道的平均应相等（平均是灰色）","光线是白的","没有噪声"],a:1,e:"大片单色场景会失效。"},
+ {id:"7.1-07",q:"伽马校正的目的？",o:["加快速度","把线性亮度调整为符合人眼感觉的亮度，提亮暗部","去色","压缩"],a:1,e:"** (1/2.2)。"},
+ {id:"7.1-08",q:"传感器面积固定时像素越多？",o:["一定更清晰","单像素更小、接光少，暗光噪声更大","更省电","更便宜"],a:1,e:"可像素合并。"},
+ {id:"7.1-09",q:"逆光时人脸发黑或天空过曝，说明？",o:["白平衡错误","动态范围不够","去马赛克失败","镜头脏"],a:1,e:"HDR 合成可改善。"},
+ {id:"7.1-10",q:"摄像头模组中通常成本最大的部件？",o:["螺丝","图像传感器","外壳","排线"],a:1,e:"且市场集中。"},
+ {id:"7.1-11",q:"AI 视觉模型换了 ISP 或光照后可能变差，因为？",o:["模型过期","训练数据是特定 ISP 加工的图片，分布变了","GPU 不够","分辨率太高"],a:1,e:"端侧常见坑。"},
+ {id:"7.1-12",q:"眼镜摄像头的特殊约束不包括？",o:["空间极小","常开耗电","需隐私指示灯","必须用 1 亿像素"],a:3,e:"眼镜更看重功耗和体积。"}
+ ]},
+{id:"7.2",title:"第 7.2 课：ViT：把图片当成一句话来读",
+ pts:["ViT：图片切成小块（如 16×16），每块拉平后线性嵌入为向量，相当于文字 token。","加可学习的 CLS token（汇总行）和位置编码，交给 Transformer 编码器（无因果遮罩），用 CLS 输出分类。","token 数 = (宽/块)×(高/块)；分辨率翻倍 → token×4 → 注意力计算约×16。","CNN 自带局部、平移不变的归纳偏置，小数据更好；ViT 假设少，大数据上更强、更易与语言模型结合。","本课迷你 ViT 26474 参数 30 轮 98%，CNN 6090 参数即达 98%。","前沿：DINOv3 用 17 亿张无标注图片自监督训练 7B ViT。"],
+ qs:[
+ {id:"7.2-01",q:"ViT 中图片的 token 是？",o:["每个像素","切出的小图块（patch）","每一行","整张图"],a:1,e:"每块线性嵌入成向量。"},
+ {id:"7.2-02",q:"224×224 图、16×16 块，有多少个图块 token？",o:["14","196","256","3136"],a:1,e:"14×14。"},
+ {id:"7.2-03",q:"CLS token 的作用？",o:["表示第一块","可学习的汇总 token，其输出用于分类","结束符","位置编码"],a:1,e:"像报表汇总行。"},
+ {id:"7.2-04",q:"ViT 做分类需要因果遮罩吗？",o:["需要","不需要，每块可以看全图","只在第一层","只看左边"],a:1,e:"不是预测下一个。"},
+ {id:"7.2-05",q:"小数据上 CNN 常比 ViT 好的原因？",o:["CNN 更大","CNN 内置“相邻相关、平移不变”的假设","ViT 不能训练","CNN 用 GPU"],a:1,e:"归纳偏置。"},
+ {id:"7.2-06",q:"图片分辨率翻倍，ViT 注意力计算约？",o:["2 倍","4 倍","16 倍","不变"],a:2,e:"token ×4，平方关系。"},
+ {id:"7.2-07",q:"X.unfold(1, 2, 2) 的作用？",o:["翻转","在第 1 维按大小 2、步长 2 切块","求和","删除"],a:1,e:"切 patch。"},
+ {id:"7.2-08",q:"ViT 比 CNN 更容易和语言模型结合，因为？",o:["参数少","图片已变成 token 序列，可直接拼进 Transformer","更快","不需要训练"],a:1,e:"多模态基础。"},
+ {id:"7.2-09",q:"本课迷你 ViT 和 CNN 对比结论？",o:["ViT 参数更少","准确率相近但 ViT 参数多约 4 倍","CNN 更差","ViT 无法训练"],a:1,e:"小数据 CNN 更划算。"},
+ {id:"7.2-10",q:"眼镜上降低 ViT 成本的常见做法？",o:["提高分辨率","先小图粗看，再裁剪感兴趣区域细看","加更多层","关闭摄像头"],a:1,e:"眼动可指示区域。"},
+ {id:"7.2-11",q:"DINOv3 的训练方式？",o:["人工标注","自监督，无需标注","强化学习","规则"],a:1,e:"17 亿张图。"},
+ {id:"7.2-12",q:"336×336 图、14×14 块的 token 数？",o:["24","576","196","1024"],a:1,e:"24×24。"}
+ ]},
+{id:"7.3",title:"第 7.3 课：检测与分割：YOLO、SAM",
+ pts:["分类：是什么；检测：框（4 坐标）+ 类别 + 置信度；分割：每个像素属于谁。","IoU = 交集面积 ÷ 并集面积，≥0.5 通常算框对。","NMS：按置信度排序，保留最高框，删去与其 IoU 超阈值的重复框，循环。","评价：检测用 mAP，分割用像素级 IoU。","YOLO：一次看完、实时检测；SAM：点/框/文字提示的万物分割；趋势是开放词汇（SAM 3 用文字概念分割）。","NMS 阈值太低会误删相邻物体，太高会重复计数；盘点计数要抽盘复核。"],
+ qs:[
+ {id:"7.3-01",q:"检测任务的输出？",o:["只有类别","框坐标 + 类别 + 置信度","每个像素类别","一句描述"],a:1,e:"回答在哪里。"},
+ {id:"7.3-02",q:"分割任务的输出？",o:["一个框","每个像素属于哪个类别/物体","一个类别","深度"],a:1,e:"最精细。"},
+ {id:"7.3-03",q:"IoU 的计算？",o:["交集 ÷ 并集","交集 × 并集","面积之和","框的周长"],a:0,e:"1 完全重合。"},
+ {id:"7.3-04",q:"(0,0,10,10) 与 (5,0,15,10) 的 IoU？",o:["0.5","约 0.33","0.25","1"],a:1,e:"50/150。"},
+ {id:"7.3-05",q:"NMS 的作用？",o:["提高分辨率","去掉同一物体的重复框","增加框","分类"],a:1,e:"像对账去重。"},
+ {id:"7.3-06",q:"NMS 阈值从 0.5 提到 0.9，本课结果？",o:["只剩 1 个框","5 个框全部保留，计数偏多","不变","报错"],a:1,e:"重复框 IoU≈0.8 不再被删。"},
+ {id:"7.3-07",q:"YOLO 的特点？",o:["只能分割","一次前向同时输出所有框，速度快适合实时","需要文字提示","只能处理视频"],a:1,e:"You Only Look Once。"},
+ {id:"7.3-08",q:"SAM 3 的新能力？",o:["只能点选分割","用文字概念（名词短语）分割并跟踪所有匹配物体","只能分类","生成图片"],a:1,e:"开放词汇。"},
+ {id:"7.3-09",q:"ndimage.label 的作用？",o:["加标签文字","把相连的物体像素编成同一个编号（连通区域）","压缩图片","求平均"],a:1,e:"得到一个个实例。"},
+ {id:"7.3-10",q:"为什么分割结果能转成检测框？",o:["不能","取物体像素的最小最大坐标即为外接框","需要重新训练","靠猜"],a:1,e:"反之不行。"},
+ {id:"7.3-11",q:"视觉盘点的常见误差来源？",o:["电费","遮挡堆叠、反光、外观相似","Excel 版本","网速"],a:1,e:"需抽盘复核。"},
+ {id:"7.3-12",q:"检测任务常用的综合评价指标？",o:["MAE","mAP","R²","BLEU"],a:1,e:"平均精度均值。"}
+ ]},
+{id:"7.4",title:"第 7.4 课：CLIP 与对比学习：让图片和文字说同一种语言",
+ pts:["CLIP：图片编码器 + 文字编码器，把图和文映射到同一向量空间，配对的图文方向接近。","对比学习：N 对图文的 N×N 相似度矩阵，对角线为正确配对；按行（图找文）、按列（文找图）各做交叉熵（InfoNCE），有可学习温度。","不需要人工类别标注，只需天然成对的“图片 + 配文”。","零样本分类：每类写一句描述，选最相似的；新增类别不必重训。","应用：以文搜图、开放词汇检测分割、多模态大模型的视觉编码器。","局限：继承网络偏见；不擅长数数、读小字、精确定位。前沿：SigLIP 2。"],
+ qs:[
+ {id:"7.4-01",q:"CLIP 的核心目标？",o:["生成图片","把图片和文字放进同一向量空间，配对的靠得近","压缩图片","翻译"],a:1,e:"图文对齐。"},
+ {id:"7.4-02",q:"对比学习的训练数据？",o:["人工标注的类别","大量天然成对的图片 + 配文","只要图片","只要文字"],a:1,e:"不需类别标注。"},
+ {id:"7.4-03",q:"一批 N 对图文的相似度矩阵中，正确配对在？",o:["第一行","对角线","最后一列","随机位置"],a:1,e:"第 i 图配第 i 文。"},
+ {id:"7.4-04",q:"CLIP 损失为什么按行、按列各算一次？",o:["加速","分别是“图找文”和“文找图”两个方向的选择题","减少参数","规定"],a:1,e:"取平均。"},
+ {id:"7.4-05",q:"零样本分类怎么做？",o:["重新训练","每个类别写一句描述，图片选最相似的那句","人工标注","随机"],a:1,e:"加类不用重训。"},
+ {id:"7.4-06",q:"F.normalize 后两个向量的点积等于？",o:["欧氏距离","余弦相似度","长度","0"],a:1,e:"长度都为 1。"},
+ {id:"7.4-07",q:"一批 32 对图文有多少个错误配对？",o:["32","992","1024","31"],a:1,e:"1024−32。"},
+ {id:"7.4-08",q:"本课每批 0～9 各一张图的原因？",o:["好看","避免同一批出现相同配文，导致“错误配对”其实是对的","加速","省内存"],a:1,e:"训练信号不矛盾。"},
+ {id:"7.4-09",q:"CLIP 不擅长的是？",o:["判断大概是什么","数数、读小字、精确定位","以文搜图","零样本分类"],a:1,e:"需结合 OCR 或 VLM。"},
+ {id:"7.4-10",q:"眼镜个人记忆中“以文搜图”的原理？",o:["按文件名","问题和照片都变成向量，找最相似的照片","按时间","按大小"],a:1,e:"CLIP 类模型。"},
+ {id:"7.4-11",q:"SigLIP 相比 CLIP 的改进？",o:["不用文字","用 sigmoid 逐对判断代替 N 选 1 交叉熵，更省内存","不用图片","只用规则"],a:1,e:"SigLIP 2（2025）。"},
+ {id:"7.4-12",q:"CLIP 学到网络偏见的原因？",o:["代码错误","训练数据是网上图文，偏见也被统计学进去","GPU 问题","温度太高"],a:1,e:"使用时要注意。"}
+ ]},
+{id:"7.5-7.7",title:"周末合集：第 7.5～7.7 课（VLM 多模态大模型：会看图的 GPT、语音：频谱、ASR、TTS、实时语音与多模态对话）",
+ pts:["VLM = 视觉编码器（ViT/CLIP 类）+ 投影层（把视觉向量翻译到 LLM 空间）+ 大语言模型。", "图片 token 与文字 token 拼成一个序列，注意力让问题 token 去看图片 token。", "训练：① 对齐（常只训投影层）→ ② 指令微调 → ③ 偏好对齐/可验证奖励；也有原生多模态。", "图片 token 多：高分辨率切块（动态分辨率），越大越贵，能裁剪就裁剪。", "擅长描述、读图表、版面理解；易错：数数、小字、精确位置，存在视觉幻觉。", "财务：VLM 提取 + 规则校验 + 低置信度转人工。", "声音在电脑里是波形：16 kHz 采样 = 每秒 16000 个数，可记录 8000 Hz 以下，足够语音。", "频谱图：分帧（25 ms）+ 加窗 + FFT（短时傅里叶变换），横轴时间、纵轴频率、颜色为强度。", "帧长取舍：越长频率越准、时间越模糊；频率格宽 = 采样率 ÷ 帧长。", "梅尔刻度模仿人耳，低频细高频粗；语音模型常用梅尔频谱图。", "ASR：频谱 → 编码器 → 解码器生成文字（Whisper）；评价用字/词错误率（编辑距离 ÷ 字数）。TTS：文字 → 声学特征/音频 token → 声码器 → 波形。", "关键数字要复述确认；眼镜用麦克风阵列定向收音、说话人分离。", "级联：ASR → LLM → TTS，可单独替换和检查，但慢且丢失语气；端到端语音模型：声音进声音出（音频 token），更快更自然。", "延迟来源：断句等待、识别、模型首字、合成首包、网络；首包延迟最关键；全链路流式。", "VAD 判断有没有人说话；静音阈值短→反应快但易抢话，长→不误切但更慢。", "半双工 → 可打断（barge-in，需回声消除）→ 全双工（边听边说）。", "多模态对话：语音 + 摄像头画面一起送入模型。", "眼镜：唤醒词和 VAD 本地跑，复杂任务交给手机/云端。前沿：gpt-realtime。"],
+ qs:[
+ {id:"7.5-01",q:"VLM 的三个主要组成？",o:["分词器、优化器、损失","视觉编码器、投影层、大语言模型","CNN、RNN、GAN","摄像头、屏幕、电池"],a:1,e:"看、翻译、想和说。"},
+ {id:"7.5-02",q:"投影层的作用？",o:["压缩图片","把视觉向量映射到 LLM 能理解的空间","生成图片","分词"],a:1,e:"像翻译员。"},
+ {id:"7.5-03",q:"VLM 中图片和问题是怎么结合的？",o:["分别处理再相加","图片 token 和文字 token 拼成一个序列送入 Transformer","只用图片","只用文字"],a:1,e:"torch.cat。"},
+ {id:"7.5-04",q:"VLM 训练第一阶段常只训练？",o:["LLM","投影层","视觉编码器","全部"],a:1,e:"对齐阶段。"},
+ {id:"7.5-05",q:"图片分辨率越高，VLM？",o:["更便宜","token 更多，更贵更慢","不变","更准且更便宜"],a:1,e:"能裁剪就裁剪。"},
+ {id:"7.5-06",q:"本课假设下 896×896 图片多少 token？",o:["256","1024","4096","64"],a:1,e:"4 块 × 256。"},
+ {id:"7.5-07",q:"VLM 较容易出错的任务？",o:["描述场景","数大量小物体、读极小的字","判断是室内还是室外","识别是猫还是狗"],a:1,e:"需检测模型或放大。"},
+ {id:"7.5-08",q:"VLM 读出发票金额后应该？",o:["直接入账","用规则校验并与系统核对，低置信度转人工","重复问三次","提高温度"],a:1,e:"防视觉幻觉。"},
+ {id:"7.5-09",q:"迷你 VLM 中用哪个位置的输出预测答案？",o:["第一个图片 token","最后一个（问题 token）","随机位置","平均"],a:1,e:"[:, -1]。"},
+ {id:"7.5-10",q:"眼镜上“看着东西问问题”的工程难点？",o:["颜色","延迟和功耗","字体","价格标签"],a:1,e:"只在提问时拍照、压缩后上传。"},
+ {id:"7.5-11",q:"VLM 相比传统 OCR 的优势？",o:["更便宜","能理解版面结构、表格和语义，直接回答问题","不需要图片","速度更快"],a:1,e:"OCR 只认字。"},
+ {id:"7.5-12",q:"“看懂屏幕并点击”的能力可用于？",o:["画画","让 AI 操作 ERP 等软件界面","听音乐","压缩视频"],a:1,e:"GUI Agent。"},
+ {id:"7.6-01",q:"16 kHz 采样率表示？",o:["每秒 16 个数","每秒采样 16000 次","最高 16 kHz 声音","16 位"],a:1,e:"可记录 8 kHz 以下。"},
+ {id:"7.6-02",q:"为什么语音模型用频谱图而不是直接用波形？",o:["波形太小","频谱图显示各频率成分随时间的变化，更容易看出语音图案","频谱图更小","规定"],a:1,e:"像乐谱。"},
+ {id:"7.6-03",q:"傅里叶变换的作用？",o:["降噪","把信号拆成各个频率成分的强度","压缩","录音"],a:1,e:"像拆分混合付款。"},
+ {id:"7.6-04",q:"帧长 400、采样率 16000，频率格子宽度？",o:["400 Hz","40 Hz","16 Hz","4 Hz"],a:1,e:"16000/400。"},
+ {id:"7.6-05",q:"帧长变长的代价？",o:["频率更粗","时间更模糊","更省电","无代价"],a:1,e:"频率更细、时间更粗。"},
+ {id:"7.6-06",q:"梅尔刻度的特点？",o:["高频分得细","按人耳感觉，低频分得细、高频分得粗","线性","只用于图像"],a:1,e:"人耳对低频敏感。"},
+ {id:"7.6-07",q:"字错误率（CER）的计算？",o:["错字数 ÷ 识别字数","编辑距离（替换+删除+插入）÷ 正确答案字数","正确率","时长"],a:1,e:"本课例 2/18。"},
+ {id:"7.6-08",q:"Whisper 的结构？",o:["CNN 分类器","频谱 → 编码器 → 解码器逐字生成文字","决策树","规则"],a:1,e:"Transformer 编码-解码。"},
+ {id:"7.6-09",q:"TTS 的作用？",o:["语音转文字","文字转语音","翻译","降噪"],a:1,e:"文字 → 声学特征 → 波形。"},
+ {id:"7.6-10",q:"语音录入金额最重要的保护措施？",o:["提高音量","复述确认或与单据交叉核对","换麦克风","说英语"],a:1,e:"关键数字错误代价大。"},
+ {id:"7.6-11",q:"眼镜上多个麦克风的作用？",o:["好看","利用时间差定向收音、压制噪声","录音乐","增加电量"],a:1,e:"波束成形。"},
+ {id:"7.6-12",q:"给 ASR 提供“热词表”的目的？",o:["加速","提高专业术语、物料编码等词的识别率","压缩","翻译"],a:1,e:"专业词易错。"},
+ {id:"7.7-01",q:"级联语音助手的流程？",o:["TTS → LLM → ASR","ASR → LLM → TTS","只用 LLM","CNN → RNN"],a:1,e:"三人传话。"},
+ {id:"7.7-02",q:"级联方案的主要缺点？",o:["不能识别中文","延迟较高且丢失语气情绪","无法替换模块","太便宜"],a:1,e:"ASR 只输出文字。"},
+ {id:"7.7-03",q:"端到端语音模型的特点？",o:["必须先转文字","声音（音频 token）直接进、直接出，更快更自然","只能用于翻译","不用 Transformer"],a:1,e:"能理解和表达语气。"},
+ {id:"7.7-04",q:"VAD 的作用？",o:["识别文字","判断当前有没有人在说话","合成声音","降低音量"],a:1,e:"决定断句和打断。"},
+ {id:"7.7-05",q:"静音阈值设得太短会？",o:["更慢","说话中间稍停就被切断、AI 抢话","更准","没影响"],a:1,e:"取舍。"},
+ {id:"7.7-06",q:"本课级联延迟中最大的一项？",o:["网络往返","等用户说完（静音判断）","语音合成","大模型首字"],a:1,e:"500 毫秒。"},
+ {id:"7.7-07",q:"流式处理的意义？",o:["省电","不等整句完成，边听边识别、边生成边播放，降低首包延迟","更准","更便宜"],a:1,e:"让用户尽快听到回应。"},
+ {id:"7.7-08",q:"实现“可打断”需要？",o:["关闭麦克风","播放时持续监听 + 回声消除 + 检测到开口立即停止","提高音量","加大模型"],a:1,e:"barge-in。"},
+ {id:"7.7-09",q:"全双工对话指？",o:["只能一方说","边说边听，能处理附和与打断","两个模型","双声道"],a:1,e:"研究热点。"},
+ {id:"7.7-10",q:"眼镜上通常在本地运行的是？",o:["大语言模型","唤醒词和 VAD","训练","图像生成"],a:1,e:"省电和隐私。"},
+ {id:"7.7-11",q:"财务大额操作通过语音发起时应该？",o:["直接执行","需要书面/屏幕确认和留痕","提高音量","不管"],a:1,e:"语音负责查和记。"},
+ {id:"7.7-12",q:"gpt-realtime 体现的趋势？",o:["只能打字","单模型直接语音到语音，并支持工具调用和图片输入","不能实时","只用于音乐"],a:1,e:"2025-08 发布。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
