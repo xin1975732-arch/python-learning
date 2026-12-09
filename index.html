@@ -5770,6 +5770,597 @@ for epoch in range(1, 21):
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 5.9 课：RNN 与序列模型，以及它的局限。</strong>语音、文字、销量都是“按顺序来的”。RNN 怎么记住前面的内容？为什么最后被 Transformer 取代？</p>
 </template>
+<template id="tpl-5.9">
+<h2>第 5.9 课：RNN 与序列模型，以及它的局限</h2>
+<p class="mute">计划学习日：1 月 7 日（周四） · 第五阶段 · 深度学习 · 约 80 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解“序列数据”：顺序有意义的数据（文字、语音、月度销量）。</li>
+<li>理解 RNN 的核心：一个“隐藏状态”从前往后传，像滚动余额。</li>
+<li>知道 RNN 的两个硬伤：记不住太久以前（梯度消失），只能一步步算（慢）。这正是 Transformer 出现的原因。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：一本滚动的流水账</h3>
+<p>CNN 看图片，图片是一次性摆在面前的。但很多数据是<strong>按顺序</strong>来的：一句话一个字一个字说，销量一个月一个月出。顺序换了，意思就变了（“我欠你”和“你欠我”）。</p>
+<p><strong>RNN（循环神经网络）</strong>的做法像记流水账：</p>
+<ul>
+<li>手里有一个“余额”（叫<strong>隐藏状态 h</strong>），一开始是 0。</li>
+<li>每来一笔新数据 x，就用“上期余额 + 本期发生额”算出新余额。</li>
+<li>读完整个序列，最后的余额就是对整段内容的“总结”，拿去做预测。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>RNN = 同一套公式，从前往后一步步更新“记忆余额” h：新 h = tanh(权重×本期 x + 权重×上期 h)。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 一步的计算</h4>
+<p>h<sub>t</sub> = tanh(W<sub>x</sub>·x<sub>t</sub> + W<sub>h</sub>·h<sub>t−1</sub> + b)</p>
+<p>每一步用的是<strong>同一组权重</strong>（和 CNN 的权重共享一个道理：同一个核扫全图，这里是同一套公式扫全序列）。tanh 把结果压到 −1 到 1 之间，防止余额越滚越大。</p>
+<h4>2. 硬伤一：记不住太久以前（梯度消失）</h4>
+<p>第 1 步的信息要传到第 50 步，中间要乘 49 次 W<sub>h</sub>。如果 W<sub>h</sub> = 0.8：0.8<sup>10</sup> ≈ 0.11，0.8<sup>50</sup> ≈ 0.000014，基本消失了。反向传播时梯度也是一路连乘，越往前越小，模型学不会“很久以前的事影响现在”。（如果大于 1，就反过来爆炸。）</p>
+<p>改进版 <strong>LSTM / GRU</strong> 加了“门”：像会计里的“结转开关”，由模型自己决定哪些信息原样保留、哪些清零。这样能记得更久，但仍有上限。</p>
+<h4>3. 硬伤二：只能排队算</h4>
+<p>第 3 步必须等第 2 步算完。一句 1000 字的话就要串行 1000 步，GPU 的几千个核心大部分在等着。下节课会讲：GPU 擅长“同时算很多”，RNN 用不上这个优势。</p>
+<table class="stack"><thead><tr><th>模型</th><th>怎么看序列</th><th>长距离记忆</th><th>能否并行</th></tr></thead><tbody>
+<tr><td>RNN</td><td>一步一步传余额</td><td>差（梯度消失）</td><td>不能</td></tr>
+<tr><td>LSTM / GRU</td><td>加“门”控制保留和遗忘</td><td>较好</td><td>不能</td></tr>
+<tr><td>Transformer（第六阶段）</td><td>每个位置直接“看”所有位置</td><td>好</td><td>能（训练时）</td></tr>
+</tbody></table>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 手算 RNN：第 0 期来一笔 1，之后都是 0，看记忆怎么衰减</span>
+w_x, w_h = 0.5, 0.8
+h = 0.0
+for t, x in enumerate([1, 0, 0, 0, 0]):
+    h = np.tanh(w_x * x + w_h * h)    <span class="cmt"># 新余额 = f(本期 + 上期余额)</span>
+    print(t, round(h, 3))
+<span class="cmt"># 0 0.462 / 1 0.354 / 2 0.276 / 3 0.217 / 4 0.172  越来越淡</span>
+print(0.8 ** 10, 0.8 ** 50)           <span class="cmt"># 0.107  0.0000143  梯度消失</span>
+
+<span class="cmt"># ② 用 GRU 预测下个月销量（5 年模拟数据，有季节性）</span>
+import torch
+from torch import nn
+torch.manual_seed(0); np.random.seed(0)
+m = np.arange(60)
+sales = 100 + 0.5*m + 20*np.sin(2*np.pi*m/12) + np.random.randn(60)*3
+mu, sd = sales.mean(), sales.std()
+s = (sales - mu) / sd                                  <span class="cmt"># 标准化</span>
+L = 12                                                 <span class="cmt"># 用过去 12 个月预测下个月</span>
+X = torch.tensor(np.array([s[i:i+L] for i in range(48)]), dtype=torch.float32).unsqueeze(-1)
+y = torch.tensor(s[L:], dtype=torch.float32)
+X_tr, y_tr, X_te, y_te = X[:-12], y[:-12], X[-12:], y[-12:]   <span class="cmt"># 最后 12 个月做测试</span>
+print(X.shape)                                         <span class="cmt"># torch.Size([48, 12, 1])</span>
+
+class Net(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.gru = nn.GRU(input_size=1, hidden_size=16, batch_first=True)
+        self.head = nn.Linear(16, 1)
+    def forward(self, x):
+        out, h = self.gru(x)
+        return self.head(out[:, -1]).squeeze(-1)       <span class="cmt"># 取最后一步的“余额”做预测</span>
+
+def mape(p, t):                                        <span class="cmt"># 还原成真实销量再算平均百分比误差</span>
+    p, t = p*sd+mu, t*sd+mu
+    return round(float((abs(p-t)/t).mean())*100, 1)
+
+net = Net()
+print(sum(p.numel() for p in net.parameters()))       <span class="cmt"># 929</span>
+opt = torch.optim.Adam(net.parameters(), lr=0.01)
+for ep in range(1, 301):
+    opt.zero_grad(); loss = ((net(X_tr)-y_tr)**2).mean(); loss.backward(); opt.step()
+    if ep in (80, 300):
+        with torch.no_grad():
+            print(ep, round(loss.item(), 3), mape(net(X_te), y_te))
+print(mape(X_te[:, 0, 0], y_te))                      <span class="cmt"># 基准：直接用去年同月</span>
+<span class="cmt"># 80  0.038  2.8   ← 训练 80 轮：测试误差 2.8%</span>
+<span class="cmt"># 300 0.003  6.5   ← 训练 300 轮：训练误差更小，测试反而变差（过拟合）</span>
+<span class="cmt"># 4.7              ← “去年同月”基准</span></pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.tanh(w_x*x + w_h*h)</code></td><td>RNN 的一步。h 被反复乘 0.8，所以第 0 期的信息越来越淡。</td></tr>
+<tr><td><code>s[i:i+L] for i in range(48)</code></td><td>滑动窗口：每 12 个月一组当输入，第 13 个月当答案。60 个月能切出 48 组。</td></tr>
+<tr><td><code>.unsqueeze(-1)</code></td><td>形状变成 (样本数, 序列长, 每步特征数) = (48, 12, 1)。每步只有“销量”1 个特征。</td></tr>
+<tr><td><code>nn.GRU(input_size=1, hidden_size=16, batch_first=True)</code></td><td>GRU 层：每步输入 1 个数，记忆余额是 16 个数；batch_first 表示第一维是样本数。</td></tr>
+<tr><td><code>out, h = self.gru(x)</code></td><td>out 是每一步的余额，h 是最后的余额。</td></tr>
+<tr><td><code>out[:, -1]</code></td><td>取每个样本最后一步的余额（读完 12 个月后的“总结”）。</td></tr>
+<tr><td><code>X_tr = X[:-12]</code></td><td>按时间切分：前面训练、最后 12 个月测试。时间序列不能随机打乱切分，否则等于“用未来预测过去”。</td></tr>
+</tbody></table>
+<div class="box warn"><b>注意看结果</b><p>训练 300 轮，训练误差从 0.038 降到 0.003，测试误差却从 2.8% 涨到 6.5%，<mark>比“去年同月”这个笨办法（4.7%）还差</mark>。数据只有 36 组，模型把噪声也背下来了（过拟合，4.3 课）。正确做法是再留一段“验证集”来决定训练几轮（早停），而不是像这里一样看着测试集挑。<strong>小数据上，简单基准常常很难打败。</strong></p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：月度预测别迷信深度学习</b><p>做销量、费用、现金流预测，一个产品通常只有几十个月的数据。这时 4.8 课的“去年同期 × 增长”、线性回归往往就够用，也好解释。RNN/GRU 适合数据量大的场景：比如几千个 SKU 一起训练、或者按天/按小时的数据。</p></div>
+<div class="box eg"><b>AI 眼镜场景：语音唤醒</b><p>“嘿，XX”这种语音唤醒词检测要 24 小时开着，功耗必须极低。它是典型的序列任务，过去大量使用小型 RNN/GRU：每来 10 毫秒音频更新一次余额，不需要回头看全部历史，算得少、内存小。这恰好是 RNN 的优点：<mark>推理时每步计算量固定，不随序列变长而增加</mark>。</p></div>
+<div class="box eg"><b>前沿连接：RNN 思路的回归（Mamba 混合模型）</b><p>Transformer 处理长文本时，计算量随长度快速增长。于是“状态空间模型”（Mamba 等）回来了：它像 RNN 一样只保留固定大小的状态，但设计成训练时也能并行。英伟达 2025 年的 Nemotron-H 把大部分注意力层换成 Mamba 层，推理速度最高提升约 3 倍、准确率相当。对眼镜这种算力和电池都紧张的设备，这条路线很值得关注。<br>来源：<a href="https://arxiv.org/abs/2504.03624" target="_blank" rel="noopener">arXiv 2504.03624：Nemotron-H</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>序列数据：顺序有意义。RNN 用一个隐藏状态 h 从前往后滚动更新。</li>
+<li>每步用同一组权重；输入形状 (样本, 序列长, 特征数)。</li>
+<li>硬伤：梯度消失记不远、只能串行算。LSTM/GRU 用“门”缓解。</li>
+<li>时间序列要按时间切分；小数据上要和简单基准比，防过拟合。</li>
+<li>Transformer 解决了并行和长距离问题；Mamba 等又把 RNN 的“固定状态”优点带回来。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>把手算 RNN 的 w_h 改成 0.95 和 0.3，第 4 步的 h 分别大约是多少？说明什么？
+<details><summary>点击查看参考答案</summary><p>0.95 时衰减慢（约 0.31），0.3 时几乎忘光（约 0.004）。w_h 越接近 1 记得越久，但大于 1 又会爆炸，很难两全，所以才有 LSTM/GRU 的“门”。</p></details></li>
+<li>为什么时间序列不能用 train_test_split 随机切分？
+<details><summary>点击查看参考答案</summary><p>随机切会让训练集里出现测试月份之后的数据，等于偷看了未来，测试成绩虚高。要按时间先后切。</p></details></li>
+<li>代码里 GRU 训练 300 轮比 80 轮更差，你会怎么在不偷看测试集的情况下决定训练轮数？
+<details><summary>点击查看参考答案</summary><p>把训练数据的最后一段（如最后 6 个月）拿出来做验证集，每训练几轮看一次验证误差，验证误差不再下降就停（早停），然后才在测试集上评估一次。</p></details></li>
+<li>RNN 处理一句 1000 字的话为什么慢？Transformer 为什么快？
+<details><summary>点击查看参考答案</summary><p>RNN 第 t 步要等第 t−1 步的结果，只能串行 1000 步。Transformer 训练时所有位置同时计算，能充分利用 GPU 的并行能力。</p></details></li>
+<li><strong>真实工作题</strong>：挑一个你每月要做的预测（物料用量、某产品出货、某项费用），把过去 24～36 个月的数据整理出来（只放在自己电脑上，不要上传公司数据）。先算“去年同月”和“最近 3 个月平均”两个基准的误差，记下来，这是以后任何模型都要先打败的分数。
+<details><summary>点击查看提示</summary><p>误差用 MAPE：每个月 |预测−实际|÷实际，再求平均。Excel 里一列公式就能算。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 5.10 课：GPU、CUDA 与并行计算。</strong>为什么 AI 离不开英伟达？GPU 和 CPU 到底差在哪？一块芯片的成本和算力，财务上怎么看？</p>
+</template>
+<template id="tpl-5.10">
+<h2>第 5.10 课：GPU、CUDA 与并行计算</h2>
+<p class="mute">计划学习日：1 月 8 日（周五） · 第五阶段 · 深度学习 · 约 70 分钟</p>
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>明白深度学习的计算量几乎都是“矩阵乘法”，而矩阵乘法可以拆成大量互不相关的小计算。</li>
+<li>理解 CPU 和 GPU 的区别：少数聪明的核心 vs 成千上万简单的核心。</li>
+<li>知道 CUDA 是什么、为什么英伟达有护城河；会用财务眼光看算力成本。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：一个会计师 vs 一千个实习生</h3>
+<p>假设要把 100 万张发票的金额各乘以汇率。</p>
+<ul>
+<li><strong>CPU</strong> 像几位资深会计师：什么复杂的事都能干，判断力强，但人少，只能一张张过。</li>
+<li><strong>GPU</strong> 像一千个实习生：每人只会做简单乘法，但大家同时开工，一人分一千张，一会儿就做完了。</li>
+</ul>
+<p>神经网络里的计算，正好是“大量简单、互不相关的乘加”。矩阵乘法的结果表里每个格子都能单独算，不用等别的格子。所以 GPU 特别合适。</p>
+<div class="box key"><b>一句话记住</b><p><mark>深度学习 ≈ 海量矩阵乘法；矩阵乘法可以拆开同时算；GPU 有几千个核心同时算，所以快。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 计算量怎么数：FLOPs</h4>
+<p>两个 n×n 矩阵相乘，结果有 n² 个格子，每格要做 n 次乘法和 n 次加法，共约 <strong>2n³ 次浮点运算（FLOPs）</strong>。n = 200 就是 1600 万次；大模型训练一次要 10<sup>23</sup> 次以上（GPT-3 约 3×10<sup>23</sup>）。</p>
+<h4>2. CPU 与 GPU</h4>
+<table class="stack"><thead><tr><th></th><th>CPU</th><th>GPU</th></tr></thead><tbody>
+<tr><td>核心数</td><td>几个到几十个</td><td>几千到上万个</td></tr>
+<tr><td>擅长</td><td>复杂逻辑、分支判断、一件接一件</td><td>同样的简单计算做海量遍</td></tr>
+<tr><td>类比</td><td>资深会计师</td><td>一千个实习生</td></tr>
+<tr><td>典型用途</td><td>操作系统、Excel、业务软件</td><td>游戏画面、深度学习</td></tr>
+</tbody></table>
+<p>GPU 还有一个关键：<strong>显存带宽</strong>。实习生算得再快，发票送不过来也白搭。大模型推理时，常常卡在“把参数从显存搬到计算核心”这一步，而不是计算本身。</p>
+<h4>3. CUDA 是什么</h4>
+<p>CUDA 是英伟达给自己 GPU 配的编程平台（2007 年推出）。PyTorch 调用 GPU，底层就是调 CUDA 和它的数学库。近 20 年里，几乎所有 AI 软件都围绕 CUDA 优化，换别家芯片就要重新适配。这叫<strong>软件生态护城河</strong>：硬件可以被追上，生态很难迁移。</p>
+<h4>4. 先“向量化”，再谈 GPU</h4>
+<p>即使没有 GPU，写法也决定速度。Python 一个个循环，相当于会计师手算；用 NumPy 的 <code>A @ B</code>，交给底层优化过的数学库，CPU 也会用上多核和“一条指令算多个数”的能力。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import time, numpy as np, torch
+n = 200
+A = np.random.rand(n, n); B = np.random.rand(n, n)
+
+<span class="cmt"># ① 纯 Python 三重循环：一个格子一个格子算</span>
+t = time.perf_counter()
+C = [[sum(A[i, k] * B[k, j] for k in range(n)) for j in range(n)] for i in range(n)]
+t1 = time.perf_counter() - t
+
+<span class="cmt"># ② 向量化：一行交给底层数学库</span>
+t = time.perf_counter(); C2 = A @ B; t2 = time.perf_counter() - t
+
+print(round(t1, 2), round(t2*1000, 2), round(t1/t2))  <span class="cmt"># 示例：1.36 秒  1.63 毫秒  快 832 倍</span>
+print(np.allclose(C, C2))                             <span class="cmt"># True 结果一样</span>
+print(2 * n**3)                                       <span class="cmt"># 16000000 次浮点运算</span>
+
+<span class="cmt"># ③ PyTorch：有 GPU 就用 GPU，没有就用 CPU</span>
+print(torch.cuda.is_available())                      <span class="cmt"># 普通办公电脑一般是 False</span>
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+x = torch.rand(2000, 2000, device=dev)
+t = time.perf_counter(); y = x @ x; t3 = time.perf_counter() - t
+print(dev, round(t3*1000, 1), round(2*2000**3/t3/1e9))  <span class="cmt"># 示例：cpu 131.6 毫秒  每秒约 122 GFLOPs</span></pre>
+<p class="mute">计时结果每台电脑都不同，看倍数关系即可。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>time.perf_counter()</code></td><td>高精度计时器，前后相减得到耗时（秒）。</td></tr>
+<tr><td>三重循环那行</td><td>结果表 200×200 个格子，每格做 200 次乘加，全部由 Python 解释器一步步执行，很慢。</td></tr>
+<tr><td><code>A @ B</code></td><td>矩阵乘法运算符，NumPy 交给优化过的底层库（BLAS），用多核并行算。</td></tr>
+<tr><td><code>np.allclose(C, C2)</code></td><td>检查两种算法结果是否相等（允许极小的小数误差）。</td></tr>
+<tr><td><code>torch.cuda.is_available()</code></td><td>检查这台电脑有没有可用的英伟达 GPU。</td></tr>
+<tr><td><code>device=dev</code></td><td>把张量放在 GPU（"cuda"）或 CPU 上。模型也要 <code>.to(dev)</code>，数据和模型必须在同一个设备上。</td></tr>
+<tr><td><code>2*2000**3/t3/1e9</code></td><td>每秒完成多少十亿次浮点运算（GFLOPs）。一块 H100 GPU 做 AI 计算约每秒 1000 万亿次（约 1000 TFLOPs），差几千倍。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>报错 “Expected all tensors to be on the same device” 意思是模型在 GPU、数据在 CPU（或反过来）。<mark>模型和数据都要 .to(dev)</mark>。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：算力是买还是租</b><p>2026 年各家云厂商租一块 H100，大约 1.5～7 美元/小时，差距很大。买一块要几万美元，还要机房、电费、运维，而且新一代芯片一出来，旧卡就快速贬值。财务 BP 做这类决策要算：利用率（买了闲着就是浪费）、折旧年限（AI 芯片技术迭代快，折旧年限该不该缩短是近年争议话题）、电费和散热。<br>参考：<a href="https://intuitionlabs.ai/articles/h100-rental-prices-cloud-comparison" target="_blank" rel="noopener">H100 云租用价格对比（IntuitionLabs）</a></p></div>
+<div class="box eg"><b>AI 眼镜场景：没有 GPU 怎么办</b><p>眼镜里放不下也供不起电给一块 GPU。手机和眼镜芯片里有专门的 <strong>NPU（神经网络处理器）</strong>：只做矩阵乘加这一件事，功耗低得多。思路和 GPU 一样（并行算乘加），只是更专用、更省电。眼镜的典型分工是：简单的在眼镜上算，复杂的交给手机或云端。</p></div>
+<div class="box eg"><b>前沿连接：英伟达 Rubin 平台</b><p>英伟达在 2026 年 CES 上发布下一代 Rubin 平台，称推理性能是上一代 Blackwell 的约 5 倍，计划 2026 年下半年量产。芯片每一两年迭代一次，所以训练成本在下降，但需求涨得更快。<br>来源：<a href="https://www.hpcwire.com/2026/01/05/nvidia-says-rubin-will-deliver-5x-ai-inference-boost-over-blackwell/" target="_blank" rel="noopener">HPCwire 2026-01-05</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>深度学习的计算主要是矩阵乘法，n×n 相乘约 2n³ 次运算。</li>
+<li>CPU 核心少而强，GPU 核心多而简单，适合大量并行的乘加。</li>
+<li>显存带宽常常是瓶颈；CUDA 生态是英伟达的护城河。</li>
+<li>先向量化（A @ B），比 Python 循环快几百倍。PyTorch 用 .to(dev) 切换设备。</li>
+<li>眼镜/手机用 NPU；算力买还是租，要看利用率、折旧和电费。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>两个 1000×1000 矩阵相乘大约要多少次浮点运算？如果电脑每秒能做 1000 亿次，要多久？
+<details><summary>点击查看参考答案</summary><p>2×1000³ = 20 亿次；20 亿 ÷ 1000 亿 = 0.02 秒。</p></details></li>
+<li>为什么说矩阵乘法“适合并行”，而上节课的 RNN“不适合并行”？
+<details><summary>点击查看参考答案</summary><p>矩阵乘法的每个结果格子互不依赖，可以同时算；RNN 第 t 步要等第 t−1 步的结果，只能排队。</p></details></li>
+<li>在自己电脑上运行本课代码，记录你的倍数和 GFLOPs，并运行 <code>torch.cuda.is_available()</code>。
+<details><summary>点击查看参考答案</summary><p>倍数一般在几百到上千倍；普通办公笔记本 GFLOPs 几十到几百；没有英伟达独立显卡时是 False，本课程的练习用 CPU 完全够。</p></details></li>
+<li>一家公司买 8 块 GPU 每块 3 万美元，按 3 年直线折旧，每年用 40% 的时间。和每小时 3 美元租用比，哪个划算？（只算设备，不算电费）
+<details><summary>点击查看参考答案</summary><p>买：24 万 ÷ 3 = 每年 8 万美元。实际使用小时 = 8 块 × 8760 × 40% ≈ 28032 小时，折合约 2.85 美元/小时，和租差不多；如果算上电费、机房和运维，租更划算；利用率越高，买越划算。</p></details></li>
+<li><strong>真实工作题</strong>：在你们工厂找一个“批量重复计算”的场景（比如几千行物料按单价算金额、按汇率换算、按 BOM 展开用量）。想一想它在 Excel 里是一格格拖公式，还是整列一次算？用 Python 的话，怎样写成一行向量化计算（像 <code>df["金额"] = df["数量"] * df["单价"]</code>）？
+<details><summary>点击查看提示</summary><p>能整列算就不要写 for 循环，这就是“向量化”思维，和 GPU 的并行是同一个道理。</p></details></li>
+</ol>
+
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 5.11 课：自编码器与 VAE。</strong>先把图片压缩成几个数，再还原回来。这种“压缩再还原”是怎么让 AI 学会“生成”新东西的？</p>
+</template>
+<template id="tpl-5.11-5.13">
+<h2>周末合集 · 1 月 9 日（周六）：第 5.11～5.13 课</h2>
+<p class="mute">计划学习日：1 月 9 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<h3 id="L511" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.11 课：自编码器与 VAE：先压缩，再还原，再生成</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 80 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解自编码器：把数据压缩成几个数（编码），再还原回来（解码），没有标签也能训练。</li>
+<li>会用“还原误差”做异常检测：还原不好的，就是和平时不一样的。</li>
+<li>理解 VAE：让压缩后的空间变“平滑”，从里面随便取一个点就能生成新样本。这是生成式 AI 的入门。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：把报表压成摘要，再从摘要还原报表</h3>
+<p>一张 64 格的报表（8×8 图片），要你只用 4 个数写个“摘要”，再让同事只看摘要把报表还原出来。要还原得像，摘要就必须抓住最重要的信息。</p>
+<ul>
+<li><strong>编码器</strong>：报表 → 摘要（64 个数 → 4 个数）。</li>
+<li><strong>解码器</strong>：摘要 → 报表（4 个数 → 64 个数）。</li>
+<li><strong>训练目标</strong>：还原出来的和原来的越像越好。答案就是输入本身，<mark>不需要人工标签</mark>。</li>
+</ul>
+<p>如果只拿“正常凭证”训练，模型只学会了正常凭证的摘要写法。来一张奇怪的凭证，它还原不好，误差很大，于是就能报警。</p>
+<div class="box key"><b>一句话记住</b><p><mark>自编码器 = 压缩 + 还原，学会“正常长什么样”；还原误差大 = 异常。VAE 再让摘要空间连续，就能“凭空生成”。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 瓶颈逼模型抓重点</h4>
+<p>网络形状像沙漏：64 → 16 → <strong>4</strong> → 16 → 64。中间最窄的 4 个数叫<strong>潜在向量（latent）</strong>。如果中间和输入一样宽，模型直接“抄一遍”就行，学不到东西；窄了才被迫总结规律。损失函数就是 MSE（还原值 − 原值）²。</p>
+<h4>2. 为什么普通自编码器不能直接生成</h4>
+<p>普通自编码器的摘要空间是“散的”：每张图被压到某个点，点和点之间的空白处没训练过，随便取一个点解码出来可能是一团乱码。</p>
+<h4>3. VAE：让摘要空间变平滑</h4>
+<p>VAE（变分自编码器）做了两件事：</p>
+<ul>
+<li>编码器不输出一个点，而是输出一个<strong>范围</strong>：均值 μ 和波动 σ。训练时从这个范围里随机取一个点再解码。这样附近的点都要能还原出差不多的图，空间就连起来了。</li>
+<li>损失里多加一项 <strong>KL 散度</strong>：要求所有范围都靠近“标准正态分布”（中心在 0、宽度为 1）。这样大家挤在一起、没有空洞。</li>
+</ul>
+<p>训练完，从标准正态分布里随机抽一个点，交给解码器，就生成了一张“新”图。</p>
+<p>“随机取点”本身没法求导，VAE 用了一个技巧：z = μ + σ × 随机数。随机数单独生成，μ 和 σ 照常求导。这叫<strong>重参数化</strong>。</p>
+<table class="stack"><thead><tr><th></th><th>自编码器</th><th>VAE</th></tr></thead><tbody>
+<tr><td>编码结果</td><td>一个点</td><td>一个范围（μ, σ）</td></tr>
+<tr><td>损失</td><td>还原误差</td><td>还原误差 + KL（靠近标准正态）</td></tr>
+<tr><td>主要用途</td><td>压缩、降噪、异常检测</td><td>生成新样本、平滑插值</td></tr>
+</tbody></table>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import torch
+from torch import nn
+from sklearn.datasets import load_digits
+torch.manual_seed(0)
+d = load_digits()
+X = torch.tensor(d.data, dtype=torch.float32) / 16.0      <span class="cmt"># (1797, 64)，压到 0～1</span>
+y = torch.tensor(d.target)
+
+<span class="cmt"># ① 自编码器：只用 150 张“0”训练（相当于只给它看正常凭证）</span>
+X0 = X[y == 0][:150]
+ae = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 4),     <span class="cmt"># 编码器：64→4</span>
+                   nn.ReLU(), nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 64), nn.Sigmoid())  <span class="cmt"># 解码器：4→64</span>
+opt = torch.optim.Adam(ae.parameters(), lr=0.01)
+for ep in range(500):
+    opt.zero_grad(); loss = ((ae(X0) - X0)**2).mean(); loss.backward(); opt.step()   <span class="cmt"># 答案就是输入本身</span>
+
+with torch.no_grad():
+    err = ((ae(X) - X)**2).mean(1)                       <span class="cmt"># 每张图的还原误差</span>
+mask = torch.ones(len(X), dtype=torch.bool)
+mask[torch.where(y == 0)[0][:150]] = False               <span class="cmt"># 排除训练用过的</span>
+print(err[mask & (y == 0)].mean().item(), err[mask & (y != 0)].mean().item())
+<span class="cmt"># 0.026  0.126   没见过的“0”误差小，其他数字误差大约 5 倍</span>
+thr = torch.quantile(err[~mask], 0.95).item()            <span class="cmt"># 报警线：训练样本误差的 95% 分位</span>
+print((err[mask & (y == 0)] > thr).float().mean().item(), (err[mask & (y != 0)] > thr).float().mean().item())
+<span class="cmt"># 0.14  1.0   新的“0”有 14% 误报；其他数字 100% 被抓出</span>
+
+<span class="cmt"># ② VAE：潜在空间 2 维，方便画图</span>
+class VAE(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.enc = nn.Sequential(nn.Linear(64, 32), nn.ReLU())
+        self.mu = nn.Linear(32, 2); self.logvar = nn.Linear(32, 2)
+        self.dec = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())
+    def forward(self, x):
+        h = self.enc(x)
+        mu, logvar = self.mu(h), self.logvar(h)                <span class="cmt"># 输出范围：均值和 log 方差</span>
+        z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)  <span class="cmt"># 重参数化：μ + σ×随机数</span>
+        return self.dec(z), mu, logvar
+
+vae = VAE()
+opt = torch.optim.Adam(vae.parameters(), lr=0.005)
+for ep in range(1500):
+    opt.zero_grad()
+    xr, mu, logvar = vae(X)
+    rec = ((xr - X)**2).sum(1).mean()                                 <span class="cmt"># 还原误差</span>
+    kl = (-0.5 * (1 + logvar - mu**2 - logvar.exp()).sum(1)).mean()  <span class="cmt"># 靠近标准正态</span>
+    loss = rec + kl; loss.backward(); opt.step()
+
+with torch.no_grad():
+    new = vae.dec(torch.randn(8, 2))      <span class="cmt"># 随机抽 8 个点，生成 8 张“新”数字</span>
+print(new.shape)                          <span class="cmt"># torch.Size([8, 64])</span></pre>
+<p><img src="data:image/png;base64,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" alt="VAE 二维潜在空间网格：从左上到右下，生成的数字从 0 逐渐过渡到 6、4、9、3、2、7" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<p class="mute">上图：在 VAE 的 2 维摘要空间里，从 −2 到 2 均匀取 8×8 个点，分别解码。数字之间是<strong>平滑过渡</strong>的（0 慢慢变成 6、4，下面是 9、3、2、7），说明空间是连续的，这正是能“生成”的原因。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>nn.Linear(16, 4)</code></td><td>瓶颈层：压到 4 个数。</td></tr>
+<tr><td><code>nn.Sigmoid()</code></td><td>输出压到 0～1，和输入像素的范围一致。</td></tr>
+<tr><td><code>(ae(X0) - X0)**2</code></td><td>拿输入当答案，没有用到标签 y。</td></tr>
+<tr><td><code>.mean(1)</code></td><td>对每行（每张图）的 64 个像素求平均误差。</td></tr>
+<tr><td><code>torch.quantile(..., 0.95)</code></td><td>95% 分位数做报警线：正常样本里只有 5% 会超过它。</td></tr>
+<tr><td><code>logvar</code></td><td>输出 log 方差而不是 σ，是为了保证 σ = exp(0.5×logvar) 永远为正。</td></tr>
+<tr><td><code>kl = ...</code></td><td>KL 散度的公式（正态分布有现成算式），衡量每个范围离标准正态有多远。</td></tr>
+<tr><td><code>vae.dec(torch.randn(8, 2))</code></td><td>生成时只用解码器：从标准正态随机取点，解码成图片。</td></tr>
+</tbody></table>
+<div class="box warn"><b>注意</b><p>报警线是取舍：线越低，抓得越全，但误报越多（新的“0”有 14% 被误报）。实际用在凭证审核上，要让人复核被标出的单据，而不是直接判定有问题。<mark>异常 ≠ 错误，只是“和平时不一样”。</mark></p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：凭证和费用异常检测</b><p>审计和财务共享中心会用自编码器类模型找异常：把每张凭证变成一行特征（科目、金额、时间、录入人、供应商……），只用历史正常数据训练。月末跑一遍，还原误差最大的 50 张交人工复核。好处是不需要事先标注“什么是舞弊”，只要知道“平时长什么样”。</p></div>
+<div class="box eg"><b>AI 眼镜场景：压缩与生成</b><p>眼镜带宽和存储都紧张。图像、语音先用编码器压成很短的向量再传输或存储，需要时再解码，这就是“神经网络编解码”。后面要学的扩散模型（5.12）和 VLM（7.5），都在“潜在空间”里工作：Stable Diffusion 就是先用 VAE 把图片压成小得多的潜在表示，再在里面做生成。</p></div>
+<div class="box eg"><b>前沿连接：从 VAE 到“潜在扩散”</b><p>Stable Diffusion 的论文《High-Resolution Image Synthesis with Latent Diffusion Models》的核心思路：先用自编码器把 512×512 的图片压到 64×64 的潜在空间，在小空间里做生成，算力需求大降。今天的文生图、文生视频模型大多沿用这个“先压缩再生成”的结构。<br>来源：<a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener">arXiv 2112.10752：Latent Diffusion Models</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>自编码器：编码器压缩、解码器还原，用输入当答案，无需标签。</li>
+<li>瓶颈要窄，才能逼模型学规律。</li>
+<li>只用正常数据训练，还原误差大 = 异常；报警线是误报和漏报的取舍。</li>
+<li>VAE：编码成范围（μ, σ），加 KL 项靠近标准正态，空间连续，可随机采样生成。</li>
+<li>重参数化 z = μ + σ×随机数，让随机采样也能反向传播。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>如果把瓶颈从 4 改成 64（和输入一样宽），异常检测效果会怎样？为什么？
+<details><summary>点击查看参考答案</summary><p>通常会变差。模型可以几乎原样“抄”过去，什么图都能还原得很好，正常和异常的误差拉不开。</p></details></li>
+<li>把报警线从 95% 分位改成 99% 分位，误报率和漏报率会怎么变？
+<details><summary>点击查看参考答案</summary><p>报警线更高：误报减少，但可能漏掉一些轻微异常。财务上要看“人工复核成本”和“漏掉一笔的损失”哪个更贵。</p></details></li>
+<li>VAE 损失里如果去掉 KL 项，会发生什么？
+<details><summary>点击查看参考答案</summary><p>退化成普通自编码器：σ 会变得很小、各类挤在不同角落，中间留空洞，随机取点生成的图会很乱。</p></details></li>
+<li>为什么异常检测只用“正常数据”训练？
+<details><summary>点击查看参考答案</summary><p>异常样本少、种类多、往往事先不知道长什么样。只学会“正常”，任何不像正常的都会被标出。</p></details></li>
+<li><strong>真实工作题</strong>：想一想你们工厂的收货单、发票或费用报销里，“不正常”的通常是什么样？（金额特别大、周末录入、新供应商、同一金额重复出现……）列出 5 个你会作为特征的字段。下次月结时，用 Excel 先按这几个字段手工筛一遍，看能不能发现问题。（数据只在公司电脑里处理。）
+<details><summary>点击查看提示</summary><p>常见特征：金额、金额与历史平均的偏离、录入时间（周末/深夜）、供应商是否新增、同一供应商同金额出现次数、审批人与录入人是否相同。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.12 课：扩散模型原理。</strong>文生图、文生视频的主力。秘诀是：先学会“去噪”，然后从一团纯噪声开始一步步把图“擦”出来。</p>
+<h3 id="L512" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.12 课：扩散模型：从一团噪声里“擦”出图片</h3>
+<p class="mute">第五阶段 · 深度学习 · 约 90 分钟（难课，可分两天）</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解扩散模型的两个过程：加噪（训练用）和去噪（生成用）。</li>
+<li>知道模型真正学的只是一件小事：<strong>猜出图里加了什么噪声</strong>。</li>
+<li>动手训练一个迷你扩散模型，从纯噪声生成手写数字；了解文生图、文生视频的结构。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：修复一张被弄脏的老照片</h3>
+<p>想象一张照片，每次往上撒一点灰。撒 100 次之后，就只剩一片灰点，什么也看不出。</p>
+<p>反过来：如果我们训练一位修复师，给他一张“撒了若干次灰”的照片，他能猜出“这上面撒的灰大概是什么样”，把这一层灰擦掉。那么：</p>
+<ul>
+<li>给他一片<strong>纯灰点</strong>（纯噪声），让他擦一层；</li>
+<li>擦完的结果再交给他擦一层；</li>
+<li>重复 100 次，最后就“擦”出了一张清晰的照片。这张照片以前根本不存在，是新生成的。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>扩散模型 = 训练时：给真图加噪，让网络猜噪声；生成时：从纯噪声出发，一步步减去猜出的噪声。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 加噪过程（前向）：不需要学</h4>
+<p>预先定好 T = 100 步，每步加一点高斯噪声。好处是可以<strong>一步跳到任意第 t 步</strong>：</p>
+<p>x<sub>t</sub> = √ᾱ<sub>t</sub> × 原图 + √(1−ᾱ<sub>t</sub>) × 噪声</p>
+<p>ᾱ<sub>t</sub> 可以理解为“第 t 步时原图还剩几成”：本课设置下第 10 步约 0.91，第 50 步约 0.08，第 100 步约 0，基本全是噪声。像资产折旧：原值一步步摊掉，剩下的都是噪声。</p>
+<h4>2. 训练：猜噪声</h4>
+<p>随机取一张真图、随机一个步数 t、随机一份噪声，合成 x<sub>t</sub>。把 x<sub>t</sub> 和 t 交给网络，让它输出“我猜加的噪声是这个”。损失就是 MSE（猜的噪声 − 真噪声）²。<mark>本质还是第五阶段学过的监督学习</mark>，答案是我们自己加进去的噪声，不用人工标注。</p>
+<h4>3. 生成：一步步去噪（反向）</h4>
+<p>从纯随机噪声开始，t 从 99 倒数到 0：每步让网络猜出噪声，按公式减掉一部分，再加回一点点新的随机性（防止生成的都一样）。100 步后得到一张新图。</p>
+<h4>4. 文生图怎么“听话”</h4>
+<p>猜噪声时，把文字描述（如“一只戴眼镜的猫”）也一起输入。网络就学会了“在这个描述下，噪声应该怎么去掉”。再结合上节课的 VAE：先把图片压到小的潜在空间里做扩散（潜在扩散，Stable Diffusion），省大量算力。</p>
+<table class="stack"><thead><tr><th>对比</th><th>VAE（5.11）</th><th>扩散模型</th></tr></thead><tbody>
+<tr><td>生成方式</td><td>一步解码</td><td>几十到上百步去噪</td></tr>
+<tr><td>质量</td><td>偏模糊</td><td>清晰、细节好</td></tr>
+<tr><td>速度</td><td>快</td><td>慢（步数多），这是研究重点</td></tr>
+</tbody></table>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import torch
+from torch import nn
+from sklearn.datasets import load_digits
+torch.manual_seed(0)
+X = torch.tensor(load_digits().data, dtype=torch.float32) / 8.0 - 1   <span class="cmt"># 像素 0～16 → −1～1</span>
+
+<span class="cmt"># ① 加噪计划：100 步</span>
+T = 100
+beta = torch.linspace(1e-4, 0.2, T)            <span class="cmt"># 每步加多少噪声，逐步加大</span>
+alpha_bar = torch.cumprod(1 - beta, 0)         <span class="cmt"># 第 t 步原图还剩几成（累乘）</span>
+print(alpha_bar[9], alpha_bar[49], alpha_bar[-1])   <span class="cmt"># 0.912  0.077  0.0</span>
+
+def add_noise(x0, t):                          <span class="cmt"># 一步跳到第 t 步</span>
+    eps = torch.randn_like(x0)
+    ab = alpha_bar[t].unsqueeze(1)
+    return ab.sqrt() * x0 + (1 - ab).sqrt() * eps, eps
+
+<span class="cmt"># ② 猜噪声的网络：输入 64 个像素 + 步数 t</span>
+net = nn.Sequential(nn.Linear(64 + 1, 256), nn.SiLU(),
+                    nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, 64))
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+for step in range(1, 10001):                   <span class="cmt"># 普通电脑约 15 秒～1 分钟</span>
+    idx = torch.randint(0, len(X), (128,))     <span class="cmt"># 随机 128 张图</span>
+    x0 = X[idx]
+    t = torch.randint(0, T, (128,))            <span class="cmt"># 每张随机一个步数</span>
+    xt, eps = add_noise(x0, t)
+    pred = net(torch.cat([xt, t.unsqueeze(1) / T], 1))
+    loss = ((pred - eps)**2).mean()            <span class="cmt"># 猜的噪声 vs 真噪声</span>
+    opt.zero_grad(); loss.backward(); opt.step()
+    if step in (1, 1000, 10000): print(step, round(loss.item(), 3))
+<span class="cmt"># 1 0.987   1000 0.165   10000 0.134</span>
+
+<span class="cmt"># ③ 生成：从纯噪声出发，倒着去噪 100 步</span>
+torch.manual_seed(1)
+with torch.no_grad():
+    x = torch.randn(16, 64)                    <span class="cmt"># 16 张纯噪声</span>
+    for t in reversed(range(T)):
+        tt = torch.full((16, 1), t / T)
+        eps = net(torch.cat([x, tt], 1))       <span class="cmt"># 猜噪声</span>
+        x = (x - beta[t] / (1 - alpha_bar[t]).sqrt() * eps) / (1 - beta[t]).sqrt()   <span class="cmt"># 减掉一部分</span>
+        if t > 0: x = x + beta[t].sqrt() * torch.randn_like(x)   <span class="cmt"># 加回一点随机性</span>
+print(x.shape)                                 <span class="cmt"># torch.Size([16, 64]) 16 张新数字</span></pre>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAErCAMAAAABn8wAAAAAwFBMVEX////+/v78/Pz7+/v5+fn39/f29vbz8/Pw8PDu7u7r6+vo6Ojm5ubk5OTh4eHf39/b29vY2NjU1NTS0tLQ0NDMzMzKysrExMTAwMC8vLy5ubm0tLSwsLCrq6ulpaWfn5+bm5uXl5eUlJSRkZGOjo6KioqGhoaCgoJ+fn55eXl1dXVxcXFra2tmZmZiYmJcXFxYWFhUVFRQUFBNTU1HR0dAQEA7Ozs2NjYwMDApKSkiIiIdHR0XFxcREREICAgAAAC/cC6/AAAff0lEQVR42u2dCX/aOrPGBSTsewGzmi1mMQZjsI1Jmvb7f6sr2c+ksQskh95fe87bee59OQHMWBr9JdtTaSQEi8VisVgsFovFYrFYLBaLxbpHD+yCf6l2rZ8/c7PUbOXyw+PSMIz49+2xEI5s0okuxJeO/MCovvvWqt8+Yyr7+JgWbkr+lfgmvSv0N6ZjmptG+F5bvn21nbw7zhuHhZ7JIpQWymK5nBNzw1jmo+8HM27X3ybny8+fnTJCFMvloujZu8GDLcT+3ZcSmMJ5IIKMqT1JkA6aGD+9GvLPTrA5afKAvQKoff2MRdM8TsRJiOlSdJvTtKhMRw+iaY51MZxLGHdCyPOLqvx2E/GwXC7Nk3xZAc1z+1wQou+qo47yJXdarIUj0ZWfrtbrtePJl3WdG/d3aN9MfjJyXh23fd5sAtF7mg4eV7ERaCBHHVFrSoAsBVB73yrXxrt6vS40TxyHnXbbHUp61rVbJ9Unwhc9Pyt25WOqEehL/6G6HywzmbSYeF5pJBkSDUdowXZrCpEva+1jOWg0yw+SKanXjWNp6VN9aO72L7udmdu31uLJMFY5SVStVpua8qX2yI37mwFq9vBHkDJ7gfyPAki3lqOpYf24vGVEvloRACjtjv2mdlx31QVHAjSeTianhRyYatb1U2pPtgSo55flBbQXpPcDOXZMauNRUzefLbt79l0JgqjvhWZGPyidJU2ngS8/NiaFQuFcaHYeDXvuF+uVg2gKBdBqseivzKrI7aA2t+3vAch3XT+65zFcuoSJHwCN7YZpF+gbUZcXtO7mJQOA8gs5RDT8wUFx8bJ57o6EsMNrhx+/wSlN9EjjkbC1aql0cuvFclp99SrPHhpQdzfNfjB6Lcmr5MQ4jdfueDyepIQzqjiyNBMvI4x1ryvOYv0kniYvtf5aAnQOATqK46y/lvdGawmPLf+/xW37hy5hipx3I9BO3nuo+xJc38KrmU8AiZz7KKbO7KTrRTUCdY99AORUYyYr6lY81FR4KdFZv9j+2pT3LCLzTd1Y+QDIOPTPXlAQWU3ra/OdJpUyN215Ar+rbqwMS38WbuVZjl6mLnoKoFMI0MawJmurpugXDUn5qs9t+6cAqh3eAHL2T7q+X+l6A99NpxFA2SAdAmQ7m3612/darccQoGaQigCyr19CrI3bE/4jjWqv8mFq4ACgjB40zZkaEuvnTG8tUp5WWqfq/lCzntQBS3n7LlaOvEDqz2tr5K3ORiBywdrS9dVe1+VNfGAY5skwXAbojwE0MQigvjHVq/q353Y1TyPQIgSovQpECFCvnhKNU/lwbArtpMlRogOAjtUbJ33qy5vo5QjPgbKp1xMagXb5vJeSl59i0BV9U6yiB8C2Uz4VwqiDvH0X3W+FQqbTzolso+s1jEzeaZnVzuvXUaUoR6B6qH6V2/Z3A/R0xC1QWQIUPoU1el9q/ZM5ct4eiRthg/rHnhMClGrrG93rlQ9a8KgF+kndTEcABeIDgHJ1LxokGsFo6kePTI3ntih6KhZQPck7+trAtjPRL+av4cHZU3kbdM+2MTHq/cWmKeQlLOtmx0WtcTKWtjx96sRt+rs086SeffkS3UW3BtHHltic61aloh6karZdMLrl3fQtiKdiwv4sUNe0p0nKHmR2y0zbEUsE71IVt6Ke6G48hQltJ2+E5U20Ez3rV+aTXDT07au7o7laLhdNURTFruWHg1S+0TVPU38zbghrmhn7p1rqcJqv5mUVVPJrA3mqnOk2tcXjyhL6hhv2D2uYF9rb+F+SA9RI3s6k3+JA6mJTsMLw40gRlx2LB6/3I6p8DJ+9rVtXEH2eFhQ1fi+FUb47lCrkrK+B2Yk+ru7NQUqke0ZTyOczoYailEEhh4llyRErLceeli7/m9nkuQX/3Wr9Px51Qw8MAovFYrFYLBaLxWKxWCwWi8VisVgsFovFYrFYLBaLxWKxWCwWi/Wv1ZD+qDtHM3W3mQHNdFfLKyb32WhX3v401RKIlXP8coeZ8tsywvHRM1SCBnd0h5nM22rA3sHZ5YQjK9b8FQcvpQFdFO3DLnuHGa2IP57UyhUx8D1vfYeZGlUhZbpuH6+/omJQwl9+Sawm95rJ+1UsmtqU77WR3Yzg2bJzlCXRV6J8+udIZ3QTc+Dbh3Tq0Ku7qYx/x8q+uocmy0h6VoZw7qtVISijDnaYmMppCd3852Zydu9HXqvhVEx7d5XmYbaIVi2J6Vpk/WL0+isAGV9XuYZUvSkdVHXvNTN6McvKTCO9629mmbtsdPx9p6Zs5FrNJwnQsS7E/p/ntSg5/igsS6kgR7SVrvJzzOb/vDjms5FXZkL2NrpwJtY9fXX81SyEnhFO35qkHgIh0ud/bqYb7Jp1ZUb2sdJRtptuLu5YK1I/uoOKMlPcdoWwBtHrLw1BJ9FYSc37luxr57vNeI9ZZWaVs5fViX2fjXVPzJSNplomKEQg+8pm+M/N9FdiqMyo5q6ecqrZh3f0+YIr2sqMLIlx8nLieVDdj+5ycDH0TOo4rxhWzZMfPd9xq7BtCUOZqUm0ZY0W29rAu8OMPpMju1R3eChrwSR6/UWACm2pZke2esn/BYAyykw7HHzOqXsBaiobhQggTw4gO+0ugKrKTFWlCarLMUiIyeIugIrKTJjKQQ/7RNO5y8GPoWfCN+e8Wu38LO4CqKXM5OQAhvtNNUTfAVBdmSmLwXa6GuD11wCqP0mN00FW6Mb9AOUflZmnrPkoL/v32ZA1GSsb9Qigp6nI+HcktOytRU+Z6YqZLQcx1TPsO+5+c55oKjOjhvRKx6vK13tuXsQpVQg9k96kRdUXXlW0d3eYsTpiqsxURFOlDViUxUNwR94z/UkMlJlOvSUyXj56/SWA3A2effqudcjebWbpYKwY+VtPu89G39fxSLc7+bvWg7N17+kcpTPGm/G3w+EwEKv9fnlX1wpTBsnnlY2z8zsp62gf73G1Remlxt5WPsY1Pcut3HOX6dHVfLBVD2XSzfdcUOsBbgfL7tYd4vWXlKHHJ/FQ+hU7FYIvVbo7GFCMWkykH6WkleJ9qQVz5Xdm5HCfv6+LPVSpIpnQM9nCXWZS1cc3M8pgunyff0pUi1TUYKX7HlXyb61cSP14ZbFYLBaLxWKxWCwWi/W/rFGkZ2gbqQClIn1sZhzpDCGBdwfCQVXo3e9wglQxkgthawAy9/H525F60DTS90gvEI7tQnakC9bwu+94C2tTLdIw0iecC6fifBMILk8ce8E5ZQjnpVLhU6orzOFLarn3pueR0Bh2vN5o8W3C1Z/2PAPEADFADBADxAAxQAwQA8QAMUAMEAP0OwFCHalwTiR6e7muSnkIAPiRvkEA4BWCBz9dGirOHvoa6UbL9SPRWxyJny8gWG1Cx0jvzaD60ziAtOHgKhJ6B/0GdXxvhk6IHxwiJYqxhhqRrveK9iASgY9yw+V+EAlWXy8UB8WAN77HUYOrhtlI9C16MgPEADFADBADxAAxQAwQA8QAMUAMEAP07wCICofjKQoBHjzIjHTh9w9QK1IiCgHjJwjt8XEc6Xu8jREA0RDBQDzjhhmKnKD6iJQ8QfFeMcJJ3v8eTUVvEbghnr5ESvj2uo/o99ieXsQjL6N47+wn+sC7cBQaA2b0eJBKoM/i5xQdel8MVDQR2okb99ACCcoZIAaIAWKAGCAGiAFigBggBogBYoAYIAaIAfofAIjKizBUYn6OGdeF3yPulEUYKlG4SiT6PQp1o+VRbYocwjh9i9AdADISkbx3mkFWJHxK84EQDySeLvweBSUOEbKbxjtAPC63v94d3vpDpBwEp1BTY3qO+3Pobh8P/SUqSUHbx0gIttLA8L446IZoIwIXcUgqHQLDRCnGBwaIAWKAGCAGiAFigBggBogBYoAYIAbo3wEQmcGklMS3tNbjRowjDiKcSp/CVWiAI06Shi6YQTgpEcUoQZtImA+TurDYKD7z5oAADIqPWT5OYrHRBY7iLf4dHABHC90iEdVCA743QytncCK0eA0CxxSAgasvxIFIiYlLcEoCL9T8+4UADk60jJQ4Ap5bJWYpfRgHYoAYIAaIAWKAGCAGiAFigBggBogBYoAYIAboPwMQNVUifIVwEsKLAQJrN7K8ILiH45GlpRhfMvWamBBzYVoRGoWa+vL0nutmEiEzDQChNBRcQ7MOr68vS8w4Atb0Nt4CFMi70AVpIdnlQGACVsxBgvHlz7OTBuCXejWsJlaA3cjHEncq/S4xOCRAQJ9lgBggBogBYoAYIAaIAWKAGCAGiAFigP4dANUhWKOwEM5F63E+ztIaX9ZDZjABh8yIz4riOIn5NGgjUHYjYkLC5BiEOBJJYxLBrgu1SayYwXKeL+AwMYXq54YXiUSoKE0iBJdIpHIhgOPEW4M+xiod6uTxpu5eSKWDcFQikw+UKCtiXR/vB8wAMUAMEAPEADFADBADxAAxQAwQA8QA/RaAEkwgYkI+jocM3vZCuc4RvsKMBbjqKzigsEwi6HO9cJQkBL+npS6ZSDhIvxAPQgCH3BdPNUHFQMvRSa6Hg6jCOD1NvEAABrGyG/zSNBa0EaaRJFqOJokkOsvP0zC8xAnxKS02gsvR8NsL3QL9ACdAJ2nFy/g9cc7rnZQBYoAYIAaIAWKAGCAGiAFigBggBogBYoAYoP8MQCwWi8VisVgsFus/JLPw9mdHPkbV8bf97pDlzztjttNCRBsClPAAUf9xePniidJjIQrRP1DX1GaSwyo95snT0kOh9fZYmXs3eXz0+LZ4v7L8VK3eDGqiIJ+DyiJTUlP5VV1VsdsVIVrNWwYKmJGf2oe1SbfFY+pLo5Gq53DAYv0XQZI9yQffQL14s+R3XgTQ0TgKs1OehFRYJRG8O8QZnN8liFSzCjKBbOjokIWzXLwsFktPtA6bg2oUp4aj4sqchSh6kUF1ll1HvqzM08NgXm7IR9ymCgO8qJeBqBVEXh5aU2XTh6mvKd0GWXXnncl8KSxQL/zPly4lANW6YolIwJMj9sZ0GojyavO6WqnzqmK7spy7QcJOTovmjHStjVcpukKsO6K3tndmz7OsuZitp0bwsFeV6zm2vQ9s2z5W/yKKjMlPH5XVxBxztZK9+ij/b7I0TDXW5F5SBFBRRTWC1Wb5Fn3QVAqM3sKwrK+WtZJm9bBNcp7ousLt5nM5p5kXYlP46WwSoEIIUNct9+zd+bCzNbPpPGqmsZBc19SmJGe1rKkjrL4yqP4jxKna9ERqpzJ2aLvt/nm7tUFK+aySzOr+6iTBsPbrALvkTuZi4W63sr4jPy/26+VSzdsxx42sqK+EL4rdoFkWZ2M2S7+z0w3MowNMd7XCUYyP8p1X6W9FWOr2yfo6K3iVSjWrU/oQu/E3AbT68XcrGogfm42G32k0miFA/cWitDDk2D867/ev+71jygOPmqa5ujZ889ThQY7rXrmsaWdNkz3XsA3jxTAWEUCzjWmed/JM7dUlgIqKy5SvHcaF1LYtr0sSoPZiUZsbEoGx7NKe/J88reRYAaRw7r9sjufNxrI2YRFq+zd7w5MlGz57zoni82NHjhh9rKAaz8QiHIE6x7xd2RdV7SR8Yr4TTVsCtLCmptm1G43T4w87mWc5mhgh9trAlQCNPOWkrunVIoCGh/O3mfZtHWwbtYap5nvte1r+bwLoq/d2n/K9+9MlTBy3Fadl9gyROtXo+iRa+0rlYdfp+HR4VTXg8ntmaunP+m6kuAxR6kqAztOzugqEo3zk9Ng90GtJfPkmm6y7PRyFn9u2nyYKoLE+6x9TsonrmKwoRw5zt1w9L5e+LGa+UvF7YUD3oTkej42TfIkC3r2cIRu+f1BU99dzSearavKytjI1y5Dgy+vucitmpmla4sHbPq/cUSMEaCA06/RFlvHxhx3tWJ2Po4xCfr//WHg+qHFusrL91SxYBau65s937ub84NBdkHEo/lV3y8ZE3mHQtSv8p4uhHC7MF0u+bDISoNXKbTubsVhb4gdAwfqkLUfmW+qmkaF8fcxMdHESs2HsEuY3fO3UAkBuKXH+0jd5kfwaXiL9omy7bXs2VgCNtrv+wZA3QcN1pXLQKhV5vSnW661TvV4Pr1X1b67juHL8qWhDbeiqvcqoSrLhJ6q01sRWtzdn1UMaE4nYYSNfhmL0vdQN/8lC3e94j/n8G0BfrSALgCI7+nE/XJ3UP83kJMxz+8V3thuRK+rLorwd80TaKe9rTW/epKRSi11a/GUAiaqdjT1pVCuVwVl17lrK7bnyUeok//dg1Y7hJewgr2YdS2y0vh1QrxMzdSeVOWSG9vbrdi9xWPjR9S66hGk9FwDZXxLn13aHiTeQT3cPzmaue0P3aSsBmvjN8LTtRzHaDQbeZDA4icw+JFKUFRwpt+MVs0Equgq+u4RFDT/ayT/2I0s+44mv0Wiq2WLVF1k3P/CCYl4+fDnNwsPW+rq1BhKgk1gcLWeTfrJiAA1fJDyOuulqHDZuunAcqLT7XWPrzPsKIDHbBea41jJlDcZqwvPzVr4Yf/dNtLyD8Fs1R3U7t+H2eqdvux4ubsHbgLPRHl71t6frcXj/eMgU9Xx0kTL7byOQV/A0oacigH56QFnrJcsRbl0U5/36gxxKDHlnbsoRpbf77vf6OTG2omXnslFOAEjd1Cw2QttjCDyXa+omOvcOoLJaeh6U9S3+lAPVuSlWA7E1RTHnFTeuvCuzNoWMxCWVboYAyRHIFKlp6j1AFVXjHWp/zBSOKU/d4LhTby1CgITdnEhKfTnq5tUOkG5Dvf6lAHlY5JBWXc5SfdgUs5RpHU162gJAO23ia467rdHTc3sbASSsY5TvwC+9AfS8elbhlwigIDFRoHTOtp5LcphKiXxbbaqxbYun9qQ+yYx8T1/Io2fjt4MJIHm5WHhy1Dy+hENn8eXQ+DEC1Vsbq1UV1rq+lPc4p1H9EMYgOoEsxFBztqoAXlHsdWGHsRyvOdaztTeABN0Dwc7WbE79hx8A5TU3J7q7wZMrr5IKoNXBl49x5x09TZTFX3cJ+xE9jG6nC449flpvv4UDcd81hJte7XNDtSLmq3rpa54YH55nwnLoyp/yU6GD08bzVsV6NDekrTk5imxZlFWLHNTndTsRmPNH47O6qlnWl9NM+d7qir0cpRo7O+eKkftFDU6ko9rpxLYdV9TdXHHobSfBqisyTnf2fBppzXrYzlOVyGIkR5KdehwvrLZRYKdSEqnG2o9u9yRAeU3sS6K9O9rTRgTnwl5uQ4D8mJ3JzogeqlI1L1V+PhSGXtErDOc5t6kAyg2CoKadGoYTkXMs/WUAzcc/fVSf671WOZMLVNONZbvL7l0StRZWObUqVdnCE3Utmr+lHJmqZnKL/irTdU+H7FI1ii86JrV+OgiDKWYizpvVWtE4kNFx79k6HNUDVF8+K+3lqPQw/DnGXFCDXMGz5HiZn0yFIWtQ1Nc755i9Uc/K7vS8G+AkvoLZddKi0o2mLtWDrZiPij150co921dM7J9EWd0upjK1jt/syp4nLSzNkvYUyKIMVIgg++yk+J8x3oLE/+DYVP/HD7L1q4f9wWlPjeaPpv1polzq4ZdspxkWFovFYrFYLBaLxWKxWCwWi8VisVgsFut3Cjtu0lv8Yzi26jgjZSclQsU6LGyB+t4MbTwa3w6FzGCzEaSloKl0FzKAtuJ5URP5VCk7R3xfkEw8WUco7MbagJDANGEG6TgoQS2OveAjys6BzU5o7xSYQ/6L3AWvJIT64kSUsxZmaLsbnOTCzxN7zBYgpGUlXyG/yo1i4HfYshWJVGbIzkFm4DKq1fUUJAwQA8QAMUAMEAPEADFADBADxAAxQAzQ7wQI+4jSBiLI9EiVg49p0xQcFN8JNVQWAkfIP7mKi/JIJvYwuSCkw6SMj/AR7b2Cyt1I/IjS0IlhBlZpl1D0DgIQlXtvBm4jgLBnDKUOxbYqSENJuTpvOAdNhqSgVDjUhrZSgZmPOaTuiN8n0mniXI/QBYCwVwwRA99Sn4dVZCudXzDDADFADBADxAAxQAwQA8QAMUAMEAPEAP0BgOA97NAwRi0oKAFwEFuYXHBOIqaDEA0iJeSjxO6moOw6zkWAi10dvqGutHED9kxFPIXiOBfMUcQHP4jvC/sKjyN0Vf54zwvwj0jNAL5FA1Bd0TwfA0ChM5TxCfo4nISCUjXQ1J24V1GM6nUe4WPq1du4YJya7LpzGCAGiAFigBggBogBYoAYIAaIAWKAGCAGiAH6zwAEJea4kFMxA4XaCDzdsIZNSuGUxLag4KB9fXdSCurhfDhwCN9QkAs8ooyXfAQzjfgcn3hY8Tt6RSkxJeqdsKnrMF5gBCBtmLk82em9EtE89FU0fICY7ZU5SBfMgd9TXNTn45OsLlUO3sTOsTR0YCYYgq0LBHsvbUjLADFADBADxAAxQAwQA8QAMUAMEAPEAP05gBB4oQPhFHJZ4uf49EKoA6dvxtf/UIwBc02ocHB14+eFNGixB3xDVjEfCLOM9jgYAF1YHSQuIw7wqHKAvXA9coNGbMSLQ3Eg1AY4oT20C2YwN6eGt/ARBY6wnobiQDjJjVVCOD1NS0KTUe9CJxWfFSGGbkggoOXS8QVSDBADxAAxQAwQA8QAMUAMEAPEADFADBADxAD9lwGCqykahzku9C1ajBZkXQ9uJXR5ig5VGZ4vXp9eBI/Dt0dMTiEe4eNP+0jEg2TU1GjAj2NlxDFCblRuVBItfWPOVGLGErpDYiIOxW5vrHaD0FTkHDiVQsGoDUp1o3eg39GaP6xdo7giplDR2+vTihggBogBYoAYIAaIAWKAGCAGiAFigBig3wkQwgbgKA8fY3WOicpRy8eb94av4SNyNWag0AyY6+twSnF9j8c46C0W+yCOc8PVNL0IoZrEDBpUitKUXs9gQoJTEE6awvMoBgFwvVeQAA55A9YoQS2sftw7yblIOkOdHC3/cbJWhNxo6RR6FXUWnITqGk8QywAxQAwQA8QAMUAMEAPEADFADBADxAAxQAzQfxKgRCZbxI0oKoX1XbTm6HppEtNXkAE3sS6MQl/XJ5ckODzHRZlwMSEGoa8bZmhBFgKRfiTKEpOYOXNh0x+Ez2g9G0ijxLgAMNFUN3IYo8kQ6qNioJPSLCNweKNWiXrDDHVyAPRxMdDylM8l3jm/4VMKj173NQPEADFADBADxAAxQAwQA8QAMUAMEAP0OwFisVgsFovFYrFYLBaLxWKxWCwWi8VisVgsFovFYrFYLBaLxWKxWCwWi8VisVgsFovFYrFYLBaLxfobRGktkRuCEkAiWebn7SDx4/ebQgKJCz8vx3NTUMZHZNeg7JgfJ7BAWg0k9+zEM09Q6hFsLHNpz1UI2URpsxTkwaBqYCcaWKNcnRd2N6HfIy0GnEpmsOdLYkeW8vVKIhHKbR+jVDd8hMwlm3hxyDlI03Jj61YGiAFigBggBogBYoAYIAaIAWKAGCAG6M8BRMKGC5TWEkk224l8lD+Lqo8mRmnwcxfZLfsf7wcaF/0epaGMj0YkHJS9ngCSkoMiK+ZTJOwHsvjYx/FeUYynsVxjzwtw1Lqe1rIa3+U0zt8ezkFe0uXHxQFxhAqwRneYA+DrvYLI+RIJW228YK8M+NaAyx/iGTkZIAaIAWKAGCAGiAFigBggBogBYoAYoD8MEHaIoLaBq2FNg6uprggW3agcIjaoG32KUnw+nIRtJGkbR/iWAISP0KyXQhXwEbU8ghr4klyN3RxvFANuIw5RK/IxAiifbng6cSK4Bo7BkY+dNK7Hf3KJDUA/3vkzIbQGvIhuYGGMeI23IIFw3RoDxAAxQAwQA8QAMUAMEAPEADFADBADxAAxQP81gODiMeYBpSFsUkq7hH4cCMTvcXqawPPpuqHF8pgMQ3NVYIbeoj3zcb23gx1gKQwGHyGQh3jiU7yTLFDl6z7KYB9RwhpRzo9rRS2PNoKPRhAqR50UzN8wh2IkmjoxgehjMxA5FadPTCuizhKfrMQAMUAMEAPEADFADBADxAAxQAwQA8QA/SmAIHretyOtEnNOIKxcuREOQhQDP6cYw8fxo4QwxecUn15ES07QEODo0u8xG4aW9YAYmBlAid9cWEeDUAkiLV1EfMjlmIiDTxF6erywrIe+wlszUmLpVAP62DmoFDkX83kojvRpnuGFK6uaQCd1luu9iwFigBggBogBYoAYIAaIAWKAGCAGiAFigBig/xpAtKoJkUPEqrbxfCxrBBKvL8RKCK4ysaDq8wChvBTGgpkhhJZDAPDS77EQi9LDALzELKX4udL4zY1SoR8g6UsNdMM3nwAALYcAJPVKhPyocvFzla5HW+ltopN/2seXQ43UWQACUfqhNQaIAWKAGCAGiAFigBggBogBYoAYIAbodwKUEGbOHNFyiO7oiGd87GqIUoegbtVP/zDOQTW+DmeK2UkINt1wDsWBXmKigxLhoOtxIAocIVZGS6Dia46uNO/7aiChCrxBgRt0h8TcqfT1yEvCizBHi5U+7VzEf2h2FIAFOA58dSVmxgAxQAwQA8QAMUAMEAPEADFADBADxAAxQAzQfxGgRLwK1ce0IBthJHLZdTMURosnQiFdTllyIS8LWqyAbyiDL2bOENbxJrux2w6lJ0ZTYY4LhSeBIyVvuZAlJpHbJBEBhKtvO/S9sEoNYU1abAdrFEi8vqCLKgpX3xtATIhSKYMYKhVKQ+xjoR0DxAAxQAwQA8QAMUAMEAPEADFADBAD9IcBYrFYLBaLxWKxWCwWi8VisVisK/o/Oxagj9c4Lr0AAAAASUVORK5CYII=" alt="上排：一张数字 0 在 t=0、5、10、20、35、50、75、99 步逐渐变成噪声；下两排：从纯噪声生成的 16 张手写数字，能认出 6、5、2、9 等" style="max-width:100%;border:1px solid #dde;border-radius:8px"></p>
+<p class="mute">上排是训练时的加噪；下两排是模型从纯噪声“擦”出的 16 张新数字（能认出 6、5、2、9 等，有些还比较糊。这只是一个 3 层小网络，训练 15 秒）。</p>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>/ 8.0 - 1</code></td><td>把像素缩放到 −1～1，和标准噪声的范围相当。</td></tr>
+<tr><td><code>torch.cumprod(1 - beta, 0)</code></td><td>累乘：每步保留 (1−β)，乘到第 t 步就是原图剩下的比例。像 Excel 里一列“剩余比例”往下连乘。</td></tr>
+<tr><td><code>torch.randint(0, T, (128,))</code></td><td>每张图随机抽一个步数，让网络在所有噪声程度上都练到。</td></tr>
+<tr><td><code>torch.cat([xt, t.unsqueeze(1)/T], 1)</code></td><td>把步数也作为输入（缩放到 0～1），网络要知道“现在有多脏”才能猜对。真正的模型会用更讲究的“时间编码”。</td></tr>
+<tr><td><code>loss = ((pred - eps)**2).mean()</code></td><td>整个扩散模型的训练目标就这一行。</td></tr>
+<tr><td><code>reversed(range(T))</code></td><td>生成时倒着走：99, 98, …, 0。</td></tr>
+<tr><td><code>x = (x - ...*eps) / ...</code></td><td>DDPM 论文给出的去噪公式：减去按比例缩放的噪声，再重新缩放。不需要背，知道“每步减掉一点猜出的噪声”即可。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>损失降到 0.134 就不怎么降了，这是正常的：噪声本身是随机的，越到后面的步（图几乎全是噪声）越猜不准。<mark>扩散模型的损失不会降到 0，要看生成效果。</mark></p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务 / 业务场景：营销素材成本</b><p>消费电子公司的电商主图、广告图、产品渲染图，以前要找摄影棚和设计外包；现在大量用文生图工具出初稿，设计师再修。财务 BP 要关注的是：素材单位成本下降多少、版权和合规风险（训练数据来源、商用授权）、以及工具订阅费用怎么分摊。</p></div>
+<div class="box eg"><b>AI 眼镜场景：端侧生成还很难</b><p>扩散模型要走几十步，每步跑一次大网络，眼镜上跑不动。目前眼镜上的“生成”多数交给手机或云端。研究方向是“少步生成”：把 50 步压缩到 1～4 步（蒸馏、一致性模型等）。哪天能在眼镜上实时生成，AR 画面就能“即时变出”虚拟物体。</p></div>
+<div class="box eg"><b>前沿连接：视频扩散模型</b><p>文生视频（Sora、Veo、可灵等）把扩散从“一张图”扩展到“一串连续的画面”，难点是让每一帧前后一致、动作符合物理。2025 年的综述总结了视频扩散模型的结构、训练方法和应用，可以看作这个方向的地图。另一个趋势是用“流匹配（Flow Matching）”替代传统扩散：同样是从噪声走到图片，但走直线，步数更少。<br>来源：<a href="https://arxiv.org/abs/2504.16081" target="_blank" rel="noopener">arXiv 2504.16081：视频扩散模型综述</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>前向加噪：x<sub>t</sub> = √ᾱ<sub>t</sub>×原图 + √(1−ᾱ<sub>t</sub>)×噪声，可直接跳到任意步，不需要学。</li>
+<li>训练：随机图 + 随机步 + 随机噪声，让网络猜噪声，MSE 损失。</li>
+<li>生成：从纯噪声出发，倒着每步减掉猜出的噪声。</li>
+<li>文生图 = 猜噪声时把文字也输入；潜在扩散 = 在 VAE 压缩后的空间里做。</li>
+<li>缺点是步数多、慢；少步生成和流匹配是前沿方向。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>为什么扩散模型训练时不需要人工标注？
+<details><summary>点击查看参考答案</summary><p>答案（噪声）是我们自己随机生成、加进去的，天然知道正确答案。</p></details></li>
+<li>把 beta 的最大值从 0.2 改成 0.05，最后一步 ᾱ 约为 0.078（我们试过）。这会带来什么问题？
+<details><summary>点击查看参考答案</summary><p>第 100 步时原图系数还有 √0.078 ≈ 0.28，图没有变成纯噪声；但生成时又是从纯噪声出发，训练和使用对不上，生成效果变差（我们实测生成的数字更糊）。</p></details></li>
+<li>把生成步数从 100 减到 10（直接跳着走），会更快还是更好？
+<details><summary>点击查看参考答案</summary><p>更快，但用这个简单公式效果会明显变差，因为每一步的公式是按“一小步”推导的。要少步生成，需要专门的方法（如 DDIM、蒸馏、一致性模型）。</p></details></li>
+<li>用“老照片修复”的比喻，解释为什么生成时每步还要加回一点随机性。
+<details><summary>点击查看参考答案</summary><p>如果每次都只按最可能的方式擦，生成结果会趋同、偏模糊；加一点随机性，每次擦出的细节不同，生成的图更多样、更清晰。</p></details></li>
+<li><strong>真实工作题</strong>：你们公司（或你关注的消费电子品牌）的产品图、包装设计、宣传册是谁做的、一年大概花多少钱？想一想哪些可以先用 AI 出初稿，哪些因为版权、品牌一致性必须人工。写 3 条你作为财务 BP 会提的问题。
+<details><summary>点击查看提示</summary><p>例如：外包设计费按项目还是按年？AI 工具订阅归哪个成本中心？生成素材的商用授权是否清晰？节省的成本如何在预算中体现？</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 5.13 课：第五阶段复习 + 综合测试。</strong>神经元、反向传播、PyTorch、CNN、RNN、GPU、VAE、扩散模型，一次串起来。</p>
+<h3 id="L513" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.13 课：第五阶段复习与综合测试</h3>
+<p class="mute">第五阶段 · 深度学习 · 复习课 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把深度学习串成一条线：神经元 → 前向 → 损失 → 反向 → 优化器 → 训练循环。</li>
+<li>复习“结构匹配数据”：表格用 MLP、图片用 CNN、序列用 RNN；生成用 VAE、扩散。</li>
+<li>完成综合测试，为第六阶段 Transformer 和大模型打基础。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：神经网络 = 一张会自己调参数的大 Excel 模型</h3>
+<p>你做预算模型：输入假设 → 一层层公式 → 输出结果，再和实际对比，手动调假设。神经网络一模一样，只是：</p>
+<ul>
+<li>公式是固定的“乘权重、加偏置、过激活函数”，堆很多层；</li>
+<li>“和实际差多少”用损失函数算；</li>
+<li>“该往哪个方向调、调多少”由反向传播自动算出（梯度），优化器负责调。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>训练 = 重复“前向算结果 → 算损失 → 反向求梯度 → 优化器更新参数”。结构选对（CNN、RNN……），参数少、效果好。</mark></p></div>
+
+<h3><small>三</small>知识地图</h3>
+<h4>1. 训练的五个零件</h4>
+<table class="stack"><thead><tr><th>零件</th><th>作用</th><th>PyTorch 写法</th><th>课</th></tr></thead><tbody>
+<tr><td>模型</td><td>线性层 + 激活函数（ReLU）堆叠</td><td><code>nn.Sequential(nn.Linear, nn.ReLU, ...)</code></td><td>5.1、5.7</td></tr>
+<tr><td>损失</td><td>回归 MSE；分类交叉熵（自带 softmax，输入 logits）</td><td><code>nn.MSELoss()</code>、<code>nn.CrossEntropyLoss()</code></td><td>5.2</td></tr>
+<tr><td>反向传播</td><td>链式法则，从后往前算每个参数的梯度</td><td><code>loss.backward()</code></td><td>5.3、5.6</td></tr>
+<tr><td>优化器</td><td>按梯度更新；Adam 最常用；学习率最关键</td><td><code>opt.zero_grad()</code>、<code>opt.step()</code></td><td>5.5</td></tr>
+<tr><td>数据</td><td>分批、打乱；标准化</td><td><code>DataLoader(..., shuffle=True)</code></td><td>5.7</td></tr>
+</tbody></table>
+<h4>2. 结构怎么选</h4>
+<table class="stack"><thead><tr><th>数据</th><th>结构</th><th>关键思想</th><th>课</th></tr></thead><tbody>
+<tr><td>表格（财务数据）</td><td>先用梯度提升树；数据大再试 MLP</td><td>全连接</td><td>5.7</td></tr>
+<tr><td>图片</td><td>CNN</td><td>局部连接、权重共享、池化</td><td>5.8</td></tr>
+<tr><td>序列（语音、文字、销量）</td><td>RNN / GRU → Transformer</td><td>隐藏状态滚动；串行、记不远</td><td>5.9</td></tr>
+<tr><td>无标签，找异常 / 压缩</td><td>自编码器</td><td>还原误差</td><td>5.11</td></tr>
+<tr><td>生成新样本</td><td>VAE、扩散模型</td><td>潜在空间；学会去噪</td><td>5.11、5.12</td></tr>
+</tbody></table>
+<h4>3. 训练技巧和常见坑</h4>
+<ul>
+<li>过拟合：训练误差降、验证误差升 → 早停、Dropout、权重衰减（AdamW）、更多数据。</li>
+<li>评估前 <code>model.eval()</code> + <code>torch.no_grad()</code>。</li>
+<li>每批先 <code>zero_grad()</code>，否则梯度会累加。</li>
+<li>模型和数据要在同一设备（CPU/GPU）。</li>
+<li>小数据上一定要和简单基准比（5.9：GRU 训练太久输给“去年同月”）。</li>
+</ul>
+
+<h3><small>四</small>综合测试：一段代码找 5 个问题</h3>
+<p>下面是同事写的手写数字分类代码，跑出来“准确率 100%”，但上线后很差。找出 5 个问题。</p>
+<pre>model = nn.Sequential(nn.Linear(64, 32),            <span class="cmt"># A</span>
+                      nn.Linear(32, 10),
+                      nn.Softmax(dim=1))             <span class="cmt"># B</span>
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.SGD(model.parameters(), lr=10)    <span class="cmt"># C</span>
+for epoch in range(20):
+    for xb, yb in loader:
+        loss = loss_fn(model(xb), yb)
+        loss.backward(); opt.step()                 <span class="cmt"># D</span>
+print((model(X_tr).argmax(1) == y_tr).float().mean())   <span class="cmt"># E</span></pre>
+<details><summary>点击查看答案</summary>
+<table class="stack"><thead><tr><th>位置</th><th>问题</th><th>改法</th></tr></thead><tbody>
+<tr><td>A</td><td>两个线性层之间没有激活函数，叠起来还是一个线性模型（5.1）。</td><td>中间加 <code>nn.ReLU()</code>。</td></tr>
+<tr><td>B</td><td>CrossEntropyLoss 自带 softmax，再加一层 Softmax 等于做两次，梯度变小、训练变差（5.7）。</td><td>删掉 Softmax，直接输出 logits。</td></tr>
+<tr><td>C</td><td>学习率 10 太大，损失会来回跳甚至发散（3.8、5.5）。</td><td>用 Adam，lr=1e-3 左右。</td></tr>
+<tr><td>D</td><td>没有 <code>opt.zero_grad()</code>，梯度一批批累加（5.6）。</td><td>每批开头先 <code>opt.zero_grad()</code>。</td></tr>
+<tr><td>E</td><td>用训练集报准确率，看不出过拟合；也没 <code>eval()</code> 和 <code>no_grad()</code>（4.3、5.7）。</td><td>用测试集评估，前面加 <code>model.eval()</code> 和 <code>with torch.no_grad():</code>。</td></tr>
+</tbody></table>
+</details>
+
+<h3><small>五</small>实际案例：第五阶段学完，你能做什么</h3>
+<div class="box eg"><b>你现在能看懂的</b><p>“模型有多少参数”“用了什么结构”“训练了多少轮、过没过拟合”“在 GPU 上训练要多少钱”。和算法工程师开会时，你能听懂他们说的 loss 不降、过拟合、学习率、显存不够，也能问出关键问题：<mark>基准是什么？验证集怎么切的？上线后怎么监控？</mark></p></div>
+<div class="box eg"><b>AI 眼镜：第五阶段的知识在眼镜里对应什么</b><p>手势识别、物体识别 → CNN（轻量 MobileNet）；语音唤醒 → 小型 RNN/GRU；图片和语音压缩 → 编码器；AR 内容生成 → 扩散模型（目前多在云端）；所有这些都跑在 NPU 上，按“乘加次数”和功耗算成本。</p></div>
+<div class="box eg"><b>前沿连接：下一阶段的主角</b><p>第五阶段学的“隐藏状态”“编码器”“潜在空间”“并行计算”，在第六阶段会全部汇合到 Transformer 里。2017 年论文《Attention Is All You Need》提出它，正是为了解决 5.9 课讲的 RNN 两大硬伤：串行慢、记不远。今天几乎所有大模型（GPT、Claude、Gemini、通义千问、DeepSeek）都基于它。<br>来源：<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">arXiv 1706.03762：Attention Is All You Need</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>训练五零件：模型、损失、反向传播、优化器、数据。</li>
+<li>训练循环四步：zero_grad → 前向算损失 → backward → step。</li>
+<li>结构匹配数据：图片 CNN、序列 RNN/Transformer、表格先用树。</li>
+<li>生成模型：VAE（潜在空间）、扩散（去噪）。</li>
+<li>防坑：激活函数、logits、学习率、zero_grad、用验证/测试集评估、和基准比。</li>
+</ol>
+
+<h3><small>七</small>综合测试题</h3>
+<ol>
+<li>一个神经元：输入 [2, 3]，权重 [0.5, −1]，偏置 1，激活函数 ReLU。输出是多少？
+<details><summary>点击查看参考答案</summary><p>0.5×2 + (−1)×3 + 1 = −1，ReLU(−1) = 0。</p></details></li>
+<li>nn.Linear(64, 32) 有多少个参数？Conv2d(1, 16, kernel_size=3) 呢？
+<details><summary>点击查看参考答案</summary><p>64×32 + 32 = 2080；16×(1×3×3) + 16 = 160。</p></details></li>
+<li>训练集准确率 99%，验证集 80%，而且验证准确率在第 10 轮后开始下降。诊断并给出 3 个办法。
+<details><summary>点击查看参考答案</summary><p>过拟合。办法：在第 10 轮左右早停；加 Dropout 或权重衰减；增加数据或数据增强；缩小模型。</p></details></li>
+<li>为什么 RNN 训练慢，而 CNN 和 Transformer 能很好地利用 GPU？
+<details><summary>点击查看参考答案</summary><p>RNN 每一步依赖上一步，只能串行；CNN 每个窗口、Transformer 每个位置可以同时计算，正好发挥 GPU 几千个核心的并行能力。</p></details></li>
+<li>用一句话分别说明：自编码器怎么做异常检测？扩散模型怎么生成图片？
+<details><summary>点击查看参考答案</summary><p>自编码器：只用正常数据训练，还原误差大的就是异常。扩散模型：训练网络猜噪声，生成时从纯噪声出发一步步把猜出的噪声减掉。</p></details></li>
+<li><strong>真实工作题</strong>：回顾第五阶段的“真实工作题”（视觉质检回收期、预测基准、异常凭证特征……），挑一个你觉得最有价值的，写一页纸方案：要解决什么问题、需要哪些数据（在哪个系统里）、先用什么简单方法、怎么衡量效果、预计节省多少时间或成本。这就是你以后向领导提 AI 项目的模板。
+<details><summary>点击查看提示</summary><p>方案结构：现状痛点（花多少时间）→ 目标 → 数据来源 → 第一步最小可行方案（Excel/规则即可）→ 衡量指标 → 风险（数据质量、误报）→ 投入与收益。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>进入第六阶段：Transformer 与大语言模型。第 6.1 课：Token 与分词（BPE）。</strong>大模型并不是一个字一个字地读，而是一块块“词元”。为什么中文比英文更“贵”？按 token 计费的 API 账单怎么算？</p>
+</template>
 
 
 
@@ -6542,6 +7133,79 @@ const LESSONS=[
  {id:"5.8-10",q:"CNN 层层叠加学到的特征顺序？",o:["物体 → 形状 → 边缘","边缘 → 形状 → 物体","随机","只有边缘"],a:1,e:"由局部到整体。"},
  {id:"5.8-11",q:"手机/眼镜端常用的轻量 CNN 系列？",o:["GPT","MobileNet","BERT","Excel"],a:1,e:"如 Gemma 3n 的 MobileNet-V5。"},
  {id:"5.8-12",q:"工厂里 CNN 的典型应用？",o:["做账","视觉质检（划痕、漏装）","税务申报","排班"],a:1,e:"投资回报要算标注和误判成本。"}
+ ]},
+{id:"5.9",title:"第 5.9 课：RNN 与序列模型，以及它的局限",
+ pts:["序列数据顺序有意义：文字、语音、月度销量。","RNN：h_t = tanh(Wx·x_t + Wh·h_{t-1} + b)，隐藏状态像滚动余额，每步共用同一组权重。","梯度消失：连乘 Wh，0.8^50≈0.000014，记不住太久以前；LSTM/GRU 用“门”缓解。","RNN 只能串行，用不上 GPU 并行；Transformer 训练时可并行、长距离好。","PyTorch nn.GRU 输入 (样本, 序列长, 特征数)；out[:, -1] 取最后一步。","时间序列按时间切分；小数据 GRU 训练太久会过拟合，输给“去年同月”基准（6.5% vs 4.7%）。","前沿：Mamba 等状态空间模型把 RNN 的固定状态带回来（Nemotron-H）。"],
+ qs:[
+ {id:"5.9-01",q:"RNN 的隐藏状态 h 最像会计里的？",o:["凭证号","滚动余额：上期余额 + 本期发生","科目名称","汇率"],a:1,e:"每步用上期 h 和本期 x 算新 h。"},
+ {id:"5.9-02",q:"RNN 每一步用的权重？",o:["每步不同","同一组权重","随机生成","只有第一步有权重"],a:1,e:"和 CNN 权重共享同理。"},
+ {id:"5.9-03",q:"Wh=0.8，信息传 50 步后大约剩？",o:["40%","0.8","约 0.000014，几乎消失","不变"],a:2,e:"0.8^50，这就是梯度消失。"},
+ {id:"5.9-04",q:"LSTM/GRU 相比普通 RNN 的改进？",o:["能并行","加了“门”，自己决定保留和遗忘，记得更久","不需要训练","没有权重"],a:1,e:"仍然只能串行。"},
+ {id:"5.9-05",q:"RNN 训练慢的根本原因？",o:["参数太多","第 t 步要等第 t−1 步，只能串行","不能用 GPU","代码难写"],a:1,e:"GPU 并行优势用不上。"},
+ {id:"5.9-06",q:"nn.GRU(batch_first=True) 的输入形状？",o:["(序列长, 特征数)","(样本数, 序列长, 每步特征数)","(特征数, 样本数)","(批, 通道, 高, 宽)"],a:1,e:"本课是 (48, 12, 1)。"},
+ {id:"5.9-07",q:"out[:, -1] 取的是？",o:["第一步的输出","每个样本最后一步的隐藏状态","最后一个样本","损失"],a:1,e:"读完全部序列后的“总结”。"},
+ {id:"5.9-08",q:"时间序列为什么不能随机切分训练/测试？",o:["会报错","会让模型偷看到未来，成绩虚高","速度慢","数据会丢"],a:1,e:"要按时间先后切。"},
+ {id:"5.9-09",q:"本课 GRU 训练 300 轮测试误差 6.5%，80 轮 2.8%，说明？",o:["训练越久越好","过拟合：训练误差降、测试误差升","GRU 没用","数据错了"],a:1,e:"应该用验证集早停。"},
+ {id:"5.9-10",q:"决定训练轮数的正确做法？",o:["看测试集","留出验证集，验证误差不再下降就停（早停）","越多越好","固定 1000 轮"],a:1,e:"测试集只在最后评估一次。"},
+ {id:"5.9-11",q:"RNN 推理时的优点（语音唤醒常用）？",o:["能看未来","每步计算量固定、内存小，不随序列变长增加","准确率最高","不需要训练"],a:1,e:"适合低功耗常开设备。"},
+ {id:"5.9-12",q:"Nemotron-H 等混合模型用什么替换了大部分注意力层？",o:["CNN","Mamba（状态空间模型）","决策树","线性回归"],a:1,e:"像 RNN 保留固定状态，推理更快。"}
+ ]},
+{id:"5.10",title:"第 5.10 课：GPU、CUDA 与并行计算",
+ pts:["深度学习计算主要是矩阵乘法；n×n 相乘约 2n³ 次浮点运算（FLOPs）。","CPU：少量强核心，擅长复杂逻辑；GPU：几千个简单核心，擅长海量并行乘加。","矩阵乘法每个格子互不依赖，可并行；RNN 逐步依赖，不适合。","显存带宽常是瓶颈；CUDA 软件生态是英伟达护城河。","向量化 A @ B 比 Python 循环快数百倍；PyTorch 用 .to(dev)，模型和数据必须在同一设备。","手机/眼镜用 NPU；算力买 vs 租看利用率、折旧、电费（2026 H100 租价约 1.5～7 美元/小时）。","前沿：英伟达 Rubin 推理约为 Blackwell 的 5 倍。"],
+ qs:[
+ {id:"5.10-01",q:"两个 n×n 矩阵相乘大约多少次浮点运算？",o:["n","n²","2n³","n!"],a:2,e:"n² 个格子，每格 n 次乘 + n 次加。"},
+ {id:"5.10-02",q:"GPU 适合深度学习的原因？",o:["主频更高","有几千个核心，能同时做大量简单乘加","内存更便宜","能运行 Excel"],a:1,e:"一千个实习生同时干活。"},
+ {id:"5.10-03",q:"为什么矩阵乘法适合并行？",o:["数字小","结果的每个格子互不依赖，可同时算","只有加法","不需要内存"],a:1,e:"RNN 则要逐步等待。"},
+ {id:"5.10-04",q:"CUDA 是？",o:["一种显卡型号","英伟达的 GPU 编程平台和软件生态","Python 库","AI 模型"],a:1,e:"生态是护城河。"},
+ {id:"5.10-05",q:"大模型推理常见的瓶颈？",o:["硬盘容量","显存带宽：把参数搬到计算核心","键盘输入","屏幕分辨率"],a:1,e:"算得快，搬得慢。"},
+ {id:"5.10-06",q:"A @ B 比三重 Python 循环快很多，因为？",o:["结果不同","交给底层优化数学库，用多核和向量指令","省略了计算","用了 GPU"],a:1,e:"本课 CPU 上就快了约 800 倍。"},
+ {id:"5.10-07",q:"torch.cuda.is_available() 返回 False 表示？",o:["PyTorch 坏了","没有可用的英伟达 GPU，只能用 CPU","网络断了","需要重装 Python"],a:1,e:"本课程练习用 CPU 够用。"},
+ {id:"5.10-08",q:"报错 “Expected all tensors to be on the same device” 怎么办？",o:["重启电脑","把模型和数据都 .to(同一个设备)","降低学习率","删数据"],a:1,e:"一个在 GPU 一个在 CPU 就会报错。"},
+ {id:"5.10-09",q:"手机和眼镜芯片里专门做神经网络计算的单元？",o:["CPU","NPU","硬盘","电池"],a:1,e:"专用、省电。"},
+ {id:"5.10-10",q:"GPU 买还是租，最关键的财务变量？",o:["颜色","利用率、折旧年限、电费运维","品牌 logo","包装"],a:1,e:"买了闲着就是浪费。"},
+ {id:"5.10-11",q:"GFLOPs 指？",o:["每秒十亿次浮点运算","显存大小","价格","功耗"],a:0,e:"衡量计算速度。"},
+ {id:"5.10-12",q:"Excel/Pandas 里对应“向量化”的做法？",o:["一行行写循环","整列一次计算，如 df['金额']=df['数量']*df['单价']","手工输入","复制粘贴"],a:1,e:"和 GPU 并行是同一种思维。"}
+ ]},
+{id:"5.11-5.13",title:"周末合集：第 5.11～5.13 课（自编码器与 VAE：先压缩，再还原，再生成、扩散模型：从一团噪声里“擦”出图片、第五阶段复习与综合测试）",
+ pts:["自编码器：编码器压缩（64→4）+ 解码器还原（4→64），用输入本身当答案，不需要标签。", "瓶颈要窄，逼模型抓重点；中间的压缩表示叫潜在向量（latent）。", "异常检测：只用正常数据训练，还原误差大 = 异常；报警线是误报与漏报的取舍。", "VAE：编码成范围（μ, σ），损失 = 还原误差 + KL（靠近标准正态），空间连续可生成。", "重参数化 z = μ + σ×随机数，让采样可求导。", "Stable Diffusion 先用 VAE 压缩到潜在空间再生成（潜在扩散）。", "前向加噪：x_t = √ᾱ_t×原图 + √(1−ᾱ_t)×噪声，可一步跳到任意步，不需要学习。", "ᾱ_t = (1−β) 的累乘，表示原图还剩几成；最后一步应接近 0（纯噪声）。", "训练：随机图 + 随机步 t + 随机噪声，网络输入 x_t 和 t，猜噪声，MSE 损失。", "生成：从纯噪声出发，t 从 T−1 倒数到 0，每步减去猜出的噪声，再加一点随机性。", "文生图：猜噪声时输入文字条件；潜在扩散在 VAE 压缩空间里做。", "缺点步数多、慢；前沿：少步生成（蒸馏、一致性模型）、流匹配、视频扩散。", "训练五零件：模型（线性层+激活）、损失（MSE / 交叉熵）、反向传播、优化器（Adam）、数据（DataLoader）。", "训练循环：zero_grad → 前向算损失 → backward → step。", "结构匹配数据：表格先用树、图片 CNN、序列 RNN→Transformer、异常/压缩用自编码器、生成用 VAE/扩散。", "常见坑：缺激活函数、CrossEntropyLoss 前多加 Softmax、学习率过大、忘 zero_grad、用训练集评估、忘 eval()。", "过拟合对策：早停、Dropout、权重衰减、更多数据、缩小模型；小数据先和简单基准比。", "Transformer 为解决 RNN 串行慢、记不远而生，是第六阶段主角。"],
+ qs:[
+ {id:"5.11-01",q:"自编码器训练时的“答案”是？",o:["人工标签","输入数据本身","随机数","下一个月的数据"],a:1,e:"所以不需要标注。"},
+ {id:"5.11-02",q:"网络 64→16→4→16→64 中，4 那层叫？",o:["输出层","瓶颈 / 潜在向量","损失层","池化层"],a:1,e:"压缩后的摘要。"},
+ {id:"5.11-03",q:"用自编码器做异常检测，判断依据是？",o:["预测类别","还原误差：越大越异常","参数个数","训练时间"],a:1,e:"它只学会了正常的样子。"},
+ {id:"5.11-04",q:"异常检测为什么只用正常数据训练？",o:["正常数据便宜","异常少、种类多、事先不知道长什么样","规定如此","异常数据会报错"],a:1,e:"学会正常，不像正常的就报警。"},
+ {id:"5.11-05",q:"报警线调低，会？",o:["误报减少","抓得更全，但误报增多","没影响","模型变小"],a:1,e:"成本取舍。"},
+ {id:"5.11-06",q:"VAE 的编码器输出？",o:["一个点","均值 μ 和方差（一个范围）","类别","图片"],a:1,e:"训练时从范围里采样。"},
+ {id:"5.11-07",q:"VAE 损失中的 KL 项作用？",o:["加快速度","让各编码范围靠近标准正态，空间连续无空洞","提高还原精度","减少参数"],a:1,e:"这样随机取点才能生成好图。"},
+ {id:"5.11-08",q:"重参数化 z = μ + σ×ε 是为了？",o:["省内存","让随机采样过程仍能反向传播","去掉随机性","加快推理"],a:1,e:"随机数 ε 单独生成，μ、σ 可求导。"},
+ {id:"5.11-09",q:"训练好的 VAE 怎么生成新图？",o:["用编码器","从标准正态随机取点，交给解码器","复制训练集","用 KL 公式"],a:1,e:"vae.dec(torch.randn(8, 2))。"},
+ {id:"5.11-10",q:"普通自编码器为什么不适合直接生成？",o:["太慢","潜在空间有空洞，随机点解码可能是乱码","没有解码器","不能训练"],a:1,e:"VAE 用 KL 填平空洞。"},
+ {id:"5.11-11",q:"Stable Diffusion 中 VAE 的角色？",o:["分类","把图片压到小的潜在空间，在里面生成后再解码","写文字","去噪声"],a:1,e:"潜在扩散，算力大降。"},
+ {id:"5.11-12",q:"异常检测标出的凭证应该？",o:["直接判定舞弊","交人工复核：异常≠错误","删除","忽略"],a:1,e:"只是和平时不一样。"},
+ {id:"5.12-01",q:"扩散模型的网络训练时学的是？",o:["直接画图","猜出图里加了什么噪声","分类","压缩"],a:1,e:"损失 = (猜的噪声 − 真噪声)²。"},
+ {id:"5.12-02",q:"前向加噪过程需要训练吗？",o:["需要","不需要，是事先定好的公式","只训练一半","看数据"],a:1,e:"可一步跳到第 t 步。"},
+ {id:"5.12-03",q:"ᾱ_t 的含义？",o:["学习率","第 t 步时原图还剩的比例（累乘）","噪声大小的倒数","步数"],a:1,e:"本课第 50 步约 0.077。"},
+ {id:"5.12-04",q:"生成时从什么开始？",o:["一张真图","纯随机噪声","全白图","训练集平均图"],a:1,e:"然后一步步去噪。"},
+ {id:"5.12-05",q:"为什么要把步数 t 也输入网络？",o:["凑维度","网络要知道当前有多“脏”才能猜对噪声","加快训练","没必要"],a:1,e:"不同步数噪声比例不同。"},
+ {id:"5.12-06",q:"扩散模型损失降到 0.13 不再降，说明？",o:["训练失败","正常：噪声随机，高噪声步很难猜准，要看生成效果","学习率太大","数据错了"],a:1,e:"不会降到 0。"},
+ {id:"5.12-07",q:"文生图如何根据文字生成？",o:["先生成再改名","猜噪声时把文字描述作为条件一起输入","用决策树","随机"],a:1,e:"条件生成。"},
+ {id:"5.12-08",q:"Stable Diffusion 的“潜在扩散”指？",o:["在原始像素上扩散","在 VAE 压缩后的小空间里做扩散","只生成文字","不用噪声"],a:1,e:"大幅减少算力。"},
+ {id:"5.12-09",q:"扩散模型相比 VAE 的主要缺点？",o:["质量差","要走很多步，生成慢","不能生成图片","需要标签"],a:1,e:"少步生成是研究热点。"},
+ {id:"5.12-10",q:"生成时每步加回一点随机性是为了？",o:["故意变差","让结果更多样、细节更好","加快速度","减少内存"],a:1,e:"最后一步（t=0）不加。"},
+ {id:"5.12-11",q:"眼镜上为什么难以本地运行扩散模型？",o:["没有屏幕","几十步×大网络，算力和功耗不够","不支持 Python","法律禁止"],a:1,e:"多交给手机/云端。"},
+ {id:"5.12-12",q:"流匹配（Flow Matching）的特点？",o:["不用噪声","同样从噪声到图，但走更直的路，步数更少","只能做文字","是一种 CNN"],a:1,e:"新一代生成模型常用。"},
+ {id:"5.13-01",q:"输入 [2,3]、权重 [0.5,−1]、偏置 1、ReLU，输出？",o:["−1","0","1","4"],a:1,e:"加权和 −1，ReLU 后为 0。"},
+ {id:"5.13-02",q:"nn.Linear(64, 32) 参数个数？",o:["2048","2080","96","64"],a:1,e:"64×32 + 32。"},
+ {id:"5.13-03",q:"两个 Linear 层之间不加激活函数会怎样？",o:["更准","叠起来仍等价于一个线性模型","报错","更快收敛"],a:1,e:"激活函数提供非线性。"},
+ {id:"5.13-04",q:"用 CrossEntropyLoss 时模型最后一层应该？",o:["加 Softmax","直接输出 logits，不加 Softmax","加 Sigmoid","加 ReLU"],a:1,e:"损失函数自带 softmax。"},
+ {id:"5.13-05",q:"训练循环正确顺序？",o:["step → backward → zero_grad","zero_grad → 前向算损失 → backward → step","backward → zero_grad → step","前向 → step → backward"],a:1,e:"漏掉 zero_grad 梯度会累加。"},
+ {id:"5.13-06",q:"训练 99%、验证 80% 且后期验证下降，说明？",o:["欠拟合","过拟合","数据泄漏一定存在","学习率太小"],a:1,e:"早停、正则化、更多数据。"},
+ {id:"5.13-07",q:"图片任务首选结构？",o:["RNN","CNN","决策树","K-Means"],a:1,e:"局部连接、权重共享。"},
+ {id:"5.13-08",q:"财务表格数据通常先试？",o:["CNN","梯度提升树等传统模型","扩散模型","VAE"],a:1,e:"数据大时再试 MLP。"},
+ {id:"5.13-09",q:"评估模型前要做？",o:["model.train()","model.eval() 并用 torch.no_grad()","重新初始化","加大学习率"],a:1,e:"关闭 Dropout、省内存。"},
+ {id:"5.13-10",q:"RNN 被 Transformer 取代的两大原因？",o:["太准、太小","串行慢、记不远","不能处理文字","不能用 PyTorch"],a:1,e:"Transformer 并行且直接看全部位置。"},
+ {id:"5.13-11",q:"无标签数据找异常凭证，适合？",o:["CNN 分类","自编码器（还原误差）","扩散模型生成","线性回归"],a:1,e:"只用正常数据训练。"},
+ {id:"5.13-12",q:"扩散模型生成图片的方式？",o:["一步解码","从纯噪声出发，逐步减去网络猜出的噪声","复制训练图","随机拼接"],a:1,e:"训练时学猜噪声。"},
+ {id:"5.13-13",q:"眼镜上做手势/物体识别，常用？",o:["大型扩散模型","轻量 CNN（MobileNet）跑在 NPU 上","决策树","SQL"],a:1,e:"低功耗。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
