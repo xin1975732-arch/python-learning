@@ -194,6 +194,11 @@ body.dark #art tr.enline td{color:#b9c6ff}
 #art h2.enline,#art h3.enline{font-size:1.05em;font-weight:600}
 body.dark #art .enline{color:#b9c6ff}
 #art .box.gloss table td:first-child{white-space:nowrap}
+.qin{display:flex;gap:10px;flex-wrap:wrap}.qin input{flex:1;min-width:200px;font:500 18px "Red Hat Text",sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.qin input.right{border-color:#1a9a5a}.qin input.wrong{border-color:#d04040}
+.ordpick{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px}
+.ordpick span{background:#e6ebff;color:#1f2a5c;border-radius:8px;padding:6px 10px}
+.qtype{display:inline-block;font-size:13px;background:#eef0ff;color:#4b3fb5;border-radius:999px;padding:2px 10px;margin-right:6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -2249,6 +2254,7 @@ print(np.round(unit, 2), round(avg, 2))
 print(np.where(unit &gt; avg * 1.05)[0] + 1)   # 高出 5% 的月份</pre><p>注意：平均单位成本应该用“总成本 ÷ 总产量”（加权），而不是 6 个单位成本直接平均。</p></details></li>
 </ol>
 
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>数组</td><td><strong>array</strong></td><td>Load the six months of output into a NumPy array.</td></tr><tr><td>向量化</td><td><strong>vectorisation / vectorised operation</strong></td><td>Vectorised code runs the loop in C, so it’s much faster.</td></tr><tr><td>形状</td><td><strong>shape</strong></td><td>The photo array has a shape of (1080, 1920, 3).</td></tr><tr><td>轴</td><td><strong>axis</strong></td><td>Sum along axis 0 to get a total for each column.</td></tr><tr><td>广播</td><td><strong>broadcasting</strong></td><td>Broadcasting multiplies each row by its own unit price.</td></tr><tr><td>数据类型</td><td><strong>dtype (data type)</strong></td><td>Check the dtype — it should be float64, not object.</td></tr><tr><td>连续内存</td><td><strong>contiguous memory</strong></td><td>Arrays sit in contiguous memory, so the CPU can read them in batches.</td></tr><tr><td>良率</td><td><strong>yield (rate)</strong></td><td>Cost per good unit falls as the yield ramps up.</td></tr><tr><td>加权平均</td><td><strong>weighted average</strong></td><td>Use a weighted average: total cost divided by total output.</td></tr><tr><td>单位成本</td><td><strong>unit cost</strong></td><td>Unit cost was 5% above average in March.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 2.2 课：Pandas 一：DataFrame、读写 Excel、筛选。</strong>NumPy 是“只有数字的矩阵”，Pandas 给它加上行名、列名，变成一张真正的“Python 里的 Excel 表”。</p>
 </template>
@@ -2364,6 +2370,7 @@ print(df2.loc["B04", "科目"])   # 差旅费</pre></details></li>
 <details><summary>点击查看提示</summary><p>SAP 导出的 Excel 前几行常有标题和空行，用 <code>pd.read_excel("x.xlsx", skiprows=3)</code> 跳过；列名有空格可以 <code>df.columns = df.columns.str.strip()</code>。</p></details></li>
 </ol>
 
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>数据框</td><td><strong>DataFrame</strong></td><td>Read the expense report into a DataFrame.</td></tr><tr><td>列 / 行</td><td><strong>column / row</strong></td><td>Add a new column for the tax-inclusive amount.</td></tr><tr><td>索引</td><td><strong>index</strong></td><td>Set the document number as the index.</td></tr><tr><td>筛选</td><td><strong>filter</strong></td><td>Filter for expenses over 5,000.</td></tr><tr><td>排序</td><td><strong>sort</strong></td><td>Sort by amount, largest first.</td></tr><tr><td>缺失值 / 空值</td><td><strong>missing value / null (NaN)</strong></td><td>info() shows how many missing values each column has.</td></tr><tr><td>概况统计</td><td><strong>summary statistics</strong></td><td>describe() gives you the summary statistics in one line.</td></tr><tr><td>导入 / 导出</td><td><strong>import / export</strong></td><td>Export the cleaned data back to Excel.</td></tr><tr><td>千分位</td><td><strong>thousands separator</strong></td><td>Strip the thousands separators before converting to numbers.</td></tr><tr><td>异常清单</td><td><strong>exception report</strong></td><td>The script produces a 300-line exception report.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 2.3 课：Pandas 二：分组、透视、合并。</strong>Excel 里最常用的 SUMIFS、数据透视表、VLOOKUP，在 Pandas 里各是一行代码。</p>
 </template>
@@ -2515,6 +2522,7 @@ for m, (region, total) in zip(medals, pt[&quot;合计&quot;].items()):
 🥇 华东 41 万元
 🥈 华南 34 万元
 🥉 华北 12 万元</pre><button class="btn wbtn" data-work="2.3">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>会上林总看到奖牌一笑：“华东干得漂亮。”散会后他问你：“这个能不能每周自动发我？”你说：“能。”</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>分组汇总</td><td><strong>group by / aggregate</strong></td><td>Group by department and sum the amounts.</td></tr><tr><td>数据透视表</td><td><strong>pivot table</strong></td><td>Build a pivot table of material group by month.</td></tr><tr><td>合并 / 连接</td><td><strong>merge / join</strong></td><td>Merge the receipts with the material master.</td></tr><tr><td>主数据</td><td><strong>master data</strong></td><td>The material number is missing from the master data.</td></tr><tr><td>关键字段</td><td><strong>key (field)</strong></td><td>Make sure the key has the same type in both tables.</td></tr><tr><td>一对多</td><td><strong>one-to-many</strong></td><td>A one-to-many join inflated the row count.</td></tr><tr><td>没对上</td><td><strong>unmatched / no match</strong></td><td>Three receipts were unmatched after the merge.</td></tr><tr><td>对账</td><td><strong>reconciliation</strong></td><td>Use an outer join for the bank reconciliation.</td></tr><tr><td>差额</td><td><strong>difference / variance</strong></td><td>The 500 variance is the unmatched M09 line.</td></tr><tr><td>排行榜</td><td><strong>ranking / leaderboard</strong></td><td>Mr Lin wants a regional sales ranking every week.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 2.4 课：数据清洗：日期、缺失值、异常值。</strong>真实数据永远是脏的：日期格式五花八门、金额有空、单价有离谱值。清洗占数据工作 80% 的时间，也是 AI 训练数据的核心。</p>
 </template>
@@ -17221,6 +17229,366 @@ with open("vendor.json", "w", encoding="utf-8") as f:
 <!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>模块</td><td><strong>module</strong></td><td>Import the csv module from the standard library.</td></tr><tr><td>标准库</td><td><strong>standard library</strong></td><td>json and datetime are part of the standard library.</td></tr><tr><td>第三方包</td><td><strong>third-party package</strong></td><td>pandas is a third-party package you install with pip.</td></tr><tr><td>虚拟环境</td><td><strong>virtual environment (venv)</strong></td><td>Create a virtual environment for each project.</td></tr><tr><td>激活</td><td><strong>activate</strong></td><td>Activate the environment before you run pip.</td></tr><tr><td>依赖</td><td><strong>dependency</strong></td><td>List all dependencies in requirements.txt.</td></tr><tr><td>读写文件</td><td><strong>read / write a file</strong></td><td>Read the CSV, then write the summary to JSON.</td></tr><tr><td>覆盖 / 追加</td><td><strong>overwrite / append</strong></td><td>&quot;w&quot; overwrites the file; &quot;a&quot; appends to it.</td></tr><tr><td>编码 / 乱码</td><td><strong>encoding / garbled text (mojibake)</strong></td><td>The text is garbled because the file is GBK-encoded.</td></tr><tr><td>导出</td><td><strong>export</strong></td><td>Export the cost-center report from SAP as CSV.</td></tr><tr><td>按类别汇总</td><td><strong>total by category / roll up by category</strong></td><td>Roll the BOM up by category to see where the money goes.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>8</small>Coming up next</h3>
 <p><strong>Lesson 1.10: Exceptions and API basics.</strong> Your program stops crashing when a file is missing or a number is malformed — and you’ll learn to “ask” the internet for data in code, such as fetching exchange rates automatically.</p>
+</template>
+<template id="tpl-2.1-en">
+<h2>Lesson 2.1: NumPy (Arrays, and Why “Vectorisation” Is So Fast)</h2>
+<p class="mute">Scheduled: Fri, Dec 18 · Stage 2 · Data Tools · ~70 min</p>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Create NumPy arrays and use them for whole-column calculations, filtering and totals.</li>
+<li>Understand why NumPy is so much faster than Python lists (memory layout + vectorisation).</li>
+<li>See why it’s the foundation for Pandas, PyTorch and all AI computing.</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words: calculate a whole column at once</h3>
+<p>To multiply a column of prices by 1.13 in Excel, you can write a formula and drag it down (the for loop from Lesson 1.6), or select the whole column and use Paste Special → Multiply in one go. NumPy is the second way: <mark>one instruction for the entire column</mark>. That’s called <strong>vectorisation</strong>.</p>
+<pre>import numpy as np
+prices = np.array([100, 250, 80, 1200])
+print(prices * 1.13)          <span class="cmt"># [ 113.   282.5   90.4 1356. ]</span>
+print(prices.sum(), prices.mean(), prices.max())   <span class="cmt"># 1630 407.5 1200</span>
+print(prices[prices &gt; 200])   <span class="cmt"># [ 250 1200]  just like an Excel filter</span></pre>
+<p>Install it with <code>pip install numpy</code> inside your virtual environment (Lesson 1.9). <code>import numpy as np</code> is the convention everyone uses; <code>np</code> is the short name.</p>
+<h3 id="p3"><small>3</small>Under the hood: why it’s fast</h3>
+<h4>1. List vs array: loose index cards vs a tidy ledger</h4>
+<p>As Lesson 1.5 explained, each slot in a Python list holds a label pointing to an object. The numbers themselves are scattered around memory, and each one is a full Python object (with a type, a reference count and so on — about 24–32 bytes).</p>
+<p>A NumPy array is different: <strong>every number has the same type, and they sit side by side in one continuous block of memory</strong>. A 64-bit decimal takes exactly 8 bytes. A million numbers take 30-odd MB as a list, but only 8 MB as an array.</p>
+<table class="stack"><thead><tr><th></th><th>Python list</th><th>NumPy array</th></tr></thead><tbody>
+<tr><td>Storage</td><td>Scattered; each slot holds a label</td><td>One continuous block holding the numbers themselves</td></tr>
+<tr><td>Type</td><td>Each element can differ</td><td>All the same (dtype)</td></tr>
+<tr><td>Calculation</td><td>The interpreter fetches each item, checks its type, then computes</td><td>Handed to a pre-written C loop that does it all in one go</td></tr>
+</tbody></table>
+<h4>2. Vectorisation: moving the loop from Python into C</h4>
+<p>Multiply a list by 1.13 a million times and, every single time, the interpreter has to fetch the object → check its type → look up how to multiply it → create a new result object (bytecode executed step by step, Lesson 1.1). NumPy’s <code>prices * 1.13</code> runs in Python <strong>once</strong>; the actual million multiplications run in compiled C code where the type is already known, so nothing needs checking.</p>
+<p>Better still, CPUs have <strong>SIMD</strong> instructions that work on 4 or 8 numbers at once (like an accountant tapping several calculators simultaneously). Only when data is laid out contiguously can the CPU fetch and compute in batches like this — and the cache gets far more hits too.</p>
+<div class="box eg"><b>Measured (real numbers on the author’s machine)</b><p>Multiply a million numbers by 1.13 and then sum them: a Python list takes about <strong>19 ms</strong>, NumPy about <strong>1.2 ms</strong> — roughly <strong>16× faster</strong>. The more complex the operation and the bigger the data, the bigger the gap; tens to hundreds of times faster is common.</p></div>
+<h4>3. Shape: from a column to a table</h4>
+<p>An array can be one-dimensional (a column), two-dimensional (a table: rows × columns) or three-dimensional (a stack of tables — a colour photo is height × width × 3 colours). <code>arr.shape</code> tells you its shape. The “tensors” in AI are simply multi-dimensional arrays.</p>
+<pre>sales = np.array([[120, 150, 90],     <span class="cmt"># product A, Jan–Mar</span>
+                  [200, 180, 210]])   <span class="cmt"># product B, Jan–Mar</span>
+print(sales.shape)          <span class="cmt"># (2, 3)  2 rows, 3 columns</span>
+print(sales.sum(axis=1))    <span class="cmt"># [360 590]  total per row (per product)</span>
+print(sales.sum(axis=0))    <span class="cmt"># [320 330 300]  total per column (per month)</span></pre>
+<div class="box key"><b>How to remember axis</b><p><code>axis=0</code>: squash downwards along the rows and you get a result <strong>per column</strong> (like the totals row at the bottom of an Excel sheet). <code>axis=1</code>: squash rightwards along the columns and you get a result <strong>per row</strong> (like a totals column on the right).</p></div>
+<h4>4. Broadcasting: different shapes can still work together</h4>
+<p><code>sales * np.array([10, 12, 11])</code> multiplies a 2×3 table of sales by 3 unit prices. NumPy automatically “copies” the prices onto every row before multiplying — that’s <strong>broadcasting</strong>. Nothing is actually copied, so it costs no extra memory.</p>
+<h3 id="p4"><small>4</small>Hands-on: a tiny P&amp;L table</h3>
+<pre>import numpy as np
+
+qty   = np.array([[120, 150, 90], [200, 180, 210]])   <span class="cmt"># 2 products × 3 months of unit sales</span>
+price = np.array([[899], [1299]])                      <span class="cmt"># unit price per product (2 rows, 1 column)</span>
+cost  = np.array([[520], [760]])                       <span class="cmt"># unit cost</span>
+
+revenue = qty * price               <span class="cmt"># broadcasting: each row times its own price</span>
+margin  = (price - cost) / price    <span class="cmt"># gross margin</span>
+print(revenue)
+print(revenue.sum(axis=0))          <span class="cmt"># total revenue per month</span>
+print(np.round(margin.ravel(), 3))  <span class="cmt"># [0.422 0.415]</span>
+print(np.where(qty &lt; 100, "补货", "正常"))</pre>
+<p>Output (“补货” = reorder, “正常” = OK):</p>
+<pre>[[107880 134850  80910]
+ [259800 233820 272790]]
+[367680 368670 353700]
+[0.422 0.415]
+[['正常' '正常' '补货']
+ ['正常' '正常' '正常']]</pre>
+<table class="stack"><thead><tr><th>Code</th><th>Line by line</th></tr></thead><tbody>
+<tr><td><code>np.array([[...], [...]])</code></td><td>A list of lists becomes a 2-D array — a table with 2 rows and 3 columns.</td></tr>
+<tr><td><code>price = np.array([[899], [1299]])</code></td><td>Written as 2 rows × 1 column, so when it multiplies the 2×3 sales table, each row is multiplied by its own price (broadcasting).</td></tr>
+<tr><td><code>revenue.sum(axis=0)</code></td><td>Total for each column (each month).</td></tr>
+<tr><td><code>margin.ravel()</code></td><td>Flattens the 2×1 array into one dimension so it’s easier to read. <code>np.round(..., 3)</code> keeps 3 decimal places.</td></tr>
+<tr><td><code>np.where(condition, A, B)</code></td><td>An IF for the whole table at once: A where the condition holds, B otherwise — Excel’s IF applied to an entire range.</td></tr>
+</tbody></table>
+<div class="box warn"><b>Common mistakes</b><p>An array holds only one type. <code>np.array([1, 2, "3"])</code> turns every number into a string, and maths on it fails. Also watch out for integer “overflow”: <code>np.int8</code> tops out at 127 and wraps around to negative numbers beyond that. Stick to the defaults, float64 or int64, for financial data and you’ll be fine.</p></div>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: explode a BOM in one step</b><p>A usage table for 5 finished goods × 40 materials is a 5×40 array, and the 40 material prices are an array of length 40. <code>bom @ price</code> (<code>@</code> is matrix multiplication, covered in Lesson 3.3) gives the standard material cost of all 5 products in one line. When a material price changes, update the price array and recalculate in a blink.</p></div>
+<div class="box eg"><b>AI glasses: a photo is a 3-D array</b><p>A 1920×1080 colour photo from the glasses’ camera is, inside the program, a NumPy array of shape <code>(1080, 1920, 3)</code> — about 6 million numbers between 0 and 255. Brightening it means multiplying the whole array by a number; cropping is just slicing, <code>img[100:500, 200:800]</code>. Lesson 7.1 explains how a camera produces those numbers.</p></div>
+<div class="box eg"><b>Frontier link: NumPy is still evolving fast</b><p>The NumPy 2.x series kept shipping through 2025–2026 (2.4 came out at the end of 2025, with point releases continuing in 2026), improving the type system, support for new Python versions and support for GIL-free multithreaded Python. Pandas, PyTorch and every AI library build on its “contiguous array” idea, and PyTorch tensors convert to and from NumPy arrays at almost no cost.<br>Sources: <a href="https://numpy.org/devdocs/release/2.4.0-notes.html" target="_blank" rel="noopener">NumPy 2.4.0 release notes</a>; <a href="https://numpy.org/news/" target="_blank" rel="noopener">NumPy news</a></p></div>
+<div class="box eg"><b>💼 BP in practice: the whole yield ramp in one go</b><p>NumPy calculates a whole column at once — no loop needed. Yield climbs from 70% to 97%, and one line gives you the good-unit cost for every month.</p><pre># Yield climbs from 70% to 97% — compute the cost per good unit for each month at once (no loop)
+import numpy as np
+yield_rate = np.array([0.70, 0.76, 0.82, 0.88, 0.94, 0.97])
+cost = 152                                  # materials + conversion cost
+good_cost = cost / yield_rate               # divide the whole column at once
+print("好品成本：", good_cost.round(1))
+print("比第 1 个月省了：", (good_cost[0] - good_cost).round(1))</pre><p class="mute">Output (cost per good unit; saving versus month 1):</p><pre>好品成本： [217.1 200.  185.4 172.7 161.7 156.7]
+比第 1 个月省了： [ 0.  17.1 31.8 44.4 55.4 60.4]</pre><p><strong>Where you’ll use it:</strong> the link between yield and cost is covered in full in Lesson 8.16, “The life of a new product”.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li>NumPy arrays: one type, contiguous memory, far leaner than lists.</li>
+<li>Vectorisation: one instruction for the whole array; the loop runs in C and can use SIMD to batch the work, which is why it’s fast.</li>
+<li><code>shape</code> shows the shape; <code>axis=0</code> gives per-column results, <code>axis=1</code> per-row results.</li>
+<li>Broadcasting: arrays of different shapes are lined up automatically by fixed rules.</li>
+<li>Boolean filtering <code>arr[arr &gt; 200]</code> and <code>np.where</code> are filters and IFs for a whole range.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>In your own words: why is NumPy faster than looping over a list? Give two reasons.
+<details><summary>Show answer</summary><p>① The data has one type and is stored contiguously, so there’s no type-checking or object-hunting each time, and the CPU cache hits far more often. ② The loop runs in compiled C code (which can also use SIMD to process several numbers at once) rather than the Python interpreter executing bytecode one step at a time.</p></details></li>
+<li><code>a = np.array([[1, 2, 3], [4, 5, 6]])</code>. What are <code>a.sum(axis=0)</code> and <code>a.sum(axis=1)</code>?
+<details><summary>Show answer</summary><p><code>axis=0</code>: column totals <code>[5 7 9]</code>; <code>axis=1</code>: row totals <code>[6 15]</code>.</p></details></li>
+<li>Given expenses <code>fee = np.array([300, 12000, 800, 6500])</code>, write one line that picks out expenses over 5,000, and another that labels those over 5,000 “审批” (needs approval) and the rest “通过” (approved).
+<details><summary>Show answer</summary><pre>print(fee[fee &gt; 5000])                      # [12000  6500]
+print(np.where(fee &gt; 5000, "审批", "通过"))</pre></details></li>
+<li>What happens with <code>np.array([1, 2, "3"]) * 2</code>, and why?
+<details><summary>Show answer</summary><p>An error. An array has one type, so mixing in a string turns every element into a string, and string arrays don’t support numeric multiplication. Make sure your data is numeric when you load it.</p></details></li>
+<li>A colour photo array has shape (1080, 1920, 3). How many numbers is that? At 1 byte each, roughly how many MB?
+<details><summary>Show answer</summary><p>1080 × 1920 × 3 = 6,220,800 numbers, about 6.2 MB. At 30 frames per second, the glasses produce about 187 MB of raw data every second — which is why glasses compress and process images right on the chip (Stage 8).</p></details></li>
+<li><strong>Real-work task</strong>: take one product (or one workshop) and its output and total cost for the last 6 months, turn them into two NumPy arrays, and calculate the unit cost for each month, the 6-month average unit cost, and which months came in more than 5% above average. Check it against Excel.
+<details><summary>Show sample code</summary><pre>import numpy as np
+qty  = np.array([1200, 1350, 980, 1500, 1420, 1100])
+cost = np.array([360000, 391500, 313600, 420000, 411800, 341000])
+unit = cost / qty
+avg = cost.sum() / qty.sum()          # weighted average — more accurate than a simple average
+print(np.round(unit, 2), round(avg, 2))
+print(np.where(unit &gt; avg * 1.05)[0] + 1)   # months more than 5% above average</pre><p>Note: average unit cost should be “total cost ÷ total output” (weighted), not a straight average of the 6 unit costs.</p></details></li>
+</ol>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>数组</td><td><strong>array</strong></td><td>Load the six months of output into a NumPy array.</td></tr><tr><td>向量化</td><td><strong>vectorisation / vectorised operation</strong></td><td>Vectorised code runs the loop in C, so it’s much faster.</td></tr><tr><td>形状</td><td><strong>shape</strong></td><td>The photo array has a shape of (1080, 1920, 3).</td></tr><tr><td>轴</td><td><strong>axis</strong></td><td>Sum along axis 0 to get a total for each column.</td></tr><tr><td>广播</td><td><strong>broadcasting</strong></td><td>Broadcasting multiplies each row by its own unit price.</td></tr><tr><td>数据类型</td><td><strong>dtype (data type)</strong></td><td>Check the dtype — it should be float64, not object.</td></tr><tr><td>连续内存</td><td><strong>contiguous memory</strong></td><td>Arrays sit in contiguous memory, so the CPU can read them in batches.</td></tr><tr><td>良率</td><td><strong>yield (rate)</strong></td><td>Cost per good unit falls as the yield ramps up.</td></tr><tr><td>加权平均</td><td><strong>weighted average</strong></td><td>Use a weighted average: total cost divided by total output.</td></tr><tr><td>单位成本</td><td><strong>unit cost</strong></td><td>Unit cost was 5% above average in March.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 2.2: Pandas, part 1 — DataFrames, reading and writing Excel, filtering.</strong> NumPy is a matrix of bare numbers; Pandas adds row and column labels and turns it into a genuine “Excel sheet in Python”.</p>
+</template>
+<template id="tpl-2.2-en">
+<h2>Lesson 2.2: Pandas, Part 1 — DataFrames, Reading and Writing Excel, Filtering</h2>
+<p class="mute">Scheduled: Mon, Dec 21 · Stage 2 · Data Tools · ~70 min</p>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Understand what a DataFrame and a Series are, and how they relate to NumPy.</li>
+<li>Read and write Excel/CSV files and get a quick overview of the data.</li>
+<li>Select columns, filter rows, sort, and add calculated columns.</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words: an Excel sheet inside Python</h3>
+<table class="stack"><thead><tr><th>Pandas</th><th>Excel</th></tr></thead><tbody>
+<tr><td><strong>DataFrame</strong></td><td>A worksheet: rows, columns and headers</td></tr>
+<tr><td><strong>Series</strong></td><td>One column of that worksheet</td></tr>
+<tr><td><strong>index</strong></td><td>The row numbers down the left — which you can swap for document numbers or dates</td></tr>
+<tr><td><code>df[df["金额"] &gt; 5000]</code></td><td>AutoFilter</td></tr>
+<tr><td><code>df.sort_values("金额")</code></td><td>Sort</td></tr>
+<tr><td><code>df["含税"] = df["金额"] * 1.13</code></td><td>Add a formula column and fill it down</td></tr>
+</tbody></table>
+<p>Install with <code>pip install pandas openpyxl</code> (openpyxl handles .xlsx files). The usual convention is <code>import pandas as pd</code>.</p>
+<h3 id="p3"><small>3</small>Under the hood: what a DataFrame looks like in memory</h3>
+<h4>1. Stored by column, each column a NumPy array</h4>
+<p>You see Excel cell by cell, but a DataFrame is stored <mark>column by column</mark> in memory: each column is an array (Lesson 2.1), with one type, stored contiguously. That’s why “multiply the whole column by 1.13” or “sum the whole column” is lightning-fast, while looping row by row is slow. <strong>If you can calculate by column, don’t loop by row.</strong></p>
+<p>Each column has its own type (dtype): <code>int64</code> integers, <code>float64</code> decimals, <code>str</code> text, <code>datetime64</code> dates, <code>bool</code> True/False. <code>df.dtypes</code> shows them. If a numeric column gets read in as text (because of thousands separators, say), you can’t sum it — the single most common trap.</p>
+<h4>2. How filtering works: a column of True/False acts as a sieve</h4>
+<p><code>df["金额"] &gt; 5000</code> first produces a column of True/False (a Boolean Series), which then picks rows: True rows stay, False rows go. Combine conditions with <code>&amp;</code> (and) and <code>|</code> (or), and <mark>wrap each condition in brackets</mark>.</p>
+<pre>df[(df["金额"] &gt; 5000) &amp; (df["科目"] == "差旅费")]</pre>
+<h4>3. What happens when you read Excel</h4>
+<p>An .xlsx file is really a zip archive of XML text. <code>pd.read_excel</code> uses openpyxl to unzip it, parse every cell and rearrange the data into column arrays. That’s why big Excel files load much more slowly than CSV; with large data, save it as CSV or the more efficient Parquet format first.</p>
+<h3 id="p4"><small>4</small>Hands-on: analysing expense details</h3>
+<pre>import pandas as pd
+
+df = pd.DataFrame({
+    "单号": ["B01", "B02", "B03", "B04", "B05"],
+    "部门": ["生产", "销售", "生产", "研发", "销售"],
+    "科目": ["差旅费", "招待费", "办公费", "差旅费", "差旅费"],
+    "金额": [1200, 8800, 350, 6200, 900],
+})
+<span class="cmt"># at work, replace with: df = pd.read_excel("费用明细.xlsx", sheet_name="Sheet1")</span>
+
+print(df.shape)            <span class="cmt"># (5, 4)  5 rows, 4 columns</span>
+print(df.head(3))          <span class="cmt"># first 3 rows</span>
+df.info()                  <span class="cmt"># each column's type, and any blanks</span>
+print(df["金额"].describe())   <span class="cmt"># count, mean, min, max, percentiles</span>
+
+big = df[df["金额"] &gt; 5000]                                   <span class="cmt"># filter</span>
+trip = df[(df["科目"] == "差旅费") &amp; (df["部门"] != "研发")]    <span class="cmt"># multiple conditions</span>
+df["含税"] = (df["金额"] * 1.13).round(2)                      <span class="cmt"># add a column</span>
+df = df.sort_values("金额", ascending=False)                   <span class="cmt"># largest first</span>
+print(df[["单号", "金额", "含税"]])                             <span class="cmt"># show just a few columns</span>
+df.to_excel("费用_处理后.xlsx", index=False)                    <span class="cmt"># write back to Excel</span></pre>
+<table class="stack"><thead><tr><th>Code</th><th>Line by line</th></tr></thead><tbody>
+<tr><td><code>pd.DataFrame({...})</code></td><td>Build a table from a dictionary: keys are column names, values are each column’s list. At work you’d use read_excel / read_csv.</td></tr>
+<tr><td><code>df.head(3)</code> / <code>df.info()</code> / <code>describe()</code></td><td>The three things to do with any new dataset: look at a few rows, check types and blanks, see the summary statistics.</td></tr>
+<tr><td><code>df["金额"]</code></td><td>Takes one column and gives you a Series. For several columns, use double brackets: <code>df[["单号", "金额"]]</code>.</td></tr>
+<tr><td><code>df[df["金额"] &gt; 5000]</code></td><td>The inner part computes True/False; the outer part uses it to pick rows.</td></tr>
+<tr><td><code>&amp;</code>, <code>!=</code></td><td>“and” and “not equal”. <mark>You can’t use and</mark> here, because the test runs on every row of the column.</td></tr>
+<tr><td><code>df["含税"] = ...</code></td><td>Calculates the whole column at once — no loop.</td></tr>
+<tr><td><code>sort_values(..., ascending=False)</code></td><td>Sorts; False means descending. It returns a new table, so catch it with <code>df = </code>.</td></tr>
+<tr><td><code>to_excel(..., index=False)</code></td><td>Writes Excel; <code>index=False</code> leaves out the row numbers on the left.</td></tr>
+</tbody></table>
+<div class="box key"><b>By position vs by label</b><p><code>df.iloc[0]</code> takes the first row by position (like “row N” in Excel). <code>df.loc[row_label, "column"]</code> takes it by label. Make the document number the index with <code>df = df.set_index("单号")</code>, and <code>df.loc["B02", "金额"]</code> returns 8800 directly — like VLOOKUP.</p></div>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: 100,000 rows of goods receipts, and Excel freezes</b><p>Open 100,000 rows in Excel, add a few formula columns, and it grinds to a halt. Pandas reads it in, filters “receipts priced more than 5% above standard”, adds a variance column, sorts by amount and writes out a few-hundred-row “exceptions.xlsx” — all in seconds. Next month, just change the file name and run it again.</p></div>
+<div class="box eg"><b>AI glasses: tracking a new product through sales data</b><p>Say you’re the business analyst at an AI-glasses company. Load the sales exports from every channel into a DataFrame, filter for “new model + online + first month”, and look at the return rate and average order value. The project in Lesson 2.8 does exactly this, using our simulated glasses-company database.</p></div>
+<div class="box eg"><b>Frontier link: Pandas 3.0 is here</b><p>In January 2026, Pandas released version 3.0. Copy-on-Write is now the default (editing one copy of the data can’t accidentally change another — directly related to the <code>b = a</code> trap in Lesson 1.5), text columns have a dedicated <code>str</code> type, and more of the engine runs on Apache Arrow for speed. Today’s <code>pip install pandas</code> gives you 3.x, so code from many older tutorials will show warnings.<br>Sources: <a href="https://pandas.pydata.org/community/blog/pandas-3.0.html" target="_blank" rel="noopener">pandas blog: pandas 3.0 released</a>; <a href="https://pandas.pydata.org/docs/dev/whatsnew/v3.0.0.html" target="_blank" rel="noopener">What’s new in 3.0.0</a></p></div>
+<div class="box eg"><b>💼 BP in practice: five channels, one table</b><p>A DataFrame is an Excel sheet in Python. Add a formula column, sort it, and you can see at a glance which channel makes the most money.</p><pre># Five channels in one table: how much do we keep per pair?
+import pandas as pd
+df = pd.DataFrame({"渠道": ["自营", "电商经销", "门店", "运营商", "海外"],
+                   "到手价": [299, 230, 209, 215, 190],
+                   "营销费": [30, 10, 8, 5, 6]})
+df["单台贡献"] = df["到手价"] - 155 - df["营销费"]
+df["贡献率"] = (df["单台贡献"] / df["到手价"]).round(3)
+print(df.sort_values("单台贡献", ascending=False).to_string(index=False))</pre><p class="mute">Output (own store, e-commerce wholesale, carriers, retail stores, overseas — net price, marketing, unit contribution, contribution rate):</p><pre>  渠道  到手价  营销费  单台贡献   贡献率
+  自营  299   30   114 0.381
+电商经销  230   10    65 0.283
+ 运营商  215    5    55 0.256
+  门店  209    8    46 0.220
+  海外  190    6    29 0.153</pre><p><strong>Where you’ll use it:</strong> Lesson 8.18 adds platform fees, returns and payment terms — and the conclusion changes.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li>DataFrame = a table, Series = a column; under the hood, each column is a NumPy array.</li>
+<li>Three things with any new data: <code>head()</code>, <code>info()</code>, <code>describe()</code>.</li>
+<li>Filtering: <code>df[condition]</code>; combine with <code>&amp;</code> <code>|</code> and bracket each condition.</li>
+<li>Build new columns by column, not by looping rows; sort with <code>sort_values</code>.</li>
+<li><code>read_excel / to_excel</code> need openpyxl; for big data, prefer CSV/Parquet.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>Using this lesson’s df, write a filter for “Sales department and amount over 1,000”.
+<details><summary>Show answer</summary><pre>df[(df["部门"] == "销售") &amp; (df["金额"] &gt; 1000)]</pre><p>Only B02 (8,800) matches. Bracket every condition and use &amp;, not and.</p></details></li>
+<li>What’s the difference between <code>df["金额"]</code> and <code>df[["金额"]]</code>?
+<details><summary>Show answer</summary><p>Single brackets give a Series (a column); double brackets give a one-column DataFrame (a table). Selecting several columns always needs double brackets.</p></details></li>
+<li>The amount column’s dtype shows up as str (text). What could cause that, and what do you do?
+<details><summary>Show answer</summary><p>Most likely thousands separators, spaces or words like “estimate”. Try <code>df["金额"] = pd.to_numeric(df["金额"].str.replace(",", ""), errors="coerce")</code>: strip the commas, convert to numbers, and anything that won’t convert becomes blank (NaN) so you can check those rows separately. Lesson 2.4 goes into detail.</p></details></li>
+<li>Why “if you can calculate by column, don’t loop by row”?
+<details><summary>Show answer</summary><p>Each column is a contiguous NumPy array, so whole-column operations run in batches in C; a row loop goes through the Python interpreter every time and can be a hundred times slower (Lesson 2.1).</p></details></li>
+<li>After making the document number the index, how do you look up the account for B04?
+<details><summary>Show answer</summary><pre>df2 = df.set_index("单号")
+print(df2.loc["B04", "科目"])   # 差旅费 (travel)</pre></details></li>
+<li><strong>Real-work task</strong>: export a report you look at often from SAP/ERP (cost-center expenses, goods receipts, inventory — anything) to Excel, read it into Pandas, and do three things: ① use info() to check for numeric columns read in as text; ② filter for the kind of exception you care about most (large amounts, high unit prices, particular materials); ③ add a calculated column and write the result to a new Excel file. Compare the time it took with doing it by hand.
+<details><summary>Show hint</summary><p>SAP exports often have a title and blank lines at the top — skip them with <code>pd.read_excel("x.xlsx", skiprows=3)</code>. If column names have stray spaces, use <code>df.columns = df.columns.str.strip()</code>.</p></details></li>
+</ol>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>数据框</td><td><strong>DataFrame</strong></td><td>Read the expense report into a DataFrame.</td></tr><tr><td>列 / 行</td><td><strong>column / row</strong></td><td>Add a new column for the tax-inclusive amount.</td></tr><tr><td>索引</td><td><strong>index</strong></td><td>Set the document number as the index.</td></tr><tr><td>筛选</td><td><strong>filter</strong></td><td>Filter for expenses over 5,000.</td></tr><tr><td>排序</td><td><strong>sort</strong></td><td>Sort by amount, largest first.</td></tr><tr><td>缺失值 / 空值</td><td><strong>missing value / null (NaN)</strong></td><td>info() shows how many missing values each column has.</td></tr><tr><td>概况统计</td><td><strong>summary statistics</strong></td><td>describe() gives you the summary statistics in one line.</td></tr><tr><td>导入 / 导出</td><td><strong>import / export</strong></td><td>Export the cleaned data back to Excel.</td></tr><tr><td>千分位</td><td><strong>thousands separator</strong></td><td>Strip the thousands separators before converting to numbers.</td></tr><tr><td>异常清单</td><td><strong>exception report</strong></td><td>The script produces a 300-line exception report.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 2.3: Pandas, part 2 — grouping, pivoting and merging.</strong> Excel’s everyday SUMIFS, pivot tables and VLOOKUP are each one line of code in Pandas.</p>
+</template>
+<template id="tpl-2.3-en">
+<h2>Lesson 2.3: Pandas, Part 2 — Grouping, Pivoting and Merging (SUMIFS, Pivot Tables, VLOOKUP)</h2>
+<p class="mute">Scheduled: Tue, Dec 22 · Stage 2 · Data Tools · ~70 min</p>
+<div class="box story"><b>📜 Story Mission · Episode 9 · Mr Lin Wants a Leaderboard</b><p>Mr Lin stops you in the corridor: “For this afternoon’s meeting I want a sales ranking by region and product, with the top three standing out!” The meeting starts in 20 minutes.</p><p><strong>Mission:</strong> learn grouping, pivoting and merging, and use Pandas to do what Excel pivot tables do.</p></div>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Use <code>groupby</code> for grouped totals (replacing SUMIFS / COUNTIFS).</li>
+<li>Use <code>pivot_table</code> to build pivot tables.</li>
+<li>Use <code>merge</code> to join two tables on a key field (replacing VLOOKUP), and check for rows that didn’t match.</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words: finance’s three go-to moves</h3>
+<table class="stack"><thead><tr><th>Excel</th><th>Pandas</th><th>In one line</th></tr></thead><tbody>
+<tr><td>SUMIFS / COUNTIFS</td><td><code>df.groupby("部门")["金额"].sum()</code></td><td>Group by one column and calculate one number per group</td></tr>
+<tr><td>Pivot table</td><td><code>pd.pivot_table(df, index="部门", columns="月份", values="金额", aggfunc="sum")</code></td><td>One dimension down the rows, one across the columns, cross-tabulated</td></tr>
+<tr><td>VLOOKUP / XLOOKUP</td><td><code>pd.merge(明细, 主数据, on="物料号", how="left")</code></td><td>Pull in information from another table using a key field</td></tr>
+</tbody></table>
+<h3 id="p3"><small>3</small>Under the hood</h3>
+<h4>1. groupby: split → apply → combine</h4>
+<div class="flow">
+<div>Split<small>sort the rows into piles by department</small></div><i></i>
+<div>Apply<small>sum / count / average each pile</small></div><i></i>
+<div>Combine<small>stitch the results into one table</small></div>
+</div>
+<p>The split step uses the <strong>hash table</strong> from Lesson 1.5: each department name is hashed, and rows from the same department land in the same slot, so grouping stays fast however many rows there are. SUMIFS scans the whole column once for every result cell — 10 departments, 10 scans. groupby scans once.</p>
+<h4>2. merge: a dictionary as an index card</h4>
+<p>VLOOKUP on an unsorted range searches row by row (the slow list approach from Lesson 1.5). merge first turns the right-hand table’s key field into a hash table (like a dictionary: material number → row number), then finds each left-hand row’s match in one step. 100,000 rows against 10,000 might keep Excel spinning for ages; Pandas takes a second or two.</p>
+<table class="stack"><thead><tr><th>how=</th><th>Which rows are kept</th><th>When finance uses it</th></tr></thead><tbody>
+<tr><td><code>"left"</code></td><td>Every row of the left table; unmatched right-hand values are left blank</td><td>Pulling master data into a detail table (the most common case — same as VLOOKUP)</td></tr>
+<tr><td><code>"inner"</code></td><td>Only rows found in both</td><td>When you only want matches</td></tr>
+<tr><td><code>"outer"</code></td><td>Everything from both sides</td><td>Reconciliations: what’s extra on which side</td></tr>
+</tbody></table>
+<div class="box warn"><b>The biggest trap: one-to-many “inflates” your rows</b><p>If the same material number appears twice in the master data, every detail row for that material <mark>turns into two rows</mark> after the merge, and your total magically doubles. VLOOKUP only takes the first match, so you never see this in Excel. <strong>Compare row counts and totals before and after every merge</strong>, or add <code>validate="many_to_one"</code> and let Pandas check for you.</p></div>
+<h3 id="p4"><small>4</small>Hands-on: goods receipts × material master</h3>
+<pre>import pandas as pd
+
+rcv = pd.DataFrame({                       <span class="cmt"># goods-receipt details</span>
+    "月份": ["11月", "11月", "11月", "12月", "12月", "12月"],
+    "物料号": ["M01", "M02", "M01", "M03", "M02", "M09"],
+    "数量": [100, 50, 80, 200, 60, 10],
+    "金额": [3500, 6400, 2800, 1800, 7680, 500],
+})
+mat = pd.DataFrame({                       <span class="cmt"># material master data</span>
+    "物料号": ["M01", "M02", "M03"],
+    "物料名称": ["镜框", "镜片", "电池"],
+    "物料组": ["结构件", "光学", "电子"],
+})
+
+df = pd.merge(rcv, mat, on="物料号", how="left", validate="many_to_one")
+print(df[df["物料名称"].isna()])           <span class="cmt"># unmatched: M09</span>
+
+print(df.groupby("物料组")["金额"].sum())   <span class="cmt"># total by material group</span>
+print(df.groupby("物料组").agg(笔数=("金额", "count"), 合计=("金额", "sum"), 均价=("金额", "mean")))
+
+pt = pd.pivot_table(df, index="物料组", columns="月份", values="金额",
+                    aggfunc="sum", fill_value=0, margins=True, margins_name="合计")
+print(pt)</pre>
+<p>Pivot table result (material groups: optics, electronics, structural parts; 合计 = total):</p>
+<pre>月份      11月    12月     合计
+物料组
+光学     6400   7680  14080
+电子        0   1800   1800
+结构件    6300      0   6300
+合计    12700   9480  22180</pre>
+<p>Notice the total of 22,180 is 500 less than the 22,680 received — exactly the M09 line that found no master data. <mark>Every difference must be explainable</mark>: that’s the reconciliation mindset.</p>
+<table class="stack"><thead><tr><th>Code</th><th>Line by line</th></tr></thead><tbody>
+<tr><td><code>pd.merge(rcv, mat, on="物料号", how="left")</code></td><td>Keep the goods receipts as the base and pull in name and material group by material number.</td></tr>
+<tr><td><code>validate="many_to_one"</code></td><td>Requires material numbers in the master data to be unique, and errors out otherwise — so rows can’t inflate.</td></tr>
+<tr><td><code>df["物料名称"].isna()</code></td><td>Finds unmatched rows (blank values) — VLOOKUP’s #N/A.</td></tr>
+<tr><td><code>groupby("物料组")["金额"].sum()</code></td><td>The same as writing a SUMIFS for each material group.</td></tr>
+<tr><td><code>.agg(笔数=("金额","count"), ...)</code></td><td>Several metrics at once, with your own names for the result columns.</td></tr>
+<tr><td><code>pivot_table(..., fill_value=0, margins=True)</code></td><td>Fills blanks with 0 and adds total rows and columns, just like an Excel pivot table. The unmatched M09 is automatically left out of the grouping.</td></tr>
+</tbody></table>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: month-end cost analysis end to end</b><p>Merge goods receipts with the material master (to get the material group) → merge with the standard-price table (to get price variances) → groupby material group and supplier to total the variances → pivot_table into a “material group × month” variance trend → to_excel for the report. What used to be three VLOOKUPs, two pivots and a manual hunt for #N/A is now one script you rerun every month.</p></div>
+<div class="box eg"><b>AI glasses: sales pivoted by channel × model</b><p>Merge the glasses company’s sales details with product master data (model, launch date) and channel master data (online / retail / carrier), then pivot into units and gross profit by model × channel. That’s the core table of a weekly business review. Lesson 2.8 builds it in full.</p></div>
+<div class="box eg"><b>Frontier link: Python and AI now run inside Excel</b><p>Microsoft has built Python into Excel (type <code>=PY(...)</code> in a cell and Pandas runs behind it), Copilot can use Python for advanced analysis, and Excel’s Agent Mode can carry out multi-step tasks from a single sentence. People who know Pandas can read the code AI generates and judge whether it’s right — a real edge over people who can only click buttons.<br>Sources: <a href="https://support.microsoft.com/office/copilot-in-excel-with-python-364e4ae9-9343-4d56-952a-5f62b0f70db6" target="_blank" rel="noopener">Microsoft Support: Copilot in Excel with Python</a>; <a href="https://techcommunity.microsoft.com/blog/excelblog/agent-mode-in-excel-is-now-generally-available-on-desktop/4457408" target="_blank" rel="noopener">Excel Blog: Agent Mode is generally available</a></p></div>
+<div class="box eg"><b>💼 BP in practice: sales details + cost table = model × channel gross profit</b><p><code>merge</code> is VLOOKUP and <code>pivot_table</code> is a pivot table. Two steps give you the gross-profit matrix every BP uses.</p><pre># Sales details + cost table → how much each model made in each channel (pivot + merge)
+import pandas as pd
+sales = pd.DataFrame({"型号": ["G200", "G300", "G300", "G200", "G300", "G200"],
+                      "渠道": ["线上", "线上", "门店", "门店", "线上", "线上"],
+                      "台数": [500, 800, 300, 200, 600, 400],
+                      "单价": [160, 209, 209, 160, 199, 155]})
+cost = pd.DataFrame({"型号": ["G200", "G300"], "单位成本": [115, 140]})
+df = sales.merge(cost, on="型号")                       # like VLOOKUP
+df["毛利"] = (df["单价"] - df["单位成本"]) * df["台数"]
+print(df.pivot_table(index="型号", columns="渠道", values="毛利", aggfunc="sum"))</pre><p class="mute">Output (columns: online, retail store):</p><pre>渠道       线上     门店
+型号                
+G200  38500   9000
+G300  90600  20700</pre><p><strong>Where you’ll use it:</strong> this table is the seed of the Lesson 2.8 business-analysis project and the Lesson 8.18 channel analysis.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li><code>groupby(...)[col].sum()</code> = SUMIFS; <code>.agg()</code> calculates several metrics at once.</li>
+<li><code>pivot_table(index, columns, values, aggfunc)</code> = a pivot table.</li>
+<li><code>merge(left, right, on=, how="left")</code> = VLOOKUP; use isna() to find what didn’t match.</li>
+<li>groupby and merge both run on hash tables, which is why they beat SUMIFS and VLOOKUP by a mile.</li>
+<li>Watch for one-to-many merges inflating your rows: use validate, and check row counts and totals before and after.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>Use groupby to total this lesson’s rcv table by month.
+<details><summary>Show answer</summary><pre>rcv.groupby("月份")["金额"].sum()
+# Nov 12,700, Dec 9,980</pre></details></li>
+<li>Why is groupby usually faster than writing lots of SUMIFS?
+<details><summary>Show answer</summary><p>SUMIFS scans the whole column for every result cell; groupby scans once, uses a hash table to sort rows into groups, and calculates them all in one go.</p></details></li>
+<li>After a merge, the total jumps from 22,680 to 25,480. What’s the most likely cause, and how do you check?
+<details><summary>Show answer</summary><p>A key in the right-hand table (the master data) is duplicated, and the one-to-many join inflated the detail rows. Check with <code>mat["物料号"].duplicated().sum()</code> to count duplicates, and add <code>validate="many_to_one"</code> to future merges.</p></details></li>
+<li>For a bank reconciliation, you want to see both “in the bank but not in the books” and “in the books but not in the bank”. Which how do you use?
+<details><summary>Show answer</summary><p><code>how="outer", indicator=True</code>. You get an extra <code>_merge</code> column with left_only / right_only / both, so you can see at a glance what each side has extra.</p></details></li>
+<li>Write the pivot table for “material group × month, total quantity”.
+<details><summary>Show answer</summary><pre>pd.pivot_table(df, index="物料组", columns="月份", values="数量",
+               aggfunc="sum", fill_value=0)</pre></details></li>
+<li><strong>Real-work task</strong>: pick a monthly report you build with VLOOKUP + pivot table (say, goods receipts pulling in material group then summarised by month, or expenses pulling in the cost-center owner then summarised by department). Rebuild it in Pandas: merge → check for non-matches → groupby/pivot_table → to_excel. Check that the totals agree with your Excel version, and that any difference can be explained.
+<details><summary>Show hint</summary><p>Key fields must have the same type: if one side has material number 1001 as a number and the other has "1001" as text, nothing will match. Standardise first with <code>df["物料号"] = df["物料号"].astype(str).str.strip()</code>.</p></details></li>
+</ol>
+<div class="box work"><b>🎮 Mini-project: sales leaderboard</b><p>One line of <code>pivot_table</code> builds the pivot, then the top three get medals.</p><pre># Sales leaderboard: a pivot table in one line (sample data)
+import pandas as pd
+sales = pd.DataFrame({
+    "区域": ["华东", "华南", "华东", "华北", "华南", "华东", "华北", "华南"],
+    "产品": ["G100", "G100", "G200", "G100", "G200", "G100", "G200", "G300"],
+    "金额": [12, 8, 20, 5, 15, 9, 7, 11],   # in 10,000 yuan
+})
+pt = sales.pivot_table(index="区域", columns="产品", values="金额", aggfunc="sum", fill_value=0)
+pt["合计"] = pt.sum(axis=1)
+pt = pt.sort_values("合计", ascending=False)
+print(pt)
+medals = ["🥇", "🥈", "🥉"]
+for m, (region, total) in zip(medals, pt["合计"].items()):
+    print(m, region, total, "万元")</pre><p class="mute">Output (East, South and North China regions; totals in units of 10,000 yuan):</p><pre>产品  G100  G200  G300  合计
+区域
+华东    21    20     0  41
+华南     8    15    11  34
+华北     5     7     0  12
+🥇 华东 41 万元
+🥈 华南 34 万元
+🥉 华北 12 万元</pre><button class="btn wbtn" data-work="2.3">Done it! +30 XP</button></div>
+<div class="box win"><b>🏁 Mission complete</b><p>Mr Lin smiles at the medals in the meeting: “Great work, East China.” Afterwards he asks you, “Could this land in my inbox automatically every week?” You say, “Yes.”</p></div>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>分组汇总</td><td><strong>group by / aggregate</strong></td><td>Group by department and sum the amounts.</td></tr><tr><td>数据透视表</td><td><strong>pivot table</strong></td><td>Build a pivot table of material group by month.</td></tr><tr><td>合并 / 连接</td><td><strong>merge / join</strong></td><td>Merge the receipts with the material master.</td></tr><tr><td>主数据</td><td><strong>master data</strong></td><td>The material number is missing from the master data.</td></tr><tr><td>关键字段</td><td><strong>key (field)</strong></td><td>Make sure the key has the same type in both tables.</td></tr><tr><td>一对多</td><td><strong>one-to-many</strong></td><td>A one-to-many join inflated the row count.</td></tr><tr><td>没对上</td><td><strong>unmatched / no match</strong></td><td>Three receipts were unmatched after the merge.</td></tr><tr><td>对账</td><td><strong>reconciliation</strong></td><td>Use an outer join for the bank reconciliation.</td></tr><tr><td>差额</td><td><strong>difference / variance</strong></td><td>The 500 variance is the unmatched M09 line.</td></tr><tr><td>排行榜</td><td><strong>ranking / leaderboard</strong></td><td>Mr Lin wants a regional sales ranking every week.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 2.4: Data cleaning — dates, missing values and outliers.</strong> Real data is always dirty: dates in every format imaginable, blank amounts, absurd unit prices. Cleaning takes 80% of the time in data work, and it’s also at the heart of AI training data.</p>
 </template><!--/en-->
 
 
@@ -19314,6 +19682,7 @@ const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+/*XQ*/const XQ={"1.6": [{"t": "out", "q": "这段代码打印什么？", "c": "total = 0\nfor x in [3, 5, 2]:\n    if x > 2:\n        total += x\nprint(total)", "a": ["8"], "e": "只有 3 和 5 大于 2，3 + 5 = 8。", "id": "1.6-x1"}, {"t": "fill", "q": "循环里遇到空行想直接跳到下一行，用哪个关键字？", "a": ["continue"], "e": "continue 跳过本次，break 是整个循环停下。", "id": "1.6-x2"}, {"t": "tf", "q": "判断：Python 用缩进来表示哪几行属于 if 或 for。", "o": ["对", "错"], "a": 0, "e": "缩进就是 Python 的“括号”。", "id": "1.6-x3"}, {"t": "order", "q": "把“月底盘点找补货”的程序步骤排好：", "o": ["准备库存和安全库存两个字典", "for 循环遍历每个物料", "if 判断库存是否低于安全库存", "打印需要补货的物料和差额"], "e": "先有数据，再循环，循环里判断，最后输出。", "id": "1.6-x4"}], "1.7": [{"t": "out", "q": "这段代码打印什么？", "c": "def gp(price, cost=60):\n    return price - cost\nprint(gp(100), gp(100, 70))", "a": ["40 30"], "e": "第一次用默认 cost=60，第二次传了 70。", "id": "1.7-x1"}, {"t": "fill", "q": "函数要把结果交出去给调用方，用哪个关键字？", "a": ["return"], "e": "没有 return 的函数返回 None。", "id": "1.7-x2"}, {"t": "num", "q": "零售价 299，渠道拿 30%，BOM 130，到岸成本 = BOM × 1.08。每副赚多少美元？（保留一位小数）", "a": 68.9, "tol": 0.1, "e": "299 × 0.7 − 130 × 1.08 = 209.3 − 140.4 = 68.9。", "id": "1.7-x3"}, {"t": "tf", "q": "判断：函数里新建的变量，函数外面也能直接用。", "o": ["对", "错"], "a": 1, "e": "函数内的变量是局部作用域，出了函数就没了。", "id": "1.7-x4"}], "1.8": [{"t": "fill", "q": "类的方法里，代表“当前这个对象”的第一个参数通常叫什么？", "a": ["self"], "e": "p.margin() 时，self 就是 p。", "id": "1.8-x1"}, {"t": "num", "q": "净收入 209、BOM 140 的产品，毛利率是百分之几？（保留一位小数）", "a": 33.0, "tol": 0.1, "e": "(209 − 140) ÷ 209 ≈ 33.0%。", "id": "1.8-x2"}, {"t": "out", "q": "这段代码打印什么？", "c": "class P:\n    def __init__(self, n):\n        self.n = n\na = P(3)\nb = P(5)\nprint(a.n + b.n)", "a": ["8"], "e": "两个对象各有自己的 n。", "id": "1.8-x3"}, {"t": "tf", "q": "判断：类是模板，对象是按模板做出来的实例。", "o": ["对", "错"], "a": 0, "e": "像“发票模板”和一张张具体的发票。", "id": "1.8-x4"}], "1.9": [{"t": "fill", "q": "打开文件时用哪种模式会在末尾追加，而不是清空重写？（填一个字母）", "a": ["a"], "e": "\"w\" 覆盖，\"a\" 追加。", "id": "1.9-x1"}, {"t": "fill", "q": "Excel 另存的 UTF-8 CSV 开头有隐藏标记，读的时候 encoding 写什么最稳？", "a": ["utf-8-sig", "utf8-sig"], "e": "utf-8-sig 会自动去掉那个标记。", "id": "1.9-x2"}, {"t": "order", "q": "给新项目准备环境，按顺序排好：", "o": ["py -m venv .venv 建虚拟环境", "激活 .venv", "pip install pandas", "pip freeze > requirements.txt 记下版本"], "e": "先建、再激活、再装包、最后记录。", "id": "1.9-x3"}, {"t": "out", "q": "这段代码打印什么？", "c": "import json\ns = '{\"a\": 1, \"b\": [2, 3]}'\nd = json.loads(s)\nprint(d[\"b\"][1] + d[\"a\"])", "a": ["4"], "e": "d[\"b\"][1] 是 3，再加 1。", "id": "1.9-x4"}], "1.10": [{"t": "fill", "q": "把可能出错的代码包起来，出错走备用方案，用 try 和哪个关键字配对？", "a": ["except"], "e": "try / except，像 Excel 的 IFERROR。", "id": "1.10-x1"}, {"t": "num", "q": "API 返回状态码“请求太频繁、被限流”是多少？", "a": 429, "tol": 0, "e": "200 成功，404 找不到，429 太频繁，500 服务器出错。", "id": "1.10-x2"}, {"t": "out", "q": "这段代码打印什么？", "c": "def to_amt(t):\n    try:\n        return float(t)\n    except ValueError:\n        return 0.0\nprint(to_amt(\"12.5\") + to_amt(\"暂估\"))", "a": ["12.5"], "e": "“暂估”转不了，返回 0.0。", "id": "1.10-x3"}, {"t": "tf", "q": "判断：看报错信息应该从最后一行往上看。", "o": ["对", "错"], "a": 0, "e": "最后一行是错误类型和原因。", "id": "1.10-x4"}], "1.11": [{"t": "order", "q": "把改动存进 GitHub 的命令按顺序排好：", "o": ["git add .", "git commit -m \"说明\"", "git push"], "e": "挑选 → 过账 → 上传。", "id": "1.11-x1"}, {"t": "fill", "q": "想看“现在在哪个文件夹”，PowerShell 里输入什么命令？", "a": ["pwd"], "e": "pwd = print working directory。", "id": "1.11-x2"}, {"t": "fill", "q": "列在哪个文件里的文件不会被 Git 提交？（写文件名）", "a": [".gitignore", "gitignore"], "e": "把 .venv/、*.csv、*.xlsx 写进去，公司数据不上传。", "id": "1.11-x3"}, {"t": "tf", "q": "判断：没提交的改动用 git restore 退回后，还能再找回来。", "o": ["对", "错"], "a": 1, "e": "没提交的改动一旦 restore 就丢了，执行前要确认。", "id": "1.11-x4"}], "1.12": [{"t": "num", "q": "不含税金额 2000、税率 13%，税额应该是多少？", "a": 260, "tol": 0.01, "e": "2000 × 0.13 = 260。INV004 写成 200 就是错的。", "id": "1.12-x1"}, {"t": "fill", "q": "发票号查重最适合用哪种容器？（英文）", "a": ["set", "集合"], "e": "集合靠哈希一步定位。", "id": "1.12-x2"}, {"t": "out", "q": "这段代码打印什么？", "c": "nums = [1, 2, 3]\nprint({n: n * 10 for n in nums}[2])", "a": ["20"], "e": "字典推导式生成 {1:10, 2:20, 3:30}。", "id": "1.12-x3"}, {"t": "order", "q": "三单匹配要核对哪三张单？按业务发生顺序排：", "o": ["采购订单 PO", "收货单 GR", "发票 Invoice"], "e": "先下单，再收货，最后收到发票。", "id": "1.12-x4"}], "2.1": [{"t": "out", "q": "这段代码打印什么？", "c": "import numpy as np\na = np.array([[1, 2, 3], [4, 5, 6]])\nprint(a.sum(axis=1))", "a": ["[6 15]", "[615]"], "e": "axis=1 是每行合计。", "id": "2.1-x1"}, {"t": "num", "q": "一张 (1080, 1920, 3) 的照片一共有多少个数？", "a": 6220800, "tol": 0, "e": "1080 × 1920 × 3。", "id": "2.1-x2"}, {"t": "num", "q": "料本加工费 152，良率 80%，好品单位成本是多少？", "a": 190, "tol": 0.1, "e": "152 ÷ 0.8 = 190。是除以良率，不是乘 1.2。", "id": "2.1-x3"}, {"t": "fill", "q": "整张表一次做 IF：满足条件填 A，否则填 B，用 NumPy 的哪个函数？（np.____）", "a": ["where", "np.where"], "e": "np.where(条件, A, B)。", "id": "2.1-x4"}], "2.2": [{"t": "fill", "q": "拿到新数据，看每列类型和有没有空值，用 df 的哪个方法？（df.____()）", "a": ["info", "info()", "df.info()"], "e": "head、info、describe 三件事。", "id": "2.2-x1"}, {"t": "out", "q": "这段代码打印什么？", "c": "import pandas as pd\ndf = pd.DataFrame({\"金额\": [1200, 8800, 350, 6200]})\nprint(len(df[df[\"金额\"] > 1000]))", "a": ["3"], "e": "1200、8800、6200 三行。", "id": "2.2-x2"}, {"t": "tf", "q": "判断：多条件筛选可以写成 df[df[\"a\"] > 1 and df[\"b\"] < 5]。", "o": ["对", "错"], "a": 1, "e": "要用 &，并且每个条件加括号。", "id": "2.2-x3"}, {"t": "fill", "q": "写出 Excel 时不想把左边的行号写进去，参数写 index=____", "a": ["False"], "e": "to_excel(..., index=False)。", "id": "2.2-x4"}], "2.3": [{"t": "fill", "q": "Excel 的 VLOOKUP 在 Pandas 里对应哪个函数？（pd.____）", "a": ["merge", "pd.merge"], "e": "merge(左, 右, on=, how=\"left\")。", "id": "2.3-x1"}, {"t": "fill", "q": "对账想同时看到两边各多了什么，merge 的 how 填什么？", "a": ["outer", "\"outer\""], "e": "再加 indicator=True。", "id": "2.3-x2"}, {"t": "num", "q": "本课收货总额 22680，透视表合计 22180，差额是多少？（就是没对上主数据的 M09）", "a": 500, "tol": 0, "e": "差额要能解释，这就是对账习惯。", "id": "2.3-x3"}, {"t": "order", "q": "月度成本分析脚本的顺序：", "o": ["merge 物料主数据", "检查没对上的行（isna）", "groupby / pivot_table 汇总", "to_excel 出报告"], "e": "先拉数据、再检查、再汇总、最后输出。", "id": "2.3-x4"}]};LESSONS.forEach(l=>{if(XQ[l.id])l.qs=l.qs.concat(XQ[l.id])});/*/XQ*/
 const ALLQ={};LESSONS.forEach(l=>l.qs.forEach(q=>ALLQ[q.id]={...q,lesson:l.id}));
 let S={read:{},xp:0,streak:0,lastDay:"",today:"",todayXp:0,newToday:0,cards:{},log:[],badges:{},boss:{},works:{},revenge:0,blitzBest:0,maxCombo:0,perfect:{}};
 let db=null,docRef=null,saving=Promise.resolve();
@@ -19374,7 +19743,7 @@ function renderBadges(){S.badges=S.badges||{};const n=BADGES.filter(b=>S.badges[
  BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?"":"off"}"><div class="ic">${b[1]}</div><b>${esc(b[2])}</b><small>${esc(b[3])}${S.badges[b[0]]?" · "+esc(S.badges[b[0]]):""}</small></div>`).join("")+`</div>`}
 let MODE="normal",hearts=3,bossId=null,bT=0,bTimer=null;
 function startBoss(id){const l=LESSONS.find(x=>x.id===id);MODE="boss";bossId=id;hearts=3;start(shuffle(l.qs.map(q=>q.id)).slice(0,15));}
-function startBlitz(){let pool=Object.keys(S.cards).filter(id=>ALLQ[id]);if(pool.length<10)pool=LESSONS.slice(0,3).flatMap(l=>l.qs.map(q=>q.id));
+function startBlitz(){let pool=Object.keys(S.cards).filter(id=>ALLQ[id]&&(!ALLQ[id].t||ALLQ[id].t==="tf"));if(pool.length<10)pool=LESSONS.slice(0,3).flatMap(l=>l.qs.filter(q=>!q.t||q.t==="tf").map(q=>q.id));
  MODE="blitz";bT=60;start(shuffle(pool).slice(0,80));clearInterval(bTimer);bTimer=setInterval(()=>{bT--;const e=$("#btime");if(e)e.textContent="⏱ "+bT+" 秒";if(bT<=0){clearInterval(bTimer);if($("#quiz").classList.contains("on"))finish()}},1000)}
 function hpBar(){if(MODE!=="boss")return"";const b=BOSS[bossId],left=Q.length-qi;return `<div class="hp"><span style="font-size:28px">${b[0]}</span><span>${esc(b[1])}</span><div class="bar"><i style="width:${(left/Q.length*100).toFixed(0)}%"></i></div><span>${"❤️".repeat(hearts)}${"🖤".repeat(3-hearts)}</span></div>`}
 function render(){
@@ -19396,7 +19765,7 @@ function render(){
     `<p class="mute">后续课程讲完后，题目会陆续加进来。</p>`;
   const wr=Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0).sort((a,b)=>S.cards[b].w-S.cards[a].w);
   $("#v-wrong").innerHTML=wr.length?`<button class="btn" id="goWrong" style="margin-bottom:14px">⚔️ 错题复仇战（${wr.length} 题）</button><p class="mute">错过的题答对一次 = 复仇成功一次。</p>`+wr.map(id=>{const q=ALLQ[id],c=S.cards[id];
-    return `<div class="card"><div class="mute">第 ${esc(q.lesson)} 课 · 错 ${c.w} 次 · 对 ${c.r} 次 · 下次复习 ${esc(c.due)}</div><p><b>${esc(q.q)}</b></p>${q.c?`<pre>${esc(q.c)}</pre>`:""}<p>正确答案：${esc(q.o[q.a])}</p><p class="mute">${esc(q.e)}</p></div>`}).join(""):`<div class="card">还没有错题。答错的题会自动收进这里。</div>`;
+    return `<div class="card"><div class="mute">第 ${esc(q.lesson)} 课 · 错 ${c.w} 次 · 对 ${c.r} 次 · 下次复习 ${esc(c.due)}</div><p><b>${esc(q.q)}</b></p>${q.c?`<pre>${esc(q.c)}</pre>`:""}<p>正确答案：${esc(q.t&&q.t!=="tf"?rightText(q):q.o[q.a])}</p><p class="mute">${esc(q.e)}</p></div>`}).join(""):`<div class="card">还没有错题。答错的题会自动收进这里。</div>`;
 }
 
 let curL=null;
@@ -19724,14 +20093,27 @@ function startToday(){
   start(shuffle(ids));
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const QT={fill:"填空",num:"算一算",out:"写出运行结果",order:"排序",tf:"判断"};let ordSeq=[];
+function qWidget(q,order){
+  if(q.t==="fill"||q.t==="num"||q.t==="out")return `<div class="qin"><input id="qinp" autocomplete="off" placeholder="${q.t==="num"?"输入数字":"输入答案"}" ${q.t==="num"?'inputmode="decimal"':""}><button class="btn" id="qsub">提交</button></div>`;
+  if(q.t==="order"){const sh=shuffle(q.o.map((_,i)=>i));return `<p class="mute">按正确顺序依次点选：</p><div class="ordpick" id="ordpick"></div><div class="opts">${sh.map(i=>`<button class="opt ord" data-o="${i}">${esc(q.o[i])}</button>`).join("")}</div><div style="margin-top:8px"><button class="btn ghost" id="ordreset" style="color:var(--ink)">重来</button></div>`}
+  return `<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div>`}
+function normA(x){return String(x).toLowerCase().replace(/[\s，,。.;；"'“”‘’()（）]/g,"")}
+function rightText(q){return q.t==="order"?q.o.map((x,i)=>(i+1)+". "+x).join("　"):Array.isArray(q.a)?q.a[0]:String(q.a)}
+function submitInput(){const q=ALLQ[Q[qi].id],inp=$("#qinp");if(!inp||inp.disabled)return;const v=inp.value.trim();if(!v){inp.focus();return}
+  let ok;if(q.t==="num"){const x=parseFloat(v.replace(/[,，\s%]/g,""));const tol=q.tol!=null?q.tol:Math.max(0.01,Math.abs(q.a)*0.005);ok=!isNaN(x)&&Math.abs(x-q.a)<=tol}
+  else ok=(Array.isArray(q.a)?q.a:[q.a]).some(a=>normA(a)===normA(v));
+  inp.disabled=true;$("#qsub").disabled=true;inp.classList.add(ok?"right":"wrong");judge(ok,inp)}
+function ordPick(b){const q=ALLQ[Q[qi].id];b.disabled=true;ordSeq.push(+b.dataset.o);const pk=$("#ordpick");pk.innerHTML=ordSeq.map((i,k)=>`<span>${k+1}. ${esc(q.o[i])}</span>`).join("");
+  if(ordSeq.length===q.o.length){const ok=ordSeq.every((x,k)=>x===k);$("#ordreset").disabled=true;judge(ok,pk)}}
 function show(){
   if(qi>=Q.length)return finish();
-  const q=ALLQ[Q[qi].id],order=q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i));
+  const q=ALLQ[Q[qi].id],order=q.o?(q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i))):[];ordSeq=[];
   $("#qprog").innerHTML=MODE==="blitz"?`<span class="timer" id="btime">⏱ ${bT} 秒</span> · 答对 ${right}`:`${qi+1} / ${Q.length}`;$("#qbar").style.width=(qi/Q.length*100)+"%";
   $("#combo").textContent=combo>=2?`连对 ×${combo}`:"";
   const isNew=!S.cards[q.id];
-  $("#qbody").innerHTML=hpBar()+`<div class="qtext">${isNew?'<span class="mute" style="font-size:14px;display:block">新题</span>':""}${esc(q.q)}</div>${q.c?`<pre>${esc(q.c)}</pre>`:""}
-  <div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div>
+  $("#qbody").innerHTML=hpBar()+`<div class="qtext">${isNew?'<span class="mute" style="font-size:14px;display:block">新题</span>':""}${QT[q.t]?`<span class="qtype">${QT[q.t]}</span>`:""}${esc(q.q)}</div>${q.c?`<pre>${esc(q.c)}</pre>`:""}
+  ${qWidget(q,order)}
   <div class="fb" id="fb"></div><div style="margin-top:16px;text-align:right"><button class="btn" id="next" hidden>下一题</button></div>`;
 }
 function answer(btn){
@@ -19742,6 +20124,8 @@ function answer(btn){
     save();setTimeout(()=>{if(bT>0){qi++;if(qi>=Q.length)qi=0;show()}},ok?350:1100);return}
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right")});
   if(!ok)btn.classList.add("wrong");
+  judge(ok,btn)}
+function judge(ok,btn){const q=ALLQ[Q[qi].id],t=day();
   let c=S.cards[q.id];if(!c){c=S.cards[q.id]={s:0,due:t,r:0,w:0};S.newToday++}
   const first=!Q[qi].retry;total++;if(ok&&first&&c.w>0)S.revenge=(S.revenge||0)+1;
   if(ok){combo++;right++;let x=10+(combo%3===0?5:0);if(!first)x=5;gain+=x;S.xp+=x;S.todayXp+=x;
@@ -19752,7 +20136,7 @@ function answer(btn){
   S.maxCombo=Math.max(S.maxCombo||0,combo);
   if(S.todayXp>=GOAL&&S.lastDay!==t){S.streak=S.lastDay===day(-1)?S.streak+1:1;S.lastDay=t;setTimeout(()=>{confetti(160);fly("今日打卡成功！",$("#combo"))},400)}
   const fb=$("#fb");fb.className="fb on "+(ok?"ok":"no");
-  fb.innerHTML=`<b>${ok?(combo>=3?"太强了，继续！":"答对了！"):"差一点。"}</b> ${ok&&first?`下次复习：${IV[c.s]} 天后。`:ok?"":"本轮稍后会再出现。"}<br>${esc(q.e)}`;
+  fb.innerHTML=`<b>${ok?(combo>=3?"太强了，继续！":"答对了！"):"差一点。"}</b> ${ok&&first?`下次复习：${IV[c.s]} 天后。`:ok?"":"本轮稍后会再出现。"}${!ok&&q.t&&q.t!=="tf"?`<br>正确答案：<b>${esc(rightText(q))}</b>`:""}<br>${esc(q.e)}`;
   if(MODE==="boss"&&hearts<=0){$("#next").textContent="战斗结束";}
   $("#next").hidden=false;$("#next").focus();save();render();checkBadges();
 }
@@ -19792,6 +20176,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a[data-j]
   else if(t.id==="rquiz"||t.id==="rfinish"){if(t.id==="rfinish")markRead();const id=curL;$("#reader").classList.remove("on");const l=LESSONS.find(x=>x.id===id);curQL=id;start(shuffle(l.qs.map(q=>q.id)))}
   else if(t.dataset.l){const l=LESSONS.find(x=>x.id===t.dataset.l);curQL=l.id;start(shuffle(l.qs.map(q=>q.id)))}
   else if(t.id==="goWrong")start(shuffle(Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0)));
+  else if(t.classList.contains("ord"))ordPick(t);
+  else if(t.id==="qsub")submitInput();
+  else if(t.id==="ordreset"){ordSeq=[];$("#ordpick").innerHTML="";document.querySelectorAll(".ord").forEach(x=>x.disabled=false)}
   else if(t.classList.contains("opt"))answer(t);
   else if(t.id==="next"){if(MODE==="boss"&&hearts<=0)return finish();qi++;show()}
   else if(t.dataset.boss){startBoss(t.dataset.boss)}
@@ -19801,7 +20188,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a[data-j]
   else if(t.classList.contains("tab")){if(t.dataset.t==="badges")renderBadges();document.querySelectorAll(".tab").forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);$("#v-"+b.dataset.t).hidden=!on})}
 });
 document.addEventListener("keydown",e=>{if(!$("#quiz").classList.contains("on"))return;
-  const n=parseInt(e.key);const os=[...document.querySelectorAll(".opt:not(:disabled)")];
+  if(e.target&&e.target.id==="qinp"){if(e.key==="Enter"){e.preventDefault();submitInput()}return}
+  const n=parseInt(e.key);const os=[...document.querySelectorAll(".opt:not(:disabled):not(.ord)")];
   if(n>=1&&n<=os.length)answer(os[n-1]);else if(e.key==="Enter"&&$("#next")&&!$("#next").hidden){e.preventDefault();if(MODE==="boss"&&hearts<=0)return finish();qi++;show()}else if(e.key==="Escape")close()});
 
 {const m=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(m)setTimeout(()=>openReader(m[1]+"."+m[2]),0)}
