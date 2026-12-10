@@ -107,6 +107,23 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sqlbox textarea{width:100%;min-height:96px;font:15px/1.5 Consolas,"SF Mono",monospace;background:#0b1f4b;color:#e8ecf7;border:0;border-radius:8px;padding:12px;resize:vertical}
 .sqlbox .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sqlbox .btn{min-height:44px}
 .sqlout{overflow-x:auto;max-height:420px;overflow-y:auto;font-size:14px}.sqlout table{border-collapse:collapse;width:auto}.sqlout th,.sqlout td{border:1px solid var(--line);padding:4px 10px;white-space:nowrap;text-align:left}.sqlout td.n{text-align:right}.sqlout .err{color:var(--acc);font-weight:700}
+
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box.story{background:color-mix(in srgb,#7c4dff 10%,var(--panel));border-color:color-mix(in srgb,#7c4dff 40%,var(--line))}.box.story>b:first-child{background:#6a3de8}
+.box.work{background:color-mix(in srgb,#3a86ff 10%,var(--panel));border-color:color-mix(in srgb,#3a86ff 40%,var(--line))}.box.work>b:first-child{background:#1f5fd1}
+.box.win{background:color-mix(in srgb,#ffd23f 16%,var(--panel))}.box.win>b:first-child{background:#9a7400}
+.wbtn{margin-top:10px}
+.bosstag{display:inline-block;background:#3b0d1e;color:#ffb4cd;font:700 13px "Red Hat Display",sans-serif;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.badge .ic{font-size:38px;line-height:1.2}.badge b{display:block}.badge small{color:var(--mute)}
+.badge.off{opacity:.45;filter:grayscale(1)}
+.hp{display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700}.hp .bar{flex:1;height:14px}.hp .bar i{background:#b0103f}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#0b1f4b;color:#fff;border:2px solid #ffd23f;border-radius:14px;padding:12px 18px;z-index:10;font-weight:700;box-shadow:0 8px 24px #0006;animation:tin .3s}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+.timer{font:900 22px "Red Hat Display",sans-serif;color:#ffd23f}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
 <body>
@@ -119,6 +136,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <div class="stat"><b id="sLv">Lv 1</b><span id="sXp">0 XP</span></div>
       <div class="stat"><b id="sStreak">0 天</b><span>连续打卡</span></div>
       <div class="stat"><b id="sMast">0</b><span>已掌握题目</span></div>
+      <div class="stat"><b id="sRank">实习生</b><span id="sRankS">镜界科技 · 职级</span></div>
     </div>
   </div>
   <div class="goal">
@@ -129,7 +147,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <text x="60" y="80" text-anchor="middle" fill="#b9c4e4" font-size="11">今日 XP 目标</text>
     </svg>
     <div id="dueTxt" class="sub" style="margin:0"></div>
-    <button class="btn" id="go">开始今日学习</button>
+    <div class="hbtns"><button class="btn" id="go">开始今日学习</button><button class="btn ghost" id="blitz" style="color:#fff">⚡ 60 秒闪电战</button></div>
   </div>
 </div></header>
 
@@ -137,16 +155,22 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-t="lessons" aria-selected="true">课程</button>
     <button class="tab" role="tab" data-t="wrong" aria-selected="false">错题本</button>
+    <button class="tab" role="tab" data-t="badges" aria-selected="false">成就徽章</button>
     <button class="tab" role="tab" data-t="how" aria-selected="false">复习规则</button>
   </div>
   <section id="v-lessons"></section>
   <section id="v-wrong" hidden></section>
+  <section id="v-badges" hidden></section>
   <section id="v-how" hidden>
     <div class="card">
       <h3>每道题都有自己的“记忆等级”</h3>
       <p>答对一次升一级，下次复习间隔变长：<b>当天 → 1 天 → 2 天 → 4 天 → 7 天 → 15 天 → 30 天</b>。答对第 5 级就算“已掌握”，之后每 30 天抽查一次。</p>
       <p>答错会降回 0 级，本轮几题后再出现一次，并记入错题本。这对应艾宾浩斯的发现：刚学完遗忘最快，在快忘之前复习，记忆会一次比一次牢。</p>
       <p>每次答对 +10 XP，连击越多奖励越高（每连对 3 题额外 +5）。每天拿满 50 XP 算打卡成功。</p>
+      <h3>剧情、Boss 和小作品</h3>
+      <p>你是虚构公司“镜界科技”新来的财务 BP。每课开头有一个公司任务，学完就能解决它；读完一课升一点职级。每个阶段末是一只 <b>Boss</b>：有 3 颗心，答错一题扣一颗，心没了就要重来，打赢得徽章。</p>
+      <p>每课结尾有一个 <b>🎮 小作品</b>：照着做出一个能运行、能截图的小东西，点“我做完了”+30 XP。</p>
+      <p><b>⚡ 60 秒闪电战</b>：从你学过的题里随机出，60 秒内答对越多越好，只练手速和熟练度，不影响复习进度。<b>⚔️ 错题复仇战</b>：专打错题本里的题，把错过的题答对一次就算“复仇”一次。</p>
     </div>
   </section>
   <p class="foot" id="saveTxt">正在连接存档…</p>
@@ -155,6 +179,7 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <template id="tpl-1.1">
 <h2>第 1 课：计算机如何理解和执行 Python 代码？</h2>
 <p class="mute">第一阶段 · Python 编程基础 · 约 40 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 1 集 · 入职第一天</b><p>你走进“镜界科技”财务部，工位上贴着一张便签：<em>“欢迎！月底前把收货对账自动化。——王姐”</em></p><p>你刚打开老系统导出的表，就看见“镜界科技”变成了一串“é•œç•Œ”。老周在旁边叹气：“这系统一导出中文就乱码，十年了。”</p><p><strong>任务：</strong>搞懂电脑到底怎么存一个“字”，找出乱码的原因。</p></div><!--/story-->
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -255,12 +280,20 @@ print(price)</pre>
 <details><summary>点击查看参考答案</summary><p>① <strong>写得快</strong>：语法简单，研究者能快速试想法，人的时间比机器时间贵。② <strong>真正算得重的部分不是 Python 在算</strong>：NumPy、PyTorch 等库底层是 C/C++/CUDA 写的，Python 只负责"下指令"，像财务BP提需求、系统去跑数。③ <strong>生态最全</strong>：数据处理、机器学习、大模型的库和教程几乎都以 Python 为主。</p></details></li>
 </ol>
 
+<!--story--><div class="box work"><b>🎮 小作品：字节侦探</b><p>把下面代码复制到 VS Code 运行，看看每个字在电脑里是几个数字。</p><pre># 字节侦探：看看每个字在电脑里占几个字节
+for ch in &quot;镜界科技G100&quot;:
+    b = ch.encode(&quot;utf-8&quot;)
+    print(ch, list(b), len(b), &quot;字节&quot;)</pre><p class="mute">运行效果：</p><pre>镜 [233, 149, 156] 3 字节
+界 [231, 149, 140] 3 字节
+...
+G [71] 1 字节</pre><p><strong>加分挑战：</strong>把“镜界科技”换成你自己的名字，再试试 emoji “😀”，它占几个字节？</p><button class="btn wbtn" data-work="1.1">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你发现：一个汉字在 UTF-8 里占 3 个字节，老系统却按 1 个字节一个字去读，于是 3 个数字被拆成 3 个怪符号。你把结论发给老周，他第一次对你竖起了大拇指。<strong>职级经验 +1。</strong></p></div><!--/story-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.2 课：Python 与 Java、C++、JavaScript 有什么区别？</strong>并在你的 Windows 电脑上安装 Python 和 VS Code，跑出第一个程序。</p>
 </template>
 <template id="tpl-1.2-1.4">
 <h2>周末合集（12 月 6 日）：第 1.2～1.4 课</h2>
 <p class="mute">第一阶段 · Python 速通 · 三课合一，约 2 小时 · 上方导航可跳到每一课</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 2 集 · 少了一分钱</b><p>周一早会，林总把报表拍在桌上：“工资汇总为什么和银行流水差 1 分钱？！”</p><p>王姐看向你。你心里一紧：Excel 里明明一样啊……</p><p><strong>任务：</strong>学会变量、数字类型和字符串，查出这一分钱去了哪，再做一张漂亮的工资条。</p></div><!--/story-->
 <div class="box key"><b>今天的路线</b><p>① 先刷 1.1 的复习题（10 分钟）→ ② 1.2 语言区别 + 跑出第一个程序 → ③ 1.3 变量与数据类型 → ④ 1.4 运算符与字符串 → ⑤ 读完点底部按钮，三课的题一起闯关。</p></div>
 <h3 id="L12" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.2 课：Python 和其他语言有什么区别？装好你的编程环境</h3>
 <p class="mute">第一阶段 · Python 速通 · 约 40 分钟</p>
@@ -593,6 +626,31 @@ print(len(name))</pre>
 <details><summary>点击查看参考答案</summary><pre>print(f"毛利 {gp:,.2f} 元，毛利率 {gp/rev:.1%}")</pre></details></li>
 </ol>
 
+<!--story--><div class="box work"><b>🎮 小作品：工资条生成器</b><p>用变量存数字，用 f-string 排版。注意最后一行：0.1 + 0.2 到底等于多少？</p><pre># 工资条生成器：改成你自己的数字（示意数据）
+name = &quot;小林&quot;
+base = 8500.0
+bonus = 1200.5
+tax_rate = 0.03
+gross = base + bonus
+tax = round(gross * tax_rate, 2)
+net = gross - tax
+print(&quot;=&quot; * 28)
+print(f&quot;  镜界科技 · 工资条 · {name}&quot;)
+print(&quot;=&quot; * 28)
+print(f&quot;基本工资  {base:&gt;12,.2f}&quot;)
+print(f&quot;奖金      {bonus:&gt;12,.2f}&quot;)
+print(f&quot;个税      {-tax:&gt;12,.2f}&quot;)
+print(&quot;-&quot; * 28)
+print(f&quot;实发      {net:&gt;12,.2f}&quot;)
+print(&quot;0.1 + 0.2 =&quot;, 0.1 + 0.2, &quot; 用 round 修正：&quot;, round(0.1 + 0.2, 2))</pre><p class="mute">运行效果：</p><pre>============================
+  镜界科技 · 工资条 · 小林
+============================
+基本工资      8,500.00
+奖金          1,200.50
+个税           -291.01
+----------------------------
+实发          9,409.49
+0.1 + 0.2 = 0.30000000000000004  用 round 修正： 0.3</pre><p><strong>加分挑战：</strong>把税率改成按金额分档（先用两个变量算两档），或把工资条的分隔线换成你喜欢的符号。</p><button class="btn wbtn" data-work="1.2-1.4">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你在会上演示：电脑里 0.1 + 0.2 = 0.30000000000000004，几千行累加，误差就变成了 1 分钱。解决办法是该四舍五入的地方及时 round。林总点头：“这个新人有点东西。”</p></div><!--/story-->
 <h3><small>八</small>下一节预告</h3>
 <p><strong>第 1.5 课：列表、元组、字典、集合。</strong>怎样把一整列数据、一张“科目编码 → 科目名称”对照表放进 Python？字典为什么查找这么快（哈希表原理）？</p>
 <h3 id="Lnews" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">本周前沿速递（截至 2026-12-06）</h3>
@@ -605,6 +663,7 @@ print(len(name))</pre>
 <template id="tpl-1.5">
 <h2>第 1.5 课：列表、元组、字典、集合（以及字典为什么查得那么快）</h2>
 <p class="mute">第一阶段 · Python 速通 · 约 60 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 3 集 · 小美的三张报价表</b><p>采购小美抱着笔记本冲过来：“供应商报价在三张表里，每次查一个料号要翻 5 分钟，老板催着要！”</p><p><strong>任务：</strong>用列表和字典，把料号和价格装进一个“随查随到”的盒子里。</p></div><!--/story-->
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -734,12 +793,20 @@ vendors = ["V01", "V02", "V01", "V03", "V02"]
 print(len(set(vendors)))                    # 3 家</pre><p>以后数据多了，不用手抄，1.9 课会直接读 Excel/CSV 文件。</p></details></li>
 </ol>
 
+<!--story--><div class="box work"><b>🎮 小作品：物料查价机</b><p>输入一个料号，马上告诉你名称和单价。字典按“键”查找，原理就是本课讲的哈希表，几万个料号也是一瞬间。</p><pre># 物料查价机：输入料号，查名称和单价（示意数据）
+parts = {&quot;P01&quot;: &quot;SoC 芯片 420 元&quot;, &quot;P02&quot;: &quot;摄像头模组 160 元&quot;, &quot;P04&quot;: &quot;电池 300mAh 45 元&quot;}
+code = input(&quot;请输入料号（如 P01）：&quot;).strip().upper()
+print(code, &quot;→&quot;, parts.get(code, &quot;查无此料号&quot;))
+print(&quot;仓库里一共有&quot;, len(parts), &quot;个料号：&quot;, sorted(parts))</pre><p class="mute">运行效果：</p><pre>请输入料号（如 P01）：p02
+P02 → 摄像头模组 160 元
+仓库里一共有 3 个料号： [&#x27;P01&#x27;, &#x27;P02&#x27;, &#x27;P04&#x27;]</pre><p><strong>加分挑战：</strong>再加 3 个料号（比如 P05 麦克风 38 元）；把输入的小写字母也能查到，这行代码已经帮你做了，找找是哪一句。</p><button class="btn wbtn" data-work="1.5">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>小美试了三次，每次不到 1 秒就查到。她把你的小程序装到了采购部每台电脑上。你在公司的第一个“用户”诞生了。</p></div><!--/story-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.6 课：条件判断与循环。</strong>学会让程序“如果金额超过 5000 就标红”“把 200 张发票一张张过一遍”。有了今天的容器 + 明天的循环，就能开始写真正替你干活的小脚本了。</p>
 </template>
 <template id="tpl-1.6">
 <h2>第 1.6 课：条件判断与循环（让程序自己做决定、自己干重复活）</h2>
 <p class="mute">计划学习日：12 月 9 日（周三） · 第一阶段 · Python 速通 · 约 60 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 4 集 · 混进来的负数单</b><p>月结前两天，仓库主管老周冲进办公室：“300 张收货单里混进了数量为负的错单，月结前必须全挑出来！”</p><p>一张张看要一下午。你打开了 VS Code……</p><p><strong>任务：</strong>学会 if 判断和 for/while 循环，让电脑替你一张张检查。</p></div><!--/story-->
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -877,6 +944,25 @@ print("中额", mid, mid_sum)
 print("大额", big, big_sum)</pre><p>一行里用分号 <code>;</code> 可以写两句，但平时最好一行一句。</p></details></li>
 </ol>
 
+<!--story--><div class="box work"><b>🎮 小作品：猜成本小游戏</b><p>先用 while 循环做个小游戏放松一下：电脑心里想一个 G100 眼镜的单位成本，你来猜，它告诉你高了还是低了。<code>import random</code> 先照抄，1.9 课再讲。</p><pre># 猜成本游戏：G100 眼镜的单位成本是多少？（示意数字）
+import random
+answer = random.randint(800, 1500)
+tries = 0
+while True:
+    guess = int(input(&quot;猜猜 G100 的单位成本（800～1500 元）：&quot;))
+    tries += 1
+    if guess &gt; answer:
+        print(&quot;高了！&quot;)
+    elif guess &lt; answer:
+        print(&quot;低了！&quot;)
+    else:
+        print(f&quot;猜中了！就是 {answer} 元，你用了 {tries} 次。&quot;)
+        break</pre><p class="mute">运行效果：</p><pre>猜猜 G100 的单位成本（800～1500 元）：1150
+低了！
+猜猜 G100 的单位成本（800～1500 元）：1325
+高了！
+...
+猜中了！就是 1203 元，你用了 9 次。</pre><p><strong>加分挑战：</strong>限制最多猜 10 次，超过就输出“游戏结束”；或者用二分法，看看自己几次能猜中。</p><button class="btn wbtn" data-work="1.6">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你用一个 for 循环加一个 if，3 秒挑出 7 张负数单。老周拿着清单去追责，嘴里念叨：“早知道 Python 这么好用……”。顺便说一句：猜成本游戏最快的猜法是每次猜中间数（二分法），701 个数最多 10 次就能猜中。</p></div><!--/story-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.7 课：函数。</strong>把今天“分档审批”的逻辑打包成一个自己的小工具 <code>approve(amount)</code>，以后哪里要用就调用一下，像 Excel 里自己定义一个公式。</p>
 </template>
@@ -10970,7 +11056,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const ALLQ={};LESSONS.forEach(l=>l.qs.forEach(q=>ALLQ[q.id]={...q,lesson:l.id}));
-let S={read:{},xp:0,streak:0,lastDay:"",today:"",todayXp:0,newToday:0,cards:{},log:[]};
+let S={read:{},xp:0,streak:0,lastDay:"",today:"",todayXp:0,newToday:0,cards:{},log:[],badges:{},boss:{},works:{},revenge:0,blitzBest:0,maxCombo:0,perfect:{}};
 let db=null,docRef=null,saving=Promise.resolve();
 
 function fixDay(){const t=day();if(S.today!==t){S.today=t;S.todayXp=0;S.newToday=0}}
@@ -11000,10 +11086,44 @@ function drawCurve(){
 }
 const ro=new ResizeObserver(drawCurve);ro.observe($("#cs"));
 
+
+const BOSS={"1.12-2.2":["👾","乱码发票怪","第一阶段 Boss"],"2.8-3.1":["🐙","千表章鱼","第二阶段 Boss"],"3.10-3.12":["🌀","梯度迷宫龙","第三阶段 Boss"],"4.9-5.2":["🤖","过拟合机器人","第四阶段 Boss"],"5.11-5.13":["🌫️","噪声幽灵","第五阶段 Boss"],"6.15":["🐉","幻觉巨龙","第六阶段 Boss"],"7.16-7.17":["🕶️","漂移魔镜","第七阶段 Boss"]};
+const RANKS=[[0,"实习生"],[2,"财务 BP 助理"],[6,"财务 BP"],[14,"高级财务 BP"],[24,"经营分析主管"],[36,"数据与 AI 负责人"],[50,"AI 硬件经营分析经理"],[66,"经营分析总监"],[80,"CFO 预备役"]];
+function rank(){const n=Object.keys(S.read||{}).length;let r=RANKS[0],nx=null;for(const x of RANKS){if(n>=x[0])r=x;else{nx=x;break}}return[r[1],nx?`再读 ${nx[0]-n} 课升“${nx[1]}”`:"已到最高职级"]}
+const BADGES=[
+["first","📖","入职报到","读完第一课",()=>Object.keys(S.read||{}).length>=1],
+["read10","📚","十课在手","读完 10 课",()=>Object.keys(S.read||{}).length>=10],
+["read30","🎓","半程老兵","读完 30 课",()=>Object.keys(S.read||{}).length>=30],
+["st3","🔥","三天火苗","连续打卡 3 天",()=>S.streak>=3],
+["st7","🔥","一周不断","连续打卡 7 天",()=>S.streak>=7],
+["st30","🌋","月度火山","连续打卡 30 天",()=>S.streak>=30],
+["c10","⚡","十连击","一轮里连对 10 题",()=>(S.maxCombo||0)>=10],
+["perfect","💯","满分课","某一课闯关正确率 100%",()=>Object.keys(S.perfect||{}).length>=1],
+["rv1","⚔️","第一次复仇","把一道错题重新答对",()=>(S.revenge||0)>=1],
+["rv20","🗡️","复仇者","累计复仇 20 次",()=>(S.revenge||0)>=20],
+["bz10","⏱️","闪电手","闪电战 60 秒答对 10 题",()=>(S.blitzBest||0)>=10],
+["bz20","🌩️","雷神","闪电战 60 秒答对 20 题",()=>(S.blitzBest||0)>=20],
+["w1","🎮","第一件作品","完成 1 个小作品",()=>Object.keys(S.works||{}).length>=1],
+["w10","🏗️","作品集","完成 10 个小作品",()=>Object.keys(S.works||{}).length>=10],
+["m100","🧠","百题入脑","掌握 100 道题",()=>Object.keys(ALLQ).filter(mastered).length>=100],
+...Object.entries(BOSS).map(([id,b])=>["boss"+id,b[0],"击败"+b[1],b[2],()=>!!(S.boss||{})[id]])];
+function checkBadges(){S.badges=S.badges||{};const nw=BADGES.filter(b=>!S.badges[b[0]]&&b[4]());nw.forEach(b=>S.badges[b[0]]=day());
+ nw.forEach((b,i)=>setTimeout(()=>{toast(`${b[1]} 解锁徽章：${b[2]}`);confetti(80)},600+i*1400));if(nw.length)save()}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function renderBadges(){S.badges=S.badges||{};const n=BADGES.filter(b=>S.badges[b[0]]).length;
+ $("#v-badges").innerHTML=`<p class="mute">已解锁 ${n} / ${BADGES.length} 枚 · 闪电战最佳 ${S.blitzBest||0} 题 · 累计复仇 ${S.revenge||0} 次 · 小作品 ${Object.keys(S.works||{}).length} 个</p><div class="badges">`+
+ BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?"":"off"}"><div class="ic">${b[1]}</div><b>${esc(b[2])}</b><small>${esc(b[3])}${S.badges[b[0]]?" · "+esc(S.badges[b[0]]):""}</small></div>`).join("")+`</div>`}
+let MODE="normal",hearts=3,bossId=null,bT=0,bTimer=null;
+function startBoss(id){const l=LESSONS.find(x=>x.id===id);MODE="boss";bossId=id;hearts=3;start(shuffle(l.qs.map(q=>q.id)).slice(0,15));}
+function startBlitz(){let pool=Object.keys(S.cards).filter(id=>ALLQ[id]);if(pool.length<10)pool=LESSONS.slice(0,3).flatMap(l=>l.qs.map(q=>q.id));
+ MODE="blitz";bT=60;start(shuffle(pool).slice(0,80));clearInterval(bTimer);bTimer=setInterval(()=>{bT--;const e=$("#btime");if(e)e.textContent="⏱ "+bT+" 秒";if(bT<=0){clearInterval(bTimer);if($("#quiz").classList.contains("on"))finish()}},1000)}
+function hpBar(){if(MODE!=="boss")return"";const b=BOSS[bossId],left=Q.length-qi;return `<div class="hp"><span style="font-size:28px">${b[0]}</span><span>${esc(b[1])}</span><div class="bar"><i style="width:${(left/Q.length*100).toFixed(0)}%"></i></div><span>${"❤️".repeat(hearts)}${"🖤".repeat(3-hearts)}</span></div>`}
 function render(){
   fixDay();
   $("#sLv").textContent="Lv "+level(S.xp);$("#sXp").textContent=S.xp+" XP";
   $("#sStreak").textContent=S.streak+" 天";
+  {const r=rank();$("#sRank").textContent=r[0];$("#sRankS").textContent=r[1]}
+  renderBadges();
   $("#sMast").textContent=Object.keys(ALLQ).filter(mastered).length+" / "+Object.keys(ALLQ).length;
   const f=Math.min(1,S.todayXp/GOAL);$("#ringArc").setAttribute("stroke-dashoffset",(314*(1-f)).toFixed(0));
   $("#ringTxt").textContent=Math.min(S.todayXp,999)+"/"+GOAL;
@@ -11011,11 +11131,12 @@ function render(){
   $("#dueTxt").textContent=due+nw?`今日待复习 ${due} 题，新题 ${nw} 题`:"今天的任务完成了，明天见！";
   $("#go").textContent=due+nw?"开始今日刷题":"再练一轮（自由复习）";
   $("#v-lessons").innerHTML=LESSONS.map(l=>{const ids=l.qs.map(q=>q.id),m=ids.filter(mastered).length,seen=ids.filter(i=>S.cards[i]).length;
-    return `<div class="card"><div class="lesson"><div><h3>${esc(l.title)}</h3><div class="mute">${S.read&&S.read[l.id]?"讲义已读 · ":"讲义未读 · "}已学 ${seen}/${ids.length} 题 · 已掌握 ${m} 题</div><div class="bar"><i style="width:${(m/ids.length*100).toFixed(0)}%"></i></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-r="${esc(l.id)}">${S.read&&S.read[l.id]?"复习讲义":"开始学习"}</button><button class="btn ghost" data-l="${esc(l.id)}">练这一课</button></div></div>
+    const bo=BOSS[l.id];
+    return `<div class="card"><div class="lesson"><div>${bo?`<span class="bosstag">${bo[0]} BOSS：${esc(bo[1])}${(S.boss||{})[l.id]?" · 已击败":""}</span>`:""}<h3>${esc(l.title)}</h3><div class="mute">${S.read&&S.read[l.id]?"讲义已读 · ":"讲义未读 · "}已学 ${seen}/${ids.length} 题 · 已掌握 ${m} 题</div><div class="bar"><i style="width:${(m/ids.length*100).toFixed(0)}%"></i></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-r="${esc(l.id)}">${S.read&&S.read[l.id]?"复习讲义":"开始学习"}</button>${bo?`<button class="btn" data-boss="${esc(l.id)}">挑战 Boss</button>`:""}<button class="btn ghost" data-l="${esc(l.id)}">练这一课</button></div></div>
     <details><summary>本课要点速记</summary><ul class="pts">${l.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></details></div>`}).join("")+
     `<p class="mute">后续课程讲完后，题目会陆续加进来。</p>`;
   const wr=Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0).sort((a,b)=>S.cards[b].w-S.cards[a].w);
-  $("#v-wrong").innerHTML=wr.length?`<button class="btn" id="goWrong" style="margin-bottom:14px">只练错题（${wr.length}）</button>`+wr.map(id=>{const q=ALLQ[id],c=S.cards[id];
+  $("#v-wrong").innerHTML=wr.length?`<button class="btn" id="goWrong" style="margin-bottom:14px">⚔️ 错题复仇战（${wr.length} 题）</button><p class="mute">错过的题答对一次 = 复仇成功一次。</p>`+wr.map(id=>{const q=ALLQ[id],c=S.cards[id];
     return `<div class="card"><div class="mute">第 ${esc(q.lesson)} 课 · 错 ${c.w} 次 · 对 ${c.r} 次 · 下次复习 ${esc(c.due)}</div><p><b>${esc(q.q)}</b></p>${q.c?`<pre>${esc(q.c)}</pre>`:""}<p>正确答案：${esc(q.o[q.a])}</p><p class="mute">${esc(q.e)}</p></div>`}).join(""):`<div class="card">还没有错题。答错的题会自动收进这里。</div>`;
 }
 
@@ -11312,16 +11433,16 @@ document.addEventListener("click",e=>{const b=e.target.closest(".sqlgo,.sqlundo,
  o.innerHTML='<p class="mute">运行中…</p>';sqlDb().then(d=>{try{sqlShow(o,d.exec(t.value))}catch(err){o.innerHTML='<p class="err">出错了：'+esc(err.message)+'</p>'}}).catch(err=>{o.innerHTML='<p class="err">'+esc(err.message)+'</p>'})});
 function openReader(id){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
   const a=$("#art");a.innerHTML="";a.appendChild(t.content.cloneNode(true));
-  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);sqlBoxes(a);
+  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);sqlBoxes(a);a.querySelectorAll("[data-work]").forEach(b=>{if((S.works||{})[b.dataset.work]){b.textContent="✅ 已完成";b.disabled=true}});
   $("#rtitle").textContent="第 "+id+" 课";
   $("#rnav").innerHTML=[...a.querySelectorAll("h3[id]")].map(h=>`<a href="#${h.id}" data-j="${h.id}">${esc(h.textContent.replace(/^[一二三四五六七八]/,""))}</a>`).join("");
   $("#reader").classList.add("on");$("#reader").scrollTop=0;document.body.style.overflow="hidden";
   try{history.replaceState(null,"","#lesson-"+id.replace(".","-"))}catch(e){}}
 function closeReader(){$("#reader").classList.remove("on");document.body.style.overflow="";try{history.replaceState(null,"","#")}catch(e){};render()}
-function markRead(){if(!curL)return;S.read=S.read||{};if(!S.read[curL]){S.read[curL]=day();S.xp+=20;S.todayXp+=20;save()}}
-let Q=[],qi=0,combo=0,gain=0,right=0,total=0;
+function markRead(){if(!curL)return;S.read=S.read||{};if(!S.read[curL]){const r0=rank()[0];S.read[curL]=day();S.xp+=20;S.todayXp+=20;save();const r1=rank()[0];if(r1!==r0)setTimeout(()=>{toast("🎉 升职啦："+r1);confetti(150)},300);checkBadges()}}
+let curQL=null,Q=[],qi=0,combo=0,gain=0,right=0,total=0;
 function start(ids){
-  if(!ids.length)return;
+  if(!ids.length){MODE="normal";return}
   Q=ids.map(id=>({id}));qi=0;combo=0;gain=0;right=0;total=0;
   $("#quiz").classList.add("on");document.body.style.overflow="hidden";show();
 }
@@ -11334,37 +11455,48 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function show(){
   if(qi>=Q.length)return finish();
   const q=ALLQ[Q[qi].id],order=q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i));
-  $("#qprog").textContent=`${qi+1} / ${Q.length}`;$("#qbar").style.width=(qi/Q.length*100)+"%";
+  $("#qprog").innerHTML=MODE==="blitz"?`<span class="timer" id="btime">⏱ ${bT} 秒</span> · 答对 ${right}`:`${qi+1} / ${Q.length}`;$("#qbar").style.width=(qi/Q.length*100)+"%";
   $("#combo").textContent=combo>=2?`连对 ×${combo}`:"";
   const isNew=!S.cards[q.id];
-  $("#qbody").innerHTML=`<div class="qtext">${isNew?'<span class="mute" style="font-size:14px;display:block">新题</span>':""}${esc(q.q)}</div>${q.c?`<pre>${esc(q.c)}</pre>`:""}
+  $("#qbody").innerHTML=hpBar()+`<div class="qtext">${isNew?'<span class="mute" style="font-size:14px;display:block">新题</span>':""}${esc(q.q)}</div>${q.c?`<pre>${esc(q.c)}</pre>`:""}
   <div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div>
   <div class="fb" id="fb"></div><div style="margin-top:16px;text-align:right"><button class="btn" id="next" hidden>下一题</button></div>`;
 }
 function answer(btn){
   const q=ALLQ[Q[qi].id],i=+btn.dataset.i,ok=i===q.a,t=day();
+  if(MODE==="blitz"){if(bT<=0)return;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right")});if(!ok)btn.classList.add("wrong");total++;
+    if(ok){right++;combo++;gain+=2;S.xp+=2;S.todayXp+=2;fly("+2",btn);ding(true)}else{combo=0;ding(false)}
+    if(S.todayXp>=GOAL&&S.lastDay!==t){S.streak=S.lastDay===day(-1)?S.streak+1:1;S.lastDay=t}
+    save();setTimeout(()=>{if(bT>0){qi++;if(qi>=Q.length)qi=0;show()}},ok?350:1100);return}
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right")});
   if(!ok)btn.classList.add("wrong");
   let c=S.cards[q.id];if(!c){c=S.cards[q.id]={s:0,due:t,r:0,w:0};S.newToday++}
-  const first=!Q[qi].retry;total++;
+  const first=!Q[qi].retry;total++;if(ok&&first&&c.w>0)S.revenge=(S.revenge||0)+1;
   if(ok){combo++;right++;let x=10+(combo%3===0?5:0);if(!first)x=5;gain+=x;S.xp+=x;S.todayXp+=x;
     if(first){c.s=Math.min(c.s+1,IV.length-1);c.due=day(IV[c.s])}c.r++;
     fly("+"+x,btn);ding(true);if(combo>=3&&combo%3===0)confetti(60);
     const cb=$("#combo");cb.textContent=combo>=2?`连对 ×${combo}`:"";cb.classList.remove("pop");void cb.offsetWidth;cb.classList.add("pop");
-  }else{combo=0;c.s=0;c.due=t;c.w++;ding(false);Q.splice(Math.min(qi+3,Q.length),0,{id:q.id,retry:true});$("#combo").textContent=""}
+  }else{combo=0;c.s=0;c.due=t;c.w++;ding(false);if(MODE==="boss"){hearts--;const h=document.querySelector(".hp span:last-child");if(h)h.textContent="❤️".repeat(hearts)+"🖤".repeat(3-hearts)}else Q.splice(Math.min(qi+3,Q.length),0,{id:q.id,retry:true});$("#combo").textContent=""}
+  S.maxCombo=Math.max(S.maxCombo||0,combo);
   if(S.todayXp>=GOAL&&S.lastDay!==t){S.streak=S.lastDay===day(-1)?S.streak+1:1;S.lastDay=t;setTimeout(()=>{confetti(160);fly("今日打卡成功！",$("#combo"))},400)}
   const fb=$("#fb");fb.className="fb on "+(ok?"ok":"no");
   fb.innerHTML=`<b>${ok?(combo>=3?"太强了，继续！":"答对了！"):"差一点。"}</b> ${ok&&first?`下次复习：${IV[c.s]} 天后。`:ok?"":"本轮稍后会再出现。"}<br>${esc(q.e)}`;
-  $("#next").hidden=false;$("#next").focus();save();render();
+  if(MODE==="boss"&&hearts<=0){$("#next").textContent="战斗结束";}
+  $("#next").hidden=false;$("#next").focus();save();render();checkBadges();
 }
 function finish(){
   $("#qbar").style.width="100%";const acc=total?Math.round(right/total*100):0;
+  if(MODE==="blitz"){clearInterval(bTimer);MODE="normal";const best=right>(S.blitzBest||0);if(best)S.blitzBest=right;save();checkBadges();
+    $("#qbody").innerHTML=`<div class="end"><div class="big">⚡ ${right} 题</div><p style="font-size:20px">60 秒答对 ${right} 题（共答 ${total} 题）· +${gain} XP</p><p class="mute">${best?"新纪录！":"最佳纪录："+S.blitzBest+" 题"}</p><div class="hbtns"><button class="btn" id="blitz">再来一局</button><button class="btn ghost" id="done">回到主页</button></div></div>`;if(best)confetti(160);return}
+  if(MODE==="boss"){const b=BOSS[bossId],win=hearts>0;MODE="normal";if(win){S.boss=S.boss||{};S.boss[bossId]=day()}save();checkBadges();
+    $("#qbody").innerHTML=`<div class="end"><div class="big">${win?"🏆 胜利":"💥 战败"}</div><p style="font-size:20px">${win?`你击败了 ${b[0]} ${esc(b[1])}！`:`${b[0]} ${esc(b[1])} 还站着。错题已进错题本，复习一下再来挑战。`}</p><p class="mute">正确率 ${acc}% · +${gain} XP</p><div class="hbtns">${win?"":`<button class="btn" data-boss="${esc(bossId)}">再战一次</button>`}<button class="btn ghost" id="done">回到主页</button></div></div>`;confetti(win?260:0);return}
+  if(acc===100&&total>=5&&Q.length&&curQL){S.perfect=S.perfect||{};S.perfect[curQL]=day()}
   S.log.push({d:day(),xp:gain,acc});if(S.log.length>200)S.log.shift();save();
   $("#qbody").innerHTML=`<div class="end"><div class="big">+${gain} XP</div><p style="font-size:20px">正确率 ${acc}% · 今日 ${S.todayXp}/${GOAL} XP · 连续 ${S.streak} 天</p>
   <p class="mute">${acc>=90?"状态很好，记忆曲线又被拉高了一截。":acc>=60?"不错！错的题已放进错题本，明天会再出现。":"别灰心，刚学完忘得最快，这正是复习的意义。"}</p><button class="btn" id="done">回到主页</button></div>`;
-  confetti(acc>=80?200:80);
+  confetti(acc>=80?200:80);checkBadges();
 }
-function close(){$("#quiz").classList.remove("on");document.body.style.overflow="";render()}
+function close(){clearInterval(bTimer);MODE="normal";curQL=null;$("#quiz").classList.remove("on");document.body.style.overflow="";render()}
 
 function fly(txt,el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="xpfly";d.textContent=txt;d.style.left=(r.left+r.width/2-30)+"px";d.style.top=(r.top-10)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 let ac=null;function ding(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
@@ -11384,17 +11516,20 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a[data-j]
   if(t.id==="go")startToday();
   else if(t.dataset.r)openReader(t.dataset.r);
   else if(t.id==="rback")closeReader();
-  else if(t.id==="rquiz"||t.id==="rfinish"){if(t.id==="rfinish")markRead();const id=curL;$("#reader").classList.remove("on");const l=LESSONS.find(x=>x.id===id);start(shuffle(l.qs.map(q=>q.id)))}
-  else if(t.dataset.l){const l=LESSONS.find(x=>x.id===t.dataset.l);start(shuffle(l.qs.map(q=>q.id)))}
+  else if(t.id==="rquiz"||t.id==="rfinish"){if(t.id==="rfinish")markRead();const id=curL;$("#reader").classList.remove("on");const l=LESSONS.find(x=>x.id===id);curQL=id;start(shuffle(l.qs.map(q=>q.id)))}
+  else if(t.dataset.l){const l=LESSONS.find(x=>x.id===t.dataset.l);curQL=l.id;start(shuffle(l.qs.map(q=>q.id)))}
   else if(t.id==="goWrong")start(shuffle(Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0)));
   else if(t.classList.contains("opt"))answer(t);
-  else if(t.id==="next"){qi++;show()}
+  else if(t.id==="next"){if(MODE==="boss"&&hearts<=0)return finish();qi++;show()}
+  else if(t.dataset.boss){startBoss(t.dataset.boss)}
+  else if(t.id==="blitz"){startBlitz()}
+  else if(t.dataset.work){S.works=S.works||{};if(!S.works[t.dataset.work]){S.works[t.dataset.work]=day();S.xp+=30;S.todayXp+=30;fly("+30 XP",t);confetti(120);t.textContent="✅ 已完成";t.disabled=true;save();checkBadges()}}
   else if(t.id==="quit"||t.id==="done")close();
-  else if(t.classList.contains("tab")){document.querySelectorAll(".tab").forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);$("#v-"+b.dataset.t).hidden=!on})}
+  else if(t.classList.contains("tab")){if(t.dataset.t==="badges")renderBadges();document.querySelectorAll(".tab").forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);$("#v-"+b.dataset.t).hidden=!on})}
 });
 document.addEventListener("keydown",e=>{if(!$("#quiz").classList.contains("on"))return;
   const n=parseInt(e.key);const os=[...document.querySelectorAll(".opt:not(:disabled)")];
-  if(n>=1&&n<=os.length)answer(os[n-1]);else if(e.key==="Enter"&&!$("#next")?.hidden){e.preventDefault();qi++;show()}else if(e.key==="Escape")close()});
+  if(n>=1&&n<=os.length)answer(os[n-1]);else if(e.key==="Enter"&&$("#next")&&!$("#next").hidden){e.preventDefault();if(MODE==="boss"&&hearts<=0)return finish();qi++;show()}else if(e.key==="Escape")close()});
 
 {const m=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(m)setTimeout(()=>openReader(m[1]+"."+m[2]),0)}
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
