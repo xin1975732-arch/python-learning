@@ -282,6 +282,7 @@ h1::after{content:"  学习星球";font-size:.5em;color:light-dark(#4b6e9e,#a9bf
 
 
 
+
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
 <li>知道计算机由哪几个<strong>核心部件</strong>组成，各自干什么。</li>
@@ -384,6 +385,7 @@ print(price)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：字节侦探</b><p>把下面代码复制到 VS Code 运行，看看每个字在电脑里是几个数字。</p><pre># 字节侦探：看看每个字在电脑里占几个字节
 for ch in &quot;镜界科技G100&quot;:
     b = ch.encode(&quot;utf-8&quot;)
@@ -398,6 +400,7 @@ G [71] 1 字节</pre><p><strong>加分挑战：</strong>把“镜界科技”换
 <h2>周末合集（12 月 6 日）：第 1.2～1.4 课</h2>
 <p class="mute">第一阶段 · Python 速通 · 三课合一，约 2 小时 · 上方导航可跳到每一课</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 2 集 · 少了一分钱</b><p>周一早会，林总把报表拍在桌上：“工资汇总为什么和银行流水差 1 分钱？！”</p><p>王姐看向你。你心里一紧：Excel 里明明一样啊……</p><p><strong>任务：</strong>学会变量、数字类型和字符串，查出这一分钱去了哪，再做一张漂亮的工资条。</p></div><!--/story-->
+
 
 
 
@@ -736,6 +739,7 @@ print(len(name))</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：工资条生成器</b><p>用变量存数字，用 f-string 排版。注意最后一行：0.1 + 0.2 到底等于多少？</p><pre># 工资条生成器：改成你自己的数字（示意数据）
 name = &quot;小林&quot;
 base = 8500.0
@@ -774,6 +778,7 @@ print(&quot;0.1 + 0.2 =&quot;, 0.1 + 0.2, &quot; 用 round 修正：&quot;, roun
 <h2>第 1.5 课：列表、元组、字典、集合（以及字典为什么查得那么快）</h2>
 <p class="mute">第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 3 集 · 小美的三张报价表</b><p>采购小美抱着笔记本冲过来：“供应商报价在三张表里，每次查一个料号要翻 5 分钟，老板催着要！”</p><p><strong>任务：</strong>用列表和字典，把料号和价格装进一个“随查随到”的盒子里。</p></div><!--/story-->
+
 
 
 
@@ -909,6 +914,7 @@ print(len(set(vendors)))                    # 3 家</pre><p>以后数据多了�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：物料查价机</b><p>输入一个料号，马上告诉你名称和单价。字典按“键”查找，原理就是本课讲的哈希表，几万个料号也是一瞬间。</p><pre># 物料查价机：输入料号，查名称和单价（示意数据）
 parts = {&quot;P01&quot;: &quot;SoC 芯片 420 元&quot;, &quot;P02&quot;: &quot;摄像头模组 160 元&quot;, &quot;P04&quot;: &quot;电池 300mAh 45 元&quot;}
 code = input(&quot;请输入料号（如 P01）：&quot;).strip().upper()
@@ -923,6 +929,7 @@ P02 → 摄像头模组 160 元
 <h2>第 1.6 课：条件判断与循环（让程序自己做决定、自己干重复活）</h2>
 <p class="mute">计划学习日：12 月 9 日（周三） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 4 集 · 混进来的负数单</b><p>月结前两天，仓库主管老周冲进办公室：“300 张收货单里混进了数量为负的错单，月结前必须全挑出来！”</p><p>一张张看要一下午。你打开了 VS Code……</p><p><strong>任务：</strong>学会 if 判断和 for/while 循环，让电脑替你一张张检查。</p></div><!--/story-->
+
 
 
 
@@ -1066,6 +1073,7 @@ print("大额", big, big_sum)</pre><p>一行里用分号 <code>;</code> 可以�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：猜成本小游戏</b><p>先用 while 循环做个小游戏放松一下：电脑心里想一个 G100 眼镜的单位成本，你来猜，它告诉你高了还是低了。<code>import random</code> 先照抄，1.9 课再讲。</p><pre># 猜成本游戏：G100 眼镜的单位成本是多少？（示意数字）
 import random
 answer = random.randint(800, 1500)
@@ -1092,6 +1100,7 @@ while True:
 <h2>第 1.7 课：函数（把一段逻辑打包成自己的小工具）</h2>
 <p class="mute">计划学习日：12 月 10 日（周四） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 5 集 · 王姐的个税难题</b><p>年底了，王姐要给 40 个员工核个税。她叹气：“同一套税率表，我在 Excel 里复制了 40 遍公式，改一个税率要改 40 处。”</p><p><strong>任务：</strong>学会函数，把“算个税”打包成一个工具，写一次，到处用。</p></div><!--/story-->
+
 
 
 
@@ -1225,6 +1234,7 @@ print(std_cost(200, 12.8, 0.05))   # 2688.0</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：个税计算器</b><p>把计算写成函数 <code>tax()</code>，再用 lambda 按工资从高到低排序。（税率表是简化示意，不是真实税法。）</p><pre># 个税计算器：把计算打包成函数，到处可用（简化税率表，示意）
 def tax(income, threshold=5000):
     taxable = max(0, income - threshold)
@@ -1247,6 +1257,7 @@ for name, pay in sorted(staff, key=lambda x: x[1], reverse=True):
 <h2>第 1.8 课：类与对象（把“数据”和“动作”装进同一个盒子）</h2>
 <p class="mute">计划学习日：12 月 11 日（周五） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 6 集 · 会没电的眼镜</b><p>产品部开会，阿杰（算法工程师）抱怨：“用户老说眼镜一天就没电，到底哪个功能最费电？”林总转头看你：“你算算。”</p><p><strong>任务：</strong>学会类和对象，造一副“会耗电”的虚拟眼镜，模拟一天的使用。</p></div><!--/story-->
+
 
 
 
@@ -1382,6 +1393,7 @@ print(cnc.depreciate(), cnc.net())   # 4750.0 595250.0</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：电子宠物眼镜</b><p>一个类 = 一张“眼镜设计图”；<code>g = Glasses("小林")</code> 按图造出一副。每用一次功能，电量就掉一截。</p><pre># 电子宠物眼镜：用类造一副会“耗电”的 AI 眼镜
 class Glasses:
     POWER = {&quot;待机&quot;: 2, &quot;语音&quot;: 15, &quot;拍照&quot;: 40, &quot;导航&quot;: 30}   # 每次使用耗电百分比（示意）
@@ -1418,6 +1430,7 @@ g.charge()</pre><p class="mute">运行效果：</p><pre>小林 的眼镜：语�
 <h2>周末合集 · 12 月 12 日（周六）：第 1.9～1.11 课</h2>
 <p class="mute">计划学习日：12 月 12 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 7 集 · 会崩溃的脚本</b><p>周末加班。老周发来仓库导出的收货单，你的脚本一跑就报错崩了：有人在“数量”栏填了“abc”。</p><p><strong>任务：</strong>学会读写 CSV/JSON、用 try/except 让脚本遇到坏数据不崩溃，再用 Git 把代码存好版本。</p></div><!--/story-->
+
 
 
 <h3 id="L19" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.9 课：模块、pip、虚拟环境、文件读写（CSV、JSON）</h3>
@@ -1746,6 +1759,7 @@ git restore report.py                   <span class="cmt"># 改坏了还没提�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：收货单体检报告</b><p>写一个 CSV，再读回来逐行检查：负数挑出来，坏数据记下来，最后输出一份 JSON 报告。</p><pre># 收货单体检报告：写 CSV → 读回来 → 遇到坏数据不崩溃 → 输出 JSON 报告（示意数据）
 import csv, json
 rows = [[&quot;单号&quot;, &quot;料号&quot;, &quot;数量&quot;], [&quot;R001&quot;, &quot;P01&quot;, &quot;100&quot;], [&quot;R002&quot;, &quot;P02&quot;, &quot;-5&quot;],
@@ -1776,6 +1790,7 @@ print(json.dumps(report, ensure_ascii=False))</pre><p class="mute">运行效果�
 <h2>周末合集 · 12 月 13 日（周日）：第 1.12～2.2 课</h2>
 <p class="mute">计划学习日：12 月 13 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 8 集 · 👾 Boss：乱码发票怪</b><p>月结夜。系统突然吐出上千张乱码、缺字段、金额错位的发票，屏幕上冒出一行字：<em>“我是乱码发票怪，月结别想过！”</em></p><p><strong>任务：</strong>用第一阶段学的全部本领打败它，再学 NumPy 和 Pandas，从此对账不再手工。这一集的闯关是 <strong>Boss 战</strong>：3 颗心，答错扣一颗。</p></div><!--/story-->
+
 
 
 <h3 id="L112" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 1.12 课：第一阶段复习 + 综合测试（小项目：发票核对脚本）</h3>
@@ -2135,6 +2150,7 @@ print(df2.loc["B04", "科目"])   # 差旅费</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：一键对账机</b><p>订单数量对收货数量，整列一起算差异，自动挑出有问题的单，还能导出 Excel。</p><pre># 一键对账机：订单数量 vs 收货数量，自动挑出差异（示意数据）
 import pandas as pd
 df = pd.DataFrame({
@@ -2161,6 +2177,7 @@ PO05 P06   -80 -1760
 <h2>第 2.3 课：Pandas 二：分组、透视、合并（SUMIFS、数据透视表、VLOOKUP）</h2>
 <p class="mute">计划学习日：12 月 14 日（周一） · 第二阶段 · 数据工具 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 9 集 · 林总要排行榜</b><p>林总在走廊拦住你：“下午开会，我要一张各区域、各产品的销售排行，前三名要醒目！”离开会还有 20 分钟。</p><p><strong>任务：</strong>学会分组、透视和合并，用 Pandas 做出 Excel 数据透视表做的事。</p></div><!--/story-->
+
 
 
 
@@ -2271,6 +2288,7 @@ print(pt)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：销售排行榜</b><p>一行 <code>pivot_table</code> 出透视表，再给前三名发奖牌。</p><pre># 销售排行榜：一行代码做透视表（示意数据）
 import pandas as pd
 sales = pd.DataFrame({
@@ -2299,6 +2317,7 @@ for m, (region, total) in zip(medals, pt[&quot;合计&quot;].items()):
 <h2>第 2.4 课：数据清洗：日期、缺失值、异常值</h2>
 <p class="mute">计划学习日：12 月 15 日（周二） · 第二阶段 · 数据工具 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 10 集 · 脏数据洗衣机</b><p>各地经销商交来的报表五花八门：日期有“2026/12/02”也有“12月3日”，金额有空的，还有一笔 99 万的“离谱单”。</p><p><strong>任务：</strong>学会清洗日期、补缺失、找异常，把脏表洗成能分析的干净表。</p></div><!--/story-->
+
 
 
 
@@ -2399,6 +2418,7 @@ print(clean)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：脏数据洗衣机</b><p>统一日期格式，用中位数补缺失金额，用箱线图规则标出离谱值。</p><pre># 脏数据洗衣机：日期乱、缺数、离谱值，一键洗干净（示意数据）
 import pandas as pd
 raw = pd.DataFrame({
@@ -2435,6 +2455,7 @@ print(&quot;洗前缺失：&quot;, raw.isna().sum().sum(), &quot; 洗后缺失�
 <h2>第 2.5 课：Matplotlib 画图：让老板一眼看懂</h2>
 <p class="mute">计划学习日：12 月 16 日（周三） · 第二阶段 · 数据工具 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 11 集 · 老板一眼看懂</b><p>你交上一张 20 行的数字表。林总扫了一眼：“我没时间看数字。给我一张图，一眼看出哪个月没达标。”</p><p><strong>任务：</strong>学会 Matplotlib，画出让老板一眼看懂的图。</p></div><!--/story-->
+
 
 
 
@@ -2550,6 +2571,7 @@ fig.savefig("inv.png", dpi=150)</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：老板一眼看懂图</b><p>没达标的月份自动标红，加一条目标虚线，柱子上直接写数字。</p><pre># 老板一眼看懂图：月度销售 + 目标线（示意数据）
 import matplotlib.pyplot as plt
 plt.rcParams[&quot;font.sans-serif&quot;] = [&quot;Microsoft YaHei&quot;, &quot;SimHei&quot;]   # Windows 自带中文字体
@@ -2576,6 +2598,7 @@ plt.show()</pre><p class="mute">运行效果：</p><img alt="运行效果" style
 <h2>第 2.6 课：SQL 入门（一）：从数据库里查数</h2>
 <p class="mute">计划学习日：12 月 17 日（周四） · 第二阶段 · 数据工具 · 约 70 分钟 · 本课的 SQL 都能直接在网页里运行</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 12 集 · 数据库里的宝藏</b><p>IT 给你开通了公司数据库的只读权限：“以后别找我导表了，自己查。”你看着一堆表名发呆。</p><p><strong>任务：</strong>学会 SQL 的 SELECT、WHERE、ORDER BY，从数据库里直接查数。</p></div><!--/story-->
+
 
 
 
@@ -2698,6 +2721,7 @@ ORDER BY 库存金额 DESC;</pre><p>日期存成 'YYYY-MM-DD' 文本时，可以
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：SQL 寻宝</b><p>这段 SQL 可以<strong>直接在网页里点“运行”</strong>，查的是模拟的镜界科技数据库。找出库存里压钱最多的 5 个料号。</p><pre class="sqlrun">-- SQL 寻宝：找出库存里“最值钱”的 5 个料号（直接点“运行”）
 SELECT part_no, warehouse, qty, unit_cost,
        qty * unit_cost AS 库存金额
@@ -2712,6 +2736,7 @@ LIMIT 5;</pre><p><strong>加分挑战：</strong>把 LIMIT 5 改成只看“深�
 <h2>第 2.7 课：SQL（二）：汇总与连表</h2>
 <p class="mute">计划学习日：12 月 18 日（周五） · 第二阶段 · 数据工具 · 约 80 分钟 · 难课，可以分两天 · SQL 可在网页里运行</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 13 集 · 毛利侦探</b><p>林总：“我们卖得最多的是 G100，那它最赚钱吗？”没人答得上来。</p><p><strong>任务：</strong>学会 GROUP BY 汇总和 JOIN 连表，把销售表和产品成本表连起来算毛利。</p></div><!--/story-->
+
 
 
 
@@ -2849,6 +2874,7 @@ GROUP BY p.name;</pre><p>用 LEFT JOIN 保留所有产品；COUNT(s.order_id) �
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：毛利侦探</b><p>同样可以在网页里直接运行。看看毛利率排名，和销量排名一样吗？</p><pre class="sqlrun">-- 毛利侦探：每个产品卖了多少、毛利率多少？哪个最赚钱？
 SELECT p.sku, p.name,
        SUM(s.qty) AS 销量,
@@ -2866,6 +2892,7 @@ ORDER BY 毛利率 DESC;</pre><p><strong>加分挑战：</strong>再加一列“
 <h2>周末合集 · 12 月 19 日（周六）：第 2.8～3.1 课</h2>
 <p class="mute">计划学习日：12 月 19 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 14 集 · 🐙 Boss：千表章鱼</b><p>月初，一只八爪章鱼缠住了财务部：销售表、库存表、费用表、凭证表……每只爪子一张表，月报要从 8 张表里拼出来。</p><p><strong>任务：</strong>用第二阶段的 Pandas、清洗、画图、SQL，做一个经营分析自动化项目打败它。这一集是 <strong>Boss 战</strong>。最后，第三阶段开场：模型其实就是一个函数。</p></div><!--/story-->
+
 
 
 <h3 id="L28" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 2.8 课：项目：AI 眼镜公司经营分析自动化</h3>
@@ -3220,6 +3247,7 @@ print(round(gross_margin(3499, 2160), 3))   # 0.383</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：一键月报</b><p>数据进去，一份老板能直接读的文字快报出来。</p><pre># 一键月报：数据进去，老板能直接读的文字报告出来（示意数据）
 import pandas as pd
 df = pd.DataFrame({
@@ -3253,6 +3281,7 @@ print(&quot;4. 建议：关注 &quot; + worst[&quot;产品&quot;] + &quot; 的�
 <h2>周末合集 · 12 月 20 日（周日）：第 3.2～3.4 课</h2>
 <p class="mute">计划学习日：12 月 20 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 15 集 · 谁是同类客户</b><p>市场部想给老客户推新品，但不知道推给谁。阿杰说：“把客户变成向量，算相似度就知道了。”你一脸问号。</p><p><strong>任务：</strong>学会向量、点积、矩阵和 SVD，理解 AI 是怎么“比较”两样东西的。</p></div><!--/story-->
+
 
 
 <h3 id="L32" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.2 课：向量、点积与相似度</h3>
@@ -3533,6 +3562,7 @@ print(vals)    # [0.5 2. ]</pre></div>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：找相似客户</b><p>每个客户买了什么，排成一串数字（向量），用余弦相似度找出最像的人。</p><pre># 找相似客户：把每个客户的购买记录变成向量，用余弦相似度找“同类人”（示意数据）
 import numpy as np
 items = [&quot;G100&quot;, &quot;G200&quot;, &quot;镜片&quot;, &quot;充电盒&quot;]
@@ -3559,6 +3589,7 @@ for k, v in sorted(scores.items(), key=lambda x: -x[1]):
 <h2>第 3.5 课：概率、条件概率与贝叶斯</h2>
 <p class="mute">计划学习日：12 月 21 日（周一） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 16 集 · 报警器狼来了</b><p>新上的“异常单据报警系统”号称准确率 95%。可一周报了 300 次警，老周查了个遍，大部分都没问题。“这玩意儿是‘狼来了’吧？”</p><p><strong>任务：</strong>学会条件概率和贝叶斯，算清楚“报警了，真出事”的概率。</p></div><!--/story-->
+
 
 
 
@@ -3650,6 +3681,7 @@ print(alert.sum(), (fraud &amp; alert).sum(), round((fraud &amp; alert).sum() / 
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：报警器靠谱吗</b><p>同一个公式，换不同的误报率，看报警可信度怎么变。</p><pre># 报警器靠谱吗？用贝叶斯算“报警了，真是错单”的概率（示意数字）
 p_bad = 0.01          # 1% 的单据真有问题
 hit = 0.95            # 有问题时，95% 会报警
@@ -3672,6 +3704,7 @@ for fa in [0.05, 0.01, 0.001]:
 <h2>第 3.6 课：分布、期望、方差、最大似然</h2>
 <p class="mute">计划学习日：12 月 22 日（周二） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 17 集 · 备多少货才安心</b><p>销售说下月能卖 1000 台，小美就备了 1000 台。结果断货，客户投诉。“平均 1000，就备 1000，哪里错了？”</p><p><strong>任务：</strong>学会分布、期望和方差，用模拟算出断货风险。</p></div><!--/story-->
+
 
 
 
@@ -3765,6 +3798,7 @@ print(p[loglike.argmax()].round(2))       <span class="cmt"># 0.08</span></pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：蒙特卡洛备货模拟</b><p>让电脑模拟 10000 个“下个月”，数一数多少次会断货。</p><pre># 蒙特卡洛：模拟 10000 个“下个月”，看备多少货才不断货（示意数字）
 import numpy as np
 rng = np.random.default_rng(42)
@@ -3783,6 +3817,7 @@ print(&quot;要做到 95% 不断货，至少备：&quot;, int(np.percentile(dema
 <h2>第 3.7 课：导数与梯度</h2>
 <p class="mute">计划学习日：12 月 23 日（周三） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 18 集 · 定价甜蜜点</b><p>新品定价会吵翻了：销售要 1500 元好卖，产品要 3000 元显高端。林总：“别吵，算！”</p><p><strong>任务：</strong>学会导数，用“斜率”找出利润最高的价格。</p></div><!--/story-->
+
 
 
 
@@ -3877,6 +3912,7 @@ print(round(loss(3.05, 50.1), 2))                    <span class="cmt"># 17.39 �
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：定价甜蜜点</b><p>价格越高单台越赚，但卖得越少。看斜率：正数说明还该涨，负数说明涨过头了，接近 0 就是最高点。</p><pre># 定价甜蜜点：利润 = (价格 - 成本) × 销量，销量随价格下降。用导数找最高点（示意模型）
 cost = 1150
 def demand(p):
@@ -3902,6 +3938,7 @@ print(&quot;利润最高的定价：&quot;, best, &quot;元（斜率接近 0 的
 <h2>第 3.8 课：链式法则</h2>
 <p class="mute">计划学习日：12 月 24 日（周四） · 第三阶段 · AI 数学 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 19 集 · 汇率的连锁反应</b><p>海外订单用美元结算。新闻说人民币要升值，林总问：“汇率变一点，我们利润变多少？”</p><p><strong>任务：</strong>学会链式法则：一环扣一环的影响，把每一环的导数乘起来。</p></div><!--/story-->
+
 
 
 
@@ -4007,6 +4044,7 @@ print(round(dL_db, 4))   # -0.1774</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：汇率连锁反应</b><p>汇率 → 收入 → 利润，两段导数相乘，再用数值方法验证一下。</p><pre># 汇率连锁反应：美元价格 → 人民币收入 → 利润。链式法则算“汇率变 1，利润变多少”（示意数字）
 qty, usd_price, cost_rmb = 10000, 300, 1500
 def revenue(rate): return qty * usd_price * rate          # 收入对汇率的导数 = qty × usd_price
@@ -4025,6 +4063,7 @@ print(&quot;汇率从 7.1 跌到 6.9，利润少：&quot;, round(profit(7.1) - p
 <h2>第 3.9 课：梯度下降与优化</h2>
 <p class="mute">计划学习日：12 月 25 日（周五） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 20 集 · 让电脑自己找答案</b><p>阿杰说：“AI 训练就是在一座看不见的山上找最高（或最低）点。”你想起了定价甜蜜点：能不能让电脑自己一步步走过去？</p><p><strong>任务：</strong>学会梯度下降，让程序沿着斜率自己调价格。</p></div><!--/story-->
+
 
 
 
@@ -4125,6 +4164,7 @@ print(np.polyfit(x, y, 1).round(2))         <span class="cmt"># [31.3 52.1] 标�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：自动调价机器人</b><p>从 1500 元出发，每一步按斜率调价。看它几步走到山顶。</p><pre># 让电脑自己找最佳定价：梯度上升（往利润变大的方向一步步走）（示意模型，同 3.7）
 cost = 1150
 def profit(p): return (p - cost) * (5000 - 1.5 * p)
@@ -4147,6 +4187,7 @@ for step in range(1, 31):
 <h2>周末合集 · 12 月 26 日（周六）：第 3.10～3.12 课</h2>
 <p class="mute">计划学习日：12 月 26 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 21 集 · 🌀 Boss：梯度迷宫龙</b><p>研发部请你去看 AR 眼镜样机。戴上的一瞬间，一条由坐标轴和梯度箭头组成的龙挡在面前：<em>“不懂旋转和熵，别想过！”</em></p><p><strong>任务：</strong>学会 3D 坐标、旋转矩阵、四元数和信息熵，打败第三阶段 <strong>Boss</strong>。</p></div><!--/story-->
+
 
 
 <h3 id="L310" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 3.10 课：3D 几何：坐标系、旋转矩阵、四元数、位姿变换</h3>
@@ -4454,6 +4495,7 @@ print(round(np.mean((q &gt; 0.5) == y), 3), y.mean())
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：眼镜转头模拟器</b><p>你向左转头，虚拟便签在眼镜视野里就往右偏。用旋转矩阵算出来。</p><pre># 眼镜转头模拟器：你向左转头，眼前的虚拟便签在“眼镜坐标”里怎么动？
 import numpy as np
 def yaw(deg):                     # 绕竖直轴旋转的矩阵
@@ -4478,6 +4520,7 @@ print(&quot;销量分布的熵：&quot;, round(-(p * np.log2(p)).sum(), 3), &quo
 <h2>周末合集 · 12 月 27 日（周日）：第 4.1～4.3 课</h2>
 <p class="mute">计划学习日：12 月 27 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 22 集 · 退货预言家</b><p>第四阶段开场。客服部抱怨退货率飙升。林总：“能不能在发货前就知道哪单会退？”阿杰说：“这叫机器学习，让电脑从历史数据里自己找规律。”</p><p><strong>任务：</strong>学会训练集和测试集、线性回归、逻辑回归，做一个退货预测器。</p></div><!--/story-->
+
 
 
 <h3 id="L41" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.1 课：什么是机器学习；训练集与测试集</h3>
@@ -4800,6 +4843,7 @@ print(round(accuracy_score(y_te, np.zeros(len(y_te))), 3))   <span class="cmt">#
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：退货预测器</b><p>用 2000 张历史订单（示意数据）训练逻辑回归，预测新订单的退货概率。注意对比“全猜不退”的准确率，这是最低基准线。</p><pre># 退货预测器：用逻辑回归猜一张订单会不会退货（示意数据，规则是编出来的）
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -4826,6 +4870,7 @@ for order in [[1.5, 2, 0], [3.5, 12, 1]]:
 <h2>第 4.4 课：决策树与集成学习</h2>
 <p class="mute">计划学习日：12 月 28 日（周一） · 第四阶段 · 机器学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 23 集 · 赊账审批树</b><p>经销商都想赊账。王姐：“给谁赊、不给谁，我们一直凭感觉。能不能有一套说得清的规则？”</p><p><strong>任务：</strong>学会决策树和集成学习，让模型自己学出审批规则，而且能打印出来给人看。</p></div><!--/story-->
+
 
 
 
@@ -4945,6 +4990,7 @@ print(export_text(models["决策树(深3)"], feature_names=list(X.columns)))</pr
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：信用审批树</b><p>决策树最大的好处：学出来的规则像 Excel 里的嵌套 IF，可以直接读。</p><pre># 信用审批树：让决策树自己学出“给不给经销商赊账”的规则，并打印出来（示意数据）
 import numpy as np
 from sklearn.tree import DecisionTreeClassifier, export_text
@@ -4973,6 +5019,7 @@ print(&quot;训练准确率：&quot;, round(tree.score(X, good), 3))</pre><p cla
 <h2>第 4.5 课：聚类与降维</h2>
 <p class="mute">计划学习日：12 月 29 日（周二） · 第四阶段 · 机器学习 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 24 集 · 门店自动分群</b><p>销售总监手上有 90 家门店，想分类管理，但不知道该按什么分。</p><p><strong>任务：</strong>学会聚类和降维，让数据自己“抱团”。</p></div><!--/story-->
+
 
 
 
@@ -5086,6 +5133,7 @@ print(PCA(n_components=2).fit(Z).explained_variance_ratio_.round(3))   <span cla
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：门店自动分群</b><p>K-Means 按月销量和客单价把门店分成 3 群，不用你事先告诉它规则。</p><pre># 客户自动分群：K-Means 把门店按“销量 × 客单价”分成 3 类（示意数据）
 import numpy as np
 from sklearn.cluster import KMeans
@@ -5107,6 +5155,7 @@ for k in range(3):
 <h2>第 4.6 课：过拟合、正则化与模型评估</h2>
 <p class="mute">计划学习日：12 月 30 日（周三） · 第四阶段 · 机器学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 25 集 · 背答案的模型</b><p>实习生做了个销量模型，训练集上几乎零误差，他很得意。结果一上线就预测得一塌糊涂。</p><p><strong>任务：</strong>学会过拟合、正则化和模型评估，看穿“只会背答案”的模型。</p></div><!--/story-->
+
 
 
 
@@ -5216,6 +5265,7 @@ for a in (0.01, 1, 1000):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：过拟合现场</b><p>真实规律是一条直线。阶数越高，训练误差越小，测试误差却越大。</p><pre># 过拟合现场：多项式阶数越高，训练越准，测试越差（示意数据）
 import numpy as np
 rng = np.random.default_rng(3)
@@ -5235,6 +5285,7 @@ for deg in [1, 3, 9, 15]:
 <h2>第 4.7 课：卡尔曼滤波与传感器融合</h2>
 <p class="mute">计划学习日：12 月 31 日（周四） · 第四阶段 · 机器学习 · 约 80 分钟 · 眼镜和机器人都靠它定位</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 26 集 · 账实不符</b><p>老周的系统账和每天抽盘的数总对不上：系统账没记损耗，人工盘点又有误差。“到底信哪个？”</p><p><strong>任务：</strong>学会卡尔曼滤波：两个都不完全可信的数据，按可信度融合出更准的估计。眼镜的 SLAM 也用这个思路。</p></div><!--/story-->
+
 
 
 
@@ -5334,6 +5385,7 @@ print(round(K, 3))                               <span class="cmt"># 0.095 稳�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：库存卡尔曼</b><p>系统账负责“预测”，每天盘点负责“纠偏”，卡尔曼增益 K 决定信谁多一点。</p><pre># 库存卡尔曼：盘点有误差、系统账也有误差，两者融合得到更准的库存估计（示意数据）
 import numpy as np
 rng = np.random.default_rng(4)
@@ -5358,6 +5410,7 @@ print(f&quot;平均误差：系统账 {np.mean(err_sys):.1f} 台，卡尔曼 {np
 <h2>第 4.8 课：项目：销售预测与财务异常识别</h2>
 <p class="mute">计划学习日：1 月 1 日（周五） · 第四阶段 · 机器学习 · 综合项目 · 约 120 分钟，可分两天</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 27 集 · 异常凭证猎手</b><p>审计要来了。王姐：“1000 笔费用，帮我先挑出最可疑的几笔。”</p><p><strong>任务：</strong>用销售预测和异常识别做第四阶段项目。</p></div><!--/story-->
+
 
 
 
@@ -5467,6 +5520,7 @@ print(exp["可疑"].sum(), (exp["可疑"] &amp; exp["真异常"]).sum())    <spa
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：异常凭证猎手</b><p>孤立森林的思路：越“孤僻”、越容易被几刀切出来的点越可疑。我们藏了 5 笔异常（大额、半夜），看它找到几笔。</p><pre># 异常凭证猎手：用孤立森林从 1000 笔费用里找出最可疑的 5 笔（示意数据）
 import numpy as np, pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -5487,6 +5541,7 @@ print(df.nsmallest(5, &quot;分数&quot;))</pre><p class="mute">运行效果：<
 <h2>周末合集 · 1 月 2 日（周六）：第 4.9～5.2 课</h2>
 <p class="mute">计划学习日：1 月 2 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 28 集 · 🤖 Boss：过拟合机器人</b><p>一个只会背答案的机器人闯进了会议室：“训练集我全对，你们奈我何？”</p><p><strong>任务：</strong>用第四阶段所学打败它（<strong>Boss 战</strong>），然后进入深度学习：神经元、激活函数、前向传播和损失函数。</p></div><!--/story-->
+
 
 
 <h3 id="L49" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 4.9 课：第四阶段复习与综合测试</h3>
@@ -5779,6 +5834,7 @@ print(np.mean((pred - true) ** 2), np.mean(np.abs(pred - true)))   <span class="
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：手搓一个神经元</b><p>3 个权重 + 1 个偏置 + sigmoid，就能判断一笔报销该不该自动通过。最后算一下交叉熵损失。</p><pre># 手搓一个神经元：判断一笔报销该不该“自动通过”（权重是手设的示意值）
 import numpy as np
 def sigmoid(z): return 1 / (1 + np.exp(-z))
@@ -5803,6 +5859,7 @@ print(&quot;交叉熵损失：&quot;, round(loss / 3, 3), &quot;（越小越好�
 <h2>周末合集 · 1 月 3 日（周日）：第 5.3～5.5 课</h2>
 <p class="mute">计划学习日：1 月 3 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 29 集 · 亲手训练一个大脑</b><p>阿杰：“一个神经元连‘异或’都学不会。两个开关只开一个灯才亮，这种规则得用多层网络。”</p><p><strong>任务：</strong>手算反向传播，用 NumPy 从零写一个神经网络，再学 Adam 等训练技巧。</p></div><!--/story-->
+
 
 
 <h3 id="L53" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.3 课：反向传播：手算一遍</h3>
@@ -6164,6 +6221,7 @@ batch_size: 256   dropout: 0.1   epochs: 20</pre><p>翻译：用 AdamW，最大�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：从零训练异或网络</b><p>不用任何框架，40 行代码完成前向、反向、更新。看预测从一团乱变成 [0, 1, 1, 0]。</p><pre># 从零训练一个神经网络：学会“异或”（两个开关只开一个才亮灯）
 import numpy as np
 rng = np.random.default_rng(1)
@@ -6190,6 +6248,7 @@ for step in range(5001):
 <h2>第 5.6 课：PyTorch（一）：张量与自动求导</h2>
 <p class="mute">计划学习日：1 月 4 日（周一） · 第五阶段 · 深度学习 · 约 70 分钟 · 需要先 pip install torch</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 30 集 · 会自己求导的工具</b><p>你手算导数算得头晕。阿杰丢给你一个链接：“PyTorch，导数它帮你求。”</p><p><strong>任务：</strong>学会张量和自动求导。</p></div><!--/story-->
+
 
 
 
@@ -6292,6 +6351,7 @@ print(p.grad, c.grad, q.grad)   # 500, -500, 800</pre><p>价格每涨 1 元利�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：自动求导验算</b><p>用 PyTorch 验算 3.7 课的定价斜率。</p><pre># 让 PyTorch 帮你求导：验算 3.7 课的定价斜率
 import torch
 p = torch.tensor(2000.0, requires_grad=True)
@@ -6307,6 +6367,7 @@ print(&quot;手算公式 5000 - 3p + 1.5×1150 =&quot;, 5000 - 3 * 2000 + 1.5 * 
 <h2>第 5.7 课：PyTorch（二）：训练循环</h2>
 <p class="mute">计划学习日：1 月 5 日（周二） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 31 集 · 广告费值不值</b><p>市场部每月砸广告费，林总问：“每多花 1 万，多卖几台？”</p><p><strong>任务：</strong>学会 PyTorch 的标准训练循环：前向、算损失、清梯度、反向、更新。</p></div><!--/story-->
+
 
 
 
@@ -6429,6 +6490,7 @@ print(m2(X_te[:5]).argmax(dim=1).tolist(), y_te[:5].tolist())     <span class="c
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：广告效果模型</b><p>数据是按“销量 = 3 × 广告费 + 50”加噪声造的，看模型能不能自己学回来。</p><pre># 用 PyTorch 训练循环学“广告费 → 销量”的规律（示意数据，真实规律 销量 = 3 × 广告费 + 50）
 import torch
 torch.manual_seed(0)
@@ -6451,6 +6513,7 @@ for epoch in range(1, 2001):
 <h2>第 5.8 课：CNN：卷积为什么适合图像</h2>
 <p class="mute">计划学习日：1 月 6 日（周三） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 32 集 · 眼镜怎么看见东西</b><p>品质部想用摄像头自动检查镜框划痕。阿杰：“先懂卷积，CNN 就是一堆会找图案的小放大镜。”</p><p><strong>任务：</strong>学会卷积和 CNN。</p></div><!--/story-->
+
 
 
 
@@ -6574,6 +6637,7 @@ for epoch in range(1, 21):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：卷积找边缘</b><p>一个 3×3 的卷积核扫过图片，只在明暗交界处亮起来。这就是 CNN 第一层在做的事。</p><pre># 卷积找边缘：一个 3×3 的“小放大镜”扫过图片，只在明暗交界处亮起来
 import numpy as np
 img = np.zeros((8, 10)); img[2:6, 3:7] = 1          # 一张 8×10 的图，中间一个白方块
@@ -6606,6 +6670,7 @@ print(&quot;原图：\n&quot; + show(img)); print(&quot;卷积后（只剩边）
 <h2>第 5.9 课：RNN 与序列模型，以及它的局限</h2>
 <p class="mute">计划学习日：1 月 7 日（周四） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 33 集 · 有记忆的预测</b><p>销售预测要考虑季节：双 11 高、春节低。普通模型一次只看一个数，记不住“去年这时候”。</p><p><strong>任务：</strong>学会 RNN：边读边记，把过去的信息带到现在。也了解它的局限。</p></div><!--/story-->
+
 
 
 
@@ -6732,6 +6797,7 @@ print(mape(X_te[:, 0, 0], y_te))                      <span class="cmt"># 基准
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：RNN 销量接龙</b><p>给模型看过去 12 个月，预测下个月。数据有增长也有季节波动。</p><pre># RNN 接龙：看过去 12 个月的销量，预测下个月（示意数据：季节波动 + 增长）
 import torch, math
 torch.manual_seed(0)
@@ -6756,6 +6822,7 @@ print(f&quot;训练损失 {loss.item():.4f}；预测第 61 个月 {pred:.0f} 台
 <h2>第 5.10 课：GPU、CUDA 与并行计算</h2>
 <p class="mute">计划学习日：1 月 8 日（周五） · 第五阶段 · 深度学习 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 34 集 · 为什么 AI 公司抢显卡</b><p>林总看到采购单上一张显卡要几十万，皱眉：“CPU 不行吗？”</p><p><strong>任务：</strong>学会 GPU、CUDA 和并行计算，算清楚这笔账。</p></div><!--/story-->
+
 
 
 
@@ -6856,6 +6923,7 @@ print(dev, round(t3*1000, 1), round(2*2000**3/t3/1e9))  <span class="cmt"># 示�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：速度赛</b><p>同样算 100 万笔“金额 × 汇率”，比一比三种写法的速度。（你的电脑结果会不同，看倍数就好。）</p><pre># 速度赛：Python 循环 vs NumPy 向量化 vs PyTorch（有 GPU 就用 GPU），算 100 万笔金额 × 汇率
 import time, numpy as np, torch
 n = 1_000_000
@@ -6878,6 +6946,7 @@ PyTorch（cpu）：    4.3 毫秒</pre><button class="btn wbtn" data-work="5.10"
 <h2>周末合集 · 1 月 9 日（周六）：第 5.11～5.13 课</h2>
 <p class="mute">计划学习日：1 月 9 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 35 集 · 🌫️ Boss：噪声幽灵</b><p>市场部用 AI 生成的宣传图里，冒出一个由雪花噪点组成的幽灵：<em>“你们连我从哪来都不知道！”</em></p><p><strong>任务：</strong>学会自编码器、VAE 和扩散模型，打败第五阶段 <strong>Boss</strong>。</p></div><!--/story-->
+
 
 
 <h3 id="L511" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 5.11 课：自编码器与 VAE：先压缩，再还原，再生成</h3>
@@ -7237,6 +7306,7 @@ print((model(X_tr).argmax(1) == y_tr).float().mean())   <span class="cmt"># E</s
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：看扩散模型加噪</b><p>一颗心形图，按扩散公式一步步混入噪声，最后变成纯雪花。扩散模型训练的，就是反过来一步步“擦”回去。</p><pre># 看扩散模型的“加噪”过程：一张图怎么一步步变成雪花（模型要学的就是反过来“擦”回去）
 import numpy as np
 rng = np.random.default_rng(0)
@@ -7274,6 +7344,7 @@ for a in [1.0, 0.8, 0.5, 0.2, 0.0]:                  # a = 保留多少原图
 <h2>周末合集 · 1 月 10 日（周日）：第 6.1～6.3 课</h2>
 <p class="mute">计划学习日：1 月 10 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 36 集 · 大模型怎么读字</b><p>公司决定做“财务 AI 助手”，你被拉进项目组。第一次开会，阿杰问：“大模型读的不是字，是 token，你知道为什么吗？”</p><p><strong>任务：</strong>学会 Token、Embedding 和自注意力（Q、K、V）。</p></div><!--/story-->
+
 
 
 <h3 id="L61" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.1 课：Token 与分词：大模型是怎么“读字”的</h3>
@@ -7645,6 +7716,7 @@ print(A2)
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：注意力热度条</b><p>读到“退货”这个词时，它该重点“看”句子里的哪个词？Q 代表“我在找原因”，K 代表“每个词身上有什么”。</p><pre># 注意力热度条：读到“退货”时，模型最该“看”哪个词？（向量是手设的示意值）
 import numpy as np
 words = [&quot;客户&quot;, &quot;因为&quot;, &quot;眼镜&quot;, &quot;太重&quot;, &quot;申请&quot;, &quot;退货&quot;]
@@ -7668,6 +7740,7 @@ for word, a in zip(words, w):
 <h2>第 6.4 课：多头注意力与位置编码</h2>
 <p class="mute">计划学习日：1 月 11 日（周一） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 37 集 · 谁给谁钱</b><p>测试助手时，你发现它分不清“老周给小美钱”和“小美给老周钱”。这可是财务大事！</p><p><strong>任务：</strong>学会多头注意力和位置编码。</p></div><!--/story-->
+
 
 
 
@@ -7778,6 +7851,7 @@ print(y.shape, w.shape, sum(p.numel() for p in attn.parameters()))
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：位置编码实验</b><p>注意力本质是加权平均，天生不看顺序。加上位置编码，同一个词在不同位置就不一样了。</p><pre># 没有位置编码，“老周给小美钱”和“小美给老周钱”里的“老周”在模型眼里一模一样
 import numpy as np
 rng = np.random.default_rng(0)
@@ -7803,6 +7877,7 @@ for use in [False, True]:
 <h2>第 6.5 课：Transformer 块：FFN、残差、LayerNorm</h2>
 <p class="mute">计划学习日：1 月 12 日（周二） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 38 集 · 50 层传话游戏</b><p>团建玩传话游戏，一句话传 10 个人就面目全非。阿杰笑：“深层网络也这样，所以有残差连接。”</p><p><strong>任务：</strong>学会 Transformer 块：FFN、残差、LayerNorm。</p></div><!--/story-->
+
 
 
 
@@ -7925,6 +8000,7 @@ print(f"{grad_first(False):.2e}", f"{grad_first(True):.2e}")   <span class="cmt"
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：残差救命实验</b><p>让信号穿过 50 层。没有残差，信号会衰减到几乎为 0。</p><pre># 残差连接救命：信号穿过 50 层，没有残差会“消失”，有残差能保住
 import numpy as np
 rng = np.random.default_rng(0)
@@ -7944,6 +8020,7 @@ for use_res in [False, True]:
 <h2>第 6.6 课：从零实现一个迷你 GPT</h2>
 <p class="mute">计划学习日：1 月 13 日（周三） · 第六阶段 · Transformer 与大语言模型 · 约 100 分钟（难课，可分两天）</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 39 集 · 我的第一个语言模型</b><p>项目组让每人写一个最小的语言模型。你有点慌，阿杰说：“最简单的版本，就是数数。”</p><p><strong>任务：</strong>从零实现迷你 GPT。</p></div><!--/story-->
+
 
 
 
@@ -8097,6 +8174,7 @@ print(generate("支付"))
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：字符接龙机</b><p>统计每个字后面跟什么字，然后按概率接龙写句子。GPT 做的是同一件事，只是看得更远、更聪明。</p><pre># 字符接龙机：统计“下一个字跟在谁后面”，然后自己写句子（最小的语言模型）
 import random
 from collections import defaultdict, Counter
@@ -8121,6 +8199,7 @@ for start in &quot;镜财库&quot;:
 <h2>第 6.7 课：预训练与 Scaling Law：大模型的“规模经济”</h2>
 <p class="mute">计划学习日：1 月 14 日（周四） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 40 集 · 大模型的预算表</b><p>林总：“我们要不要自己训练一个大模型？要花多少钱？”你被要求一周内交预算。</p><p><strong>任务：</strong>学会预训练和 Scaling Law。</p></div><!--/story-->
+
 
 
 
@@ -8227,6 +8306,7 @@ for N in [1e9, 1e10, 1e11, 1e12]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：训练预算计算器</b><p>按“每个参数约 20 个 token”的经验，给定算力，算出模型多大、要多少数据、多少 GPU 小时。（假设条件是示意的。）</p><pre># 训练预算计算器：给定算力预算，模型该多大、喂多少数据？（Chinchilla 经验：每个参数约 20 个 token）
 budget_flops = [1e21, 1e23, 1e25]
 for C in budget_flops:
@@ -8243,6 +8323,7 @@ for C in budget_flops:
 <h2>第 6.8 课：推理：KV Cache、采样与 Temperature</h2>
 <p class="mute">计划学习日：1 月 15 日（周五） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 41 集 · 温度旋钮</b><p>助手写的周报，有时死板，有时突然冒出“恐龙”。原来有个参数叫 temperature。</p><p><strong>任务：</strong>学会推理：KV Cache、采样和温度。</p></div><!--/story-->
+
 
 
 
@@ -8356,6 +8437,7 @@ print(per_tok / 1024, per_tok * 8192 / 1024**3, per_tok * 128000 / 1024**3)
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：温度实验</b><p>同一个打分，温度不同，抽出来的词差多少。</p><pre># 温度旋钮：同一句话，温度不同，模型接下来说的话有多“放飞”
 import numpy as np
 words = [&quot;利润&quot;, &quot;收入&quot;, &quot;库存&quot;, &quot;眼镜&quot;, &quot;恐龙&quot;]
@@ -8375,6 +8457,7 @@ T=2.0: 概率 利润36%  收入28%  库存17%  眼镜13%  恐龙5%
 <h2>周末合集 · 1 月 16 日（周六）：第 6.9～6.11 课</h2>
 <p class="mute">计划学习日：1 月 16 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 42 集 · 便宜地教会大模型</b><p>开源模型不懂公司的会计科目。全量微调太贵，阿杰提议用 LoRA。你负责算账。</p><p><strong>任务：</strong>学会 SFT、RLHF、DPO、LoRA、推理模型和 MoE。</p></div><!--/story-->
+
 
 
 <h3 id="L69" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.9 课：微调与对齐：SFT、RLHF、DPO、LoRA</h3>
@@ -8744,6 +8827,7 @@ for n in [4_000, 32_000, 128_000, 1_000_000]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：省钱计算器</b><p>LoRA 只训练旁边挂的两个小矩阵；MoE 每次只叫醒几个专家。</p><pre># 省钱计算器：LoRA 微调要训练多少参数？MoE 每次真正用到多少参数？（示意规模）
 d, layers = 4096, 32
 full = layers * 4 * d * d                       # 每层 4 个 d×d 注意力矩阵
@@ -8762,6 +8846,7 @@ MoE：总参数 96 B，每个 token 只激活 6 B（6.2%）</pre><button class="
 <h2>周末合集 · 1 月 17 日（周日）：第 6.12～6.14 课</h2>
 <p class="mute">计划学习日：1 月 17 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 43 集 · 会翻制度的助手</b><p>员工天天问财务部：“出差住宿能报多少？”“8 万的设备谁批？”王姐：“让助手先翻制度再回答，别瞎编。”</p><p><strong>任务：</strong>学会 RAG、Agent 和模型评测。</p></div><!--/story-->
+
 
 
 <h3 id="L612" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 6.12 课：RAG 与向量数据库：先翻资料，再回答</h3>
@@ -9162,6 +9247,7 @@ for cat, q, gold, ans in tests:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：制度小助手（迷你 RAG）</b><p>先从制度库里找最相关的一段，再照着原文回答。（制度内容是示意的。）</p><pre># 公司制度小助手（迷你 RAG）：先从制度库里找最相关的一段，再“照着原文”回答（示意制度）
 from sklearn.feature_extraction.text import TfidfVectorizer
 import numpy as np
@@ -9191,6 +9277,7 @@ for q in [&quot;去上海出差住宿每晚能报多少？&quot;, &quot;买一�
 <h2>第 6.15 课：第六阶段复习与综合测试</h2>
 <p class="mute">计划学习日：1 月 18 日（周一） · 第六阶段 · Transformer 与大语言模型 · 复习课 · 约 90 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 44 集 · 🐉 Boss：幻觉巨龙</b><p>助手上线第二周，一条巨龙从回答里钻出来：它把“5 万元以上财务总监审批”说成了“3 万”，还编了个“董事会审批”。</p><p><strong>任务：</strong>第六阶段 <strong>Boss 战</strong>：用你学的全部大模型知识打败幻觉巨龙。</p></div><!--/story-->
+
 
 
 
@@ -9281,6 +9368,7 @@ for q in [&quot;去上海出差住宿每晚能报多少？&quot;, &quot;买一�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：幻觉检测器</b><p>把回答里的数字逐个到原文里核对，原文里没有的就标为可疑。</p><pre># 幻觉检测器：把 AI 回答里的数字，逐个到原文里核对（原文里没有的就是可疑）
 import re
 source = &quot;采购审批：单笔 5 万元以上需财务总监审批，20 万元以上需 CEO 审批。&quot;
@@ -9299,6 +9387,7 @@ for a in answers:
 <h2>第 7.1 课：相机成像、图像传感器与 ISP</h2>
 <p class="mute">计划学习日：1 月 19 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 45 集 · 偏黄的样机照片</b><p>第七阶段开场，你调到眼镜事业部做 BP。第一天就收到投诉：样机在室内拍的照片全都偏黄。</p><p><strong>任务：</strong>学会相机成像、图像传感器和 ISP（图像处理流水线）。</p></div><!--/story-->
+
 
 
 
@@ -9421,6 +9510,7 @@ print(final.shape, final.min().round(2), final.max().round(2))   <span class="cm
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：手搓白平衡</b><p>“灰色世界”假设：一整张图的平均颜色应该是灰的。哪个颜色偏多，就把它压下去。</p><pre># 手搓白平衡：室内灯光让照片偏黄，用“灰色世界”假设把颜色拉回来
 import numpy as np
 rng = np.random.default_rng(0)
@@ -9443,6 +9533,7 @@ print(&quot;真实平均 RGB  ：&quot;, true.mean(axis=(0, 1)).round(3))</pre><
 <h2>第 7.2 课：ViT：把图片当成一句话来读</h2>
 <p class="mute">计划学习日：1 月 20 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 46 集 · 把图片当句子读</b><p>阿杰：“现在最强的视觉模型，读图片的方式和读句子一样。”你不信。</p><p><strong>任务：</strong>学会 ViT。</p></div><!--/story-->
+
 
 
 
@@ -9559,6 +9650,7 @@ for epoch in range(1, 31):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：把图片切成词</b><p>8×8 的图切成 4 块，每块拉平成 16 个数，就变成了 4 个“词”。</p><pre># ViT 第一步：把一张 8×8 的图切成 4 块 4×4 的“词”，每块拉平成 16 个数
 import numpy as np
 img = np.arange(64).reshape(8, 8)
@@ -9576,6 +9668,7 @@ print(&quot;图片 8×8 → 序列形状&quot;, patches.shape, &quot;，接下�
 <h2>第 7.3 课：检测与分割：YOLO、SAM</h2>
 <p class="mute">计划学习日：1 月 21 日（周四） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 47 集 · 一个杯子三个框</b><p>样机测试：眼镜识别桌上的杯子，结果一个杯子画了三个框。</p><p><strong>任务：</strong>学会目标检测与分割：YOLO、SAM、IoU 和 NMS。</p></div><!--/story-->
+
 
 
 
@@ -9687,6 +9780,7 @@ for k, sl in enumerate(ndimage.find_objects(labels), 1):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：检测框去重</b><p>先算两个框重叠多少（IoU），再用 NMS：留分最高的，删掉和它重叠太多的。</p><pre># 检测框打分：算 IoU（两个框重叠多少），再用 NMS 去掉重复框
 import numpy as np
 def iou(a, b):
@@ -9709,6 +9803,7 @@ NMS 前 4 个框，NMS 后 2 个： [0.9, 0.75]</pre><button class="btn wbtn" da
 <h2>第 7.4 课：CLIP 与对比学习：让图片和文字说同一种语言</h2>
 <p class="mute">计划学习日：1 月 22 日（周五） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 48 集 · 没教过也认得</b><p>用户问眼镜：“这是什么？”可它从没被专门训练过认“充电盒”。</p><p><strong>任务：</strong>学会 CLIP 和对比学习：让图片和文字说同一种语言。</p></div><!--/story-->
+
 
 
 
@@ -9828,6 +9923,7 @@ with torch.no_grad():
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：零样本分类</b><p>图片向量和每句描述比相似度，最像的就是答案，不需要专门训练这个类别。</p><pre># 零样本分类：图片向量和每句文字描述比相似度，最像的就是答案（向量是手设的示意值）
 import numpy as np
 # 维度含义：[有镜片, 有屏幕, 是盒子, 有电线, 很大]
@@ -9848,6 +9944,7 @@ for name, img in images.items():
 <h2>周末合集 · 1 月 23 日（周六）：第 7.5～7.7 课</h2>
 <p class="mute">计划学习日：1 月 23 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 49 集 · 会看会听的眼镜</b><p>新品发布会前一周，林总要现场演示：“戴着眼镜问‘这个零件多少钱’，它要看得懂、听得懂、说得出。”</p><p><strong>任务：</strong>学会 VLM 多模态大模型、语音识别和合成、实时语音对话。</p></div><!--/story-->
+
 
 
 <h3 id="L75" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.5 课：VLM 多模态大模型：会看图的 GPT</h3>
@@ -10199,6 +10296,7 @@ print(segments(speech, min_silence=30))   <span class="cmt"># [(240, 2000)]  静
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：听音辨频</b><p>合成一段“哆 + 咪”的声音，加点噪声，用傅里叶变换找出藏在里面的频率。语音识别的第一步就是这样把声音变成频谱。</p><pre># 听音辨频：合成一段“哆 + 咪”的声音，用傅里叶变换找出里面藏着哪些频率
 import numpy as np
 sr = 16000                                   # 采样率：每秒 16000 个点（语音常用）
@@ -10218,6 +10316,7 @@ print(&quot;1 秒语音有&quot;, len(t), &quot;个采样点；ASR 模型先把�
 <h2>周末合集 · 1 月 24 日（周日）：第 7.8～7.10 课</h2>
 <p class="mute">计划学习日：1 月 24 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 50 集 · 远近与位置</b><p>AR 样机要把箭头“贴”在地面上，可箭头总在飘。阿杰：“眼镜得先知道东西多远、自己在哪。”</p><p><strong>任务：</strong>学会双目测距、SLAM/VIO 和 3D 表示（点云、NeRF、高斯泼溅）。</p></div><!--/story-->
+
 
 
 <h3 id="L78" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.8 课：深度估计与双目视觉：眼镜怎么知道远近</h3>
@@ -10556,6 +10655,7 @@ print(n * (2 + 2 + 3 + 1), S * S * 3)   <span class="cmt"># 480 3072  60 个高�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：双目测距表</b><p>两个摄像头相距 6 厘米，同一个点在左右图里差几个像素，就能算出距离，以及误差。</p><pre># 双目测距表：两个摄像头看同一点，左右图差几个像素（视差），就能算出多远
 f_px, baseline_m = 500, 0.06                 # 焦距 500 像素，两个摄像头相距 6 厘米（示意）
 for disparity in [60, 30, 10, 3, 1]:
@@ -10573,6 +10673,7 @@ for disparity in [60, 30, 10, 3, 1]:
 <h2>第 7.11 课：空间计算全景</h2>
 <p class="mute">计划学习日：1 月 25 日（周一） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 51 集 · 设计你的眼镜</b><p>下一代产品立项会。每个部门都想加功能：摄像头、显示、SLAM……可电池只有 600 mWh，镜框限重 50 克。林总：“BP 来算。”</p><p><strong>任务：</strong>了解空间计算全景，算续航和延迟两笔账。</p></div><!--/story-->
+
 
 
 
@@ -10672,6 +10773,7 @@ for deg_per_s in [30, 100, 300]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：功能组合筛选器</b><p>列出所有功能组合，筛出“不超重、续航 ≥ 2 小时”的方案。（数字是示意的。）</p><pre># 设计你的眼镜：在电量和重量预算内，挑出功能组合（示意数据）
 from itertools import combinations
 feats = {&quot;摄像头&quot;: (250, 6), &quot;显示屏&quot;: (150, 12), &quot;SLAM&quot;: (400, 8), &quot;常开语音&quot;: (80, 2), &quot;扬声器&quot;: (60, 4)}
@@ -10695,6 +10797,7 @@ for n, combo, mw, g in sorted(ok, reverse=True)[:4]:
 <h2>第 7.12 课：场景理解：从“几何”到“语义”</h2>
 <p class="mute">计划学习日：1 月 26 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 52 集 · 读懂房间</b><p>新功能“找东西”：用户问“我的钥匙在哪”，眼镜要先知道哪里是墙、哪里是桌子。</p><p><strong>任务：</strong>学会场景理解：从几何到语义。</p></div><!--/story-->
+
 
 
 
@@ -10813,6 +10916,7 @@ print(round(x1 - x0, 2), round(y1 - y0, 2))   <span class="cmt"># 1.16 0.58  桌
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：房间俯视图</b><p>把 3D 点云压扁成一张俯视的占用地图：有东西的格子涂黑，剩下的就是能走的路。</p><pre># 房间俯视图：把 3D 点云压成 2D 占用地图（眼镜导航、扫地机都用它）（示意点云）
 import numpy as np
 rng = np.random.default_rng(0)
@@ -10839,6 +10943,7 @@ print(f&quot;占用 {grid.mean():.0%} 的面积，剩下的就是能走的路&qu
 <h2>第 7.13 课：空间锚点与共享空间</h2>
 <p class="mute">计划学习日：1 月 27 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 53 集 · 共享便签墙</b><p>你在会议室贴了三张虚拟便签，王姐戴另一副眼镜进来，却什么都看不到。</p><p><strong>任务：</strong>学会空间锚点和共享空间。</p></div><!--/story-->
+
 
 
 
@@ -10943,6 +11048,7 @@ print("存全局坐标 误差(cm):", round(drift * 100, 1), " 挂在附近地标
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：共享便签墙</b><p>已知两副眼镜坐标系之间的旋转和平移，把 A 眼镜里的便签全部换算到 B 眼镜。</p><pre># 共享便签墙：A 眼镜贴的 3 张便签，换算到 B 眼镜的坐标里（已知两套坐标的转换）
 import numpy as np
 th = np.radians(40)
@@ -10961,6 +11067,7 @@ for text, p in notes_A.items():
 <h2>第 7.14 课：手部与眼动追踪：没有鼠标，怎么“点”</h2>
 <p class="mute">计划学习日：1 月 28 日（周四） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 54 集 · 没有鼠标的发布会</b><p>新品发布会彩排。林总戴着样机上台，想点“下一页”，却找不到按钮，只好对着空气挥手。台下一片尴尬。</p><p><strong>任务：</strong>学会手部和眼动追踪，设计“看一眼 + 捏一下”的操作方式。</p></div><!--/story-->
+
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -11082,6 +11189,7 @@ print(f"像素计算量降到 {cost:.0%}，省下 {1 - cost:.0%}")</pre>
 <details><summary>点击查看提示</summary><p>例如收货清点：确认数量、拍照留证、标记异常。环境吵就少用语音；戴手套就少用摄像头手势；眼动 + 点头或腕带可能最合适。注意不要拍摄或上传公司真实单据到公开网站。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：捏合点击计数器</b><p>给一串“两指距离比例”，用两个门槛判断按下和松开，数一数一共点了几次。</p><pre># 捏合点击计数器：输入一串“两指距离比例”，数一数你点了几下（带防抖）
 ratios = [0.8, 0.5, 0.18, 0.22, 0.26, 0.19, 0.35, 0.6, 0.15, 0.12, 0.28, 0.33, 0.7]
 pressed, clicks = False, 0
@@ -11115,6 +11223,7 @@ print(&quot;一共点击&quot;, clicks, &quot;次&quot;)</pre><p class="mute">�
 <h2>第 7.15 课：空间渲染管线：20 毫秒里的接力赛</h2>
 <p class="mute">计划学习日：1 月 29 日（周五） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 55 集 · 晕车的测试员</b><p>测试员戴样机走了 10 分钟，摘下来脸色发白：“画面老是慢半拍，晕。”研发说要换更贵的芯片，采购说预算不够。</p><p><strong>任务：</strong>学会空间渲染管线，算清楚时间账，再决定钱该花在哪。</p></div><!--/story-->
+
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -11210,6 +11319,7 @@ print(f"每秒 {pix / 1e9:.2f} 十亿像素；做注视点渲染（约 27%）后
 <details><summary>点击查看提示</summary><p>例如续航从 8 小时到 10 小时：电池容量加大（电芯成本、重量）或芯片更省电（更先进制程更贵）。这就是 BP 读规格书的方式。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：帧率挑战表</b><p>三种内容、三种刷新率，左右眼各画一遍，看哪些组合来得及。</p><pre># 帧率挑战：不同刷新率下，左右眼两帧画面来不来得及画完？（示意数字）
 render_ms = {&quot;简单字幕&quot;: 3, &quot;导航箭头&quot;: 6, &quot;3D 模型&quot;: 14}
 for name, ms in render_ms.items():
@@ -11229,6 +11339,7 @@ for name, ms in render_ms.items():
 <h2>周末合集 · 1 月 30 日（周六）：第 7.16～8.1 课</h2>
 <p class="mute">计划学习日：1 月 30 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 56 集 · 🕶️ Boss：漂移魔镜</b><p>周末项目冲刺：用学过的一切，做出 WARM 记忆原型。刚演示到一半，一面会让坐标漂移、让记忆错位的魔镜冒了出来：<em>“你的钥匙？我说在仓库！”</em></p><p><strong>任务：</strong>完成 WARM 项目、第七阶段复习和 <strong>Boss 战</strong>，然后迈进第八阶段：AI 智能硬件全景。</p></div><!--/story-->
+
 <h3 id="L716" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.16 课：项目：WARM 个人记忆检索原型</h3>
 <p class="mute">第七阶段 · 视觉、语音、多模态与空间计算 · 项目课 · 约 120 分钟</p>
 
@@ -11552,6 +11663,7 @@ AI 吊坠   0.5     1      1    0  手机/云
 <details><summary>点击查看提示</summary><p>例如扫码枪：强项是快和准，弱项是要空出一只手；AI 眼镜可以看一眼就识别条码和标签，双手解放。但成本、续航、耐用性要和扫码枪对比。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：我的迷你记忆库</b><p>自己输入几条记忆，再提问。匹配度太低时，它会老实说“我不记得”，而不是乱答。</p><pre># 我的迷你记忆库：一行一条记忆，然后提问（输入空行结束记录）
 mem = []
 print(&quot;记一条记忆，比如“钥匙 放在 玄关 柜子”，直接回车结束：&quot;)
@@ -11574,6 +11686,804 @@ else:
 找到了：钥匙 放在 玄关 柜子（匹配度 75%）</pre><p><strong>加分挑战：</strong>给每条记忆自动加上当前时间（用 datetime），回答时一起说出来。</p><button class="btn wbtn" data-work="7.16-8.1">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>漂移魔镜被“我不记得”的门槛和空间锚点识破，碎成了一地像素。林总看完 WARM 演示，只说了一句：“明天开始，你来做眼镜事业部的 BP。”<strong>第七阶段通关，欢迎来到第八阶段：AI 硬件经营。</strong></p></div><!--/story-->
 <h3><small>八</small>下一节预告</h3>
 <p><strong>第 8.2 课：芯片：SoC、NPU、协处理器与功耗。</strong>眼镜里那颗指甲盖大的芯片，里面有 CPU、GPU、NPU、ISP、DSP……它们各干什么？为什么“TOPS”不能只看数字？</p>
+</template>
+<template id="tpl-8.2-8.4">
+<h2>周末合集 · 1 月 31 日（周日）：第 8.2～8.4 课</h2>
+<p class="mute">计划学习日：1 月 31 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 57 集 · 拆开一副眼镜</b><p>上任眼镜事业部 BP 第一周，阿杰把一副拆开的样机摆在你桌上：“芯片、光机、光波导、摄像头、麦克风、IMU，下周评审会要你讲清楚每一样值多少钱、耗多少电。”</p><p><strong>任务：</strong>学会芯片（SoC、NPU、带宽）、光学显示（光机、光波导、PPD）和传感器（数据量、IMU 漂移）。</p></div><!--/story-->
+<h3 id="L82" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.2 课：芯片：SoC、NPU、协处理器与功耗</h3>
+<p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 75 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清 SoC 里有哪些“部门”：CPU、GPU、NPU、ISP、DSP、协处理器，各干什么。</li>
+<li>理解为什么看芯片不能只看 TOPS：小模型的速度常被内存带宽卡住，耗电取决于能效。</li>
+<li>会算两笔账：端侧大模型每秒能生成多少字、同一任务放在不同单元上的功耗。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：一颗芯片就是一家公司</h3>
+<p>SoC（System on Chip，片上系统）把一家公司的所有部门塞进一块指甲盖大的硅片：</p>
+<table class="stack"><thead><tr><th>单元</th><th>像公司里的</th><th>擅长</th></tr></thead><tbody>
+<tr><td>CPU</td><td>总经理</td><td>什么都能干，但一次干的事不多，“贵”（耗电）</td></tr>
+<tr><td>GPU</td><td>大型车间</td><td>大量同样的简单活（画图、矩阵运算）一起干</td></tr>
+<tr><td>NPU</td><td>专门的 AI 流水线</td><td>神经网络的乘加运算，最省电</td></tr>
+<tr><td>ISP</td><td>照片冲印部</td><td>摄像头原始数据变成照片（7.1 课）</td></tr>
+<tr><td>DSP / 协处理器</td><td>24 小时值班室</td><td>一直开着、功耗极低：听唤醒词、读 IMU</td></tr>
+<tr><td>内存（LPDDR）</td><td>仓库和传送带</td><td>存权重和数据；传送带多快，就是“带宽”</td></tr>
+</tbody></table>
+<p>省电的秘诀是<mark>“专人干专事”</mark>：能交给 NPU 和 DSP 的，就别让 CPU 干。</p>
+<div class="box key"><b>一句话记住</b><p><mark>SoC = CPU + GPU + NPU + ISP + DSP + 内存接口。AI 功耗看“能效”（每瓦多少 TOPS），端侧大模型速度常常看“内存带宽”，而不是 TOPS。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. TOPS 是什么，为什么不能只看它</h4>
+<p>TOPS = 每秒万亿次运算，是 NPU 的“理论产能”。但实际速度还受两件事限制：</p>
+<ul>
+<li><strong>内存带宽</strong>：大模型每生成一个字（token），都要把全部权重从内存搬到计算单元一次。模型 1 GB、带宽 8 GB/秒，最多每秒 8 个字，NPU 再快也没用。这就像车间产能再大，传送带慢，产量也上不去。</li>
+<li><strong>精度和利用率</strong>：厂商的 TOPS 常按 INT8 甚至 INT4 算，真实模型不一定能跑满。</li>
+</ul>
+<h4>2. 能效决定续航</h4>
+<p>同样的运算，CPU 可能比专用 NPU 多耗十几倍电。眼镜电池不到 1 Wh，所以眼镜芯片的设计重点不是“最强”，而是“最省”：把常开的任务放进超低功耗的协处理器，其他单元平时睡觉。</p>
+<h4>3. 眼镜芯片的典型架构</h4>
+<p>很多眼镜用“双芯片”：一颗低功耗 MCU 或协处理器负责常开感知（唤醒词、IMU、简单手势），一颗 AR 专用 SoC 负责拍照、编码、显示和端侧 AI，需要时才唤醒。重活再交给手机和云（8.1 课分工）。</p>
+<h4>4. 制程与成本</h4>
+<p>“4 纳米”“6 纳米”说的是制造工艺。越先进，同样功能越省电、面积越小，但流片费和单价越高。芯片往往是眼镜 BOM 里最贵的几项之一（8.13 课）。</p>
+
+<h3><small>四</small>代码实操</h3>
+<p>两笔账（带宽和能效都是示意数字）：① 10 亿参数的小模型，在眼镜和手机上每秒能生成多少字；② 同一个常开任务放在不同单元上的功耗。</p>
+<pre><span class="cmt"># ① 小模型生成速度，往往被“内存带宽”卡住：每生成一个字，要把全部权重读一遍</span>
+model_params = 1e9                       <span class="cmt"># 10 亿参数（AR1+ 演示的规模）</span>
+for bits in [16, 8, 4]:
+    size_gb = model_params * bits / 8 / 1e9
+    for name, bw in [("眼镜芯片", 8), ("手机芯片", 60)]:     <span class="cmt"># 内存带宽 GB/s（示意）</span>
+        print(f"{bits:2d} 位，模型 {size_gb:.1f} GB，{name}：约 {bw / size_gb:5.1f} 字/秒")
+<span class="cmt"># ② 同一个任务放在 CPU 还是 NPU：看能效（每瓦多少 TOPS），示意数字</span>
+task_tops = 0.5                          <span class="cmt"># 语音唤醒+降噪每秒要做的运算量（万亿次）</span>
+for unit, tops_per_w in [("CPU", 0.5), ("GPU", 2), ("NPU", 10), ("专用 DSP", 20)]:
+    print(f"{unit:&lt;6} 功耗约 {task_tops / tops_per_w * 1000:6.0f} 毫瓦")</pre>
+<p class="mute">运行结果：</p>
+<pre>16 位，模型 2.0 GB，眼镜芯片：约   4.0 字/秒
+16 位，模型 2.0 GB，手机芯片：约  30.0 字/秒
+ 8 位，模型 1.0 GB，眼镜芯片：约   8.0 字/秒
+ 8 位，模型 1.0 GB，手机芯片：约  60.0 字/秒
+ 4 位，模型 0.5 GB，眼镜芯片：约  16.0 字/秒
+ 4 位，模型 0.5 GB，手机芯片：约 120.0 字/秒
+CPU    功耗约   1000 毫瓦
+GPU    功耗约    250 毫瓦
+NPU    功耗约     50 毫瓦
+专用 DSP 功耗约     25 毫瓦</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>model_params * bits / 8 / 1e9</code></td><td>参数个数 × 每个参数的位数 ÷ 8 = 字节数，再换成 GB。10 亿参数用 16 位存是 2 GB，用 4 位只要 0.5 GB。</td></tr>
+<tr><td><code>bw / size_gb</code></td><td>每秒能搬多少 GB ÷ 每个字要搬多少 GB = 每秒最多生成多少字（理论上限）。</td></tr>
+<tr><td><code>task_tops / tops_per_w</code></td><td>需要的运算量 ÷ 每瓦能做的运算量 = 需要多少瓦，再 × 1000 换成毫瓦。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>结果显示：把模型从 16 位压到 4 位，眼镜上的速度从 4 字/秒升到 16 字/秒，算力一点没加。<mark>端侧大模型的提速，首先靠“变小”（量化，8.5 课），其次才是更大的 TOPS。</mark>看宣传材料时，要追问“带宽多少、能效多少、用什么精度测的”。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：芯片选型的三张表</b><p>选芯片时 BP 要并排看三张表：① 规格表（TOPS、带宽、制程）；② 功耗表（常见场景下的毫瓦数，决定电池和续航）；③ 商务表（单价、最小起订量、交期、软件授权费）。最贵的芯片不一定最合适，“够用且省电”往往在单位经济上更好。</p></div>
+<div class="box eg"><b>AI 眼镜场景：为什么还要靠手机</b><p>按本课的账，眼镜上的 10 亿参数模型 4 位量化后每秒约 16 字，能做简单指令和短回答；复杂问答、看图理解仍然要交给手机或云。这就是 8.6 课要讲的端云切分。</p></div>
+<div class="box eg"><b>前沿连接：能在眼镜上跑小模型的芯片</b><p>高通 2025 年 6 月发布 Snapdragon AR1+ Gen 1：可在眼镜端用第三代 Hexagon NPU 运行约 10 亿参数的小语言模型，不需要连手机或云；芯片面积比上一代小 28%，让镜腿高度可以降低 20%；计算机视觉、语音唤醒、蓝牙播放和视频串流的功耗都更低。<br>来源：<a href="https://www.engadget.com/wearables/qualcomm-says-its-new-ar1-gen-1-chip-can-handle-ai-directly-on-smart-glasses-163002410.html" target="_blank" rel="noopener">Engadget：Qualcomm says its new AR1+ Gen 1 chip can handle AI directly on smart glasses</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>SoC 里有 CPU、GPU、NPU、ISP、DSP/协处理器和内存接口，专人干专事最省电。</li>
+<li>TOPS 是理论产能；端侧大模型的生成速度常被内存带宽卡住：字/秒 ≈ 带宽 ÷ 模型大小。</li>
+<li>功耗 = 运算量 ÷ 能效；常开任务放进超低功耗协处理器。</li>
+<li>眼镜常用“低功耗协处理器 + AR SoC + 手机/云”的分层架构。</li>
+<li>先进制程更省电更小，但更贵；芯片是 BOM 大头。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>如果眼镜芯片带宽提高到 17 GB/秒，4 位量化的 10 亿参数模型每秒约多少字？
+<details><summary>点击查看参考答案</summary><p>17 ÷ 0.5 = 34 字/秒。</p></details></li>
+<li>一个 30 亿参数的模型，用 4 位量化，在手机（60 GB/秒）上大约多少字/秒？
+<details><summary>点击查看参考答案</summary><p>模型 3e9 × 4 / 8 = 1.5 GB，60 ÷ 1.5 = 40 字/秒。</p></details></li>
+<li>同一个常开任务，CPU 1000 毫瓦，DSP 25 毫瓦。一块 0.6 Wh 的电池分别能撑多久（只算这一项）？
+<details><summary>点击查看参考答案</summary><p>CPU：600 ÷ 1000 = 0.6 小时；DSP：600 ÷ 25 = 24 小时。这就是“常开任务一定要交给协处理器”的原因。</p></details></li>
+<li>为什么说“TOPS 越大越好”不一定对？给出两个原因。
+<details><summary>点击查看参考答案</summary><p>① 实际速度可能被内存带宽限制；② TOPS 高的芯片往往更耗电、更贵、更热，眼镜放不下；另外宣传的 TOPS 可能是低精度测的，跑不满。</p></details></li>
+<li><strong>真实工作题</strong>：你们公司采购过的某个关键电子元件或设备（芯片、PLC、电机、服务器都行），它的“规格表、功耗表（或能耗）、商务表”分别有哪 2～3 个关键数字？哪个数字最影响总成本？
+<details><summary>点击查看提示</summary><p>例如空压机：规格（排气量）、能耗（千瓦，决定电费）、商务（单价、交期、保修）。很多设备的电费十年下来超过买价，就像芯片功耗决定电池成本一样。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 8.3 课：光学显示。</strong>画面是怎么“出现”在透明镜片里的？Birdbath、光波导、MicroLED、LCoS 各有什么取舍？为什么在晴天户外看清楚这么难？</p>
+<h3 id="L83" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.3 课：光学显示：把画面“放进”透明镜片</h3>
+<p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 75 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>分清显示链路的两部分：<strong>光机</strong>（产生画面：LCoS、MicroLED、Micro-OLED）和<strong>光学方案</strong>（把画面送进眼睛：Birdbath、光波导）。</li>
+<li>理解三大取舍：亮度效率、视场角和清晰度（PPD）、厚度和外观。</li>
+<li>会算“光机要多亮”和“每度多少像素”。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：投影仪 + 导光管</h3>
+<p>眼镜里的显示，很像一个迷你投影仪加一根“导光管”：</p>
+<ul>
+<li><strong>光机</strong>是投影仪：藏在镜腿或镜框里，产生一个很小很亮的画面。</li>
+<li><strong>光学方案</strong>是导光管：把画面从侧面“运”到你眼前，同时还要让外面的真实世界透进来。</li>
+</ul>
+<p>问题是：导光管很“漏”，大部分光在路上就损失了。就像供应链层层损耗，<mark>到眼睛的亮度只有光机发出的百分之几甚至千分之几</mark>。所以光机要非常亮，户外尤其难。</p>
+<div class="box key"><b>一句话记住</b><p><mark>眼镜显示 = 光机（LCoS、MicroLED、Micro-OLED 产生画面）+ 光学（Birdbath 或光波导把画面送进眼睛）。核心取舍是亮度效率、视场角、清晰度和外观厚度。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 光机：画面从哪来</h4>
+<table class="stack"><thead><tr><th>技术</th><th>原理</th><th>优点</th><th>缺点</th></tr></thead><tbody>
+<tr><td>LCoS</td><td>LED 照亮一块反射式液晶芯片</td><td>成熟、亮、成本可控</td><td>要外部照明，体积和对比度受限</td></tr>
+<tr><td>Micro-OLED</td><td>硅基 OLED，每个像素自己发光</td><td>对比度高、色彩好</td><td>亮度有限，多用于 Birdbath 和头显</td></tr>
+<tr><td>MicroLED</td><td>微米级 LED 自发光</td><td>极亮、极省电、极小</td><td>全彩和量产良率难，贵</td></tr>
+</tbody></table>
+<h4>2. 光学：画面怎么送进眼睛</h4>
+<ul>
+<li><strong>Birdbath</strong>：一块分光镜加一块曲面镜，像“鸟浴盆”形状。效率较高、画面好，但比较厚，镜片看起来偏暗，常见于观影眼镜。</li>
+<li><strong>衍射光波导</strong>：在薄玻璃上做纳米级光栅，把光“折”进玻璃里传导，再在眼前“折”出来。很薄、像普通眼镜，但效率很低，可能有彩虹纹和镜片外侧漏光。</li>
+<li><strong>反射（几何）光波导</strong>：玻璃里嵌一排半反射镜，逐片把光反射到眼睛。效率比衍射高、画面干净，但制造工艺复杂。</li>
+</ul>
+<h4>3. 两个关键指标</h4>
+<ul>
+<li><strong>视场角（FOV）</strong>：画面占你视野多少度。越大越沉浸，但光学越难、越贵。</li>
+<li><strong>PPD（每度像素数）</strong>：分辨率 ÷ 视场角。人眼约 60 PPD 就看不出像素颗粒。同样的分辨率，视场角越大，画面越“糊”。</li>
+</ul>
+
+<h4>4. 为什么户外难</h4>
+<p>晴天户外的环境光极亮，虚拟画面要叠在上面还看得清，眼睛处需要上千尼特。再除以光波导的低效率，光机就要发出几万到几十万尼特，耗电和发热都会上来。</p>
+
+<h3><small>四</small>代码实操</h3>
+<p>效率和亮度需求都是示意数字，用来感受数量级。</p>
+<pre><span class="cmt"># ① 光波导效率：光机发出的亮度，只有一小部分能到眼睛（效率为示意数字）</span>
+need_eye = {"室内": 300, "阴天户外": 1000, "晴天户外": 3000}     <span class="cmt"># 眼睛处需要的亮度（尼特）</span>
+for wg, eff in [("衍射光波导", 0.005), ("反射（几何）光波导", 0.05), ("Birdbath", 0.15)]:
+    print(f"{wg}（效率 {eff:.1%}）光机要发出：" + "，".join(f"{k} {v / eff:,.0f}" for k, v in need_eye.items()) + " 尼特")
+<span class="cmt"># ② 清晰度：每度视场有多少像素（PPD），人眼约 60 PPD 算“视网膜级”</span>
+for res, fov in [(600, 20), (1920, 30), (1920, 50)]:
+    print(f"{res} 像素 / {fov} 度视场 = {res / fov:.0f} PPD")</pre>
+<p class="mute">运行结果：</p>
+<pre>衍射光波导（效率 0.5%）光机要发出：室内 60,000，阴天户外 200,000，晴天户外 600,000 尼特
+反射（几何）光波导（效率 5.0%）光机要发出：室内 6,000，阴天户外 20,000，晴天户外 60,000 尼特
+Birdbath（效率 15.0%）光机要发出：室内 2,000，阴天户外 6,667，晴天户外 20,000 尼特
+600 像素 / 20 度视场 = 30 PPD
+1920 像素 / 30 度视场 = 64 PPD
+1920 像素 / 50 度视场 = 38 PPD</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>need_eye</code></td><td>不同环境下，眼睛处需要的画面亮度（尼特 = 每平方米坎德拉）。</td></tr>
+<tr><td><code>v / eff</code></td><td>眼睛需要的亮度 ÷ 光学效率 = 光机要发出的亮度。效率 0.5% 时要放大 200 倍。</td></tr>
+<tr><td><code>res / fov</code></td><td>PPD = 横向像素 ÷ 横向视场角。600 像素放在 20 度里是 30 PPD，文字够看，但看得出颗粒。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>只看“分辨率”会被误导：1920 像素在 30 度视场里是 64 PPD，放到 50 度就只剩 38 PPD。<mark>比较显示效果要同时看分辨率和视场角</mark>，就像比较门店业绩要看“坪效”而不是总销售额。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：良率决定光学成本</b><p>光波导和 MicroLED 的成本大头是<strong>良率</strong>：一片晶圆或玻璃上做出多少合格品。良率从 50% 提到 80%，单片成本几乎下降 40%。BP 看光学供应商报价时，要问清楚良率假设和爬坡计划，并在预算里预留良率不达标的风险。</p></div>
+<div class="box eg"><b>AI 眼镜场景：只显示一小块</b><p>为了控制亮度、功耗和成本，很多带显示的 AI 眼镜只在一只眼的一角显示一小块单色或彩色画面：通知、字幕、导航箭头。不追求大视场，而是“够用、看得清、全天可戴”。</p></div>
+<div class="box eg"><b>前沿连接：拆解 Meta Ray-Ban Display</b><p>iFixit 拆解 Meta 售价 800 美元的 Ray-Ban Display 发现：右镜腿里是一个 LCoS 微型投影（三颗 LED 照明），分辨率 600×600，画面显示在视野右下方；用的是<strong>反射（几何）光波导</strong>，靠玻璃里的部分反射镜而不是光栅，避免了外侧漏光和彩虹纹；电池 960 mWh，混合使用约 6 小时。可修复性很差：镜腿用胶粘死，扬声器焊死，光波导和镜片基本不可更换。<br>来源：<a href="https://www.ifixit.com/News/113543" target="_blank" rel="noopener">iFixit：There’s Groundbreaking Waveguide Tech Inside Meta’s $800 AR Glasses</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>显示 = 光机（LCoS、Micro-OLED、MicroLED）+ 光学（Birdbath、衍射或反射光波导）。</li>
+<li>光波导薄、像普通眼镜，但效率低；Birdbath 效率高但厚。</li>
+<li>光机亮度 = 眼睛需要的亮度 ÷ 光学效率；户外是最大挑战。</li>
+<li>PPD = 分辨率 ÷ 视场角，约 60 PPD 看不出颗粒；大视场和高清晰互相拉扯。</li>
+<li>良率是光学成本的关键。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>某光波导效率 1%，晴天户外眼睛需要 3000 尼特，光机要多亮？
+<details><summary>点击查看参考答案</summary><p>3000 ÷ 0.01 = 300,000 尼特。</p></details></li>
+<li>想在 40 度视场达到 60 PPD，横向至少要多少像素？
+<details><summary>点击查看参考答案</summary><p>40 × 60 = 2400 像素。</p></details></li>
+<li>为什么 MicroLED 被认为是眼镜显示的“终极方案”，却还没普及？
+<details><summary>点击查看参考答案</summary><p>它自发光、极亮、省电、体积小，最适合低效率的光波导；但全彩化（红绿蓝三色都要做到微米级）和量产良率还很难，成本高。</p></details></li>
+<li>良率从 50% 提升到 80%，假设一片材料成本固定，单个合格品的成本下降多少？
+<details><summary>点击查看参考答案</summary><p>单件成本与良率成反比：1/0.8 ÷ 1/0.5 = 0.625，下降 37.5%。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有没有一道良率（或合格率、一次通过率）很关键的工序？查一下最近 3 个月的良率，算一算“良率每提高 5 个百分点，单件成本下降多少”。注意数据只在公司电脑上处理。
+<details><summary>点击查看提示</summary><p>单件成本 ≈ 投入成本 ÷ 良率。例如良率从 85% 到 90%：0.85 ÷ 0.90 ≈ 0.944，单件成本下降约 5.6%。再乘以年产量，就是改善项目的价值。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 8.4 课：传感器。</strong>摄像头、麦克风阵列、IMU、眼动摄像头、肌电腕带，眼镜的“感官”各自产生多少数据？为什么只靠 IMU 算位置，10 秒就会偏出半米？</p>
+<h3 id="L84" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.4 课：传感器：眼镜的感官</h3>
+<p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 70 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>认识眼镜上的主要传感器：摄像头、麦克风阵列、IMU、眼动摄像头、接近和触控传感器，以及外接的肌电腕带。</li>
+<li>理解每种传感器的数据量和功耗为什么差别巨大，以及“谁常开、谁按需开”。</li>
+<li>理解为什么单一传感器不够，要做传感器融合（复习 4.7 卡尔曼滤波）。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：五官与神经</h3>
+<table class="stack"><thead><tr><th>传感器</th><th>像人的</th><th>主要用途</th></tr></thead><tbody>
+<tr><td>摄像头</td><td>眼睛</td><td>拍照录像、识物、SLAM</td></tr>
+<tr><td>麦克风阵列</td><td>耳朵</td><td>唤醒词、语音识别、定位说话人、降噪</td></tr>
+<tr><td>IMU（加速度计 + 陀螺仪）</td><td>内耳的平衡感</td><td>头部转动、点头、计步、SLAM 辅助</td></tr>
+<tr><td>眼动摄像头</td><td>“看哪儿”的感觉</td><td>注视交互、注视点渲染（7.14 课）</td></tr>
+<tr><td>接近 / 佩戴检测</td><td>皮肤触感</td><td>戴上自动开机、摘下自动休眠</td></tr>
+<tr><td>触控板</td><td>手指</td><td>点击、滑动</td></tr>
+<tr><td>肌电腕带（外接）</td><td>手上的神经信号</td><td>不用举手也能捏、点、滑</td></tr>
+</tbody></table>
+<div class="box key"><b>一句话记住</b><p><mark>传感器的数据量和功耗差几个数量级：摄像头最贵，IMU 和麦克风最省。所以“省的常开、贵的按需开”，并用融合弥补单个传感器的缺陷。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>1. 数据量决定功耗</h4>
+<p>传感器本身耗电不算最多，真正费电的是“处理和搬运它产生的数据”。一个 1200 万像素摄像头每秒产生几百 MB 原始数据，需要 ISP、编码、存储、无线传输；IMU 每秒只有十几 KB。</p>
+<h4>2. IMU 为什么会漂</h4>
+<p>IMU 测的是<strong>加速度</strong>和<strong>角速度</strong>。要得到位置，得积分两次：加速度 → 速度 → 位置。只要加速度有一点点零点偏差，误差就会按“时间的平方”放大。所以 IMU 适合测“短时间内的快速变化”（转头），长时间的位置必须靠摄像头的 SLAM 来纠正。这正是 4.7 课卡尔曼滤波融合的思路。</p>
+<h4>3. 麦克风阵列</h4>
+<p>多个麦克风收到同一个声音的时间略有不同，据此能算出声音的方向，只增强你嘴巴方向的声音，压低周围的噪声（8.10 课详细讲）。</p>
+<h4>4. 常开还是按需</h4>
+<ul>
+<li><strong>常开</strong>：IMU、一颗低功耗麦克风、佩戴检测，跑在协处理器上（8.2 课、8.7 课）。</li>
+<li><strong>按需</strong>：主摄像头、眼动摄像头、全部麦克风，由唤醒词、手势或按键触发。</li>
+</ul>
+
+<h3><small>四</small>代码实操</h3>
+<p>① 各传感器每秒的原始数据量（示意规格）；② 模拟人站着不动，只靠 IMU 积分算位置，看误差怎么长大。</p>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># ① 各传感器每秒产生多少数据（示意规格）</span>
+rates = {"1200 万像素摄像头 30fps": 12e6 * 1.5 * 30, "IMU 1000Hz": 6 * 2 * 1000,
+         "4 麦克风 16kHz": 4 * 2 * 16000, "眼动摄像头 400x400 60fps": 400 * 400 * 60}
+for k, v in rates.items():
+    print(f"{k:&lt;24} {v / 1e6:9.3f} MB/秒")
+<span class="cmt"># ② 只靠 IMU 算位置会越来越偏：加速度有一点点噪声，积分两次后误差飞快放大</span>
+dt, n = 0.001, 10000                     <span class="cmt"># 1000 Hz，10 秒</span>
+acc = 0.01 + rng.normal(0, 0.02, n)      <span class="cmt"># 人其实没动：只有 0.01 的零点偏差 + 噪声（米/秒²）</span>
+vel = np.cumsum(acc) * dt                <span class="cmt"># 积分一次：速度</span>
+pos = np.cumsum(vel) * dt                <span class="cmt"># 再积分一次：位置</span>
+for t in [1, 3, 10]:      <span class="cmt"># 零点偏差造成的误差 ≈ 0.5 × 偏差 × 时间²</span>
+    print(f"{t:2d} 秒后，位置误差 {abs(pos[t * 1000 - 1]) * 100:.2f} 厘米")</pre>
+<p class="mute">运行结果：</p>
+<pre>1200 万像素摄像头 30fps          540.000 MB/秒
+IMU 1000Hz                   0.012 MB/秒
+4 麦克风 16kHz                  0.128 MB/秒
+眼动摄像头 400x400 60fps          9.600 MB/秒
+ 1 秒后，位置误差 0.48 厘米
+ 3 秒后，位置误差 4.26 厘米
+10 秒后，位置误差 49.61 厘米</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>12e6 * 1.5 * 30</code></td><td>1200 万像素 × 每像素约 1.5 字节（常见的 YUV 格式）× 每秒 30 帧 ≈ 540 MB/秒。</td></tr>
+<tr><td><code>6 * 2 * 1000</code></td><td>IMU 6 个轴（3 轴加速度 + 3 轴角速度）× 每个 2 字节 × 每秒 1000 次 = 12 KB/秒，比摄像头小 4 万多倍。</td></tr>
+<tr><td><code>acc = 0.01 + rng.normal(...)</code></td><td>人其实没动，但传感器有 0.01 米/秒² 的零点偏差和随机噪声。</td></tr>
+<tr><td><code>np.cumsum(acc) * dt</code></td><td>累加 × 时间间隔 = 积分。积分一次得速度，再积分一次得位置。</td></tr>
+<tr><td>误差 1 秒 0.48 厘米，10 秒 49.6 厘米</td><td>时间变成 10 倍，误差变成约 100 倍：这就是“按时间平方放大”。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>别以为“传感器越多越好”。每加一个传感器，就多一份 BOM、多一份功耗、多一份隐私风险（摄像头和眼动数据都很敏感）。产品定义时要问：这个传感器解决什么用户问题？能不能用已有的传感器替代？</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：传感器的“隐性成本”</b><p>一颗摄像头模组的采购价只是开始：还要算 ISP 算力、存储、无线传输带来的功耗（电池更大）、隐私合规（指示灯、数据处理说明）、售后（镜头刮花）。BP 做 BOM 分析时，要把这些连带成本一起算进“摄像头的总拥有成本”。</p></div>
+<div class="box eg"><b>工厂场景：IMU 无处不在</b><p>你们工厂的叉车、AGV、振动监测，很多都用 IMU。设备振动传感器就是 IMU 的“亲戚”：用加速度变化判断轴承磨损，属于预测性维护，可以减少停机损失。</p></div>
+<div class="box eg"><b>前沿连接：神经腕带已经和眼镜一起卖</b><p>Meta 在 2025 年 Connect 大会发布的 Ray-Ban Display 眼镜，标配一条 Meta Neural Band 肌电腕带：用表面肌电（sEMG）读出手腕的神经肌肉信号，识别捏合、滑动、旋转等微小手势，手可以垂在身侧操作。这说明“眼镜 + 腕带”的传感器组合已从实验室走向消费产品。<br>来源：<a href="https://www.meta.com/en-gb/blog/meta-ray-ban-display-ai-glasses-connect-2025/" target="_blank" rel="noopener">Meta：Meta Ray-Ban Display: Breakthrough AI Glasses</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>眼镜的感官：摄像头、麦克风阵列、IMU、眼动摄像头、佩戴检测、触控，外加肌电腕带。</li>
+<li>数据量差几个数量级：摄像头每秒几百 MB，IMU 只有十几 KB。</li>
+<li>IMU 积分两次得位置，零点偏差让误差按时间平方增长，需要和摄像头融合。</li>
+<li>省的常开、贵的按需开，常开任务放在协处理器。</li>
+<li>传感器有隐性成本：算力、功耗、隐私、售后。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把 IMU 的零点偏差从 0.01 改成 0.001，10 秒后误差大约多少？
+<details><summary>点击查看参考答案</summary><p>零点偏差引起的误差 ≈ 0.5 × 0.001 × 10² = 0.05 米 = 5 厘米，再加上噪声造成的一点误差。偏差小 10 倍，误差也小约 10 倍，但仍会随时间平方增长。</p></details></li>
+<li>摄像头从 30 fps 降到 5 fps，每秒数据量变成多少？
+<details><summary>点击查看参考答案</summary><p>540 × 5 / 30 = 90 MB/秒。很多“看一眼”的功能并不需要高帧率，这是常见的省电手段。</p></details></li>
+<li>为什么 IMU 适合做“转头检测”，却不适合长时间定位？
+<details><summary>点击查看参考答案</summary><p>转头是短时间、快速的变化，IMU 响应快（上千赫兹）、误差还没来得及累积；长时间定位要积分很久，误差会越来越大。</p></details></li>
+<li>说出眼镜上两个“常开”和两个“按需”的传感器，并说明原因。
+<details><summary>点击查看参考答案</summary><p>常开：IMU（数据小、用于检测佩戴和动作）、一颗麦克风（听唤醒词）。按需：主摄像头（数据量大、耗电、隐私敏感）、眼动摄像头（只在显示或交互时需要）。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂里有哪些设备装了传感器（温度、压力、振动、称重、扫码）？挑一个，写下：它采集什么、多久采一次、数据去了哪里、有没有人真正在用这些数据？
+<details><summary>点击查看提示</summary><p>很多工厂的传感器数据只在设备屏幕上显示，没有进入系统分析。把这些数据接起来（如称重数据自动对比收货单），就是最容易落地的“AI + 财务”改进点。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：芯片选型计算器</b><p>输入模型大小、精度和芯片带宽，马上算出内存占用和生成速度，并给个评价。</p><pre># 芯片选型计算器：输入模型大小、精度、内存带宽，算出内存占用和生成速度
+params_b = float(input(&quot;模型多少 B（十亿）参数？例如 1：&quot;))
+bits = int(input(&quot;用几位存？16 / 8 / 4：&quot;))
+bw = float(input(&quot;芯片内存带宽多少 GB/秒？例如 8：&quot;))
+size = params_b * bits / 8                       # GB
+speed = bw / size
+print(f&quot;模型占内存 {size:.2f} GB，理论生成速度约 {speed:.1f} 字/秒&quot;)
+print(&quot;评价：&quot;, &quot;流畅 😀&quot; if speed &gt;= 15 else &quot;能用 🙂&quot; if speed &gt;= 5 else &quot;太慢，考虑量化或交给手机 😓&quot;)</pre><p class="mute">运行效果：</p><pre>模型多少 B（十亿）参数？例如 1：1
+用几位存？16 / 8 / 4：4
+芯片内存带宽多少 GB/秒？例如 8：8
+模型占内存 0.50 GB，理论生成速度约 16.0 字/秒
+评价： 流畅 😀</pre><p><strong>加分挑战：</strong>加一个输入“每 GB 内存成本”，顺便算出内存的 BOM 成本。</p><button class="btn wbtn" data-work="8.2-8.4">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>评审会上，供应商吹自己芯片 TOPS 最高。你只问了一句：“内存带宽多少？4 位模型每秒几个字？”对方愣住了。林总会后说：“BP 就该这样问问题。”</p></div><!--/story-->
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 8.5 课：端侧推理：量化、剪枝、蒸馏、小模型。</strong>怎么把大模型“瘦身”到能塞进眼镜和手机？4 位量化损失了什么？</p>
+</template>
+<template id="tpl-8.5">
+<h2>第 8.5 课：端侧推理：给大模型“瘦身”</h2>
+<p class="mute">计划学习日：2 月 1 日（周一） · 第八阶段 · AI 智能硬件与消费电子 · 约 80 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 58 集 · 大模型减肥营</b><p>阿杰的团队想把语音助手的模型放进眼镜，可模型有 4 GB，眼镜内存只有 2 GB。“砍掉一半？那它会变笨吗？”</p><p><strong>任务：</strong>学会量化、剪枝、蒸馏，给大模型“瘦身”又不变笨。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清四种瘦身方法：量化、剪枝、蒸馏、直接用小模型。</li>
+<li>亲手做一次量化和剪枝，看“体积省了多少、误差多了多少”。</li>
+<li>理解量化感知训练（QAT）和分组量化为什么能减少误差。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：报表四舍五入</h3>
+<p>一份报表，金额精确到小数点后 6 位，文件很大。改成“精确到元”，文件小很多，结论几乎不变；改成“精确到万元”，就开始失真了。</p>
+<ul>
+<li><strong>量化</strong> = 四舍五入：把 32 位小数的权重改成 8 位、4 位整数档位。</li>
+<li><strong>剪枝</strong> = 删掉金额很小、不重要的明细行。</li>
+<li><strong>蒸馏</strong> = 让资深经理（大模型）带徒弟（小模型）：徒弟模仿师傅的答案，学得比自己摸索快。</li>
+<li><strong>小模型</strong> = 一开始就招一个精干的小团队，专做特定的事。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>端侧推理的核心是“用一点精度换大量体积、速度和电量”：量化最常用（8 位几乎无损，4 位要配合分组和 QAT），剪枝和蒸馏是补充。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 量化怎么做</h4>
+<p>找出一组权重的最大绝对值，定一个<strong>比例尺</strong>，把每个权重除以比例尺、四舍五入成整数存起来；用的时候再乘回比例尺。8 位有 255 个档位，4 位只有 15 个档位。</p>
+<h4>2. 为什么要分组</h4>
+<p>一行里只要有一个特别大的权重，比例尺就被它拉大，其他小权重都被挤到 0 附近，误差变大。<strong>分组量化</strong>每 32 或 64 个权重用一个比例尺，就像按部门而不是按全公司定报销标准，更贴合各组的实际。真实大模型的权重常有少量“离群值”，分组的效果比本课的随机数据更明显。</p>
+<h4>3. 训练后量化 vs 量化感知训练</h4>
+<ul>
+<li><strong>PTQ（训练后量化）</strong>：模型训练好后直接四舍五入。简单，但低位数时误差大。</li>
+<li><strong>QAT（量化感知训练）</strong>：训练时就模拟四舍五入，让模型提前适应。4 位、甚至 2 位也能保住质量。</li>
+</ul>
+<h4>4. 剪枝和蒸馏</h4>
+<p>剪枝把不重要的权重置 0，但如果硬件不支持“跳过 0”，速度不一定变快。蒸馏用大模型的输出概率当“答案”训练小模型，很多端侧小模型就是这样来的。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>拿一层随机权重（512×512），试试不同位数的量化和不同比例的剪枝。</p>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+W = rng.normal(0, 0.02, (512, 512)).astype(np.float32)   <span class="cmt"># 一层权重</span>
+x = rng.normal(0, 1, 512).astype(np.float32)
+y = W @ x                                                 <span class="cmt"># 原始输出</span>
+<span class="cmt"># ① 量化：把小数映射到有限个整数档位，再乘回比例尺</span>
+def quant(W, bits):
+    levels = 2 ** (bits - 1) - 1                          <span class="cmt"># 8 位：-127～127；4 位：-7～7</span>
+    scale = np.abs(W).max(axis=1, keepdims=True) / levels <span class="cmt"># 每一行一个比例尺</span>
+    q = np.round(W / scale).clip(-levels, levels)
+    return q * scale
+for bits in [8, 4, 2]:
+    yq = quant(W, bits) @ x
+    err = np.linalg.norm(yq - y) / np.linalg.norm(y)
+    print(f"{bits} 位：权重体积是原来的 {bits / 32:.1%}，输出相对误差 {err:.2%}")
+<span class="cmt"># ①b 分组量化：每 32 个权重一个比例尺，比例尺更“贴身”，误差更小</span>
+Wg = W.reshape(512, 16, 32)
+yg = quant(Wg.reshape(-1, 32), 4).reshape(512, 512) @ x
+print(f"4 位分组量化（每 32 个一组）：输出相对误差 {np.linalg.norm(yg - y) / np.linalg.norm(y):.2%}")
+<span class="cmt"># ② 剪枝：把绝对值最小的一部分权重直接设为 0</span>
+for p in [0.3, 0.5, 0.8]:
+    th = np.quantile(np.abs(W), p)
+    yp = np.where(np.abs(W) &lt; th, 0, W) @ x
+    print(f"剪掉 {p:.0%} 的权重：输出相对误差 {np.linalg.norm(yp - y) / np.linalg.norm(y):.2%}")
+<span class="cmt"># ③ 一个 20 亿参数的模型，不同精度要多少内存</span>
+for name, bits in [("FP32", 32), ("FP16", 16), ("INT8", 8), ("INT4", 4)]:
+    print(f"{name}：{2e9 * bits / 8 / 1e9:.1f} GB")</pre>
+<p class="mute">运行结果：</p>
+<pre>8 位：权重体积是原来的 25.0%，输出相对误差 0.72%
+4 位：权重体积是原来的 12.5%，输出相对误差 14.76%
+2 位：权重体积是原来的 6.2%，输出相对误差 86.26%
+4 位分组量化（每 32 个一组）：输出相对误差 10.17%
+剪掉 30% 的权重：输出相对误差 12.00%
+剪掉 50% 的权重：输出相对误差 25.03%
+剪掉 80% 的权重：输出相对误差 55.26%
+FP32：8.0 GB
+FP16：4.0 GB
+INT8：2.0 GB
+INT4：1.0 GB</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>levels = 2 ** (bits - 1) - 1</code></td><td>有符号整数能用的最大档位：8 位是 127，4 位是 7，2 位只有 1。</td></tr>
+<tr><td><code>scale = ... .max(axis=1, keepdims=True) / levels</code></td><td>每一行找最大绝对值，除以档位数，得到这一行的比例尺。</td></tr>
+<tr><td><code>np.round(W / scale).clip(...)</code></td><td>除以比例尺后四舍五入成整数，并限制在档位范围内。</td></tr>
+<tr><td><code>q * scale</code></td><td>用的时候乘回比例尺，近似还原原来的权重。</td></tr>
+<tr><td><code>W.reshape(512, 16, 32)</code></td><td>把每一行切成 16 组、每组 32 个，每组单独定比例尺。</td></tr>
+<tr><td><code>np.quantile(np.abs(W), p)</code></td><td>找到绝对值的第 p 分位数，小于它的都剪掉（置 0）。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>8 位体积变成 1/4，误差不到 1%，几乎免费；4 位体积 1/8，简单量化误差约 15%，分组后降到约 10%，实际还要靠 QAT 进一步压低；2 位直接崩掉。剪枝同理：剪得越多误差越大。<mark>瘦身没有免费午餐，关键是找到“体积和质量”的平衡点</mark>，并且要用真实任务评测（6.14 课），而不是只看误差数字。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：内存就是钱</b><p>20 亿参数的模型，FP16 要 4 GB 内存，INT4 只要 1 GB。对手机或眼镜来说，每多 1 GB 内存就多一笔 BOM 成本，还更耗电。量化做得好，可以少配内存、用更便宜的芯片，这直接体现在单位毛利上。</p></div>
+<div class="box eg"><b>AI 眼镜场景：小模型做“前台”</b><p>端侧小模型适合做“前台接待”：听懂简单指令、判断要不要叫醒大模型、先给一个快速回答；复杂问题再转给云端“专家”。这样既快又省云成本。</p></div>
+<div class="box eg"><b>前沿连接：Gemma 4 的量化感知训练版本</b><p>谷歌在 2026 年 6 月发布了 Gemma 4 的 QAT（量化感知训练）版本：除了通用的 Q4_0 格式，还给端侧模型提供了移动端专用格式，对生成部分做了有针对性的 2 位压缩，让 Gemma 4 E2B 的内存占用降到约 1 GB；谷歌称 QAT 的质量高于普通训练后量化。权重以 GGUF 等格式发布，可在 Ollama、LM Studio 等工具里运行。<br>来源：<a href="https://www.blog.google/innovation-and-ai/technology/developers-tools/quantization-aware-training-gemma-4/" target="_blank" rel="noopener">Google 博客：Gemma 4 QAT models</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>四种瘦身：量化（四舍五入）、剪枝（删小权重）、蒸馏（师傅带徒弟）、小模型。</li>
+<li>量化 = 除以比例尺 → 取整存储 → 使用时乘回。</li>
+<li>8 位几乎无损；4 位要靠分组量化和 QAT；2 位需要专门技术。</li>
+<li>剪枝不一定提速，要看硬件是否支持稀疏计算。</li>
+<li>瘦身省下的是内存、带宽（8.2 课：速度）、电量和 BOM。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>把分组大小从 32 改成 8（<code>reshape(512, 64, 8)</code> 和 <code>reshape(-1, 8)</code>），4 位误差会变大还是变小？代价是什么？
+<details><summary>点击查看参考答案</summary><p>误差变小，因为比例尺更贴近每一小组。代价是比例尺本身变多了（每 8 个权重就要多存一个比例尺），额外占体积。</p></details></li>
+<li>一个 70 亿参数的模型用 INT4，需要多少 GB？手机内存 12 GB 能放下吗？
+<details><summary>点击查看参考答案</summary><p>7e9 × 4 / 8 = 3.5 GB，能放下，但还要给系统、其他应用和 KV Cache（6.8 课）留空间。</p></details></li>
+<li>为什么说“剪枝 50%”不一定让模型快一倍？
+<details><summary>点击查看参考答案</summary><p>置 0 的权重如果仍按普通矩阵存储和计算，乘 0 也要花时间；只有硬件或软件支持稀疏格式、能跳过 0，才真正提速。</p></details></li>
+<li>用报表类比解释 QAT 和 PTQ 的区别。
+<details><summary>点击查看参考答案</summary><p>PTQ：报表做完后统一四舍五入到万元，可能发现勾稽关系对不上。QAT：编报表时就知道最后要按万元报，提前调整口径，最后四舍五入也能对平。</p></details></li>
+<li><strong>真实工作题</strong>：你们的月报里，哪些数字精确到分、哪些到元、哪些到万元？找一处“精度过高、没人需要”的地方，和一处“四舍五入后导致对不上”的地方。
+<details><summary>点击查看提示</summary><p>常见例子：管理报表精确到分但老板只看万元；分部报表各自四舍五入后加总和总数差 1。后者的办法是在“尾差行”调平，和量化里保留比例尺、控制误差是一个思路。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：四舍五入实验</b><p>把 12 个月的销售额只用 4 档、8 档、16 档来记录，看报表失真多少。模型量化就是这样“记粗一点”。</p><pre># 四舍五入实验：把 12 个月的销售额“量化”成 2、3、4 位档位，看报表失真多少（示意数据）
+import numpy as np
+sales = np.array([96, 120, 88, 135, 150, 172, 160, 140, 155, 190, 210, 260], float)
+for bits in [2, 3, 4]:
+    levels = 2 ** bits - 1
+    lo, hi = sales.min(), sales.max()
+    scale = (hi - lo) / levels
+    q = np.round((sales - lo) / scale) * scale + lo
+    err = np.abs(q - sales).mean()
+    print(f&quot;{bits} 位（{levels + 1} 档）：{q.round(0).astype(int).tolist()}  平均误差 {err:.1f}&quot;)
+print(&quot;原始：&quot;, sales.astype(int).tolist())</pre><p class="mute">运行效果：</p><pre>2 位（4 档）：[88, 145, 88, 145, 145, 145, 145, 145, 145, 203, 203, 260]  平均误差 10.4
+3 位（8 档）：[88, 113, 88, 137, 162, 162, 162, 137, 162, 186, 211, 260]  平均误差 4.6
+4 位（16 档）：[99, 122, 88, 134, 145, 168, 157, 145, 157, 191, 214, 260]  平均误差 2.6
+原始： [96, 120, 88, 135, 150, 172, 160, 140, 155, 190, 210, 260]</pre><button class="btn wbtn" data-work="8.5">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>2 位时报表面目全非，4 位就和原始数字很接近了。团队最后用 4 位分组量化 + QAT，模型从 4 GB 压到 1 GB，测试题分数只掉了 1 分。你在成本表上划掉了 1 GB 内存。</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 8.6 课：端、边、云如何切分。</strong>同一个功能，放眼镜、放手机、还是放云端？我们用延迟、功耗、隐私、成本四个维度做一张决策表。</p>
+</template>
+<template id="tpl-8.6">
+<h2>第 8.6 课：端、边、云如何切分：一张决策表</h2>
+<p class="mute">计划学习日：2 月 2 日（周二） · 第八阶段 · AI 智能硬件与消费电子 · 约 75 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 59 集 · 云账单惊魂</b><p>月初，财务部收到第一张云服务账单：比预算高了 3 倍。原来所有功能都在调用云端大模型，连“现在几点”也要上云问一次。</p><p><strong>任务：</strong>学会端、边、云的切分，做一张“功能放哪”的决策表。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>掌握切分的四个维度：延迟、功耗、隐私、成本（外加能力上限）。</li>
+<li>用 pandas 写一个“放在哪”的决策函数：先按硬约束筛，再按成本挑。</li>
+<li>会算云端推理的年度成本，理解它为什么会影响商业模式。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：自制、外包，还是集团共享？</h3>
+<p>财务 BP 常做“自制还是外包”的分析：自己做，快、可控，但要投设备和人；外包，能力强、灵活，但要付费、要沟通、数据要外传。</p>
+<p>端云切分是同一道题：</p>
+<ul>
+<li><strong>端（眼镜本身）</strong> = 自己做：最快、最私密，但能力小、费自己的电。</li>
+<li><strong>边（手机、家里的设备）</strong> = 找身边的兄弟单位：能力中等，传过去要一点时间。</li>
+<li><strong>云</strong> = 集团共享中心：能力最强，但要“出差”（网络延迟）、按次收费、数据要出门。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>先用硬约束筛（延迟够不够、能力够不够、数据能不能出门），再在剩下的选项里比成本（电量 + 云费用）。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理：四个维度</h3>
+<table class="stack"><thead><tr><th>维度</th><th>端</th><th>边（手机）</th><th>云</th></tr></thead><tbody>
+<tr><td>延迟</td><td>最低（几十毫秒）</td><td>中（加蓝牙或 Wi-Fi 传输）</td><td>高（网络往返 + 大模型推理，常常近 1 秒）</td></tr>
+<tr><td>眼镜功耗</td><td>算得越多越费电</td><td>只花传输的电</td><td>传输 + 等待时的底噪（7.17 课）</td></tr>
+<tr><td>隐私</td><td>数据不出设备</td><td>不出个人设备</td><td>数据出门，要靠加密和制度保障</td></tr>
+<tr><td>成本</td><td>体现在芯片和电池（一次性）</td><td>用户手机承担</td><td>按次付费（持续性）</td></tr>
+<tr><td>能力</td><td>小模型</td><td>中等模型</td><td>最大的模型、最新的知识</td></tr>
+</tbody></table>
+<h4>“级联”是常见答案</h4>
+<p>很少有功能只放一个地方。常见做法是<strong>级联</strong>：端上先判断“要不要处理、值不值得上传”，手机做中间处理，只有真正需要的才送云端。就像报销单：小额自动审批，中额部门审批，大额才上报总部。</p>
+<h4>隐私不只是技术问题</h4>
+<p>敏感数据（健康、财务、私人对话）即使技术上能上云，也可能因为法规、公司政策或用户信任而必须留在本地。云端也有“私有云计算”一类的做法：只在请求期间使用数据、处理完即删除、管理员无法访问，并允许外部审计。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>三个执行地点、五个功能（全部是示意数字），让函数自动决定每个功能放哪。</p>
+<pre>import pandas as pd
+<span class="cmt"># ① 三个“执行地点”的特性（示意数字）：固定延迟、每次调用的眼镜耗电、每次的云成本</span>
+where = pd.DataFrame({
+    "延迟毫秒": [20, 150, 800],      <span class="cmt"># 本地快；手机要走蓝牙；云要走网络 + 大模型</span>
+    "眼镜耗能毫焦": [60, 25, 200],   <span class="cmt"># 本地算很耗电；传给手机省；等云回答时芯片和无线一直开着</span>
+    "云成本分": [0, 0, 0.3],         <span class="cmt"># 每次调用约 0.3 分人民币（示意）</span>
+    "能力": [1, 2, 3],               <span class="cmt"># 能跑多大的模型：1 小，2 中，3 大</span>
+}, index=["眼镜", "手机", "云"])
+<span class="cmt"># ② 几个功能：要求的最大延迟、需要的能力、是否敏感（敏感的不上云）</span>
+tasks = pd.DataFrame({
+    "最大延迟": [50, 300, 2000, 3000, 1500],
+    "需要能力": [1, 2, 3, 3, 2],
+    "敏感": [False, False, False, True, True],
+}, index=["唤醒词", "实时字幕", "拍照问答", "医疗报告解读", "私人记忆检索"])
+def choose(t):
+    ok = where[(where["延迟毫秒"] &lt;= t["最大延迟"]) &amp; (where["能力"] &gt;= t["需要能力"])]
+    if t["敏感"]:
+        ok = ok.drop("云", errors="ignore")
+    if ok.empty:
+        return "无解：要降需求或换方案"
+    score = ok["眼镜耗能毫焦"] + ok["云成本分"] * 300      <span class="cmt"># 把电量和钱换成同一把尺子（权重是假设）</span>
+    return score.idxmin()
+tasks["放在哪"] = tasks.apply(choose, axis=1)
+print(tasks)
+<span class="cmt"># ③ 云成本账：100 万用户，每人每天 20 次拍照问答，一年多少钱</span>
+calls = 1_000_000 * 20 * 365
+print(f"一年 {calls / 1e9:.1f} 十亿次调用，云成本约 {calls * 0.3 / 100 / 1e6:,.0f} 百万元")</pre>
+<p class="mute">运行结果：</p>
+<pre>        最大延迟  需要能力     敏感          放在哪
+唤醒词       50     1  False           眼镜
+实时字幕     300     2  False           手机
+拍照问答    2000     3  False            云
+医疗报告解读  3000     3   True  无解：要降需求或换方案
+私人记忆检索  1500     2   True           手机
+一年 7.3 十亿次调用，云成本约 22 百万元</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>where</code>、<code>tasks</code></td><td>两张表：执行地点的能力和代价；功能的要求。像 Excel 里的“供应商表”和“需求表”。</td></tr>
+<tr><td><code>where[(...) &amp; (...)]</code></td><td>硬约束筛选：延迟不超标、能力足够。</td></tr>
+<tr><td><code>ok.drop("云", errors="ignore")</code></td><td>敏感功能把云去掉；如果本来就不在列表里也不报错。</td></tr>
+<tr><td><code>ok["眼镜耗能毫焦"] + ok["云成本分"] * 300</code></td><td>把电量和钱换成同一把尺子再相加。权重 300 是假设，代表“你多在乎钱”，调它结论就会变。</td></tr>
+<tr><td><code>tasks.apply(choose, axis=1)</code></td><td>对每一行（每个功能）调用一次 <code>choose</code>，结果放进新列。</td></tr>
+<tr><td><code>calls * 0.3 / 100</code></td><td>调用次数 × 每次 0.3 分 ÷ 100 = 元。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>“医疗报告解读”需要大模型（能力 3），但又敏感不能上云，于是“无解”。真实产品里的出路：① 降需求（端侧只做摘要，不做诊断）；② 用隐私保护更强的云方案并取得用户明确同意；③ 等端侧模型变强。<mark>决策表的价值，就是把这类矛盾提前暴露出来。</mark></p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：云成本决定定价</b><p>按示意数字，100 万用户每人每天 20 次拍照问答，一年 73 亿次调用，云成本约 2200 万元，平均每个用户每年 22 元。如果硬件毛利只有一两百元，这笔持续成本就很关键：要么收订阅费，要么把更多计算挪到端侧，要么限制免费次数。</p></div>
+<div class="box eg"><b>工厂场景：边缘服务器</b><p>工厂常在车间放一台“边缘服务器”：质检摄像头的图片在车间内处理，不上公网，既快又满足数据不出厂的要求。这和眼镜把数据交给手机处理是同一个思路。</p></div>
+<div class="box eg"><b>前沿连接：私有云计算</b><p>苹果的“私有云计算”（Private Cloud Compute）是隐私云方案的代表：个人数据只用于完成当次请求，返回结果后即删除；服务器没有远程登录和调试通道；每个生产版本的软件镜像公开供安全研究员审计，设备只会把数据发给运行这些公开版本的服务器；请求经过第三方中继隐藏设备 IP，难以针对特定用户。<br>来源：<a href="https://security.apple.com/blog/private-cloud-compute/" target="_blank" rel="noopener">Apple Security Research：Private Cloud Compute</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>四个维度：延迟、功耗、隐私、成本，再加能力上限。</li>
+<li>决策方法：先硬约束筛选，再按统一尺子比成本。</li>
+<li>级联是常态：端上初筛，手机中转，云端处理真正需要的。</li>
+<li>云成本是持续成本，直接影响定价和商业模式。</li>
+<li>敏感数据可能“无解”，要通过降需求、隐私云或端侧升级解决。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>把“拍照问答”的最大延迟改成 500 毫秒，结果会怎样？
+<details><summary>点击查看参考答案</summary><p>云（800 毫秒）超时被筛掉，眼镜和手机能力不够（需要 3），结果变成“无解”。要么接受更慢，要么降低能力要求（端侧小模型做简单识别）。</p></details></li>
+<li>把权重 300 改成 3000（非常在乎钱），“拍照问答”还会放云上吗？
+<details><summary>点击查看参考答案</summary><p>只有云满足硬约束，所以仍然是云；权重只在多个选项都满足约束时才起作用。</p></details></li>
+<li>如果云成本降到每次 0.1 分，一年 73 亿次是多少钱？
+<details><summary>点击查看参考答案</summary><p>73 亿 × 0.1 ÷ 100 ≈ 730 万元。模型降价会直接改善单位经济。</p></details></li>
+<li>用报销审批类比解释“级联”。
+<details><summary>点击查看参考答案</summary><p>小额（简单请求）系统自动处理（端），中额部门审批（手机），大额才上报总部（云）。大部分请求在前两级就结束了，总部的负担和成本都降下来。</p></details></li>
+<li><strong>真实工作题</strong>：你们公司有哪些系统在本地服务器、哪些在云上（ERP、邮件、文件共享、报表工具）？挑一个，用本课的四个维度说说它为什么放在那里，换个地方会有什么好处和风险。
+<details><summary>点击查看提示</summary><p>例如 SAP：很多工厂仍在本地或私有云，原因是数据敏感、和生产系统集成、延迟要求；迁到公有云的好处是运维省心、弹性扩展，风险是数据合规和网络依赖。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：我的端云决策器</b><p>回答三个问题：能等多久、要不要大模型、数据敏不敏感，它告诉你该放哪。</p><pre># 我的端云决策器：回答三个问题，告诉你这个功能放哪
+lat = int(input(&quot;最多能等多少毫秒？&quot;))
+big = input(&quot;需要大模型吗？(y/n)&quot;).strip().lower() == &quot;y&quot;
+private = input(&quot;数据敏感吗？(y/n)&quot;).strip().lower() == &quot;y&quot;
+if lat &lt; 100:
+    ans = &quot;眼镜本地（只有本地够快）&quot;
+elif big and private:
+    ans = &quot;两难：降需求（本地做简化版）或用隐私云并取得用户同意&quot;
+elif big:
+    ans = &quot;云端（需要大模型，且能等）&quot;
+elif lat &lt; 500:
+    ans = &quot;手机（中等能力，延迟可接受）&quot;
+else:
+    ans = &quot;手机或云都行，比成本：通常手机更省钱&quot;
+print(&quot;建议：&quot;, ans)</pre><p class="mute">运行效果：</p><pre>最多能等多少毫秒？2000
+需要大模型吗？(y/n)n
+数据敏感吗？(y/n)y
+建议： 手机或云都行，比成本：通常手机更省钱</pre><button class="btn wbtn" data-work="8.6">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你把 40 个功能逐一过表：唤醒、时间、计时器放回眼镜；字幕放手机；只有拍照问答留在云上。第二个月云账单下降 70%。王姐在月度会上特别点名表扬。</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 8.7 课：始终在线的感知。</strong>眼镜要“一直听着”等你喊它，可能还要“一直看着”帮你记事，电池怎么扛得住？唤醒词的三级漏斗、低功耗视觉和散热，是怎么设计的？</p>
+</template>
+<template id="tpl-8.7">
+<h2>第 8.7 课：始终在线的感知：一直听、偶尔看，还要省电</h2>
+<p class="mute">计划学习日：2 月 3 日（周三） · 第八阶段 · AI 智能硬件与消费电子 · 约 70 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 60 集 · 下午一点就没电</b><p>用户评论区炸了：“上午开会开字幕，中午拍了几张照，下午一点眼镜就没电了！”产品经理想加大电池，结构工程师说“再大镜腿就塞不下了”。</p><p><strong>任务：</strong>学会始终在线感知的省电设计：唤醒漏斗、低功耗视觉、电池和散热。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解“始终在线”的设计原则：分级唤醒（漏斗）、按需开启、低分辨率先看。</li>
+<li>会算唤醒词三级漏斗和常开摄像头的一天耗电。</li>
+<li>知道电池和散热的硬限制：贴着脸的设备不能太热。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：门卫、值班经理、总经理</h3>
+<p>一栋大楼 24 小时都要有人看着，但不可能让总经理一直站在门口。于是：</p>
+<ul>
+<li><strong>门卫</strong>（DSP 上的小模型）一直在，成本极低，看到可疑情况就打电话；</li>
+<li><strong>值班经理</strong>（NPU 上的中等模型）被叫醒后复核，确实有事才处理；</li>
+<li><strong>总经理</strong>（大模型、云端）只处理真正重要的事。</li>
+</ul>
+<p>门卫可以“宁可多报，不能漏报”，因为值班经理会把关。这就是<mark>唤醒词的三级漏斗</mark>。</p>
+<div class="box key"><b>一句话记住</b><p><mark>始终在线 = 让最便宜的一级一直开着，逐级唤醒更贵的一级；摄像头先用低分辨率低帧率“瞄一眼”，真有变化才拍高清。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>1. 唤醒词漏斗</h4>
+<ol>
+<li><strong>一级</strong>：DSP 上几十 KB 的小模型，功耗约几毫瓦，一直听“嘿，眼镜”。误报可以多一些。</li>
+<li><strong>二级</strong>：被叫醒后，NPU 上更准的模型复核一两秒；不是就回去睡。</li>
+<li><strong>三级</strong>：确认后，开始语音识别，必要时连手机和云。</li>
+</ol>
+<h4>2. 低功耗视觉</h4>
+<p>摄像头的耗电 = 开着的底噪 + 处理像素的耗电。省电手段：低分辨率、低帧率先看；只在“场景变了”（比如你走进新房间、拿起一样东西）时拍高清；用专门的低功耗视觉传感器做简单判断。</p>
+<h4>3. 电池和散热</h4>
+<ul>
+<li><strong>电池</strong>：眼镜电池通常只有几百毫瓦时，装在镜腿里，体积和重量都卡得很死。</li>
+<li><strong>散热</strong>：眼镜贴着皮肤，表面温度不能太高（一般要控制在比体温高几度以内）。功耗稍大就会烫，系统只能降频，体验变差。所以“持续功耗”往往只能在几百毫瓦以内。</li>
+</ul>
+<h4>4. 隐私指示</h4>
+<p>“一直看着”会让周围的人不安。很多产品在摄像头工作时亮起指示灯，这既是隐私设计，也是合规要求（8.9 课）。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<p>算一天（戴 16 小时）的耗电账，所有功耗都是示意数字。</p>
+<pre><span class="cmt"># ① 唤醒词三级漏斗：最省电的一级一直开，只有被“叫醒”才启动下一级（示意数字）</span>
+hours = 16                                  <span class="cmt"># 一天戴 16 小时</span>
+dsp_mw = 2                                  <span class="cmt"># 一级：DSP 上的小模型一直听</span>
+false_wakes_per_hour = 4                    <span class="cmt"># 一级误唤醒次数（宁可多叫醒，不能漏）</span>
+npu_mw, npu_s = 60, 1.0                     <span class="cmt"># 二级：NPU 复核，每次 1 秒</span>
+real_per_day = 30                           <span class="cmt"># 真正喊“嘿，眼镜”的次数</span>
+wakes = false_wakes_per_hour * hours + real_per_day
+e1 = dsp_mw * hours * 3600                  <span class="cmt"># 毫焦</span>
+e2 = npu_mw * npu_s * wakes
+print(f"一级常开：{e1 / 3600:.0f} 毫瓦时；二级复核 {wakes} 次：{e2 / 3600:.1f} 毫瓦时")
+print(f"如果没有一级、NPU 一直听：{npu_mw * hours:.0f} 毫瓦时")
+<span class="cmt"># ② 常开摄像头：耗电 = 开着的底噪 + 处理像素的耗电（示意：底噪 5 毫瓦，每百万像素每帧 2.4 毫焦）</span>
+for name, mp, fps in [("全高清 30fps", 2.1, 30), ("低清 1fps 看场景变化", 0.08, 1), ("只在场景变化时拍高清", 2.1, 0.05)]:
+    mw = 5 + mp * fps * 2.4
+    print(f"{name:&lt;12} 约 {mw:6.2f} 毫瓦，16 小时 {mw * hours:7.1f} 毫瓦时")
+print("参考：眼镜电池约 600 毫瓦时")</pre>
+<p class="mute">运行结果：</p>
+<pre>一级常开：32 毫瓦时；二级复核 94 次：1.6 毫瓦时
+如果没有一级、NPU 一直听：960 毫瓦时
+全高清 30fps    约 156.20 毫瓦，16 小时  2499.2 毫瓦时
+低清 1fps 看场景变化 约   5.19 毫瓦，16 小时    83.1 毫瓦时
+只在场景变化时拍高清   约   5.25 毫瓦，16 小时    84.0 毫瓦时
+参考：眼镜电池约 600 毫瓦时</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>wakes = false_wakes_per_hour * hours + real_per_day</code></td><td>二级被叫醒的总次数：误唤醒 64 次 + 真唤醒 30 次。</td></tr>
+<tr><td><code>e1 = dsp_mw * hours * 3600</code></td><td>毫瓦 × 秒 = 毫焦。除以 3600 换成毫瓦时，方便和电池比。</td></tr>
+<tr><td><code>npu_mw * hours</code></td><td>对照组：如果让 NPU 一直听，16 小时要 960 毫瓦时，超过整块电池。</td></tr>
+<tr><td><code>mw = 5 + mp * fps * 2.4</code></td><td>摄像头功耗 = 底噪 5 毫瓦 + 每秒处理的百万像素 × 每百万像素耗能。</td></tr>
+</tbody></table>
+<div class="box warn"><b>看清结果</b><p>漏斗方案一天只要约 34 毫瓦时，NPU 一直听要 960 毫瓦时，差近 30 倍。常开全高清摄像头 16 小时要 2500 毫瓦时，是电池的 4 倍；改成“低清瞄 + 变化时拍”只要约 84 毫瓦时，而且大部分是底噪。<mark>省电的关键不是更大的电池，而是“大部分时间什么都不做”。</mark></p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：电池大一点要付出什么</b><p>想把续航翻倍？电池容量翻倍意味着更重（眼镜每多几克都影响佩戴）、更贵、可能要换结构件和模具。很多时候，让软件团队优化唤醒策略，比加电池便宜得多。BP 要会比较“硬件加料”和“软件优化”的投入产出。</p></div>
+<div class="box eg"><b>工厂场景：巡检设备的“值守模式”</b><p>工厂的无线传感器、巡检机器人也用同样的思路：平时低频采样，发现异常（振动、温度突变）才提高采样率并上报。这样电池能用一两年，减少更换电池的人工。</p></div>
+<div class="box eg"><b>前沿连接：让 AI 在后台“一直看”</b><p>据 2025 年 UploadVR 援引 The Information 的报道，Meta 当时的眼镜上 Live AI（边看边对话）在后台大约只能运行 30 分钟；报道称 Meta 计划在 2026 年的新一代眼镜上加入可选的“超级感知”（super sensing）模式，让 Live AI 在后台运行数小时，并在讨论摄像头指示灯的处理。这些计划当时尚未确认。从 30 分钟到数小时，正是本课的漏斗和低功耗视觉要解决的问题。<br>来源：<a href="https://www.uploadvr.com/next-gen-ray-ban-meta-2026-super-sensing-facial-recognition-live-ai/" target="_blank" rel="noopener">UploadVR：Next-gen Ray-Ban Meta super sensing report</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>始终在线靠漏斗：最便宜的一级常开，逐级唤醒更贵的一级。</li>
+<li>一级宁可多报不能漏报，二级负责把关。</li>
+<li>摄像头：低清低帧先看，变化时才拍高清；底噪往往是大头。</li>
+<li>电池几百毫瓦时，贴脸散热限制持续功耗在几百毫瓦以内。</li>
+<li>常开摄像头要有隐私指示和明确的用户同意。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>如果一级误唤醒从每小时 4 次增加到 40 次，二级一天耗电多少？总耗电还划算吗？
+<details><summary>点击查看参考答案</summary><p>唤醒次数 40 × 16 + 30 = 670 次，二级 60 × 1 × 670 ÷ 3600 ≈ 11.2 毫瓦时，加一级 32，共约 43 毫瓦时，仍远低于 960。漏斗对一级的误报很宽容。</p></details></li>
+<li>摄像头底噪从 5 毫瓦降到 1 毫瓦，“低清 1fps”方案 16 小时耗电多少？
+<details><summary>点击查看参考答案</summary><p>1 + 0.08 × 1 × 2.4 ≈ 1.19 毫瓦，× 16 ≈ 19 毫瓦时。底噪是常开方案的大头，降底噪最有效。</p></details></li>
+<li>为什么一级模型“宁可多报”？漏报的代价是什么？
+<details><summary>点击查看参考答案</summary><p>多报只是让二级多醒一会儿，花一点电；漏报是用户喊了没反应，体验很差、用户会放弃使用。</p></details></li>
+<li>说出眼镜持续功耗受限的两个原因。
+<details><summary>点击查看参考答案</summary><p>电池小（几百毫瓦时）；贴着皮肤，表面温度不能高，散热空间小。</p></details></li>
+<li><strong>真实工作题</strong>：你们财务部有没有“需要一直盯着”的事（比如银行到账、大额付款、库存低于安全线）？设计一个三级漏斗：哪一级由系统自动规则盯着，哪一级由人复核，哪一级才上报领导？
+<details><summary>点击查看提示</summary><p>例如大额付款：一级 SAP 规则自动标记超过 10 万的付款（宁可多标）；二级主管复核供应商和合同；三级超过 100 万才上报财务总监。和唤醒词漏斗一模一样。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：眼镜的一天</b><p>按一天的使用时间表扣电，画出电量条，看看哪一段最“吃电”。</p><pre># 眼镜的一天：按时间表扣电，画出电量条（示意功耗，单位毫瓦）
+battery = 600.0                                   # 毫瓦时
+day = [(&quot;08:00 通勤听歌&quot;, 1, 90), (&quot;09:00 开会实时字幕&quot;, 1, 250), (&quot;10:00 待机&quot;, 3, 15),
+       (&quot;13:00 拍照问答 20 次&quot;, 0.5, 400), (&quot;13:30 待机&quot;, 3.5, 15), (&quot;17:00 导航回家&quot;, 1, 300), (&quot;18:00 待机&quot;, 4, 15)]
+for name, h, mw in day:
+    battery -= h * mw
+    pct = max(battery, 0) / 600
+    print(f&quot;{name:&lt;14} 剩 {pct:4.0%} &quot; + &quot;█&quot; * int(pct * 20) + (&quot;  ⚠️ 没电了！&quot; if battery &lt;= 0 else &quot;&quot;))</pre><p class="mute">运行效果：</p><pre>08:00 通勤听歌     剩  85% █████████████████
+09:00 开会实时字幕   剩  43% ████████
+10:00 待机       剩  36% ███████
+13:00 拍照问答 20 次 剩   2%
+13:30 待机       剩   0%   ⚠️ 没电了！
+...</pre><p><strong>加分挑战：</strong>把“拍照问答”的功耗改成 150 毫瓦（端侧预筛后），再看一天能撑到几点。</p><button class="btn wbtn" data-work="8.7">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>模拟结果和用户说的一模一样：拍照问答那半小时把电吃光了。你推动了两个改动：拍照问答改成“先在端侧判断是否需要上云”，充电盒标配。差评明显少了。</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 8.8 课：无接触交互。</strong>手势（摄像头、ToF、毫米波雷达）、眼动注视、语音、肌电腕带，怎么组合成“不碰任何东西就能操作”？多个信号怎么合成一个可靠的“意图”？</p>
+</template>
+<template id="tpl-8.8">
+<h2>第 8.8 课：无接触交互：不碰任何东西，也能准确操作</h2>
+<p class="mute">计划学习日：2 月 4 日（周四） · 第八阶段 · AI 智能硬件与消费电子 · 约 85 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 61 集 · 会议室里的误触</b><p>王姐戴着样机开会，眼睛扫过屏幕上的“删除”按钮，眼镜就真的删了一份笔记。她吓了一跳：“我只是看了一眼！”</p><p><strong>任务：</strong>学会无接触交互的全家桶：手势、ToF、毫米波雷达、眼动、肌电、语音，以及“双签”式的意图融合。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>认识无接触交互的五类信号：摄像头手势、ToF 深度、毫米波雷达、眼动注视、语音、肌电腕带。</li>
+<li>理解“多模态意图”：为什么要两个信号同时成立才执行，以及怎么给意图打分。</li>
+<li>会用两个公式：独立误触发相乘、雷达距离分辨率 = 光速 ÷（2 × 带宽）。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：付款要两个人签字</h3>
+<p>财务付款为什么要“双签”？一个人可能看错、手滑，两个人同时出错的概率就小得多。</p>
+<p>无接触交互也是这样：只靠注视，你看一眼就可能误触发；<mark>要求“注视 + 捏合”同时成立</mark>，误触发率就从 5% 降到 0.15%。每个信号都像一个签字人，各有专长：</p>
+<ul>
+<li><strong>眼睛</strong>知道你想操作“哪个”；</li>
+<li><strong>手（摄像头、雷达、腕带）</strong>表示“确认”或“怎么调”（滑动、旋转）；</li>
+<li><strong>语音</strong>适合说复杂的内容（“把这张发给王姐”）。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>无接触交互 = 多个不完美的信号互相印证。眼睛选目标、手确认、语音补充内容；独立的误触发概率相乘，两个信号一起用就可靠得多。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理：五类信号</h3>
+<table class="stack"><thead><tr><th>信号</th><th>原理</th><th>优点</th><th>局限</th></tr></thead><tbody>
+<tr><td>摄像头手势</td><td>RGB 图像找手部关键点（7.14 课）</td><td>不需要额外硬件</td><td>手要在视野内；暗光、遮挡、手套影响大；摄像头费电</td></tr>
+<tr><td>ToF 深度</td><td>发出红外光，测光飞回来的时间，得到每个点的距离</td><td>直接有 3D，暗光也行</td><td>多一个模组、功耗、户外强光干扰</td></tr>
+<tr><td>毫米波雷达</td><td>发射电磁波，看反射的距离、速度和角度变化</td><td>不怕暗光，可隔着薄布，不拍图像更隐私</td><td>分辨率有限，要靠机器学习解读</td></tr>
+<tr><td>眼动注视</td><td>红外摄像头看瞳孔和反光点</td><td>最快的“指向”</td><td>不能单独做确认（点石成金问题）</td></tr>
+<tr><td>肌电腕带</td><td>读手腕肌肉电信号</td><td>手可以放在任何地方，动作极小</td><td>要多戴一个设备，需要个人校准</td></tr>
+<tr><td>语音</td><td>ASR + 大模型理解</td><td>能表达复杂意图</td><td>公共场合尴尬、吵闹环境差</td></tr>
+</tbody></table>
+<h4>雷达能分得多细</h4>
+<p>雷达能分开两个物体的最小距离，取决于它用的频带有多宽：<strong>距离分辨率 = 光速 ÷（2 × 带宽）</strong>。60 GHz 频段的雷达常用几 GHz 带宽，能分辨到几厘米，足够识别手指动作。</p>
+<h4>多模态意图融合</h4>
+<p>两种常见做法：① <strong>规则</strong>：必须同时出现 A 和 B；② <strong>打分</strong>：每个信号给出置信度，按权重加总，超过门槛才执行。打分更灵活，比如语音说得很清楚时，可以不要求捏合。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># ① 单一信号常有误触发；要求两个信号同时出现，误触发率大幅下降（假设各自独立）</span>
+p_gaze, p_pinch, p_voice = 0.05, 0.03, 0.02          <span class="cmt"># 每分钟误触发概率（示意）</span>
+print(f"只用注视：{p_gaze:.2%}；注视+捏合：{p_gaze * p_pinch:.4%}；注视+语音：{p_gaze * p_voice:.4%}")
+<span class="cmt"># ② 用模拟验证：10 万分钟里，各方案误触发多少次</span>
+n = 100_000
+g, pz = rng.random(n) &lt; p_gaze, rng.random(n) &lt; p_pinch
+print("模拟：只用注视", g.sum(), "次；注视+捏合", (g &amp; pz).sum(), "次")
+<span class="cmt"># ③ 毫米波雷达能分辨多近的两个手指？距离分辨率 = 光速 ÷ (2 × 带宽)</span>
+c = 3e8
+for bw in [1e9, 4e9, 7e9]:
+    print(f"带宽 {bw / 1e9:.0f} GHz → 距离分辨率 {c / (2 * bw) * 100:.1f} 厘米")
+<span class="cmt"># ④ 多模态意图打分：把各通道的置信度加权合成，超过门槛才执行</span>
+signals = {"注视在按钮上": 0.9, "捏合": 0.7, "说了“打开”": 0.0}
+w = {"注视在按钮上": 0.4, "捏合": 0.4, "说了“打开”": 0.2}
+score = sum(signals[k] * w[k] for k in signals)
+print(f"意图得分 {score:.2f} → {'执行' if score &gt;= 0.6 else '不执行'}")</pre>
+<p class="mute">运行结果：</p>
+<pre>只用注视：5.00%；注视+捏合：0.1500%；注视+语音：0.1000%
+模拟：只用注视 4998 次；注视+捏合 167 次
+带宽 1 GHz → 距离分辨率 15.0 厘米
+带宽 4 GHz → 距离分辨率 3.8 厘米
+带宽 7 GHz → 距离分辨率 2.1 厘米
+意图得分 0.64 → 执行</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>p_gaze * p_pinch</code></td><td>两个独立事件同时发生的概率 = 各自概率相乘（3.5 课）。5% × 3% = 0.15%。</td></tr>
+<tr><td><code>g &amp; pz</code></td><td>模拟 10 万分钟：两个布尔数组按位“与”，只有两个都为真才算一次误触发。模拟 167 次，和理论 150 次接近。</td></tr>
+<tr><td><code>c / (2 * bw)</code></td><td>雷达距离分辨率公式，除以 2 是因为电磁波要“去 + 回”。</td></tr>
+<tr><td><code>sum(signals[k] * w[k] ...)</code></td><td>加权打分：0.9 × 0.4 + 0.7 × 0.4 + 0 × 0.2 = 0.64，超过 0.6，执行。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>“相乘”的前提是两个信号<strong>相互独立</strong>。如果你走路时头一晃，注视和摄像头手势可能同时出错（同一个原因导致），实际误触发率会比相乘的结果高。设计和测试时要专门找这种“共同原因”的场景，就像内控里要防止两个签字人其实是同一个人代签。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：戴手套、手里有东西</b><p>车间里双手常拿工具、戴手套，环境吵。可能的组合：注视选择 + 点头或肌电确认；必要时用短语音命令。选型时要在真实工位测试误触发率和漏触发率，并把测试结果写进采购评估。</p></div>
+<div class="box eg"><b>财务场景：交互方式影响退货率</b><p>交互难用是智能硬件退货的重要原因之一。多一个传感器增加 BOM，但如果能明显降低误触发、提高日活，就可能降低退货率和售后成本。BP 要把“交互方案”放进单位经济模型里一起评估（8.13、8.14 课）。</p></div>
+<div class="box eg"><b>前沿连接：把前臂变成触控板的雷达</b><p>北卡罗来纳州立大学的研究人员做了一个叫 EpiPad 的系统：手表上的毫米波雷达（使用英飞凌的雷达芯片）发射电磁波，记录手指在前臂皮肤上的位置和按压造成的皮肤形变，用机器学习识别手势和轻按、重按。新用户经过约 4 分钟校准，手势识别准确率从 56.7% 提升到 92.8%；隔着宽松外套时降到 72.3%。<br>来源：<a href="https://www.digitec.ch/en/page/a-radar-turns-your-forearm-into-a-touchpad-for-your-smartwatch-44643" target="_blank" rel="noopener">Digitec：A radar turns your forearm into a touchpad for your smartwatch（2026-12-07）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>五类信号：摄像头手势、ToF、毫米波雷达、眼动、肌电腕带，再加语音。</li>
+<li>分工：眼睛选目标，手确认和调节，语音表达复杂内容。</li>
+<li>独立误触发相乘：两个信号一起用，可靠性大幅提高；但要警惕共同原因。</li>
+<li>雷达距离分辨率 = 光速 ÷（2 × 带宽）。</li>
+<li>意图融合：规则（同时成立）或加权打分（更灵活）。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>注视误触发 5%，再加语音确认（2%），同时误触发的概率是多少？
+<details><summary>点击查看参考答案</summary><p>5% × 2% = 0.1%。</p></details></li>
+<li>想让雷达分辨 1 厘米，至少需要多大带宽？
+<details><summary>点击查看参考答案</summary><p>带宽 = 光速 ÷（2 × 0.01）= 3e8 ÷ 0.02 = 15 GHz。</p></details></li>
+<li>把“说了打开”的置信度改成 0.9、捏合改成 0，意图得分是多少？会执行吗？
+<details><summary>点击查看参考答案</summary><p>0.9 × 0.4 + 0 + 0.9 × 0.2 = 0.54，低于 0.6，不执行。可以讨论是否要把语音权重调高。</p></details></li>
+<li>举一个“两个信号不独立、会同时出错”的场景。
+<details><summary>点击查看参考答案</summary><p>例如坐车颠簸：头和手同时晃，注视点漂移、摄像头看到的手形也乱，两个信号同时“误判”。又如强逆光：摄像头手势和眼动摄像头都可能受影响。</p></details></li>
+<li><strong>真实工作题</strong>：你们公司有哪些“双签”或“多重确认”的流程（付款、采购、报废审批）？挑一个，估一估单人出错率和双签后的出错率，并想想有没有“两个签字人会同时出错”的共同原因。
+<details><summary>点击查看提示</summary><p>例如付款：经办出错 2%，复核漏检 10%，双签后约 0.2%。共同原因：两人都依据同一份错误的合同或主数据，这时双签就失效了，需要从源头校验主数据。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：双签模拟器</b><p>模拟一个月：只靠注视会误触发多少次？加上捏合确认后又是多少次？</p><pre># 双签模拟器：一个月 43200 分钟里，单信号和双信号各误触发几次？
+import random
+random.seed(42)
+minutes = 30 * 24 * 60
+single = double = 0
+for _ in range(minutes):
+    gaze = random.random() &lt; 0.05          # 注视误触发 5%
+    pinch = random.random() &lt; 0.03         # 捏合误触发 3%
+    single += gaze
+    double += gaze and pinch
+print(f&quot;只用注视：误触发 {single} 次（平均每天 {single / 30:.0f} 次）&quot;)
+print(f&quot;注视+捏合：误触发 {double} 次（平均每天 {double / 30:.1f} 次）&quot;)</pre><p class="mute">运行效果：</p><pre>只用注视：误触发 2115 次（平均每天 70 次）
+注视+捏合：误触发 60 次（平均每天 2.0 次）</pre><p><strong>加分挑战：</strong>再加一个“语音确认”（误触发 2%），三签同时误触发一个月还剩几次？</p><button class="btn wbtn" data-work="8.8">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>只靠注视，平均每天误触发 70 次；加上捏合，每天约 2 次。产品组把“删除”这种危险操作改成必须“注视 + 捏合 + 语音确认”。王姐说：“这就跟付款要双签一样嘛。”</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 8.9 课：隐私、安全与数据合规。</strong>眼镜能看、能听、能记住，那旁边的人怎么办？数据存在哪、谁能看、保留多久？GDPR 等法规对 AI 眼镜意味着什么？</p>
 </template>
 
 
@@ -12901,6 +13811,110 @@ const LESSONS=[
  {id:"8.1-10",q:"units *= 1 + g 做的是什么？",o:["求平均","按增速复利滚动","求和","排序"],a:1,e:"和预算滚动一样。"},
  {id:"8.1-11",q:"引用市场数据最容易犯的错误是？",o:["数字太多","把机构数据和自己的假设混在一起，不标口径和出处","用图表","用百分比"],a:1,e:"不同口径会互相打架。"},
  {id:"8.1-12",q:"为什么智能眼镜特别依赖线下渠道？",o:["线上不能卖","需要试戴、配近视镜片","法规限制","不需要售后"],a:1,e:"眼镜店是天然渠道。"}
+ ]},
+{id:"8.2-8.4",title:"周末合集：第 8.2～8.4 课（芯片：SoC、NPU、协处理器与功耗、光学显示：把画面“放进”透明镜片、传感器：眼镜的感官）",
+ pts:["SoC 像一家公司：CPU 总经理、GPU 大车间、NPU 专门的 AI 流水线、ISP 冲印部、DSP/协处理器 24 小时值班室、内存是仓库和传送带。", "省电秘诀：专人干专事，常开任务交给超低功耗协处理器。", "端侧大模型速度常被内存带宽卡住：字/秒 ≈ 带宽 ÷ 模型大小；量化让模型变小，速度直接翻倍。", "功耗 = 运算量 ÷ 能效（TOPS/W）；本课同一任务 CPU 1000 毫瓦、DSP 25 毫瓦。", "看 TOPS 要追问：带宽多少、能效多少、什么精度测的。", "前沿：高通 AR1+ Gen 1 可在眼镜端跑约 10 亿参数小模型，芯片小 28%。", "眼镜显示 = 光机（产生画面：LCoS、Micro-OLED、MicroLED）+ 光学（送进眼睛：Birdbath、衍射或反射光波导）。", "光波导薄、像普通眼镜但效率低；Birdbath 效率高但厚。", "光机亮度 = 眼睛需要的亮度 ÷ 光学效率；晴天户外最难。", "PPD = 分辨率 ÷ 视场角，约 60 PPD 看不出颗粒；比较显示要同时看分辨率和视场角。", "良率是光学成本的关键：单件成本 ≈ 投入 ÷ 良率。", "前沿：Meta Ray-Ban Display 用 LCoS + 反射光波导，600×600，电池 960 mWh，可修复性差。", "眼镜感官：摄像头（眼）、麦克风阵列（耳）、IMU（平衡感）、眼动摄像头、佩戴检测、触控，外加肌电腕带。", "数据量差几个数量级：1200 万像素 30fps 约 540 MB/秒，IMU 只有 12 KB/秒。", "IMU 积分两次得位置，零点偏差让误差按时间平方增长：本课 10 秒偏 50 厘米，要靠摄像头融合纠正。", "省的常开（IMU、一颗麦克风），贵的按需开（主摄像头、眼动）。", "传感器有隐性成本：算力、功耗、隐私合规、售后。", "前沿：Meta Ray-Ban Display 标配 sEMG 神经腕带，捏、滑、转手腕即可操作。"],
+ qs:[
+ {id:"8.2-01",q:"SoC 是什么？",o:["一种电池","把 CPU、GPU、NPU 等集成在一块芯片上的片上系统","一种屏幕","一种传感器"],a:1,e:"System on Chip。"},
+ {id:"8.2-02",q:"神经网络运算最省电的单元通常是？",o:["CPU","NPU","硬盘","扬声器"],a:1,e:"专门的 AI 流水线。"},
+ {id:"8.2-03",q:"唤醒词这种常开任务适合放在？",o:["GPU","CPU 满速","超低功耗 DSP/协处理器","云端"],a:2,e:"24 小时值班室。"},
+ {id:"8.2-04",q:"端侧大模型每生成一个字，要把什么搬一遍？",o:["全部权重","一张照片","操作系统","电池电量"],a:0,e:"所以带宽是瓶颈。"},
+ {id:"8.2-05",q:"带宽 8 GB/秒，模型 0.5 GB，理论上每秒最多约多少字？",o:["4","8","16","64"],a:2,e:"8 ÷ 0.5。"},
+ {id:"8.2-06",q:"把模型从 16 位量化到 4 位，眼镜上生成速度约？",o:["不变","变成 4 倍","变慢","变成一半"],a:1,e:"体积变 1/4。"},
+ {id:"8.2-07",q:"TOPS 表示什么？",o:["每秒万亿次运算","每秒帧数","每瓦毫安","内存大小"],a:0,e:"理论产能。"},
+ {id:"8.2-08",q:"功耗怎么估？",o:["TOPS × 价格","运算量 ÷ 能效（TOPS/W）","带宽 × 时间","像素 × 帧率"],a:1,e:"能效越高越省电。"},
+ {id:"8.2-09",q:"0.6 Wh 电池，任务放在 CPU（1000 毫瓦）上能撑多久？",o:["0.6 小时","6 小时","24 小时","60 小时"],a:0,e:"600 ÷ 1000。"},
+ {id:"8.2-10",q:"更先进的制程（如 4 纳米）意味着？",o:["更省电更小，但更贵","更费电","更便宜","没区别"],a:0,e:"芯片是 BOM 大头。"},
+ {id:"8.2-11",q:"为什么“TOPS 越大越好”不一定对？",o:["TOPS 是假的","可能被带宽卡住，且更耗电更贵","TOPS 越大越慢","TOPS 不影响 AI"],a:1,e:"还要看测试精度。"},
+ {id:"8.2-12",q:"BP 做芯片选型要并排看哪三张表？",o:["规格表、功耗表、商务表","利润表、现金流量表、资产负债表","排班表、考勤表、工资表","以上都不是"],a:0,e:"够用且省电往往最好。"},
+ {id:"8.3-01",q:"眼镜显示里“光机”的作用是？",o:["把画面送进眼睛","产生画面","拍照","降噪"],a:1,e:"像迷你投影仪。"},
+ {id:"8.3-02",q:"哪种光学方案最薄、最像普通眼镜？",o:["Birdbath","光波导","头显透镜","放大镜"],a:1,e:"代价是效率低。"},
+ {id:"8.3-03",q:"光波导效率 1%，眼睛需要 3000 尼特，光机要多亮？",o:["3000","30,000","300,000","3,000,000"],a:2,e:"3000 ÷ 0.01。"},
+ {id:"8.3-04",q:"PPD 是什么？",o:["每秒帧数","每度视场的像素数","每瓦亮度","每克重量"],a:1,e:"分辨率 ÷ 视场角。"},
+ {id:"8.3-05",q:"600 像素放在 20 度视场里，PPD 是？",o:["12","30","60","600"],a:1,e:"600 ÷ 20。"},
+ {id:"8.3-06",q:"同样 1920 像素，视场从 30 度加到 50 度，画面会？",o:["更清晰","更“糊”（PPD 下降）","不变","更亮"],a:1,e:"64 → 38 PPD。"},
+ {id:"8.3-07",q:"MicroLED 的主要难点是？",o:["不够亮","全彩化和量产良率","太重","太便宜"],a:1,e:"但它最适合低效率的光波导。"},
+ {id:"8.3-08",q:"衍射光波导常见的问题是？",o:["太厚","彩虹纹、外侧漏光、效率低","不能显示","太便宜"],a:1,e:"反射光波导可减轻这些问题。"},
+ {id:"8.3-09",q:"良率从 50% 提到 80%，单件成本约下降？",o:["30%","37.5%","50%","80%"],a:1,e:"0.5/0.8 = 0.625。"},
+ {id:"8.3-10",q:"为什么户外显示特别难？",o:["户外太冷","环境光太亮，需要更高亮度，再除以低效率，光机耗电发热大","户外没有网络","法规"],a:1,e:"亮度账。"},
+ {id:"8.3-11",q:"Meta Ray-Ban Display 用的光学方案是？",o:["Birdbath","反射（几何）光波导","衍射光波导","没有显示"],a:1,e:"iFixit 拆解。"},
+ {id:"8.3-12",q:"很多 AI 眼镜只显示一小块画面，原因是？",o:["用户不需要","控制亮度、功耗和成本，做到全天可戴","技术不允许任何显示","法规"],a:1,e:"够用、看得清。"},
+ {id:"8.4-01",q:"IMU 测的是什么？",o:["温度","加速度和角速度","亮度","声音"],a:1,e:"加速度计 + 陀螺仪。"},
+ {id:"8.4-02",q:"哪个传感器每秒数据量最大？",o:["IMU","麦克风","高清摄像头","佩戴检测"],a:2,e:"几百 MB/秒。"},
+ {id:"8.4-03",q:"只靠 IMU 算位置为什么会越来越偏？",o:["电池不够","积分两次，零点偏差按时间平方放大","IMU 太大","IMU 不准时"],a:1,e:"10 秒偏 50 厘米。"},
+ {id:"8.4-04",q:"IMU 时间变成 10 倍，零点偏差带来的位置误差约变成？",o:["10 倍","100 倍","1 倍","1000 倍"],a:1,e:"时间的平方。"},
+ {id:"8.4-05",q:"怎么纠正 IMU 漂移？",o:["换电池","和摄像头 SLAM 做传感器融合（如卡尔曼滤波）","关掉 IMU","加大音量"],a:1,e:"4.7 课。"},
+ {id:"8.4-06",q:"麦克风阵列能做什么？",o:["判断声音方向，增强说话人、压低噪声","拍照","测温","定位 GPS"],a:0,e:"8.10 课展开。"},
+ {id:"8.4-07",q:"哪个适合常开？",o:["主摄像头","眼动摄像头","IMU","全部麦克风满速"],a:2,e:"数据小、功耗低。"},
+ {id:"8.4-08",q:"摄像头从 30 fps 降到 5 fps，数据量变成？",o:["不变","原来的 1/6","原来的 6 倍","一半"],a:1,e:"540 → 90 MB/秒。"},
+ {id:"8.4-09",q:"传感器的“隐性成本”不包括？",o:["额外算力","功耗与电池","隐私合规","传感器的颜色"],a:3,e:"还有售后。"},
+ {id:"8.4-10",q:"佩戴检测传感器的作用是？",o:["拍照","戴上自动开机、摘下自动休眠","测心率","录音"],a:1,e:"省电。"},
+ {id:"8.4-11",q:"肌电腕带读取的是什么？",o:["手腕肌肉的电信号","心跳","体温","GPS"],a:0,e:"sEMG。"},
+ {id:"8.4-12",q:"产品定义时加传感器前要先问？",o:["颜色好不好看","解决什么用户问题、能否用已有传感器替代","越多越好","供应商是谁"],a:1,e:"每个传感器都有 BOM、功耗、隐私代价。"}
+ ]},
+{id:"8.5",title:"第 8.5 课：端侧推理：给大模型“瘦身”",
+ pts:["四种瘦身：量化（四舍五入成整数档位）、剪枝（删小权重）、蒸馏（大模型带小模型）、直接用小模型。","量化 = 除以比例尺 → 取整存储 → 使用时乘回。","本课：8 位体积 1/4、误差 0.7%；4 位误差约 15%，分组量化降到约 10%；2 位直接崩。","分组量化：每组单独比例尺，像按部门定标准；QAT 在训练时模拟量化，低位数也能保质量。","剪枝不一定提速，要硬件支持跳过 0。","前沿：Gemma 4 QAT 版本，E2B 内存降到约 1 GB。"],
+ qs:[
+ {id:"8.5-01",q:"量化最像财务里的什么？",o:["四舍五入","计提折旧","合并报表","坏账准备"],a:0,e:"用一点精度换体积。"},
+ {id:"8.5-02",q:"8 位量化后权重体积是 FP32 的？",o:["1/2","1/4","1/8","不变"],a:1,e:"8 ÷ 32。"},
+ {id:"8.5-03",q:"本课 8 位量化的输出误差约？",o:["0.7%","15%","50%","86%"],a:0,e:"几乎无损。"},
+ {id:"8.5-04",q:"4 位有符号量化有几个档位（-7 到 7）？",o:["7","15","127","255"],a:1,e:"档位太少误差就大。"},
+ {id:"8.5-05",q:"分组量化为什么误差更小？",o:["用了更多位数","每组单独定比例尺，不被个别大值拖累","删掉了权重","随机的"],a:1,e:"按部门定标准。"},
+ {id:"8.5-06",q:"QAT 和 PTQ 的区别？",o:["QAT 在训练时就模拟量化","PTQ 更准","没区别","QAT 不需要训练"],a:0,e:"低位数时 QAT 更好。"},
+ {id:"8.5-07",q:"剪枝做的是？",o:["把权重变大","把绝对值小的权重置 0","增加层数","换激活函数"],a:1,e:"剪得越多误差越大。"},
+ {id:"8.5-08",q:"为什么剪枝 50% 不一定快一倍？",o:["硬件可能不支持跳过 0","剪枝无效","会更慢","会更大"],a:0,e:"需要稀疏计算支持。"},
+ {id:"8.5-09",q:"蒸馏是什么？",o:["加热模型","用大模型的输出训练小模型","删除数据","压缩图片"],a:1,e:"师傅带徒弟。"},
+ {id:"8.5-10",q:"20 亿参数的模型用 INT4 需要多少内存？",o:["0.5 GB","1 GB","4 GB","8 GB"],a:1,e:"2e9 × 4 ÷ 8。"},
+ {id:"8.5-11",q:"量化对硬件财务的意义？",o:["没有","少配内存、用更便宜芯片、更省电，提升单位毛利","只影响软件","增加成本"],a:1,e:"内存就是钱。"},
+ {id:"8.5-12",q:"Gemma 4 QAT 移动端格式让 E2B 内存降到约？",o:["1 GB","10 GB","100 MB","50 GB"],a:0,e:"2026 年 6 月发布。"}
+ ]},
+{id:"8.6",title:"第 8.6 课：端、边、云如何切分：一张决策表",
+ pts:["端云切分像“自制、外包还是集团共享”：端最快最私密但能力小；手机中等；云最强但慢、按次收费、数据出门。","决策方法：先用硬约束筛（延迟、能力、数据能否出门），再用统一尺子比成本（电量 + 云费用）。","级联是常态：端上初筛，手机中转，云端只处理真正需要的，像报销分级审批。","云成本是持续成本：示意 100 万用户 × 每天 20 次 × 0.3 分，一年约 2200 万元，影响定价和订阅模式。","敏感又需要大模型的功能可能“无解”：降需求、隐私云 + 用户同意、或等端侧变强。","前沿：苹果私有云计算——数据用完即删、无管理员访问、软件公开可审计。"],
+ qs:[
+ {id:"8.6-01",q:"端云切分最像财务里的哪个决策？",o:["自制还是外包","现金还是赊销","直线还是加速折旧","先进先出还是加权平均"],a:0,e:"能力、成本、控制权的权衡。"},
+ {id:"8.6-02",q:"切分决策的第一步是？",o:["比价格","用硬约束（延迟、能力、隐私）筛掉不合格的选项","选最强的","选最便宜的"],a:1,e:"再在剩下的里比成本。"},
+ {id:"8.6-03",q:"敏感数据功能在本课函数里会怎样？",o:["强制上云","把云从候选里去掉","随机","不处理"],a:1,e:"ok.drop(\"云\")。"},
+ {id:"8.6-04",q:"为什么“医疗报告解读”结果是无解？",o:["太便宜","需要大模型但又不能上云，端和手机能力不够","延迟太短","代码错误"],a:1,e:"决策表把矛盾提前暴露。"},
+ {id:"8.6-05",q:"“级联”指什么？",o:["所有任务都放云","端上初筛、手机中转、云端处理真正需要的","所有任务都放端","随机分配"],a:1,e:"像分级审批。"},
+ {id:"8.6-06",q:"云端推理成本的性质是？",o:["一次性","持续性，按调用次数付费","没有成本","由用户手机承担"],a:1,e:"影响定价和商业模式。"},
+ {id:"8.6-07",q:"73 亿次调用、每次 0.3 分，约多少钱？",o:["2.2 百万元","22 百万元","220 百万元","2.2 亿亿元"],a:1,e:"73e8 × 0.3 ÷ 100。"},
+ {id:"8.6-08",q:"tasks.apply(choose, axis=1) 做的是？",o:["对每一列调用函数","对每一行调用函数","排序","求和"],a:1,e:"每个功能一次。"},
+ {id:"8.6-09",q:"把电量和钱加在一起的权重 300 代表？",o:["物理常数","你有多在乎钱的假设，改它结论可能变","汇率","税率"],a:1,e:"只在多个选项都合格时起作用。"},
+ {id:"8.6-10",q:"工厂里的“边缘服务器”体现了什么？",o:["数据不出厂、低延迟的边缘计算","全部上公有云","不用计算","只存档"],a:0,e:"和眼镜交给手机同一思路。"},
+ {id:"8.6-11",q:"苹果私有云计算的保证不包括？",o:["数据用完即删","管理员无法访问","软件公开可审计","数据永久保存用于训练"],a:3,e:"恰恰相反。"},
+ {id:"8.6-12",q:"降低云成本的办法不包括？",o:["更多计算挪到端侧","限制免费次数或收订阅","模型降价","每次都用最大的模型"],a:3,e:"这会增加成本。"}
+ ]},
+{id:"8.7",title:"第 8.7 课：始终在线的感知：一直听、偶尔看，还要省电",
+ pts:["始终在线靠漏斗：门卫（DSP 小模型）一直在，值班经理（NPU）复核，总经理（大模型/云）只处理大事。","一级宁可多报不能漏报，二级把关；本课漏斗一天约 34 毫瓦时，NPU 一直听要 960 毫瓦时。","摄像头耗电 = 底噪 + 处理像素；常开全高清 16 小时约 2500 毫瓦时（电池 4 倍），低清瞄 + 变化时拍约 84 毫瓦时。","省电关键是“大部分时间什么都不做”。","电池只有几百毫瓦时，贴脸散热限制持续功耗；常开摄像头要有指示灯和用户同意。","前沿：报道称 Live AI 后台约 30 分钟，Meta 计划“超级感知”延长到数小时（未确认）。"],
+ qs:[
+ {id:"8.7-01",q:"唤醒词漏斗里一直开着的是？",o:["云端大模型","DSP 上的小模型","GPU","屏幕"],a:1,e:"门卫。"},
+ {id:"8.7-02",q:"一级模型为什么“宁可多报”？",o:["多报只多花一点电，漏报用户喊了没反应","多报更准","为了好看","法规"],a:0,e:"二级会把关。"},
+ {id:"8.7-03",q:"本课 NPU 一直听 16 小时要多少？",o:["34 毫瓦时","96 毫瓦时","960 毫瓦时","9600 毫瓦时"],a:2,e:"60 × 16。"},
+ {id:"8.7-04",q:"漏斗方案一天约耗电？",o:["约 34 毫瓦时","约 960 毫瓦时","约 2500 毫瓦时","0"],a:0,e:"差近 30 倍。"},
+ {id:"8.7-05",q:"常开全高清摄像头 16 小时约是电池的几倍？",o:["0.5 倍","1 倍","4 倍","40 倍"],a:2,e:"约 2500 vs 600 毫瓦时。"},
+ {id:"8.7-06",q:"低功耗视觉的常用手段？",o:["一直拍 4K","低清低帧先看，场景变化时才拍高清","关掉 ISP","加大电池"],a:1,e:"大部分时间什么都不做。"},
+ {id:"8.7-07",q:"“低清 1fps”方案里耗电大头是？",o:["像素处理","底噪","屏幕","扬声器"],a:1,e:"降底噪最有效。"},
+ {id:"8.7-08",q:"眼镜持续功耗受限的原因？",o:["电池小、贴脸散热空间小","法规","颜色","重量无关"],a:0,e:"太热会降频。"},
+ {id:"8.7-09",q:"误唤醒从每小时 4 次增到 40 次，总耗电约？",o:["约 43 毫瓦时，仍远低于 960","超过电池","翻 10 倍","不变"],a:0,e:"漏斗对误报宽容。"},
+ {id:"8.7-10",q:"常开摄像头的隐私设计常见做法？",o:["隐藏摄像头","工作时亮指示灯、明确用户同意","不告诉任何人","加大音量"],a:1,e:"8.9 课展开。"},
+ {id:"8.7-11",q:"想延长续航，BP 应比较什么？",o:["只加电池","硬件加料（电池）和软件优化（唤醒策略）的投入产出","只看颜色","只看品牌"],a:1,e:"软件优化常更便宜。"},
+ {id:"8.7-12",q:"大额付款三级把关和唤醒漏斗的共同点？",o:["都没用","最便宜的一级宽松初筛，逐级复核，只有真正重要的上报","都要人工","都要上云"],a:1,e:"同一种设计思想。"}
+ ]},
+{id:"8.8",title:"第 8.8 课：无接触交互：不碰任何东西，也能准确操作",
+ pts:["五类信号：摄像头手势、ToF 深度、毫米波雷达、眼动注视、肌电腕带，加上语音。","分工：眼睛选目标，手确认和调节，语音表达复杂内容。","像付款双签：独立误触发概率相乘，注视 5% × 捏合 3% = 0.15%；但要警惕“共同原因”让两者同时出错。","雷达距离分辨率 = 光速 ÷（2 × 带宽）：4 GHz 约 3.8 厘米。","意图融合：规则（同时成立）或加权打分超过门槛才执行。","前沿：EpiPad 用手表毫米波雷达把前臂变触控板，校准后识别率 92.8%。"],
+ qs:[
+ {id:"8.8-01",q:"为什么要“注视 + 捏合”同时成立才执行？",o:["好看","两个独立信号同时误触发的概率小得多","更省电","更便宜"],a:1,e:"像付款双签。"},
+ {id:"8.8-02",q:"注视误触发 5%、语音 2%，同时误触发的概率？",o:["7%","0.1%","2.5%","10%"],a:1,e:"相乘。"},
+ {id:"8.8-03",q:"“相乘”成立的前提是？",o:["两个信号相互独立","两个信号一样","信号越多越好","概率大于 50%"],a:0,e:"有共同原因就失效。"},
+ {id:"8.8-04",q:"ToF 测的是什么？",o:["颜色","光飞回来的时间，得到距离","温度","声音"],a:1,e:"直接得到深度。"},
+ {id:"8.8-05",q:"毫米波雷达的优点不包括？",o:["不怕暗光","可隔着薄布","不拍图像更隐私","能看清颜色"],a:3,e:"雷达没有颜色。"},
+ {id:"8.8-06",q:"雷达带宽 4 GHz，距离分辨率约？",o:["38 厘米","3.8 厘米","0.38 厘米","3.8 米"],a:1,e:"3e8 ÷ 8e9。"},
+ {id:"8.8-07",q:"想分辨 1 厘米，雷达至少要多大带宽？",o:["1.5 GHz","15 GHz","150 GHz","0.15 GHz"],a:1,e:"3e8 ÷ 0.02。"},
+ {id:"8.8-08",q:"适合表达复杂意图（“把这张发给王姐”）的是？",o:["捏合","语音","注视","点头"],a:1,e:"其他信号适合选择和确认。"},
+ {id:"8.8-09",q:"本课意图打分 0.64，门槛 0.6，结果？",o:["执行","不执行","报错","随机"],a:0,e:"加权和超过门槛。"},
+ {id:"8.8-10",q:"哪个场景最可能让两个信号同时出错？",o:["安静办公室","坐车颠簸，头和手一起晃","正常坐着","关机时"],a:1,e:"共同原因。"},
+ {id:"8.8-11",q:"摄像头手势的主要局限？",o:["太贵","手要在视野内，暗光、遮挡、手套影响大","不能识别","没有局限"],a:1,e:"还费电。"},
+ {id:"8.8-12",q:"交互方案对财务的影响？",o:["无关","影响 BOM、日活、退货率和售后成本","只影响外观","只影响软件"],a:1,e:"放进单位经济模型评估。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
