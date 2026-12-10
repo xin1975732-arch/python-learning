@@ -284,6 +284,7 @@ h1::after{content:"  学习星球";font-size:.5em;color:light-dark(#4b6e9e,#a9bf
 
 
 
+
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
 <li>知道计算机由哪几个<strong>核心部件</strong>组成，各自干什么。</li>
@@ -388,6 +389,7 @@ print(price)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：字节侦探</b><p>把下面代码复制到 VS Code 运行，看看每个字在电脑里是几个数字。</p><pre># 字节侦探：看看每个字在电脑里占几个字节
 for ch in &quot;镜界科技G100&quot;:
     b = ch.encode(&quot;utf-8&quot;)
@@ -402,6 +404,7 @@ G [71] 1 字节</pre><p><strong>加分挑战：</strong>把“镜界科技”换
 <h2>周末合集（12 月 6 日）：第 1.2～1.4 课</h2>
 <p class="mute">第一阶段 · Python 速通 · 三课合一，约 2 小时 · 上方导航可跳到每一课</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 2 集 · 少了一分钱</b><p>周一早会，林总把报表拍在桌上：“工资汇总为什么和银行流水差 1 分钱？！”</p><p>王姐看向你。你心里一紧：Excel 里明明一样啊……</p><p><strong>任务：</strong>学会变量、数字类型和字符串，查出这一分钱去了哪，再做一张漂亮的工资条。</p></div><!--/story-->
+
 
 
 
@@ -744,6 +747,7 @@ print(len(name))</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：工资条生成器</b><p>用变量存数字，用 f-string 排版。注意最后一行：0.1 + 0.2 到底等于多少？</p><pre># 工资条生成器：改成你自己的数字（示意数据）
 name = &quot;小林&quot;
 base = 8500.0
@@ -782,6 +786,7 @@ print(&quot;0.1 + 0.2 =&quot;, 0.1 + 0.2, &quot; 用 round 修正：&quot;, roun
 <h2>第 1.5 课：列表、元组、字典、集合（以及字典为什么查得那么快）</h2>
 <p class="mute">第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 3 集 · 小美的三张报价表</b><p>采购小美抱着笔记本冲过来：“供应商报价在三张表里，每次查一个料号要翻 5 分钟，老板催着要！”</p><p><strong>任务：</strong>用列表和字典，把料号和价格装进一个“随查随到”的盒子里。</p></div><!--/story-->
+
 
 
 
@@ -921,6 +926,7 @@ print(len(set(vendors)))                    # 3 家</pre><p>以后数据多了�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：物料查价机</b><p>输入一个料号，马上告诉你名称和单价。字典按“键”查找，原理就是本课讲的哈希表，几万个料号也是一瞬间。</p><pre># 物料查价机：输入料号，查名称和单价（示意数据）
 parts = {&quot;P01&quot;: &quot;SoC 芯片 420 元&quot;, &quot;P02&quot;: &quot;摄像头模组 160 元&quot;, &quot;P04&quot;: &quot;电池 300mAh 45 元&quot;}
 code = input(&quot;请输入料号（如 P01）：&quot;).strip().upper()
@@ -935,6 +941,7 @@ P02 → 摄像头模组 160 元
 <h2>第 1.6 课：条件判断与循环（让程序自己做决定、自己干重复活）</h2>
 <p class="mute">计划学习日：12 月 9 日（周三） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 4 集 · 混进来的负数单</b><p>月结前两天，仓库主管老周冲进办公室：“300 张收货单里混进了数量为负的错单，月结前必须全挑出来！”</p><p>一张张看要一下午。你打开了 VS Code……</p><p><strong>任务：</strong>学会 if 判断和 for/while 循环，让电脑替你一张张检查。</p></div><!--/story-->
+
 
 
 
@@ -1082,6 +1089,7 @@ print("大额", big, big_sum)</pre><p>一行里用分号 <code>;</code> 可以�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：猜成本小游戏</b><p>先用 while 循环做个小游戏放松一下：电脑心里想一个 G100 眼镜的单位成本，你来猜，它告诉你高了还是低了。<code>import random</code> 先照抄，1.9 课再讲。</p><pre># 猜成本游戏：G100 眼镜的单位成本是多少？（示意数字）
 import random
 answer = random.randint(800, 1500)
@@ -1108,6 +1116,7 @@ while True:
 <h2>第 1.7 课：函数（把一段逻辑打包成自己的小工具）</h2>
 <p class="mute">计划学习日：12 月 10 日（周四） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 5 集 · 王姐的个税难题</b><p>年底了，王姐要给 40 个员工核个税。她叹气：“同一套税率表，我在 Excel 里复制了 40 遍公式，改一个税率要改 40 处。”</p><p><strong>任务：</strong>学会函数，把“算个税”打包成一个工具，写一次，到处用。</p></div><!--/story-->
+
 
 
 
@@ -1245,6 +1254,7 @@ print(std_cost(200, 12.8, 0.05))   # 2688.0</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：个税计算器</b><p>把计算写成函数 <code>tax()</code>，再用 lambda 按工资从高到低排序。（税率表是简化示意，不是真实税法。）</p><pre># 个税计算器：把计算打包成函数，到处可用（简化税率表，示意）
 def tax(income, threshold=5000):
     taxable = max(0, income - threshold)
@@ -1267,6 +1277,7 @@ for name, pay in sorted(staff, key=lambda x: x[1], reverse=True):
 <h2>第 1.8 课：类与对象（把“数据”和“动作”装进同一个盒子）</h2>
 <p class="mute">计划学习日：12 月 11 日（周五） · 第一阶段 · Python 速通 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 6 集 · 会没电的眼镜</b><p>产品部开会，阿杰（算法工程师）抱怨：“用户老说眼镜一天就没电，到底哪个功能最费电？”林总转头看你：“你算算。”</p><p><strong>任务：</strong>学会类和对象，造一副“会耗电”的虚拟眼镜，模拟一天的使用。</p></div><!--/story-->
+
 
 
 
@@ -1406,6 +1417,7 @@ print(cnc.depreciate(), cnc.net())   # 4750.0 595250.0</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：电子宠物眼镜</b><p>一个类 = 一张“眼镜设计图”；<code>g = Glasses("小林")</code> 按图造出一副。每用一次功能，电量就掉一截。</p><pre># 电子宠物眼镜：用类造一副会“耗电”的 AI 眼镜
 class Glasses:
     POWER = {&quot;待机&quot;: 2, &quot;语音&quot;: 15, &quot;拍照&quot;: 40, &quot;导航&quot;: 30}   # 每次使用耗电百分比（示意）
@@ -1442,6 +1454,7 @@ g.charge()</pre><p class="mute">运行效果：</p><pre>小林 的眼镜：语�
 <h2>周末合集 · 12 月 12 日（周六）：第 1.9～1.11 课</h2>
 <p class="mute">计划学习日：12 月 12 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 7 集 · 会崩溃的脚本</b><p>周末加班。老周发来仓库导出的收货单，你的脚本一跑就报错崩了：有人在“数量”栏填了“abc”。</p><p><strong>任务：</strong>学会读写 CSV/JSON、用 try/except 让脚本遇到坏数据不崩溃，再用 Git 把代码存好版本。</p></div><!--/story-->
+
 
 
 
@@ -1774,6 +1787,7 @@ git restore report.py                   <span class="cmt"># 改坏了还没提�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：收货单体检报告</b><p>写一个 CSV，再读回来逐行检查：负数挑出来，坏数据记下来，最后输出一份 JSON 报告。</p><pre># 收货单体检报告：写 CSV → 读回来 → 遇到坏数据不崩溃 → 输出 JSON 报告（示意数据）
 import csv, json
 rows = [[&quot;单号&quot;, &quot;料号&quot;, &quot;数量&quot;], [&quot;R001&quot;, &quot;P01&quot;, &quot;100&quot;], [&quot;R002&quot;, &quot;P02&quot;, &quot;-5&quot;],
@@ -1804,6 +1818,7 @@ print(json.dumps(report, ensure_ascii=False))</pre><p class="mute">运行效果�
 <h2>周末合集 · 12 月 13 日（周日）：第 1.12～2.2 课</h2>
 <p class="mute">计划学习日：12 月 13 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 8 集 · 👾 Boss：乱码发票怪</b><p>月结夜。系统突然吐出上千张乱码、缺字段、金额错位的发票，屏幕上冒出一行字：<em>“我是乱码发票怪，月结别想过！”</em></p><p><strong>任务：</strong>用第一阶段学的全部本领打败它，再学 NumPy 和 Pandas，从此对账不再手工。这一集的闯关是 <strong>Boss 战</strong>：3 颗心，答错扣一颗。</p></div><!--/story-->
+
 
 
 
@@ -2167,6 +2182,7 @@ print(df2.loc["B04", "科目"])   # 差旅费</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：一键对账机</b><p>订单数量对收货数量，整列一起算差异，自动挑出有问题的单，还能导出 Excel。</p><pre># 一键对账机：订单数量 vs 收货数量，自动挑出差异（示意数据）
 import pandas as pd
 df = pd.DataFrame({
@@ -2193,6 +2209,7 @@ PO05 P06   -80 -1760
 <h2>第 2.3 课：Pandas 二：分组、透视、合并（SUMIFS、数据透视表、VLOOKUP）</h2>
 <p class="mute">计划学习日：12 月 14 日（周一） · 第二阶段 · 数据工具 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 9 集 · 林总要排行榜</b><p>林总在走廊拦住你：“下午开会，我要一张各区域、各产品的销售排行，前三名要醒目！”离开会还有 20 分钟。</p><p><strong>任务：</strong>学会分组、透视和合并，用 Pandas 做出 Excel 数据透视表做的事。</p></div><!--/story-->
+
 
 
 
@@ -2307,6 +2324,7 @@ print(pt)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：销售排行榜</b><p>一行 <code>pivot_table</code> 出透视表，再给前三名发奖牌。</p><pre># 销售排行榜：一行代码做透视表（示意数据）
 import pandas as pd
 sales = pd.DataFrame({
@@ -2335,6 +2353,7 @@ for m, (region, total) in zip(medals, pt[&quot;合计&quot;].items()):
 <h2>第 2.4 课：数据清洗：日期、缺失值、异常值</h2>
 <p class="mute">计划学习日：12 月 15 日（周二） · 第二阶段 · 数据工具 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 10 集 · 脏数据洗衣机</b><p>各地经销商交来的报表五花八门：日期有“2026/12/02”也有“12月3日”，金额有空的，还有一笔 99 万的“离谱单”。</p><p><strong>任务：</strong>学会清洗日期、补缺失、找异常，把脏表洗成能分析的干净表。</p></div><!--/story-->
+
 
 
 
@@ -2439,6 +2458,7 @@ print(clean)</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：脏数据洗衣机</b><p>统一日期格式，用中位数补缺失金额，用箱线图规则标出离谱值。</p><pre># 脏数据洗衣机：日期乱、缺数、离谱值，一键洗干净（示意数据）
 import pandas as pd
 raw = pd.DataFrame({
@@ -2475,6 +2495,7 @@ print(&quot;洗前缺失：&quot;, raw.isna().sum().sum(), &quot; 洗后缺失�
 <h2>第 2.5 课：Matplotlib 画图：让老板一眼看懂</h2>
 <p class="mute">计划学习日：12 月 16 日（周三） · 第二阶段 · 数据工具 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 11 集 · 老板一眼看懂</b><p>你交上一张 20 行的数字表。林总扫了一眼：“我没时间看数字。给我一张图，一眼看出哪个月没达标。”</p><p><strong>任务：</strong>学会 Matplotlib，画出让老板一眼看懂的图。</p></div><!--/story-->
+
 
 
 
@@ -2594,6 +2615,7 @@ fig.savefig("inv.png", dpi=150)</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：老板一眼看懂图</b><p>没达标的月份自动标红，加一条目标虚线，柱子上直接写数字。</p><pre># 老板一眼看懂图：月度销售 + 目标线（示意数据）
 import matplotlib.pyplot as plt
 plt.rcParams[&quot;font.sans-serif&quot;] = [&quot;Microsoft YaHei&quot;, &quot;SimHei&quot;]   # Windows 自带中文字体
@@ -2620,6 +2642,7 @@ plt.show()</pre><p class="mute">运行效果：</p><img alt="运行效果" style
 <h2>第 2.6 课：SQL 入门（一）：从数据库里查数</h2>
 <p class="mute">计划学习日：12 月 17 日（周四） · 第二阶段 · 数据工具 · 约 70 分钟 · 本课的 SQL 都能直接在网页里运行</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 12 集 · 数据库里的宝藏</b><p>IT 给你开通了公司数据库的只读权限：“以后别找我导表了，自己查。”你看着一堆表名发呆。</p><p><strong>任务：</strong>学会 SQL 的 SELECT、WHERE、ORDER BY，从数据库里直接查数。</p></div><!--/story-->
+
 
 
 
@@ -2746,6 +2769,7 @@ ORDER BY 库存金额 DESC;</pre><p>日期存成 'YYYY-MM-DD' 文本时，可以
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：SQL 寻宝</b><p>这段 SQL 可以<strong>直接在网页里点“运行”</strong>，查的是模拟的镜界科技数据库。找出库存里压钱最多的 5 个料号。</p><pre class="sqlrun">-- SQL 寻宝：找出库存里“最值钱”的 5 个料号（直接点“运行”）
 SELECT part_no, warehouse, qty, unit_cost,
        qty * unit_cost AS 库存金额
@@ -2760,6 +2784,7 @@ LIMIT 5;</pre><p><strong>加分挑战：</strong>把 LIMIT 5 改成只看“深�
 <h2>第 2.7 课：SQL（二）：汇总与连表</h2>
 <p class="mute">计划学习日：12 月 18 日（周五） · 第二阶段 · 数据工具 · 约 80 分钟 · 难课，可以分两天 · SQL 可在网页里运行</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 13 集 · 毛利侦探</b><p>林总：“我们卖得最多的是 G100，那它最赚钱吗？”没人答得上来。</p><p><strong>任务：</strong>学会 GROUP BY 汇总和 JOIN 连表，把销售表和产品成本表连起来算毛利。</p></div><!--/story-->
+
 
 
 
@@ -2901,6 +2926,7 @@ GROUP BY p.name;</pre><p>用 LEFT JOIN 保留所有产品；COUNT(s.order_id) �
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：毛利侦探</b><p>同样可以在网页里直接运行。看看毛利率排名，和销量排名一样吗？</p><pre class="sqlrun">-- 毛利侦探：每个产品卖了多少、毛利率多少？哪个最赚钱？
 SELECT p.sku, p.name,
        SUM(s.qty) AS 销量,
@@ -2918,6 +2944,7 @@ ORDER BY 毛利率 DESC;</pre><p><strong>加分挑战：</strong>再加一列“
 <h2>周末合集 · 12 月 19 日（周六）：第 2.8～3.1 课</h2>
 <p class="mute">计划学习日：12 月 19 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 14 集 · 🐙 Boss：千表章鱼</b><p>月初，一只八爪章鱼缠住了财务部：销售表、库存表、费用表、凭证表……每只爪子一张表，月报要从 8 张表里拼出来。</p><p><strong>任务：</strong>用第二阶段的 Pandas、清洗、画图、SQL，做一个经营分析自动化项目打败它。这一集是 <strong>Boss 战</strong>。最后，第三阶段开场：模型其实就是一个函数。</p></div><!--/story-->
+
 
 
 
@@ -3276,6 +3303,7 @@ print(round(gross_margin(3499, 2160), 3))   # 0.383</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：一键月报</b><p>数据进去，一份老板能直接读的文字快报出来。</p><pre># 一键月报：数据进去，老板能直接读的文字报告出来（示意数据）
 import pandas as pd
 df = pd.DataFrame({
@@ -3309,6 +3337,7 @@ print(&quot;4. 建议：关注 &quot; + worst[&quot;产品&quot;] + &quot; 的�
 <h2>周末合集 · 12 月 20 日（周日）：第 3.2～3.4 课</h2>
 <p class="mute">计划学习日：12 月 20 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 15 集 · 谁是同类客户</b><p>市场部想给老客户推新品，但不知道推给谁。阿杰说：“把客户变成向量，算相似度就知道了。”你一脸问号。</p><p><strong>任务：</strong>学会向量、点积、矩阵和 SVD，理解 AI 是怎么“比较”两样东西的。</p></div><!--/story-->
+
 
 
 
@@ -3593,6 +3622,7 @@ print(vals)    # [0.5 2. ]</pre></div>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：找相似客户</b><p>每个客户买了什么，排成一串数字（向量），用余弦相似度找出最像的人。</p><pre># 找相似客户：把每个客户的购买记录变成向量，用余弦相似度找“同类人”（示意数据）
 import numpy as np
 items = [&quot;G100&quot;, &quot;G200&quot;, &quot;镜片&quot;, &quot;充电盒&quot;]
@@ -3619,6 +3649,7 @@ for k, v in sorted(scores.items(), key=lambda x: -x[1]):
 <h2>第 3.5 课：概率、条件概率与贝叶斯</h2>
 <p class="mute">计划学习日：12 月 21 日（周一） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 16 集 · 报警器狼来了</b><p>新上的“异常单据报警系统”号称准确率 95%。可一周报了 300 次警，老周查了个遍，大部分都没问题。“这玩意儿是‘狼来了’吧？”</p><p><strong>任务：</strong>学会条件概率和贝叶斯，算清楚“报警了，真出事”的概率。</p></div><!--/story-->
+
 
 
 
@@ -3714,6 +3745,7 @@ print(alert.sum(), (fraud &amp; alert).sum(), round((fraud &amp; alert).sum() / 
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：报警器靠谱吗</b><p>同一个公式，换不同的误报率，看报警可信度怎么变。</p><pre># 报警器靠谱吗？用贝叶斯算“报警了，真是错单”的概率（示意数字）
 p_bad = 0.01          # 1% 的单据真有问题
 hit = 0.95            # 有问题时，95% 会报警
@@ -3736,6 +3768,7 @@ for fa in [0.05, 0.01, 0.001]:
 <h2>第 3.6 课：分布、期望、方差、最大似然</h2>
 <p class="mute">计划学习日：12 月 22 日（周二） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 17 集 · 备多少货才安心</b><p>销售说下月能卖 1000 台，小美就备了 1000 台。结果断货，客户投诉。“平均 1000，就备 1000，哪里错了？”</p><p><strong>任务：</strong>学会分布、期望和方差，用模拟算出断货风险。</p></div><!--/story-->
+
 
 
 
@@ -3833,6 +3866,7 @@ print(p[loglike.argmax()].round(2))       <span class="cmt"># 0.08</span></pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：蒙特卡洛备货模拟</b><p>让电脑模拟 10000 个“下个月”，数一数多少次会断货。</p><pre># 蒙特卡洛：模拟 10000 个“下个月”，看备多少货才不断货（示意数字）
 import numpy as np
 rng = np.random.default_rng(42)
@@ -3851,6 +3885,7 @@ print(&quot;要做到 95% 不断货，至少备：&quot;, int(np.percentile(dema
 <h2>第 3.7 课：导数与梯度</h2>
 <p class="mute">计划学习日：12 月 23 日（周三） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 18 集 · 定价甜蜜点</b><p>新品定价会吵翻了：销售要 1500 元好卖，产品要 3000 元显高端。林总：“别吵，算！”</p><p><strong>任务：</strong>学会导数，用“斜率”找出利润最高的价格。</p></div><!--/story-->
+
 
 
 
@@ -3949,6 +3984,7 @@ print(round(loss(3.05, 50.1), 2))                    <span class="cmt"># 17.39 �
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：定价甜蜜点</b><p>价格越高单台越赚，但卖得越少。看斜率：正数说明还该涨，负数说明涨过头了，接近 0 就是最高点。</p><pre># 定价甜蜜点：利润 = (价格 - 成本) × 销量，销量随价格下降。用导数找最高点（示意模型）
 cost = 1150
 def demand(p):
@@ -3974,6 +4010,7 @@ print(&quot;利润最高的定价：&quot;, best, &quot;元（斜率接近 0 的
 <h2>第 3.8 课：链式法则</h2>
 <p class="mute">计划学习日：12 月 24 日（周四） · 第三阶段 · AI 数学 · 约 60 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 19 集 · 汇率的连锁反应</b><p>海外订单用美元结算。新闻说人民币要升值，林总问：“汇率变一点，我们利润变多少？”</p><p><strong>任务：</strong>学会链式法则：一环扣一环的影响，把每一环的导数乘起来。</p></div><!--/story-->
+
 
 
 
@@ -4083,6 +4120,7 @@ print(round(dL_db, 4))   # -0.1774</pre></details></li>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：汇率连锁反应</b><p>汇率 → 收入 → 利润，两段导数相乘，再用数值方法验证一下。</p><pre># 汇率连锁反应：美元价格 → 人民币收入 → 利润。链式法则算“汇率变 1，利润变多少”（示意数字）
 qty, usd_price, cost_rmb = 10000, 300, 1500
 def revenue(rate): return qty * usd_price * rate          # 收入对汇率的导数 = qty × usd_price
@@ -4101,6 +4139,7 @@ print(&quot;汇率从 7.1 跌到 6.9，利润少：&quot;, round(profit(7.1) - p
 <h2>第 3.9 课：梯度下降与优化</h2>
 <p class="mute">计划学习日：12 月 25 日（周五） · 第三阶段 · AI 数学 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 20 集 · 让电脑自己找答案</b><p>阿杰说：“AI 训练就是在一座看不见的山上找最高（或最低）点。”你想起了定价甜蜜点：能不能让电脑自己一步步走过去？</p><p><strong>任务：</strong>学会梯度下降，让程序沿着斜率自己调价格。</p></div><!--/story-->
+
 
 
 
@@ -4205,6 +4244,7 @@ print(np.polyfit(x, y, 1).round(2))         <span class="cmt"># [31.3 52.1] 标�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：自动调价机器人</b><p>从 1500 元出发，每一步按斜率调价。看它几步走到山顶。</p><pre># 让电脑自己找最佳定价：梯度上升（往利润变大的方向一步步走）（示意模型，同 3.7）
 cost = 1150
 def profit(p): return (p - cost) * (5000 - 1.5 * p)
@@ -4227,6 +4267,7 @@ for step in range(1, 31):
 <h2>周末合集 · 12 月 26 日（周六）：第 3.10～3.12 课</h2>
 <p class="mute">计划学习日：12 月 26 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 21 集 · 🌀 Boss：梯度迷宫龙</b><p>研发部请你去看 AR 眼镜样机。戴上的一瞬间，一条由坐标轴和梯度箭头组成的龙挡在面前：<em>“不懂旋转和熵，别想过！”</em></p><p><strong>任务：</strong>学会 3D 坐标、旋转矩阵、四元数和信息熵，打败第三阶段 <strong>Boss</strong>。</p></div><!--/story-->
+
 
 
 
@@ -4538,6 +4579,7 @@ print(round(np.mean((q &gt; 0.5) == y), 3), y.mean())
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：眼镜转头模拟器</b><p>你向左转头，虚拟便签在眼镜视野里就往右偏。用旋转矩阵算出来。</p><pre># 眼镜转头模拟器：你向左转头，眼前的虚拟便签在“眼镜坐标”里怎么动？
 import numpy as np
 def yaw(deg):                     # 绕竖直轴旋转的矩阵
@@ -4562,6 +4604,7 @@ print(&quot;销量分布的熵：&quot;, round(-(p * np.log2(p)).sum(), 3), &quo
 <h2>周末合集 · 12 月 27 日（周日）：第 4.1～4.3 课</h2>
 <p class="mute">计划学习日：12 月 27 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 22 集 · 退货预言家</b><p>第四阶段开场。客服部抱怨退货率飙升。林总：“能不能在发货前就知道哪单会退？”阿杰说：“这叫机器学习，让电脑从历史数据里自己找规律。”</p><p><strong>任务：</strong>学会训练集和测试集、线性回归、逻辑回归，做一个退货预测器。</p></div><!--/story-->
+
 
 
 
@@ -4888,6 +4931,7 @@ print(round(accuracy_score(y_te, np.zeros(len(y_te))), 3))   <span class="cmt">#
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：退货预测器</b><p>用 2000 张历史订单（示意数据）训练逻辑回归，预测新订单的退货概率。注意对比“全猜不退”的准确率，这是最低基准线。</p><pre># 退货预测器：用逻辑回归猜一张订单会不会退货（示意数据，规则是编出来的）
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -4914,6 +4958,7 @@ for order in [[1.5, 2, 0], [3.5, 12, 1]]:
 <h2>第 4.4 课：决策树与集成学习</h2>
 <p class="mute">计划学习日：12 月 28 日（周一） · 第四阶段 · 机器学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 23 集 · 赊账审批树</b><p>经销商都想赊账。王姐：“给谁赊、不给谁，我们一直凭感觉。能不能有一套说得清的规则？”</p><p><strong>任务：</strong>学会决策树和集成学习，让模型自己学出审批规则，而且能打印出来给人看。</p></div><!--/story-->
+
 
 
 
@@ -5037,6 +5082,7 @@ print(export_text(models["决策树(深3)"], feature_names=list(X.columns)))</pr
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：信用审批树</b><p>决策树最大的好处：学出来的规则像 Excel 里的嵌套 IF，可以直接读。</p><pre># 信用审批树：让决策树自己学出“给不给经销商赊账”的规则，并打印出来（示意数据）
 import numpy as np
 from sklearn.tree import DecisionTreeClassifier, export_text
@@ -5065,6 +5111,7 @@ print(&quot;训练准确率：&quot;, round(tree.score(X, good), 3))</pre><p cla
 <h2>第 4.5 课：聚类与降维</h2>
 <p class="mute">计划学习日：12 月 29 日（周二） · 第四阶段 · 机器学习 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 24 集 · 门店自动分群</b><p>销售总监手上有 90 家门店，想分类管理，但不知道该按什么分。</p><p><strong>任务：</strong>学会聚类和降维，让数据自己“抱团”。</p></div><!--/story-->
+
 
 
 
@@ -5182,6 +5229,7 @@ print(PCA(n_components=2).fit(Z).explained_variance_ratio_.round(3))   <span cla
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：门店自动分群</b><p>K-Means 按月销量和客单价把门店分成 3 群，不用你事先告诉它规则。</p><pre># 客户自动分群：K-Means 把门店按“销量 × 客单价”分成 3 类（示意数据）
 import numpy as np
 from sklearn.cluster import KMeans
@@ -5203,6 +5251,7 @@ for k in range(3):
 <h2>第 4.6 课：过拟合、正则化与模型评估</h2>
 <p class="mute">计划学习日：12 月 30 日（周三） · 第四阶段 · 机器学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 25 集 · 背答案的模型</b><p>实习生做了个销量模型，训练集上几乎零误差，他很得意。结果一上线就预测得一塌糊涂。</p><p><strong>任务：</strong>学会过拟合、正则化和模型评估，看穿“只会背答案”的模型。</p></div><!--/story-->
+
 
 
 
@@ -5316,6 +5365,7 @@ for a in (0.01, 1, 1000):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：过拟合现场</b><p>真实规律是一条直线。阶数越高，训练误差越小，测试误差却越大。</p><pre># 过拟合现场：多项式阶数越高，训练越准，测试越差（示意数据）
 import numpy as np
 rng = np.random.default_rng(3)
@@ -5335,6 +5385,7 @@ for deg in [1, 3, 9, 15]:
 <h2>第 4.7 课：卡尔曼滤波与传感器融合</h2>
 <p class="mute">计划学习日：12 月 31 日（周四） · 第四阶段 · 机器学习 · 约 80 分钟 · 眼镜和机器人都靠它定位</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 26 集 · 账实不符</b><p>老周的系统账和每天抽盘的数总对不上：系统账没记损耗，人工盘点又有误差。“到底信哪个？”</p><p><strong>任务：</strong>学会卡尔曼滤波：两个都不完全可信的数据，按可信度融合出更准的估计。眼镜的 SLAM 也用这个思路。</p></div><!--/story-->
+
 
 
 
@@ -5438,6 +5489,7 @@ print(round(K, 3))                               <span class="cmt"># 0.095 稳�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：库存卡尔曼</b><p>系统账负责“预测”，每天盘点负责“纠偏”，卡尔曼增益 K 决定信谁多一点。</p><pre># 库存卡尔曼：盘点有误差、系统账也有误差，两者融合得到更准的库存估计（示意数据）
 import numpy as np
 rng = np.random.default_rng(4)
@@ -5462,6 +5514,7 @@ print(f&quot;平均误差：系统账 {np.mean(err_sys):.1f} 台，卡尔曼 {np
 <h2>第 4.8 课：项目：销售预测与财务异常识别</h2>
 <p class="mute">计划学习日：1 月 1 日（周五） · 第四阶段 · 机器学习 · 综合项目 · 约 120 分钟，可分两天</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 27 集 · 异常凭证猎手</b><p>审计要来了。王姐：“1000 笔费用，帮我先挑出最可疑的几笔。”</p><p><strong>任务：</strong>用销售预测和异常识别做第四阶段项目。</p></div><!--/story-->
+
 
 
 
@@ -5575,6 +5628,7 @@ print(exp["可疑"].sum(), (exp["可疑"] &amp; exp["真异常"]).sum())    <spa
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：异常凭证猎手</b><p>孤立森林的思路：越“孤僻”、越容易被几刀切出来的点越可疑。我们藏了 5 笔异常（大额、半夜），看它找到几笔。</p><pre># 异常凭证猎手：用孤立森林从 1000 笔费用里找出最可疑的 5 笔（示意数据）
 import numpy as np, pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -5595,6 +5649,7 @@ print(df.nsmallest(5, &quot;分数&quot;))</pre><p class="mute">运行效果：<
 <h2>周末合集 · 1 月 2 日（周六）：第 4.9～5.2 课</h2>
 <p class="mute">计划学习日：1 月 2 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 28 集 · 🤖 Boss：过拟合机器人</b><p>一个只会背答案的机器人闯进了会议室：“训练集我全对，你们奈我何？”</p><p><strong>任务：</strong>用第四阶段所学打败它（<strong>Boss 战</strong>），然后进入深度学习：神经元、激活函数、前向传播和损失函数。</p></div><!--/story-->
+
 
 
 
@@ -5891,6 +5946,7 @@ print(np.mean((pred - true) ** 2), np.mean(np.abs(pred - true)))   <span class="
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：手搓一个神经元</b><p>3 个权重 + 1 个偏置 + sigmoid，就能判断一笔报销该不该自动通过。最后算一下交叉熵损失。</p><pre># 手搓一个神经元：判断一笔报销该不该“自动通过”（权重是手设的示意值）
 import numpy as np
 def sigmoid(z): return 1 / (1 + np.exp(-z))
@@ -5915,6 +5971,7 @@ print(&quot;交叉熵损失：&quot;, round(loss / 3, 3), &quot;（越小越好�
 <h2>周末合集 · 1 月 3 日（周日）：第 5.3～5.5 课</h2>
 <p class="mute">计划学习日：1 月 3 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 29 集 · 亲手训练一个大脑</b><p>阿杰：“一个神经元连‘异或’都学不会。两个开关只开一个灯才亮，这种规则得用多层网络。”</p><p><strong>任务：</strong>手算反向传播，用 NumPy 从零写一个神经网络，再学 Adam 等训练技巧。</p></div><!--/story-->
+
 
 
 
@@ -6280,6 +6337,7 @@ batch_size: 256   dropout: 0.1   epochs: 20</pre><p>翻译：用 AdamW，最大�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：从零训练异或网络</b><p>不用任何框架，40 行代码完成前向、反向、更新。看预测从一团乱变成 [0, 1, 1, 0]。</p><pre># 从零训练一个神经网络：学会“异或”（两个开关只开一个才亮灯）
 import numpy as np
 rng = np.random.default_rng(1)
@@ -6306,6 +6364,7 @@ for step in range(5001):
 <h2>第 5.6 课：PyTorch（一）：张量与自动求导</h2>
 <p class="mute">计划学习日：1 月 4 日（周一） · 第五阶段 · 深度学习 · 约 70 分钟 · 需要先 pip install torch</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 30 集 · 会自己求导的工具</b><p>你手算导数算得头晕。阿杰丢给你一个链接：“PyTorch，导数它帮你求。”</p><p><strong>任务：</strong>学会张量和自动求导。</p></div><!--/story-->
+
 
 
 
@@ -6412,6 +6471,7 @@ print(p.grad, c.grad, q.grad)   # 500, -500, 800</pre><p>价格每涨 1 元利�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：自动求导验算</b><p>用 PyTorch 验算 3.7 课的定价斜率。</p><pre># 让 PyTorch 帮你求导：验算 3.7 课的定价斜率
 import torch
 p = torch.tensor(2000.0, requires_grad=True)
@@ -6427,6 +6487,7 @@ print(&quot;手算公式 5000 - 3p + 1.5×1150 =&quot;, 5000 - 3 * 2000 + 1.5 * 
 <h2>第 5.7 课：PyTorch（二）：训练循环</h2>
 <p class="mute">计划学习日：1 月 5 日（周二） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 31 集 · 广告费值不值</b><p>市场部每月砸广告费，林总问：“每多花 1 万，多卖几台？”</p><p><strong>任务：</strong>学会 PyTorch 的标准训练循环：前向、算损失、清梯度、反向、更新。</p></div><!--/story-->
+
 
 
 
@@ -6553,6 +6614,7 @@ print(m2(X_te[:5]).argmax(dim=1).tolist(), y_te[:5].tolist())     <span class="c
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：广告效果模型</b><p>数据是按“销量 = 3 × 广告费 + 50”加噪声造的，看模型能不能自己学回来。</p><pre># 用 PyTorch 训练循环学“广告费 → 销量”的规律（示意数据，真实规律 销量 = 3 × 广告费 + 50）
 import torch
 torch.manual_seed(0)
@@ -6575,6 +6637,7 @@ for epoch in range(1, 2001):
 <h2>第 5.8 课：CNN：卷积为什么适合图像</h2>
 <p class="mute">计划学习日：1 月 6 日（周三） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 32 集 · 眼镜怎么看见东西</b><p>品质部想用摄像头自动检查镜框划痕。阿杰：“先懂卷积，CNN 就是一堆会找图案的小放大镜。”</p><p><strong>任务：</strong>学会卷积和 CNN。</p></div><!--/story-->
+
 
 
 
@@ -6702,6 +6765,7 @@ for epoch in range(1, 21):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：卷积找边缘</b><p>一个 3×3 的卷积核扫过图片，只在明暗交界处亮起来。这就是 CNN 第一层在做的事。</p><pre># 卷积找边缘：一个 3×3 的“小放大镜”扫过图片，只在明暗交界处亮起来
 import numpy as np
 img = np.zeros((8, 10)); img[2:6, 3:7] = 1          # 一张 8×10 的图，中间一个白方块
@@ -6734,6 +6798,7 @@ print(&quot;原图：\n&quot; + show(img)); print(&quot;卷积后（只剩边）
 <h2>第 5.9 课：RNN 与序列模型，以及它的局限</h2>
 <p class="mute">计划学习日：1 月 7 日（周四） · 第五阶段 · 深度学习 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 33 集 · 有记忆的预测</b><p>销售预测要考虑季节：双 11 高、春节低。普通模型一次只看一个数，记不住“去年这时候”。</p><p><strong>任务：</strong>学会 RNN：边读边记，把过去的信息带到现在。也了解它的局限。</p></div><!--/story-->
+
 
 
 
@@ -6864,6 +6929,7 @@ print(mape(X_te[:, 0, 0], y_te))                      <span class="cmt"># 基准
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：RNN 销量接龙</b><p>给模型看过去 12 个月，预测下个月。数据有增长也有季节波动。</p><pre># RNN 接龙：看过去 12 个月的销量，预测下个月（示意数据：季节波动 + 增长）
 import torch, math
 torch.manual_seed(0)
@@ -6888,6 +6954,7 @@ print(f&quot;训练损失 {loss.item():.4f}；预测第 61 个月 {pred:.0f} 台
 <h2>第 5.10 课：GPU、CUDA 与并行计算</h2>
 <p class="mute">计划学习日：1 月 8 日（周五） · 第五阶段 · 深度学习 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 34 集 · 为什么 AI 公司抢显卡</b><p>林总看到采购单上一张显卡要几十万，皱眉：“CPU 不行吗？”</p><p><strong>任务：</strong>学会 GPU、CUDA 和并行计算，算清楚这笔账。</p></div><!--/story-->
+
 
 
 
@@ -6992,6 +7059,7 @@ print(dev, round(t3*1000, 1), round(2*2000**3/t3/1e9))  <span class="cmt"># 示�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：速度赛</b><p>同样算 100 万笔“金额 × 汇率”，比一比三种写法的速度。（你的电脑结果会不同，看倍数就好。）</p><pre># 速度赛：Python 循环 vs NumPy 向量化 vs PyTorch（有 GPU 就用 GPU），算 100 万笔金额 × 汇率
 import time, numpy as np, torch
 n = 1_000_000
@@ -7014,6 +7082,7 @@ PyTorch（cpu）：    4.3 毫秒</pre><button class="btn wbtn" data-work="5.10"
 <h2>周末合集 · 1 月 9 日（周六）：第 5.11～5.13 课</h2>
 <p class="mute">计划学习日：1 月 9 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 35 集 · 🌫️ Boss：噪声幽灵</b><p>市场部用 AI 生成的宣传图里，冒出一个由雪花噪点组成的幽灵：<em>“你们连我从哪来都不知道！”</em></p><p><strong>任务：</strong>学会自编码器、VAE 和扩散模型，打败第五阶段 <strong>Boss</strong>。</p></div><!--/story-->
+
 
 
 
@@ -7377,6 +7446,7 @@ print((model(X_tr).argmax(1) == y_tr).float().mean())   <span class="cmt"># E</s
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：看扩散模型加噪</b><p>一颗心形图，按扩散公式一步步混入噪声，最后变成纯雪花。扩散模型训练的，就是反过来一步步“擦”回去。</p><pre># 看扩散模型的“加噪”过程：一张图怎么一步步变成雪花（模型要学的就是反过来“擦”回去）
 import numpy as np
 rng = np.random.default_rng(0)
@@ -7414,6 +7484,7 @@ for a in [1.0, 0.8, 0.5, 0.2, 0.0]:                  # a = 保留多少原图
 <h2>周末合集 · 1 月 10 日（周日）：第 6.1～6.3 课</h2>
 <p class="mute">计划学习日：1 月 10 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 36 集 · 大模型怎么读字</b><p>公司决定做“财务 AI 助手”，你被拉进项目组。第一次开会，阿杰问：“大模型读的不是字，是 token，你知道为什么吗？”</p><p><strong>任务：</strong>学会 Token、Embedding 和自注意力（Q、K、V）。</p></div><!--/story-->
+
 
 
 
@@ -7789,6 +7860,7 @@ print(A2)
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：注意力热度条</b><p>读到“退货”这个词时，它该重点“看”句子里的哪个词？Q 代表“我在找原因”，K 代表“每个词身上有什么”。</p><pre># 注意力热度条：读到“退货”时，模型最该“看”哪个词？（向量是手设的示意值）
 import numpy as np
 words = [&quot;客户&quot;, &quot;因为&quot;, &quot;眼镜&quot;, &quot;太重&quot;, &quot;申请&quot;, &quot;退货&quot;]
@@ -7812,6 +7884,7 @@ for word, a in zip(words, w):
 <h2>第 6.4 课：多头注意力与位置编码</h2>
 <p class="mute">计划学习日：1 月 11 日（周一） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 37 集 · 谁给谁钱</b><p>测试助手时，你发现它分不清“老周给小美钱”和“小美给老周钱”。这可是财务大事！</p><p><strong>任务：</strong>学会多头注意力和位置编码。</p></div><!--/story-->
+
 
 
 
@@ -7926,6 +7999,7 @@ print(y.shape, w.shape, sum(p.numel() for p in attn.parameters()))
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：位置编码实验</b><p>注意力本质是加权平均，天生不看顺序。加上位置编码，同一个词在不同位置就不一样了。</p><pre># 没有位置编码，“老周给小美钱”和“小美给老周钱”里的“老周”在模型眼里一模一样
 import numpy as np
 rng = np.random.default_rng(0)
@@ -7951,6 +8025,7 @@ for use in [False, True]:
 <h2>第 6.5 课：Transformer 块：FFN、残差、LayerNorm</h2>
 <p class="mute">计划学习日：1 月 12 日（周二） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 38 集 · 50 层传话游戏</b><p>团建玩传话游戏，一句话传 10 个人就面目全非。阿杰笑：“深层网络也这样，所以有残差连接。”</p><p><strong>任务：</strong>学会 Transformer 块：FFN、残差、LayerNorm。</p></div><!--/story-->
+
 
 
 
@@ -8077,6 +8152,7 @@ print(f"{grad_first(False):.2e}", f"{grad_first(True):.2e}")   <span class="cmt"
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：残差救命实验</b><p>让信号穿过 50 层。没有残差，信号会衰减到几乎为 0。</p><pre># 残差连接救命：信号穿过 50 层，没有残差会“消失”，有残差能保住
 import numpy as np
 rng = np.random.default_rng(0)
@@ -8096,6 +8172,7 @@ for use_res in [False, True]:
 <h2>第 6.6 课：从零实现一个迷你 GPT</h2>
 <p class="mute">计划学习日：1 月 13 日（周三） · 第六阶段 · Transformer 与大语言模型 · 约 100 分钟（难课，可分两天）</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 39 集 · 我的第一个语言模型</b><p>项目组让每人写一个最小的语言模型。你有点慌，阿杰说：“最简单的版本，就是数数。”</p><p><strong>任务：</strong>从零实现迷你 GPT。</p></div><!--/story-->
+
 
 
 
@@ -8253,6 +8330,7 @@ print(generate("支付"))
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：字符接龙机</b><p>统计每个字后面跟什么字，然后按概率接龙写句子。GPT 做的是同一件事，只是看得更远、更聪明。</p><pre># 字符接龙机：统计“下一个字跟在谁后面”，然后自己写句子（最小的语言模型）
 import random
 from collections import defaultdict, Counter
@@ -8277,6 +8355,7 @@ for start in &quot;镜财库&quot;:
 <h2>第 6.7 课：预训练与 Scaling Law：大模型的“规模经济”</h2>
 <p class="mute">计划学习日：1 月 14 日（周四） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 40 集 · 大模型的预算表</b><p>林总：“我们要不要自己训练一个大模型？要花多少钱？”你被要求一周内交预算。</p><p><strong>任务：</strong>学会预训练和 Scaling Law。</p></div><!--/story-->
+
 
 
 
@@ -8387,6 +8466,7 @@ for N in [1e9, 1e10, 1e11, 1e12]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：训练预算计算器</b><p>按“每个参数约 20 个 token”的经验，给定算力，算出模型多大、要多少数据、多少 GPU 小时。（假设条件是示意的。）</p><pre># 训练预算计算器：给定算力预算，模型该多大、喂多少数据？（Chinchilla 经验：每个参数约 20 个 token）
 budget_flops = [1e21, 1e23, 1e25]
 for C in budget_flops:
@@ -8403,6 +8483,7 @@ for C in budget_flops:
 <h2>第 6.8 课：推理：KV Cache、采样与 Temperature</h2>
 <p class="mute">计划学习日：1 月 15 日（周五） · 第六阶段 · Transformer 与大语言模型 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 41 集 · 温度旋钮</b><p>助手写的周报，有时死板，有时突然冒出“恐龙”。原来有个参数叫 temperature。</p><p><strong>任务：</strong>学会推理：KV Cache、采样和温度。</p></div><!--/story-->
+
 
 
 
@@ -8520,6 +8601,7 @@ print(per_tok / 1024, per_tok * 8192 / 1024**3, per_tok * 128000 / 1024**3)
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：温度实验</b><p>同一个打分，温度不同，抽出来的词差多少。</p><pre># 温度旋钮：同一句话，温度不同，模型接下来说的话有多“放飞”
 import numpy as np
 words = [&quot;利润&quot;, &quot;收入&quot;, &quot;库存&quot;, &quot;眼镜&quot;, &quot;恐龙&quot;]
@@ -8539,6 +8621,7 @@ T=2.0: 概率 利润36%  收入28%  库存17%  眼镜13%  恐龙5%
 <h2>周末合集 · 1 月 16 日（周六）：第 6.9～6.11 课</h2>
 <p class="mute">计划学习日：1 月 16 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 42 集 · 便宜地教会大模型</b><p>开源模型不懂公司的会计科目。全量微调太贵，阿杰提议用 LoRA。你负责算账。</p><p><strong>任务：</strong>学会 SFT、RLHF、DPO、LoRA、推理模型和 MoE。</p></div><!--/story-->
+
 
 
 
@@ -8912,6 +8995,7 @@ for n in [4_000, 32_000, 128_000, 1_000_000]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：省钱计算器</b><p>LoRA 只训练旁边挂的两个小矩阵；MoE 每次只叫醒几个专家。</p><pre># 省钱计算器：LoRA 微调要训练多少参数？MoE 每次真正用到多少参数？（示意规模）
 d, layers = 4096, 32
 full = layers * 4 * d * d                       # 每层 4 个 d×d 注意力矩阵
@@ -8930,6 +9014,7 @@ MoE：总参数 96 B，每个 token 只激活 6 B（6.2%）</pre><button class="
 <h2>周末合集 · 1 月 17 日（周日）：第 6.12～6.14 课</h2>
 <p class="mute">计划学习日：1 月 17 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 43 集 · 会翻制度的助手</b><p>员工天天问财务部：“出差住宿能报多少？”“8 万的设备谁批？”王姐：“让助手先翻制度再回答，别瞎编。”</p><p><strong>任务：</strong>学会 RAG、Agent 和模型评测。</p></div><!--/story-->
+
 
 
 
@@ -9334,6 +9419,7 @@ for cat, q, gold, ans in tests:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：制度小助手（迷你 RAG）</b><p>先从制度库里找最相关的一段，再照着原文回答。（制度内容是示意的。）</p><pre># 公司制度小助手（迷你 RAG）：先从制度库里找最相关的一段，再“照着原文”回答（示意制度）
 from sklearn.feature_extraction.text import TfidfVectorizer
 import numpy as np
@@ -9363,6 +9449,7 @@ for q in [&quot;去上海出差住宿每晚能报多少？&quot;, &quot;买一�
 <h2>第 6.15 课：第六阶段复习与综合测试</h2>
 <p class="mute">计划学习日：1 月 18 日（周一） · 第六阶段 · Transformer 与大语言模型 · 复习课 · 约 90 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 44 集 · 🐉 Boss：幻觉巨龙</b><p>助手上线第二周，一条巨龙从回答里钻出来：它把“5 万元以上财务总监审批”说成了“3 万”，还编了个“董事会审批”。</p><p><strong>任务：</strong>第六阶段 <strong>Boss 战</strong>：用你学的全部大模型知识打败幻觉巨龙。</p></div><!--/story-->
+
 
 
 
@@ -9457,6 +9544,7 @@ for q in [&quot;去上海出差住宿每晚能报多少？&quot;, &quot;买一�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：幻觉检测器</b><p>把回答里的数字逐个到原文里核对，原文里没有的就标为可疑。</p><pre># 幻觉检测器：把 AI 回答里的数字，逐个到原文里核对（原文里没有的就是可疑）
 import re
 source = &quot;采购审批：单笔 5 万元以上需财务总监审批，20 万元以上需 CEO 审批。&quot;
@@ -9475,6 +9563,7 @@ for a in answers:
 <h2>第 7.1 课：相机成像、图像传感器与 ISP</h2>
 <p class="mute">计划学习日：1 月 19 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 45 集 · 偏黄的样机照片</b><p>第七阶段开场，你调到眼镜事业部做 BP。第一天就收到投诉：样机在室内拍的照片全都偏黄。</p><p><strong>任务：</strong>学会相机成像、图像传感器和 ISP（图像处理流水线）。</p></div><!--/story-->
+
 
 
 
@@ -9601,6 +9690,7 @@ print(final.shape, final.min().round(2), final.max().round(2))   <span class="cm
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：手搓白平衡</b><p>“灰色世界”假设：一整张图的平均颜色应该是灰的。哪个颜色偏多，就把它压下去。</p><pre># 手搓白平衡：室内灯光让照片偏黄，用“灰色世界”假设把颜色拉回来
 import numpy as np
 rng = np.random.default_rng(0)
@@ -9623,6 +9713,7 @@ print(&quot;真实平均 RGB  ：&quot;, true.mean(axis=(0, 1)).round(3))</pre><
 <h2>第 7.2 课：ViT：把图片当成一句话来读</h2>
 <p class="mute">计划学习日：1 月 20 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 46 集 · 把图片当句子读</b><p>阿杰：“现在最强的视觉模型，读图片的方式和读句子一样。”你不信。</p><p><strong>任务：</strong>学会 ViT。</p></div><!--/story-->
+
 
 
 
@@ -9743,6 +9834,7 @@ for epoch in range(1, 31):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：把图片切成词</b><p>8×8 的图切成 4 块，每块拉平成 16 个数，就变成了 4 个“词”。</p><pre># ViT 第一步：把一张 8×8 的图切成 4 块 4×4 的“词”，每块拉平成 16 个数
 import numpy as np
 img = np.arange(64).reshape(8, 8)
@@ -9760,6 +9852,7 @@ print(&quot;图片 8×8 → 序列形状&quot;, patches.shape, &quot;，接下�
 <h2>第 7.3 课：检测与分割：YOLO、SAM</h2>
 <p class="mute">计划学习日：1 月 21 日（周四） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 47 集 · 一个杯子三个框</b><p>样机测试：眼镜识别桌上的杯子，结果一个杯子画了三个框。</p><p><strong>任务：</strong>学会目标检测与分割：YOLO、SAM、IoU 和 NMS。</p></div><!--/story-->
+
 
 
 
@@ -9875,6 +9968,7 @@ for k, sl in enumerate(ndimage.find_objects(labels), 1):
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：检测框去重</b><p>先算两个框重叠多少（IoU），再用 NMS：留分最高的，删掉和它重叠太多的。</p><pre># 检测框打分：算 IoU（两个框重叠多少），再用 NMS 去掉重复框
 import numpy as np
 def iou(a, b):
@@ -9897,6 +9991,7 @@ NMS 前 4 个框，NMS 后 2 个： [0.9, 0.75]</pre><button class="btn wbtn" da
 <h2>第 7.4 课：CLIP 与对比学习：让图片和文字说同一种语言</h2>
 <p class="mute">计划学习日：1 月 22 日（周五） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 48 集 · 没教过也认得</b><p>用户问眼镜：“这是什么？”可它从没被专门训练过认“充电盒”。</p><p><strong>任务：</strong>学会 CLIP 和对比学习：让图片和文字说同一种语言。</p></div><!--/story-->
+
 
 
 
@@ -10020,6 +10115,7 @@ with torch.no_grad():
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：零样本分类</b><p>图片向量和每句描述比相似度，最像的就是答案，不需要专门训练这个类别。</p><pre># 零样本分类：图片向量和每句文字描述比相似度，最像的就是答案（向量是手设的示意值）
 import numpy as np
 # 维度含义：[有镜片, 有屏幕, 是盒子, 有电线, 很大]
@@ -10040,6 +10136,7 @@ for name, img in images.items():
 <h2>周末合集 · 1 月 23 日（周六）：第 7.5～7.7 课</h2>
 <p class="mute">计划学习日：1 月 23 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 49 集 · 会看会听的眼镜</b><p>新品发布会前一周，林总要现场演示：“戴着眼镜问‘这个零件多少钱’，它要看得懂、听得懂、说得出。”</p><p><strong>任务：</strong>学会 VLM 多模态大模型、语音识别和合成、实时语音对话。</p></div><!--/story-->
+
 
 
 
@@ -10395,6 +10492,7 @@ print(segments(speech, min_silence=30))   <span class="cmt"># [(240, 2000)]  静
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：听音辨频</b><p>合成一段“哆 + 咪”的声音，加点噪声，用傅里叶变换找出藏在里面的频率。语音识别的第一步就是这样把声音变成频谱。</p><pre># 听音辨频：合成一段“哆 + 咪”的声音，用傅里叶变换找出里面藏着哪些频率
 import numpy as np
 sr = 16000                                   # 采样率：每秒 16000 个点（语音常用）
@@ -10414,6 +10512,7 @@ print(&quot;1 秒语音有&quot;, len(t), &quot;个采样点；ASR 模型先把�
 <h2>周末合集 · 1 月 24 日（周日）：第 7.8～7.10 课</h2>
 <p class="mute">计划学习日：1 月 24 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 50 集 · 远近与位置</b><p>AR 样机要把箭头“贴”在地面上，可箭头总在飘。阿杰：“眼镜得先知道东西多远、自己在哪。”</p><p><strong>任务：</strong>学会双目测距、SLAM/VIO 和 3D 表示（点云、NeRF、高斯泼溅）。</p></div><!--/story-->
+
 
 
 
@@ -10756,6 +10855,7 @@ print(n * (2 + 2 + 3 + 1), S * S * 3)   <span class="cmt"># 480 3072  60 个高�
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：双目测距表</b><p>两个摄像头相距 6 厘米，同一个点在左右图里差几个像素，就能算出距离，以及误差。</p><pre># 双目测距表：两个摄像头看同一点，左右图差几个像素（视差），就能算出多远
 f_px, baseline_m = 500, 0.06                 # 焦距 500 像素，两个摄像头相距 6 厘米（示意）
 for disparity in [60, 30, 10, 3, 1]:
@@ -10773,6 +10873,7 @@ for disparity in [60, 30, 10, 3, 1]:
 <h2>第 7.11 课：空间计算全景</h2>
 <p class="mute">计划学习日：1 月 25 日（周一） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 51 集 · 设计你的眼镜</b><p>下一代产品立项会。每个部门都想加功能：摄像头、显示、SLAM……可电池只有 600 mWh，镜框限重 50 克。林总：“BP 来算。”</p><p><strong>任务：</strong>了解空间计算全景，算续航和延迟两笔账。</p></div><!--/story-->
+
 
 
 
@@ -10876,6 +10977,7 @@ for deg_per_s in [30, 100, 300]:
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：功能组合筛选器</b><p>列出所有功能组合，筛出“不超重、续航 ≥ 2 小时”的方案。（数字是示意的。）</p><pre># 设计你的眼镜：在电量和重量预算内，挑出功能组合（示意数据）
 from itertools import combinations
 feats = {&quot;摄像头&quot;: (250, 6), &quot;显示屏&quot;: (150, 12), &quot;SLAM&quot;: (400, 8), &quot;常开语音&quot;: (80, 2), &quot;扬声器&quot;: (60, 4)}
@@ -10899,6 +11001,7 @@ for n, combo, mw, g in sorted(ok, reverse=True)[:4]:
 <h2>第 7.12 课：场景理解：从“几何”到“语义”</h2>
 <p class="mute">计划学习日：1 月 26 日（周二） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 52 集 · 读懂房间</b><p>新功能“找东西”：用户问“我的钥匙在哪”，眼镜要先知道哪里是墙、哪里是桌子。</p><p><strong>任务：</strong>学会场景理解：从几何到语义。</p></div><!--/story-->
+
 
 
 
@@ -11021,6 +11124,7 @@ print(round(x1 - x0, 2), round(y1 - y0, 2))   <span class="cmt"># 1.16 0.58  桌
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：房间俯视图</b><p>把 3D 点云压扁成一张俯视的占用地图：有东西的格子涂黑，剩下的就是能走的路。</p><pre># 房间俯视图：把 3D 点云压成 2D 占用地图（眼镜导航、扫地机都用它）（示意点云）
 import numpy as np
 rng = np.random.default_rng(0)
@@ -11047,6 +11151,7 @@ print(f&quot;占用 {grid.mean():.0%} 的面积，剩下的就是能走的路&qu
 <h2>第 7.13 课：空间锚点与共享空间</h2>
 <p class="mute">计划学习日：1 月 27 日（周三） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 53 集 · 共享便签墙</b><p>你在会议室贴了三张虚拟便签，王姐戴另一副眼镜进来，却什么都看不到。</p><p><strong>任务：</strong>学会空间锚点和共享空间。</p></div><!--/story-->
+
 
 
 
@@ -11155,6 +11260,7 @@ print("存全局坐标 误差(cm):", round(drift * 100, 1), " 挂在附近地标
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：共享便签墙</b><p>已知两副眼镜坐标系之间的旋转和平移，把 A 眼镜里的便签全部换算到 B 眼镜。</p><pre># 共享便签墙：A 眼镜贴的 3 张便签，换算到 B 眼镜的坐标里（已知两套坐标的转换）
 import numpy as np
 th = np.radians(40)
@@ -11173,6 +11279,7 @@ for text, p in notes_A.items():
 <h2>第 7.14 课：手部与眼动追踪：没有鼠标，怎么“点”</h2>
 <p class="mute">计划学习日：1 月 28 日（周四） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 54 集 · 没有鼠标的发布会</b><p>新品发布会彩排。林总戴着样机上台，想点“下一页”，却找不到按钮，只好对着空气挥手。台下一片尴尬。</p><p><strong>任务：</strong>学会手部和眼动追踪，设计“看一眼 + 捏一下”的操作方式。</p></div><!--/story-->
+
 
 
 
@@ -11298,6 +11405,7 @@ print(f"像素计算量降到 {cost:.0%}，省下 {1 - cost:.0%}")</pre>
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：捏合点击计数器</b><p>给一串“两指距离比例”，用两个门槛判断按下和松开，数一数一共点了几次。</p><pre># 捏合点击计数器：输入一串“两指距离比例”，数一数你点了几下（带防抖）
 ratios = [0.8, 0.5, 0.18, 0.22, 0.26, 0.19, 0.35, 0.6, 0.15, 0.12, 0.28, 0.33, 0.7]
 pressed, clicks = False, 0
@@ -11331,6 +11439,7 @@ print(&quot;一共点击&quot;, clicks, &quot;次&quot;)</pre><p class="mute">�
 <h2>第 7.15 课：空间渲染管线：20 毫秒里的接力赛</h2>
 <p class="mute">计划学习日：1 月 29 日（周五） · 第七阶段 · 视觉、语音、多模态与空间计算 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 55 集 · 晕车的测试员</b><p>测试员戴样机走了 10 分钟，摘下来脸色发白：“画面老是慢半拍，晕。”研发说要换更贵的芯片，采购说预算不够。</p><p><strong>任务：</strong>学会空间渲染管线，算清楚时间账，再决定钱该花在哪。</p></div><!--/story-->
+
 
 
 
@@ -11430,6 +11539,7 @@ print(f"每秒 {pix / 1e9:.2f} 十亿像素；做注视点渲染（约 27%）后
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：帧率挑战表</b><p>三种内容、三种刷新率，左右眼各画一遍，看哪些组合来得及。</p><pre># 帧率挑战：不同刷新率下，左右眼两帧画面来不来得及画完？（示意数字）
 render_ms = {&quot;简单字幕&quot;: 3, &quot;导航箭头&quot;: 6, &quot;3D 模型&quot;: 14}
 for name, ms in render_ms.items():
@@ -11449,6 +11559,7 @@ for name, ms in render_ms.items():
 <h2>周末合集 · 1 月 30 日（周六）：第 7.16～8.1 课</h2>
 <p class="mute">计划学习日：1 月 30 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 56 集 · 🕶️ Boss：漂移魔镜</b><p>周末项目冲刺：用学过的一切，做出 WARM 记忆原型。刚演示到一半，一面会让坐标漂移、让记忆错位的魔镜冒了出来：<em>“你的钥匙？我说在仓库！”</em></p><p><strong>任务：</strong>完成 WARM 项目、第七阶段复习和 <strong>Boss 战</strong>，然后迈进第八阶段：AI 智能硬件全景。</p></div><!--/story-->
+
 
 
 <h3 id="L716" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 7.16 课：项目：WARM 个人记忆检索原型</h3>
@@ -11776,6 +11887,7 @@ AI 吊坠   0.5     1      1    0  手机/云
 
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：我的迷你记忆库</b><p>自己输入几条记忆，再提问。匹配度太低时，它会老实说“我不记得”，而不是乱答。</p><pre># 我的迷你记忆库：一行一条记忆，然后提问（输入空行结束记录）
 mem = []
 print(&quot;记一条记忆，比如“钥匙 放在 玄关 柜子”，直接回车结束：&quot;)
@@ -11803,6 +11915,7 @@ else:
 <h2>周末合集 · 1 月 31 日（周日）：第 8.2～8.4 课</h2>
 <p class="mute">计划学习日：1 月 31 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 57 集 · 拆开一副眼镜</b><p>上任眼镜事业部 BP 第一周，阿杰把一副拆开的样机摆在你桌上：“芯片、光机、光波导、摄像头、麦克风、IMU，下周评审会要你讲清楚每一样值多少钱、耗多少电。”</p><p><strong>任务：</strong>学会芯片（SoC、NPU、带宽）、光学显示（光机、光波导、PPD）和传感器（数据量、IMU 漂移）。</p></div><!--/story-->
+
 
 <h3 id="L82" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.2 课：芯片：SoC、NPU、协处理器与功耗</h3>
 <p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 75 分钟</p>
@@ -12092,6 +12205,7 @@ IMU 1000Hz                   0.012 MB/秒
 </ol>
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：芯片选型计算器</b><p>输入模型大小、精度和芯片带宽，马上算出内存占用和生成速度，并给个评价。</p><pre># 芯片选型计算器：输入模型大小、精度、内存带宽，算出内存占用和生成速度
 params_b = float(input(&quot;模型多少 B（十亿）参数？例如 1：&quot;))
 bits = int(input(&quot;用几位存？16 / 8 / 4：&quot;))
@@ -12111,6 +12225,7 @@ print(&quot;评价：&quot;, &quot;流畅 😀&quot; if speed &gt;= 15 else &quo
 <h2>第 8.5 课：端侧推理：给大模型“瘦身”</h2>
 <p class="mute">计划学习日：2 月 1 日（周一） · 第八阶段 · AI 智能硬件与消费电子 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 58 集 · 大模型减肥营</b><p>阿杰的团队想把语音助手的模型放进眼镜，可模型有 4 GB，眼镜内存只有 2 GB。“砍掉一半？那它会变笨吗？”</p><p><strong>任务：</strong>学会量化、剪枝、蒸馏，给大模型“瘦身”又不变笨。</p></div><!--/story-->
+
 
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
@@ -12223,6 +12338,7 @@ INT4：1.0 GB</pre>
 </ol>
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：四舍五入实验</b><p>把 12 个月的销售额只用 4 档、8 档、16 档来记录，看报表失真多少。模型量化就是这样“记粗一点”。</p><pre># 四舍五入实验：把 12 个月的销售额“量化”成 2、3、4 位档位，看报表失真多少（示意数据）
 import numpy as np
 sales = np.array([96, 120, 88, 135, 150, 172, 160, 140, 155, 190, 210, 260], float)
@@ -12244,6 +12360,7 @@ print(&quot;原始：&quot;, sales.astype(int).tolist())</pre><p class="mute">�
 <h2>第 8.6 课：端、边、云如何切分：一张决策表</h2>
 <p class="mute">计划学习日：2 月 2 日（周二） · 第八阶段 · AI 智能硬件与消费电子 · 约 75 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 59 集 · 云账单惊魂</b><p>月初，财务部收到第一张云服务账单：比预算高了 3 倍。原来所有功能都在调用云端大模型，连“现在几点”也要上云问一次。</p><p><strong>任务：</strong>学会端、边、云的切分，做一张“功能放哪”的决策表。</p></div><!--/story-->
+
 
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
@@ -12352,6 +12469,7 @@ print(f"一年 {calls / 1e9:.1f} 十亿次调用，云成本约 {calls * 0.3 / 1
 </ol>
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：我的端云决策器</b><p>回答三个问题：能等多久、要不要大模型、数据敏不敏感，它告诉你该放哪。</p><pre># 我的端云决策器：回答三个问题，告诉你这个功能放哪
 lat = int(input(&quot;最多能等多少毫秒？&quot;))
 big = input(&quot;需要大模型吗？(y/n)&quot;).strip().lower() == &quot;y&quot;
@@ -12377,6 +12495,7 @@ print(&quot;建议：&quot;, ans)</pre><p class="mute">运行效果：</p><pre>�
 <h2>第 8.7 课：始终在线的感知：一直听、偶尔看，还要省电</h2>
 <p class="mute">计划学习日：2 月 3 日（周三） · 第八阶段 · AI 智能硬件与消费电子 · 约 70 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 60 集 · 下午一点就没电</b><p>用户评论区炸了：“上午开会开字幕，中午拍了几张照，下午一点眼镜就没电了！”产品经理想加大电池，结构工程师说“再大镜腿就塞不下了”。</p><p><strong>任务：</strong>学会始终在线感知的省电设计：唤醒漏斗、低功耗视觉、电池和散热。</p></div><!--/story-->
+
 
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
@@ -12475,6 +12594,7 @@ print("参考：眼镜电池约 600 毫瓦时")</pre>
 </ol>
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：眼镜的一天</b><p>按一天的使用时间表扣电，画出电量条，看看哪一段最“吃电”。</p><pre># 眼镜的一天：按时间表扣电，画出电量条（示意功耗，单位毫瓦）
 battery = 600.0                                   # 毫瓦时
 day = [(&quot;08:00 通勤听歌&quot;, 1, 90), (&quot;09:00 开会实时字幕&quot;, 1, 250), (&quot;10:00 待机&quot;, 3, 15),
@@ -12495,6 +12615,7 @@ for name, h, mw in day:
 <h2>第 8.8 课：无接触交互：不碰任何东西，也能准确操作</h2>
 <p class="mute">计划学习日：2 月 4 日（周四） · 第八阶段 · AI 智能硬件与消费电子 · 约 85 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 61 集 · 会议室里的误触</b><p>王姐戴着样机开会，眼睛扫过屏幕上的“删除”按钮，眼镜就真的删了一份笔记。她吓了一跳：“我只是看了一眼！”</p><p><strong>任务：</strong>学会无接触交互的全家桶：手势、ToF、毫米波雷达、眼动、肌电、语音，以及“双签”式的意图融合。</p></div><!--/story-->
+
 
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
@@ -12591,6 +12712,7 @@ print(f"意图得分 {score:.2f} → {'执行' if score &gt;= 0.6 else '不执�
 </ol>
 
 
+
 <!--story--><div class="box work"><b>🎮 小作品：双签模拟器</b><p>模拟一个月：只靠注视会误触发多少次？加上捏合确认后又是多少次？</p><pre># 双签模拟器：一个月 43200 分钟里，单信号和双信号各误触发几次？
 import random
 random.seed(42)
@@ -12611,6 +12733,7 @@ print(f&quot;注视+捏合：误触发 {double} 次（平均每天 {double / 30:
 <h2>第 8.9 课：隐私、安全与数据合规：眼镜能看能听，别人怎么办</h2>
 <p class="mute">计划学习日：2 月 5 日（周五） · 第八阶段 · AI 智能硬件与消费电子 · 约 80 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 62 集 · 被拍到的供应商</b><p>供应商代表来厂里谈价格，看到你戴着眼镜，脸色一变：“你在录像吗？我们的报价可是保密的！”会议只好暂停。法务当天下午就发邮件：“眼镜录下的东西存在哪？谁能看？存多久？”</p><p><strong>任务：</strong>学会隐私设计四件套：少收、短存、加盐哈希换代号、敏感数据不出设备，并了解欧盟 AI 法案的透明度义务。</p></div><!--/story-->
+
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -12705,6 +12828,7 @@ print(kept.to_string(index=False))</pre>
 <details><summary>点击查看提示</summary><p>可以参考公司的档案管理制度和 SAP 权限。发现“没人知道保存多久”的数据，就是可以提给内控的改进点。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：隐私体检表</b><p>列出几类数据，程序自动打风险分，并告诉你该换代号、该只在本机处理，还是该缩短保存期。</p><pre># 隐私体检表：给你的数据打个分，看哪些要“少收、短存、换代号、不出门”
 data = [  # (数据名, 含个人信息?, 敏感?, 保存天数)
     (&quot;会议录音&quot;, True, True, 365),
@@ -12732,6 +12856,7 @@ for name, personal, sensitive, days in data:
 <h2>周末合集 · 2 月 6 日（周六）：第 8.10～8.12 课</h2>
 <p class="mute">计划学习日：2 月 6 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 63 集 · 车间里听不清，问答又太慢</b><p>周末，老周带样机去车间试用：机器一响，眼镜就听不懂；好不容易听懂了，问“这个零件是什么”，要等两秒才回答。小美又补了一刀：“开发者说我们的 SDK 太难用，没人愿意给我们做应用。”</p><p><strong>任务：</strong>周末三课：音频系统（波束成形、信噪比）、一次 AI 问答的全链路延迟（中位数和 P95），以及平台飞轮与开发者抽成。</p></div><!--/story-->
+
 <h3 id="L810" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.10 课：音频系统：没有耳塞也能听清，在车间也能听懂你</h3>
 <p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 80 分钟</p>
 
@@ -13003,6 +13128,7 @@ for take in [0.30, 0.15, 0.0]:
 <details><summary>点击查看提示</summary><p>常见例子：一个共享的 Excel 模板或 BI 看板，用的人多了大家都往里加数据，就越来越好用，这就是小型飞轮。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：降噪小实验</b><p>同一段声音，用 1、2、4、8、16 个麦克风去听，看信噪比怎么一格一格涨上去。</p><pre># 降噪小实验：麦克风越多，听得越清楚吗？
 import numpy as np
 rng = np.random.default_rng(7)
@@ -13023,6 +13149,7 @@ for n in [1, 2, 4, 8, 16]:
 <h2>周末合集 · 2 月 7 日（周日）：第 8.13～8.15 课</h2>
 <p class="mute">计划学习日：2 月 7 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 64 集 · 299 美元里，你能留下多少</b><p>林总在定价会上拍板：“299 美元，跟 Meta 打！”市场部欢呼。你却在算：渠道拿走 30%，BOM 130，再加物流、保修、云……每副到底赚多少？要卖多少副才回本？更糟的是，芯片交期 26 周，现在下单已经有点晚了。</p><p><strong>任务：</strong>周末三课：BOM 与单位经济、渠道库存与价保退货、供应链交期与安全库存。</p></div><!--/story-->
+
 <h3 id="L813" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 8.13 课：BOM、成本结构与单位经济：卖一副眼镜到底赚多少</h3>
 <p class="mute">第八阶段 · AI 智能硬件与消费电子 · 约 90 分钟 · 财务 BP 主场</p>
 
@@ -13307,6 +13434,7 @@ SoC 芯片 安全库存  25,240 套
 <details><summary>点击查看提示</summary><p>需要每周用量的标准差，可以从过去 26 周的消耗记录算（<code>STDEV.S</code>）。常见问题：长交期物料的安全库存是很多年前设的，没跟着需求更新。数据只在公司电脑上处理。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：定价计算器</b><p>输入零售价、BOM 和固定投入，马上算出单台贡献和回本销量。试试 249、299、349 三个价格。</p><pre># 定价计算器：输入零售价和 BOM，算出单台贡献和回本销量
 retail = float(input(&quot;零售价（美元）？&quot;))
 bom = float(input(&quot;BOM 成本（美元）？&quot;))
@@ -13329,6 +13457,7 @@ BOM 成本（美元）？130
 <h2>第 8.16 课：项目：AI 眼镜 3 年经营模型，这个项目值不值得做</h2>
 <p class="mute">计划学习日：2 月 8 日（周一） · 第八阶段 · AI 智能硬件与消费电子 · 项目课 · 约 120 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 65 集 · 董事会要一个数字</b><p>董事会下周开会，林总只给你一句话：“这个眼镜项目，三年下来到底值不值得做？给我一个数字。”你把这几周学的销量、价格、BOM、云成本、费用全部摊在桌上。</p><p><strong>任务：</strong>做一个 3 年经营模型，写成函数，用 NPV 回答“值不值得”，再做销量翻倍的情景。</p></div><!--/story-->
+
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -13429,6 +13558,7 @@ if __name__ == "__main__":                        <span class="cmt"># 直接运�
 <details><summary>点击查看提示</summary><p>折现率可以问财务经理公司用的 WACC 或要求回报率（常见 8%～12%）。真实数据只在公司电脑上算。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：NPV 小助手</b><p>输入每年现金流和折现率，算出 NPV，并用柱子画出每年折现后还剩多少。</p><pre># NPV 小助手：输入每年现金流，算净现值，并画出折现后的柱子
 cash = [-30, -21.6, -3.1, 7.9]          # 第 0~3 年现金流（百万美元），可改成你自己的项目
 rate = 0.12
@@ -13450,6 +13580,7 @@ NPV = -46.1 百万美元 → 不值得做 ❌</pre><p><strong>加分挑战：</s
 <h2>第 8.17 课：第八阶段复习与综合测试：找出最致命的那个假设</h2>
 <p class="mute">计划学习日：2 月 9 日（周二） · 第八阶段 · AI 智能硬件与消费电子 · 复习 + Boss 战 · 约 100 分钟</p>
 <!--story--><div class="box story"><b>📜 剧情任务 · 第 66 集 · 🕳️ Boss：BOM 黑洞</b><p>董事会前一晚，财务系统里冒出一个黑洞：它吞掉利润，把售价往下拉、把 BOM 往上推，NPV 越跌越深。黑洞低语：<em>“你根本不知道哪个数字最要命。”</em></p><p><strong>任务：</strong>完成第八阶段复习，用敏感性分析（龙卷风图）找出最致命的假设，用二分法算出回本条件，然后打赢 <strong>Boss 战</strong>。</p></div><!--/story-->
+
 
 <h3 id="p1"><small>一</small>本节学习目标</h3>
 <ol>
@@ -13551,6 +13682,7 @@ BOM 成本 -10% →  -21.2   +10% →  -71.0   摆幅  49.7
 <details><summary>点击查看提示</summary><p>制造业常见的是主要原材料价格（铜、塑料、芯片）最敏感。在 Excel 里可以用“数据 → 模拟分析 → 模拟运算表”批量算。公司数据只在公司电脑上处理。</p></details></li>
 </ol>
 
+
 <!--story--><div class="box work"><b>🎮 小作品：我的龙卷风图</b><p>把五个假设各动 ±10%，用箭头画出 NPV 的摆幅，最长的排最上面。</p><pre># 龙卷风图：哪个假设最致命？（数据来自 8.17 课）
 res = {&quot;售价&quot;: (-83.22, -8.99), &quot;BOM 成本&quot;: (-21.24, -70.98), &quot;费用&quot;: (-33.44, -58.78),
        &quot;销量&quot;: (-57.17, -35.05), &quot;云成本&quot;: (-44.93, -47.29)}
@@ -13567,6 +13699,1090 @@ BOM 成本      ◀◀◀◀◀◀◀◀|▶▶▶▶▶▶▶▶  摆幅 49.7
 最长的那条，就是谈判桌上第一个要守住的数字。</pre><p><strong>加分挑战：</strong>把 ±10% 改成 ±20%，排序会变吗？</p><button class="btn wbtn" data-work="8.17">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>龙卷风图一出来，黑洞就没了遮掩：售价摆幅 74.2 百万，BOM 49.7，云成本只有 2.4。你在董事会上说：“守住售价，再把芯片价格谈下 10%，项目就能回本。”黑洞缩成一个小点，消失了。<strong>第八阶段通关！下一站：第九阶段，让机器动起来。</strong></p></div><!--/story-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第九阶段开始：机器人原理。第 9.1 课：系统组成与执行器。</strong>眼镜只会“看和说”，机器人还要“动”。电机、减速器、传感器、控制器怎么组成一个机器人？为什么人形机器人一个关节就这么贵？</p>
+</template>
+<template id="tpl-9.1">
+<h2>第 9.1 课：机器人系统组成与执行器：为什么一个关节这么贵</h2>
+<p class="mute">计划学习日：2 月 10 日（周三） · 第九阶段 · 机器人原理 · 约 80 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 67 集 · 会搬箱子的新同事</b><p>董事会批准了眼镜项目的小批量验证。林总又丢来一个新课题：“集团想在仓库试点人形机器人，供应商报价一台 9 万美元。你先搞清楚：它为什么这么贵？”老周带你去看样机，它正吃力地端着一箱料，肩膀嗡嗡作响。</p><p><strong>任务：</strong>学会机器人系统组成和执行器：力矩、减速器、灵巧手，以及人形机器人的成本大头。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>说清机器人的三大块：感知、规划、控制，以及它们和 AI 眼镜的异同。</li>
+<li>理解执行器：电机、减速器、编码器、驱动器各干什么；会算力矩和减速比。</li>
+<li>知道人形机器人的成本大头在哪里。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：眼镜会看会说，机器人还要会动</h3>
+<p>AI 眼镜像一个“会看会说的助理”：摄像头看、麦克风听、大模型想、扬声器说。机器人多了一步：<mark>想完之后要用手脚把事情做出来</mark>。</p>
+<ul>
+<li><strong>感知</strong>：摄像头、深度相机、力传感器、关节编码器（我在哪、东西在哪、我用了多大力）；</li>
+<li><strong>规划</strong>：先做什么后做什么、手怎么走（9.3 课）；</li>
+<li><strong>控制</strong>：每个关节每秒几百次调整出力，让动作准确（9.2 课）。</li>
+</ul>
+<p>让手臂动起来的部件叫<strong>执行器</strong>，相当于“肌肉”。人形机器人全身有几十个，最贵的就是它们。</p>
+<div class="box key"><b>一句话记住</b><p><mark>机器人 = 感知 + 规划 + 控制 + 执行器。执行器（电机 + 减速器 + 编码器 + 驱动器）把电变成力，是人形机器人 BOM 的最大头。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>力矩：拧螺丝的“劲”</h4>
+<p>用扳手拧螺丝，手握得越靠外越省力。<strong>力矩 = 力 × 力臂</strong>。手臂伸直端一箱 5 kg 的货，离肩膀 0.6 米，肩关节就要提供 5 × 9.8 × 0.6 ≈ 29 牛·米，再加上手臂自己的重量。</p>
+<h4>减速器：把“快而弱”变成“慢而强”</h4>
+<p>电机转得很快（每分钟几千转），但力矩很小。减速器像自行车的低速挡：<strong>输出力矩 = 电机力矩 × 减速比 × 效率；输出转速 = 电机转速 ÷ 减速比</strong>。代价是变慢，以及多了摩擦和间隙。</p>
+<table class="stack"><thead><tr><th>部件</th><th>作用</th><th>类比</th></tr></thead><tbody>
+<tr><td>电机</td><td>把电变成转动</td><td>发动机</td></tr>
+<tr><td>减速器（谐波、行星、摆线）</td><td>放大力矩、降低转速</td><td>变速箱低速挡</td></tr>
+<tr><td>丝杠（行星滚柱丝杠）</td><td>把转动变成直线推拉</td><td>千斤顶</td></tr>
+<tr><td>编码器</td><td>测关节转了多少度</td><td>里程表</td></tr>
+<tr><td>驱动器</td><td>按指令给电机供电</td><td>油门</td></tr>
+</tbody></table>
+<h4>灵巧手：最难的部分</h4>
+<p>人手有 20 多个自由度，要在很小的空间里塞进很多小电机、传动和触觉传感器。所以灵巧手往往比一条腿还贵，可靠性也最差。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 机械臂端着一箱货：肩关节要多大力矩？力矩 = 力 × 力臂</span>
+g = 9.8
+box, arm_mass, reach = 5.0, 3.0, 0.6                 <span class="cmt"># 箱子 5 kg，手臂自重 3 kg，伸出 0.6 米</span>
+torque = box * g * reach + arm_mass * g * reach / 2   <span class="cmt"># 手臂重心大约在一半位置</span>
+print(f"肩关节需要力矩 {torque:.1f} 牛·米")
+<span class="cmt"># ② 电机力矩小、转速快；减速器把“快而弱”变成“慢而强”</span>
+motor_torque, motor_rpm, eff = 0.6, 3000, 0.80        <span class="cmt"># 电机 0.6 牛·米、3000 转/分，减速器效率 80%</span>
+for ratio in [10, 50, 100]:
+    out_t = motor_torque * ratio * eff
+    out_rpm = motor_rpm / ratio
+    ok = "够" if out_t &gt;= torque else "不够"
+    print(f"减速比 {ratio:3d}：输出力矩 {out_t:5.1f} 牛·米（{ok}），转速 {out_rpm:5.0f} 转/分")
+<span class="cmt"># ③ 一台人形机器人的关节成本（示意，美元）</span>
+joints = {"腿 12 个": (12, 450), "腰 3 个": (3, 400), "手臂 14 个": (14, 300), "灵巧手 2 只": (2, 2500)}
+total = sum(n * p for n, p in joints.values())
+for k, (n, p) in joints.items():
+    print(f"{k:&lt;7} {n * p:6,} 美元  {n * p / total:4.0%}")
+print(f"执行器合计 {total:,} 美元")</pre>
+<p class="mute">运行结果：</p>
+<pre>肩关节需要力矩 38.2 牛·米
+减速比  10：输出力矩   4.8 牛·米（不够），转速   300 转/分
+减速比  50：输出力矩  24.0 牛·米（不够），转速    60 转/分
+减速比 100：输出力矩  48.0 牛·米（够），转速    30 转/分
+腿 12 个   5,400 美元   34%
+腰 3 个    1,200 美元    8%
+手臂 14 个  4,200 美元   27%
+灵巧手 2 只  5,000 美元   32%
+执行器合计 15,800 美元</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>box * g * reach</code></td><td>箱子的重力（质量 × 9.8）乘力臂 0.6 米。</td></tr>
+<tr><td><code>arm_mass * g * reach / 2</code></td><td>手臂自重的重心大约在一半位置，所以力臂是 0.3 米。合计 38.2 牛·米。</td></tr>
+<tr><td><code>motor_torque * ratio * eff</code></td><td>减速后的输出力矩。减速比 100 时 48 牛·米，够用；50 时只有 24，不够。</td></tr>
+<tr><td><code>sum(n * p for n, p in joints.values())</code></td><td>每类关节“数量 × 单价”再求和，像 Excel 的 SUMPRODUCT。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>减速比不是越大越好：比越大越慢（100 时只剩 30 转/分），摩擦和间隙也更大，被人推一下时关节“不灵活”，不安全。人形机器人倾向于用较小减速比 + 更强的电机，让关节“软”一点（可被反向推动），成本就上去了。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：机械臂选型</b><p>你们工厂如果买过工业机械臂，规格书上会写“负载 5 kg、臂展 0.9 米”。负载和臂展一起决定了关节要多大力矩，也就决定了价格。臂展长一倍，同样负载的力矩就大一倍。</p></div>
+<div class="box eg"><b>财务场景：BOM 里执行器占大头</b><p>本课示意：29 个关节加两只灵巧手，执行器约 1.58 万美元，灵巧手占 32%。降本路线和 AI 眼镜很像：量产摊薄、国产替代、简化设计（比如少用几个自由度）。</p></div>
+<div class="box eg"><b>前沿连接：人形机器人出货在爆发</b><p>市场研究机构 Smart Analytics Global 统计：2026 年上半年全球人形机器人出货约 1.91 万台，同比增长 272%；智元约 8400 台（44%），宇树约 5900 台（31%），中国厂商占 97% 以上；工业和商业用途超过 70%。该机构预计 2026 全年约 6 万台、行业收入约 16 亿美元，2030 年约 50 万台。<br>来源：<a href="https://techrepublic.com/article/news-humanoid-robot-shipments-chinese-vendors" target="_blank" rel="noopener">TechRepublic：Humanoid Robot Shipments Surge 272% as Chinese Vendors Capture 97% Share（2026-08）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>机器人 = 感知 + 规划 + 控制 + 执行器。</li>
+<li>力矩 = 力 × 力臂；本课肩关节需要 38.2 牛·米。</li>
+<li>减速器：输出力矩 = 电机力矩 × 减速比 × 效率，转速 ÷ 减速比。</li>
+<li>减速比越大越慢、越“硬”，人形机器人要权衡安全和成本。</li>
+<li>执行器是人形机器人 BOM 的最大头，灵巧手最贵也最难。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>箱子换成 10 kg，肩关节需要多少力矩？减速比至少要多大？
+<details><summary>点击查看参考答案</summary><p>10 × 9.8 × 0.6 + 8.82 ≈ 67.6 牛·米。减速比 ≥ 67.6 ÷（0.6 × 0.8）≈ 141。</p></details></li>
+<li>如果把箱子抱近一点，力臂 0.4 米（箱子 5 kg，手臂力臂按 0.2 米算），需要多少力矩？减速比 50 够吗？
+<details><summary>点击查看参考答案</summary><p>5 × 9.8 × 0.4 + 3 × 9.8 × 0.2 = 19.6 + 5.88 ≈ 25.5 牛·米。减速比 50 输出 24，还差一点点，不够。这就是为什么人搬重物要“抱近身体”。</p></details></li>
+<li>为什么人形机器人不全部用超大减速比？
+<details><summary>点击查看参考答案</summary><p>太慢；摩擦和间隙大；被外力推时关节不能顺从，碰到人更危险。</p></details></li>
+<li>把灵巧手单价从 2500 降到 1000，执行器合计变成多少？灵巧手占比多少？
+<details><summary>点击查看参考答案</summary><p>合计 12,800 美元，灵巧手 2000 美元，占约 16%。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有没有自动化设备（机械臂、AGV、自动包装线）？查一下它的采购价、每年维护费和替代了多少人工，粗算回本年数。
+<details><summary>点击查看提示</summary><p>回本年数 ≈ 采购价 ÷（每年省下的人工 − 维护费 − 电费）。9.8 课会做一个人形机器人的版本。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：关节力矩计算器</b><p>输入要端的重量和伸出的距离，算出肩关节需要多大力矩、减速比至少多大。</p><pre># 关节力矩计算器：机械臂要端多重的东西、伸多远？需要多大减速比？
+box = float(input(&quot;要端的东西多少公斤？&quot;))
+reach = float(input(&quot;伸出去多远（米）？&quot;))
+torque = box * 9.8 * reach + 3 * 9.8 * reach / 2          # 加上 3 kg 手臂自重
+ratio = torque / (0.6 * 0.8)                                # 电机 0.6 牛·米，效率 80%
+print(f&quot;肩关节需要 {torque:.1f} 牛·米，减速比至少 {ratio:.0f}&quot;)
+print(&quot;转速只剩&quot;, round(3000 / ratio), &quot;转/分&quot;, &quot;🐢 很慢&quot; if ratio &gt; 100 else &quot;🏃 还行&quot;)</pre><p class="mute">运行效果：</p><pre>要端的东西多少公斤？5
+伸出去多远（米）？0.6
+肩关节需要 38.2 牛·米，减速比至少 80
+转速只剩 38 转/分 🏃 还行</pre><p><strong>加分挑战：</strong>把手臂自重也做成输入项，比较 2 kg 碳纤维手臂和 5 kg 铝合金手臂的差别。</p><button class="btn wbtn" data-work="9.1">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你发现：箱子离身体越远，肩关节要的力矩越大，减速比越大就越慢。难怪样机端着箱子动作那么慢。再一看 BOM，执行器和灵巧手就占了一大半。你在报告里写下第一句：“贵在关节，难在双手。”</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 9.2 课：运动学与控制。</strong>已知关节角，手在哪？已知手要去哪，关节该转多少度？电机怎么每秒调整几百次，又快又准地停在目标位置？答案是正逆运动学和 PID。</p>
+</template>
+<template id="tpl-9.2">
+<h2>第 9.2 课：运动学与控制：手在哪、怎么转、怎么停得准</h2>
+<p class="mute">计划学习日：2 月 11 日（周四） · 第九阶段 · 机器人原理 · 约 90 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 68 集 · 晃个不停的机械臂</b><p>试点第一天，机械臂要把料箱放到 90° 的位置，结果它一冲就冲过头，来回晃了好几下才停，差点把箱子甩出去。阿杰挠头：“PID 参数谁调的？”</p><p><strong>任务：</strong>学会正逆运动学和 PID 控制，知道 P、I、D 各管什么。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解正运动学（关节角 → 手的位置）和逆运动学（手的位置 → 关节角）。</li>
+<li>理解 PID 控制：P 看偏差、I 看累计偏差、D 看偏差变化，各自解决什么问题。</li>
+<li>知道 MPC（模型预测控制）的直觉：先往前算几步，再决定现在怎么做。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：预算纠偏</h3>
+<p>你管一个费用预算，目标是每月 100 万：</p>
+<ul>
+<li><strong>P（比例）</strong>：这个月超了 20 万，下个月就砍 20 万的一部分。偏差越大，动作越大。</li>
+<li><strong>I（积分）</strong>：连续几个月都超一点点，累计起来就不少了，要额外再压一压。它专门消灭“一直差一点”的老问题。</li>
+<li><strong>D（微分）</strong>：发现费用在快速下降、马上要回到目标了，就提前松手，免得砍过头。</li>
+</ul>
+<p>机器人关节也是这样：<mark>每秒几百次看“离目标差多少、累计差多少、差距变得多快”，三者加权就是电机该出的力</mark>。</p>
+<div class="box key"><b>一句话记住</b><p><mark>PID 控制量 = Kp × 偏差 + Ki × 累计偏差 + Kd × 偏差变化速度。P 负责冲过去，D 负责刹车，I 负责消灭最后那一点差距。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>正运动学：用三角函数算手在哪</h4>
+<p>两节手臂，上臂长 L1、前臂长 L2，肩转 a1、肘再转 a2。手的位置：</p>
+<p>x = L1·cos(a1) + L2·cos(a1 + a2)，y = L1·sin(a1) + L2·sin(a1 + a2)</p>
+<p>这就是 3.10 课学过的坐标和旋转。关节多了，就把每一节的旋转和平移连乘（3.3 课矩阵乘法、3.10 课位姿变换）。</p>
+<h4>逆运动学：反过来求，可能多解或无解</h4>
+<p>知道手要去哪，求关节角。两节手臂可以用余弦定理直接算；关节多了通常要用数值方法反复逼近。还有两个坑：同一个位置可能有两种姿势（肘朝上或朝下），太远的位置根本够不着（无解）。</p>
+<h4>MPC：下棋的人多想几步</h4>
+<p>PID 只看现在。MPC 有一个“物理模型”，每个时刻先模拟未来 1 秒内几种出力方案，挑最好的，只执行第一步，下一时刻再重新算。它能提前考虑限制（力矩上限、不能摔倒），腿足机器人走路平衡常用它。代价是计算量大。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 正运动学：两节手臂（上臂 0.3 米、前臂 0.25 米），已知两个关节角，求手在哪</span>
+L1, L2 = 0.30, 0.25
+def fk(a1, a2):
+    x = L1 * np.cos(a1) + L2 * np.cos(a1 + a2)
+    y = L1 * np.sin(a1) + L2 * np.sin(a1 + a2)
+    return x, y
+x, y = fk(np.radians(30), np.radians(45))
+print(f"正运动学：肩 30°、肘 45° → 手在 ({x:.3f}, {y:.3f}) 米")
+<span class="cmt"># ② 逆运动学：已知手要到哪，反求关节角（余弦定理）</span>
+def ik(x, y):
+    c2 = (x**2 + y**2 - L1**2 - L2**2) / (2 * L1 * L2)
+    a2 = np.arccos(np.clip(c2, -1, 1))
+    a1 = np.arctan2(y, x) - np.arctan2(L2 * np.sin(a2), L1 + L2 * np.cos(a2))
+    return np.degrees(a1), np.degrees(a2)
+print("逆运动学：反求关节角 = (%.1f°, %.1f°)" % ik(x, y))
+<span class="cmt"># ③ PID：让关节从 0° 转到 90°。像预算纠偏：看偏差（P）、看累计偏差（I）、看偏差变化速度（D）</span>
+def run(kp, ki, kd, seconds=8, dt=0.01):
+    angle, vel, integ, prev_err, hist = 0.0, 0.0, 0.0, 90.0, []
+    for _ in range(int(seconds / dt)):
+        err = 90 - angle                               <span class="cmt"># 偏差：目标 − 现在</span>
+        if abs(err) &lt; 10:                              <span class="cmt"># 快到了才开始累计（防止“积分饱和”）</span>
+            integ += err * dt
+        deriv = (err - prev_err) / dt                  <span class="cmt"># 偏差变化有多快</span>
+        u = kp * err + ki * integ + kd * deriv         <span class="cmt"># 控制量 = 电机出力</span>
+        acc = u - 2.0 * vel - 45                       <span class="cmt"># 关节有摩擦（-2×速度），还有重力往下拉（-45）</span>
+        vel += acc * dt
+        angle += vel * dt
+        prev_err = err
+        hist.append(angle)
+    h = np.array(hist)
+    return h.max() - 90, h[-1]
+for name, k in {"只用 P": (10, 0, 0), "P+D": (10, 0, 5), "P+I+D": (10, 10, 5)}.items():
+    over, final = run(*k)
+    print(f"{name:&lt;6} 超调 {max(over, 0):5.1f}°，最后停在 {final:5.1f}°")</pre>
+<p class="mute">运行结果：</p>
+<pre>正运动学：肩 30°、肘 45° → 手在 (0.325, 0.391) 米
+逆运动学：反求关节角 = (30.0°, 45.0°)
+只用 P   超调  25.3°，最后停在  85.5°
+P+D    超调   0.0°，最后停在  85.5°
+P+I+D  超调   1.3°，最后停在  89.9°</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>fk(np.radians(30), np.radians(45))</code></td><td>角度先转成弧度再算三角函数。手在 (0.325, 0.391) 米。</td></tr>
+<tr><td><code>ik(x, y)</code></td><td>余弦定理先求肘角，再求肩角；反求得 (30°, 45°)，和正运动学对上了。<code>np.clip</code> 防止够不着时出错。</td></tr>
+<tr><td><code>if abs(err) &lt; 10: integ += err * dt</code></td><td>离目标 10° 以内才开始累计偏差。否则一开始的大偏差会让 I 积累太多，导致严重冲过头（叫“积分饱和”）。</td></tr>
+<tr><td><code>acc = u - 2.0 * vel - 45</code></td><td>简化的物理：电机出力减去摩擦，再减去一直往下拉的重力。</td></tr>
+<tr><td>三种结果</td><td>只用 P：冲过头 25°，最后还差 4.5°（被重力拉住）；P+D：不冲过头，但还是差 4.5°；P+I+D：几乎不冲过头，停在 89.9°。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>只用 P 永远差一点：重力一直往下拉，P 要有偏差才会出力，所以会停在“出力刚好抵消重力”的位置，偏差 = 45 ÷ Kp = 4.5°。这叫<strong>稳态误差</strong>。加大 Kp 能减小它，但会冲得更猛；真正消灭它要靠 I。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：你身边到处是 PID</b><p>烤箱温控、注塑机温度、空压机压力、传送带速度，几乎都是 PID。设备工程师说“参数没调好，温度一直在晃”，就是 Kp 太大、Kd 太小。</p></div>
+<div class="box eg"><b>财务场景：滚动预测就是 MPC</b><p>每月做一次滚动预测：根据最新情况，重新预测未来 12 个月，制定本月行动，下个月再滚动一次。这和 MPC“往前看几步，只执行第一步，然后重算”完全一样。</p></div>
+<div class="box eg"><b>前沿连接：量产 Atlas 有 56 个自由度</b><p>波士顿动力在 CES 2026 发布了量产版 Atlas，开始商业生产：56 个自由度，两块电池可以自己热插拔，工作温度 −20°C～40°C，防护等级 IP67。2026 年的产量已全部给了现代汽车集团和谷歌 DeepMind（合作接入 Gemini Robotics 模型）。56 个关节，每个都要一套运动学和控制在每秒几百次地实时运行。<br>来源：<a href="https://www.theregister.com/2026/01/06/boston_dynamics_atlas_production/" target="_blank" rel="noopener">The Register：Boston Dynamics' humanoid robot is already in production（2026-01-06）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>正运动学：关节角 → 手的位置（三角函数、矩阵连乘）。</li>
+<li>逆运动学：位置 → 关节角，可能多解或无解。</li>
+<li>PID：P 冲过去、D 刹车、I 消灭稳态误差；要防积分饱和。</li>
+<li>只用 P 有稳态误差 = 外力 ÷ Kp。</li>
+<li>MPC：往前模拟几步、只执行第一步、再重算，像滚动预测。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>肩 0°、肘 0°（手臂伸直），手在哪？
+<details><summary>点击查看参考答案</summary><p>(0.55, 0)，两节长度相加。</p></details></li>
+<li>只用 P，把 Kp 从 10 改成 20，最后停在多少度？超调多少？
+<details><summary>点击查看参考答案</summary><p><code>run(20, 0, 0)</code>：停在约 87.8°（稳态误差 45 ÷ 20 ≈ 2.25°），但超调增加到约 40°。</p></details></li>
+<li>手要到 (0.6, 0)，<code>ik</code> 会怎样？为什么？
+<details><summary>点击查看参考答案</summary><p>两节加起来只有 0.55 米，够不着。<code>c2</code> 大于 1，被 <code>np.clip</code> 截成 1，结果是手臂伸直指向那个方向（肘角 0°），只能尽量靠近。</p></details></li>
+<li>用预算的例子，解释为什么 I 能消灭“一直差一点”。
+<details><summary>点击查看参考答案</summary><p>每月都超 2 万，P 每次只砍一点，不够；I 把这些 2 万累计起来，累计越多压得越狠，直到真正回到 100 万，累计才停止增长。</p></details></li>
+<li><strong>真实工作题</strong>：你们的月度费用控制或库存控制，更像 P、PI 还是 PID？有没有“纠偏过头”的经历（砍费用太狠，下个月又补回来）？
+<details><summary>点击查看提示</summary><p>“纠偏过头”往往是只看当月偏差（P 太大），没看趋势（缺 D）。可以在月度报表里加一列“偏差变化”，提前判断是否已经在回归。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：PID 调参小游戏</b><p>自己输入 Kp、Ki、Kd，看关节每秒转到多少度，能不能又快又稳地停在 90°。</p><pre># PID 调参小游戏：自己填 Kp、Ki、Kd，看关节能不能又快又稳地停在 90°
+kp, ki, kd = (float(s) for s in input(&quot;输入 Kp Ki Kd（空格隔开，例如 10 10 5）：&quot;).split())
+angle = vel = integ = 0.0
+prev = 90.0
+for t in range(800):
+    err = 90 - angle
+    if abs(err) &lt; 10:
+        integ += err * 0.01
+    u = kp * err + ki * integ + kd * (err - prev) / 0.01
+    vel += (u - 2 * vel - 45) * 0.01
+    angle += vel * 0.01
+    prev = err
+    if t % 100 == 99:
+        print(f&quot;{(t + 1) / 100:.0f} 秒：{angle:6.1f}° &quot; + &quot;█&quot; * int(max(angle, 0) / 5))
+print(&quot;🎯 稳稳停住！&quot; if abs(angle - 90) &lt; 1 else &quot;再调调参数试试&quot;)</pre><p class="mute">运行效果：</p><pre>输入 Kp Ki Kd（空格隔开，例如 10 10 5）：10 10 5
+1 秒：  66.8° █████████████
+2 秒：  83.2° ████████████████
+3 秒：  89.5° █████████████████
+4 秒：  91.3° ██████████████████
+...
+8 秒：  89.9° █████████████████
+🎯 稳稳停住！</pre><p><strong>加分挑战：</strong>试试 10 0 0 和 10 0 5，看看只用 P、只用 PD 各停在哪里。</p><button class="btn wbtn" data-work="9.2">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你像做预算纠偏一样调参：加 D 刹车，不再冲过头；加 I 消灭最后那几度的差距。机械臂稳稳停在 90°。老周拍拍你：“财务也能调机器人，服了。”</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 9.3 课：运动规划与仿真。</strong>仓库里的机器人怎么找到最短路线绕过货架？A* 为什么比“地毯式搜索”快很多？为什么机器人公司都先在电脑里仿真？</p>
+</template>
+<template id="tpl-9.3">
+<h2>第 9.3 课：运动规划与仿真：绕开货架找最短路</h2>
+<p class="mute">计划学习日：2 月 12 日（周五） · 第九阶段 · 机器人原理 · 约 85 分钟</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 69 集 · 迷路的搬运车</b><p>仓库新来的搬运机器人每次取货都绕远路，有时还卡在货架之间转圈。小美说：“它好像在一格一格地‘地毯式’找路。”</p><p><strong>任务：</strong>学会 A* 寻路、RRT 的思路，以及为什么机器人公司都离不开仿真。</p></div><!--/story-->
+
+<h3 id="p1"><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 A* 搜索：已走的路 + 估计还要走的路，先探索最有希望的方向。</li>
+<li>知道 RRT：在高维空间（机械臂几十个关节）里随机撒点找路。</li>
+<li>理解仿真为什么重要：安全、便宜、可以并行千万次。</li>
+</ol>
+
+<h3 id="p2"><small>二</small>通俗解释：找仓库里的货</h3>
+<p>新员工去仓库找货：<strong>笨办法</strong>是从门口开始，一圈一圈往外找，每条通道都看一遍，总能找到，但很慢（这就是 Dijkstra / 广度优先）。</p>
+<p><strong>老员工</strong>知道货大概在东北角，会优先往那个方向走，只在被货架挡住时才绕一下。<mark>A* 就是老员工：每一步都估算“已经走了多少 + 大概还要走多少”，总数最小的方向先走</mark>。</p>
+<div class="box key"><b>一句话记住</b><p><mark>A* 优先级 = 已走步数 g + 估计剩余距离 h。只要 h 不高估真实距离，A* 一定找到最短路，而且比地毯式搜索快得多。</mark></p></div>
+
+<h3 id="p3"><small>三</small>底层原理</h3>
+<h4>A* 的三样东西</h4>
+<ul>
+<li><strong>g</strong>：从起点到这里已经走了几步（确定的）；</li>
+<li><strong>h</strong>：从这里到终点大概还要几步（估的）。网格上只能上下左右走时，用<strong>曼哈顿距离</strong> = 横向差 + 纵向差，它从不高估；</li>
+<li><strong>优先队列（堆）</strong>：所有待探索的格子按 g + h 排队，每次取最小的（像 Excel 每次按某列升序后取第一行，但更快）。</li>
+</ul>
+<h4>RRT：维度太高时随机撒点</h4>
+<p>仓库地图是 2 维的，可以划格子。机械臂有 7 个关节，就是 7 维空间，划格子会多到算不完。<strong>RRT（快速扩展随机树）</strong>的办法是：随机撒一个点，从已有的树上最近的点朝它长一小步，如果不撞就保留，直到长到目标附近。找到的路不一定最短，但很快。</p>
+<h4>仿真：先在电脑里摔一万次</h4>
+<p>真机器人摔一次可能坏几万块，还可能伤人。仿真器里可以同时开几千个机器人，一晚上练习相当于真实世界几年。问题是仿真和现实总有差距，这是 9.5 课的主题。</p>
+
+<h3 id="p4"><small>四</small>代码实操</h3>
+<pre>import heapq
+<span class="cmt"># 仓库地图：# 是货架，S 是机器人，G 是要去的货位</span>
+grid = ["S.............",
+        "..<span class="cmt">####..####..",</span>
+        "..............",
+        "..<span class="cmt">####..####..",</span>
+        "..............",
+        "..<span class="cmt">####..####..",</span>
+        ".............G"]
+H, W = len(grid), len(grid[0])
+find = lambda ch: next((r, c) for r in range(H) for c in range(W) if grid[r][c] == ch)
+start, goal = find("S"), find("G")
+def search(use_heuristic):
+    h = (lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])) if use_heuristic else (lambda p: 0)
+    frontier = [(h(start), 0, start)]          <span class="cmt"># (预估总代价, −已走步数, 位置)：先拿总代价最小的；一样小时先拿走得远的</span>
+    came, cost, explored = {start: None}, {start: 0}, 0
+    while frontier:
+        _, neg_g, cur = heapq.heappop(frontier)
+        g = -neg_g
+        explored += 1
+        if cur == goal:
+            break
+        r, c = cur
+        for nxt in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            if 0 &lt;= nxt[0] &lt; H and 0 &lt;= nxt[1] &lt; W and grid[nxt[0]][nxt[1]] != "<span class="cmt">#":</span>
+                if nxt not in cost or g + 1 &lt; cost[nxt]:
+                    cost[nxt] = g + 1
+                    came[nxt] = cur
+                    heapq.heappush(frontier, (g + 1 + h(nxt), -(g + 1), nxt))
+    path, p = [], goal                          <span class="cmt"># 从终点顺着“从哪来”倒推回起点</span>
+    while p:
+        path.append(p)
+        p = came[p]
+    return path[::-1], explored
+for name, flag in [("Dijkstra（不估距离）", False), ("A*（估曼哈顿距离）", True)]:
+    path, n = search(flag)
+    print(f"{name}：路径 {len(path) - 1} 步，检查了 {n} 个格子")
+path, _ = search(True)
+rows = [list(r) for r in grid]
+for r, c in path[1:-1]:
+    rows[r][c] = "*"
+print("\n".join("".join(r) for r in rows))</pre>
+<p class="mute">运行结果：</p>
+<pre>Dijkstra（不估距离）：路径 19 步，检查了 74 个格子
+A*（估曼哈顿距离）：路径 19 步，检查了 20 个格子
+S*************
+..####..####.*
+.............*
+..####..####.*
+.............*
+..####..####.*
+.............G</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>find = lambda ch: next(...)</code></td><td>在地图里找到 S 和 G 的行列位置。</td></tr>
+<tr><td><code>h = lambda p: abs(...) + abs(...)</code></td><td>曼哈顿距离。不用估计时 h 恒为 0，A* 就退化成 Dijkstra。</td></tr>
+<tr><td><code>heapq.heappop(frontier)</code></td><td>从“堆”里取出优先级最小的格子。堆是一种总能很快拿到最小值的数据结构。</td></tr>
+<tr><td><code>(g + 1 + h(nxt), -(g + 1), nxt)</code></td><td>排队依据：先比 g + h；一样时比 −g，也就是先拿走得更远的，避免在一样好的路之间来回试。</td></tr>
+<tr><td><code>came[nxt] = cur</code></td><td>记下“从哪来”。到终点后顺着它倒推回起点，就得到路径。</td></tr>
+<tr><td>结果</td><td>两种方法都找到 19 步的最短路，但 Dijkstra 检查了 74 个格子，A* 只检查了 20 个。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>h 不能高估。如果你把 h 乘以 3（太乐观地以为“很近了”），A* 会更快，但可能绕远路，不再保证最短。很多实际系统故意这样做，用一点路径质量换速度。</p></div>
+
+<h3 id="p5"><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：AGV 和叉车调度</b><p>仓库里的 AGV（自动导引车）每次接到任务，都要规划从当前位置到货位的路。多台车同时跑，还要避免互相堵住。仓库布局（货架怎么摆、通道多宽）直接影响路径长度和效率，这也是仓储改造项目里要算的账。</p></div>
+<div class="box eg"><b>财务场景：仿真的钱怎么算</b><p>仿真要 GPU 算力（云成本），但能大幅减少真机测试的损坏和人工。机器人公司的研发预算里，“仿真算力”往往是一大块。BP 要比较：多花 100 万 GPU，能省多少真机测试和多久的上市时间。</p></div>
+<div class="box eg"><b>前沿连接：大模型负责“想步骤”</b><p>谷歌 DeepMind 2026 年 7 月 30 日发布 Gemini Robotics 2 系列。其中 Gemini Robotics ER 2 是负责高层规划的“大脑”：把持续几分钟的任务拆成多步，跟踪进度，失败时自我纠正，还能协调多台机器人；具体动作交给 VLA 模型执行（9.7 课）。传统的 A*、RRT 负责“路怎么走”，大模型负责“先做什么后做什么”。<br>来源：<a href="https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/" target="_blank" rel="noopener">Google DeepMind：Gemini Robotics 2 brings whole-body intelligence to robots（2026-07-30）</a></p></div>
+
+<h3 id="p6"><small>六</small>本节总结</h3>
+<ol>
+<li>A* 优先级 = g（已走）+ h（估计剩余）；h 不高估就保证最短。</li>
+<li>曼哈顿距离 = 横向差 + 纵向差，适合只能上下左右走的网格。</li>
+<li>本课：同样 19 步最短路，Dijkstra 查了 74 格，A* 只查 20 格。</li>
+<li>高维空间（机械臂）用 RRT 随机撒点找路。</li>
+<li>仿真：安全、便宜、可并行；但和现实有差距。</li>
+</ol>
+
+<h3 id="p7"><small>七</small>课后练习</h3>
+<ol>
+<li>为什么 h 恒为 0 时，A* 就变成了 Dijkstra？
+<details><summary>点击查看参考答案</summary><p>优先级只剩 g，完全不看目标方向，只能按离起点远近一圈圈往外找。</p></details></li>
+<li>如果机器人可以斜着走（8 个方向），曼哈顿距离还合适吗？
+<details><summary>点击查看参考答案</summary><p>不合适，会高估（斜走一步就能同时减少横向和纵向各 1）。可以用“切比雪夫距离” max(横向差, 纵向差)，或欧几里得距离。</p></details></li>
+<li>为什么 7 个关节的机械臂不用划格子的 A*？
+<details><summary>点击查看参考答案</summary><p>每个关节分 100 格，就有 100 的 7 次方 = 10¹⁴ 个格子，存不下也算不完。RRT 只在需要的地方随机撒点。</p></details></li>
+<li>在地图里把第一行第 13 列（右上角往下那条通道）改成货架 #，再运行，路径会变成几步？
+<details><summary>点击查看参考答案</summary><p>把 <code>grid[0]</code> 改成 <code>"S............#"</code>（最后一个字符改成 #）后运行，A* 会提前一格往下拐、再往右，最短路仍是 19 步（网格上只要不走回头路，上下左右的总步数一样）。</p></details></li>
+<li><strong>真实工作题</strong>：画一张你们仓库的简图，标出最常拣货的 5 个货位。现在拣货员每天大概走多少路？如果把最常用的货放到离出口最近的位置，能省多少？
+<details><summary>点击查看提示</summary><p>这叫 ABC 分类储位优化：A 类（出库最频繁）放最近。可以用本课的代码，把仓库画成网格，算每个货位到出口的步数，再乘以每天出库次数。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：我的仓库寻路器</b><p>改一改地图（# 是货架），看看机器人用 A* 怎么绕过货架找到最短路。</p><pre># 我的仓库寻路器：改地图（# 是货架），看机器人怎么走
+import heapq
+grid = [&quot;S...#.....&quot;,
+        &quot;.##.#.###.&quot;,
+        &quot;.#......#.&quot;,
+        &quot;.#.###.#..&quot;,
+        &quot;...#...#.G&quot;]
+H, W = len(grid), len(grid[0])
+pos = {ch: (r, c) for r in range(H) for c in range(W) for ch in &quot;SG&quot; if grid[r][c] == ch}
+start, goal = pos[&quot;S&quot;], pos[&quot;G&quot;]
+h = lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+frontier, came, cost = [(h(start), start)], {start: None}, {start: 0}
+while frontier:
+    _, cur = heapq.heappop(frontier)
+    if cur == goal:
+        break
+    for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        n = (cur[0] + dr, cur[1] + dc)
+        if 0 &lt;= n[0] &lt; H and 0 &lt;= n[1] &lt; W and grid[n[0]][n[1]] != &quot;#&quot; and cost[cur] + 1 &lt; cost.get(n, 999):
+            cost[n], came[n] = cost[cur] + 1, cur
+            heapq.heappush(frontier, (cost[n] + h(n), n))
+rows = [list(r) for r in grid]
+p = came.get(goal)
+while p and p != start:
+    rows[p[0]][p[1]] = &quot;*&quot;
+    p = came[p]
+print(&quot;\n&quot;.join(&quot;&quot;.join(r) for r in rows))
+print(&quot;一共&quot;, cost.get(goal, &quot;走不通&quot;), &quot;步&quot;)</pre><p class="mute">运行效果：</p><pre>S***#*****
+.##*#*###*
+.#.***..#*
+.#.###.#.*
+...#...#.G
+一共 17 步</pre><p><strong>加分挑战：</strong>把一个通道堵上（改成 #），看路线怎么变；如果完全走不通，程序会说什么？</p><button class="btn wbtn" data-work="9.3">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>换成 A* 以后，搬运车每次只检查原来四分之一的格子，路线也是最短的。你顺手用同一段代码算了“常用货放哪最近”，提议把出库最多的 20 种料挪到门口。拣货路程少了三成。</p></div><!--/story-->
+<h3 id="p8"><small>八</small>下一节预告</h3>
+<p><strong>第 9.4 课：强化学习原理。</strong>不告诉机器人怎么走，只告诉它“走到终点 +10，掉坑 −10”，它能自己学会吗？价值函数、Q 学习、PPO 是怎么回事？</p>
+</template>
+<template id="tpl-9.4-9.6">
+<h2>周末合集 · 2 月 13 日（周六）：第 9.4～9.6 课</h2>
+<p class="mute">计划学习日：2 月 13 日（周六） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 70 集 · 机器人自己学会了</b><p>周末，阿杰带来三种训练机器人的办法：让它自己试错（强化学习）、在仿真里先练一万遍（Sim-to-Real）、让老师傅戴着设备示范（模仿学习）。可是仿真里练得好好的机器人，一到仓库就推翻了箱子；照着两个老师傅学的机器人，直直撞上了柱子。</p><p><strong>任务：</strong>周末三课：强化学习（价值、Q 学习、PPO）、Sim-to-Real 和域随机化、模仿学习和 Diffusion Policy。</p></div><!--/story-->
+<h3 id="L94" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 9.4 课：强化学习原理：不教动作，只给奖励，它自己学会</h3>
+<p class="mute">第九阶段 · 机器人原理 · 约 95 分钟 · 难课</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 MDP 的五个要素：状态、动作、奖励、转移、折扣。</li>
+<li>理解价值函数和 Q 值：“这个位置值多少”“在这里做这个动作值多少”。</li>
+<li>知道策略梯度和 PPO 的直觉：好动作多做，坏动作少做，但每次别改太多。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：销售提成制度</h3>
+<p>你不会教销售员每句话怎么说，只定规则：<mark>签单有提成，丢单扣分，拖太久也有成本</mark>。销售员自己摸索，慢慢知道哪些做法有效。</p>
+<p>强化学习就是这样训练机器人：不给标准答案，只给<strong>奖励</strong>。机器人反复试，记住哪些动作带来高奖励。</p>
+<ul>
+<li><strong>状态</strong>：现在在哪、看到什么；</li>
+<li><strong>动作</strong>：上下左右、关节出力多少；</li>
+<li><strong>奖励</strong>：到终点 +10、掉坑 −10、每走一步 −1；</li>
+<li><strong>折扣 γ</strong>：未来的奖励打折算（和 8.16 课的 NPV 折现一模一样）。</li>
+</ul>
+<div class="box key"><b>一句话记住</b><p><mark>强化学习 = 试错 + 奖励。价值 = 现在的奖励 + 折扣 × 下一步的价值；学会了价值，每一步都往价值最高的方向走就行。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>价值函数：每个格子“值多少钱”</h4>
+<p>终点旁边的格子价值最高（一步就拿到 +10），离得越远价值越低（要多走几步，每步 −1，还要打折）。这个关系叫<strong>贝尔曼方程</strong>：价值(这里) = 最好的动作的［奖励 + γ × 价值(下一格)］。反复用这个公式更新所有格子，价值就会稳定下来，这叫<strong>价值迭代</strong>。</p>
+<h4>Q 学习：不知道规则也能学</h4>
+<p>价值迭代要知道地图规则（走一步会到哪）。现实中机器人不知道，只能试。<strong>Q 学习</strong>记一张表：Q(位置, 动作) = 这样做大概值多少。每试一步，就把 Q 往“实际奖励 + γ × 下一格最好的 Q”挪一点（本课挪 10%）。还要留 20% 的机会随机试新动作（探索），不然可能永远发现不了更好的路。</p>
+<h4>策略梯度和 PPO</h4>
+<p>机器人关节的状态和动作是连续的，没法列表。于是用神经网络直接输出“该做什么动作”（策略），用梯度下降（3.9 课）调整：<strong>带来高于预期奖励的动作，以后提高它的概率；低于预期的，降低概率</strong>。PPO 加了一个“限速器”：每次更新，新策略和旧策略的概率比不能超出 0.8～1.2 之间，防止一次改太多把学好的东西毁了。像绩效改革每年只调 20%，避免团队崩溃。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># 小机器人在 4×4 的车间里：走到 G 得 +10，掉进坑 X 得 −10，每走一步 −1（时间也是成本）</span>
+grid = ["....",
+        ".X..",
+        "...X",
+        "...G"]
+acts = {"↑": (-1, 0), "↓": (1, 0), "←": (0, -1), "→": (0, 1)}
+def step(s, a):
+    r, c = s[0] + acts[a][0], s[1] + acts[a][1]
+    if not (0 &lt;= r &lt; 4 and 0 &lt;= c &lt; 4):
+        r, c = s                                         <span class="cmt"># 撞墙原地不动</span>
+    cell = grid[r][c]
+    reward = 10 if cell == "G" else -10 if cell == "X" else -1
+    return (r, c), reward, cell in "GX"                  <span class="cmt"># 新位置、奖励、是否结束</span>
+<span class="cmt"># ① 价值迭代：每个格子的“价值” = 走最好的一步得到的奖励 + 下一格价值 × 折扣</span>
+V, gamma = np.zeros((4, 4)), 0.9
+for _ in range(50):
+    for r in range(4):
+        for c in range(4):
+            if grid[r][c] in "GX":
+                continue
+            best = -1e9
+            for a in acts:
+                s2, rew, done = step((r, c), a)
+                best = max(best, rew + (0 if done else gamma * V[s2]))
+            V[r, c] = best
+print("价值表（越大越好）：")
+print(np.round(V, 1))
+<span class="cmt"># ② Q 学习：不知道地图规则，只靠自己试错，记下“在这格做这个动作”值多少</span>
+Q = {}
+for ep in range(2000):
+    s, done = (0, 0), False
+    while not done:
+        qs = [Q.get((s, a), 0) for a in acts]
+        a = rng.choice(list(acts)) if rng.random() &lt; 0.2 else list(acts)[int(np.argmax(qs))]   <span class="cmt"># 20% 随机探索</span>
+        s2, rew, done = step(s, a)
+        target = rew + (0 if done else gamma * max(Q.get((s2, b), 0) for b in acts))
+        Q[(s, a)] = Q.get((s, a), 0) + 0.1 * (target - Q.get((s, a), 0))                     <span class="cmt"># 往目标挪 10%</span>
+        s = s2
+print("Q 学习学到的策略：")
+for r in range(4):
+    print(" ".join(grid[r][c] if grid[r][c] in "GX" else max(acts, key=lambda a: Q.get(((r, c), a), 0)) for c in range(4)))</pre>
+<p class="mute">运行结果：</p>
+<pre>价值表（越大越好）：
+[[ 1.8  3.1  4.6  3.1]
+ [ 3.1  0.   6.2  4.6]
+ [ 4.6  6.2  8.   0. ]
+ [ 6.2  8.  10.   0. ]]
+Q 学习学到的策略：
+↓ → ↓ ←
+↓ X ↓ ←
+→ ↓ ↓ X
+→ → → G</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def step(s, a)</code></td><td>环境规则：走一步到哪、得多少奖励、是否结束。撞墙就原地不动。</td></tr>
+<tr><td><code>best = max(best, rew + ... gamma * V[s2])</code></td><td>贝尔曼方程：四个方向里挑“奖励 + 折扣 × 下一格价值”最大的。重复 50 轮，价值稳定下来。</td></tr>
+<tr><td>价值表</td><td>G 旁边是 10，越远越低；左上角起点 1.8。坑和终点本身不算（记为 0）。</td></tr>
+<tr><td><code>rng.random() &lt; 0.2</code></td><td>20% 的时候随机走（探索），80% 走当前认为最好的（利用）。</td></tr>
+<tr><td><code>Q[(s, a)] += 0.1 * (target - Q[(s, a)])</code></td><td>往目标挪 10%，像移动平均。2000 局后学到的策略，箭头都绕开了两个坑 X，走向 G。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>奖励设计不好，机器人会“钻空子”。比如只奖励“离终点更近”，它可能学会在终点附近来回晃刷分，而不是走进去。这和 KPI 设计一样：考核什么，就得到什么，包括你不想要的。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>机器人走路：强化学习的主战场</b><p>腿足机器人走路、跑步、摔倒后爬起来，现在主要靠在仿真里用 PPO 训练：奖励“往前走”“身体平稳”“少耗电”，惩罚“摔倒”“关节力矩过大”。几千个仿真机器人一起练几个小时，就相当于真实世界几年（9.5 课）。</p></div>
+<div class="box eg"><b>财务场景：折扣 γ 就是折现率</b><p>γ = 0.9 表示下一步的奖励只值现在的 90%。γ 越小，机器人越“短视”，只在乎眼前；γ 越大，越重视长远。这和你用 12% 还是 8% 折现率做 NPV，会改变项目排序，是同一回事。</p></div>
+<div class="box eg"><b>前沿连接：真实世界里练 15 分钟就变快 3 倍</b><p>Physical Intelligence 2026 年 3 月 19 日发布 RL Token（RLT）方法：让大模型 π0.6 输出一个压缩的“RL 记号”，再用一个很小的强化学习网络在它上面学，微调大模型给出的动作，而不是重训整个大模型。插网线任务只用了约 15 分钟机器人数据（两小时实验含复位），最精细阶段的速度提升最高 3 倍；插网线的中位耗时 66 步，比人遥操作（146 步）还快。<br>来源：<a href="https://pi.website/research/rlt" target="_blank" rel="noopener">Physical Intelligence：RL Tokens（2026-03-19）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>MDP：状态、动作、奖励、转移、折扣 γ。</li>
+<li>贝尔曼方程：价值 = 最好动作的［奖励 + γ × 下一格价值］；反复更新 = 价值迭代。</li>
+<li>Q 学习：不知道规则，靠试错更新 Q 表；要留一部分探索。</li>
+<li>策略梯度：好于预期的动作多做；PPO 限制每次改动幅度（0.8～1.2）。</li>
+<li>奖励设计像 KPI 设计：小心被钻空子。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把 γ 改成 0.5，起点 (0,0) 的价值变成多少？为什么变成负数？
+<details><summary>点击查看参考答案</summary><p>约 −1.62。终点的 +10 离得远，打折打得太狠，几乎看不到了，眼前每步 −1 的成本反而占主导。</p></details></li>
+<li>价值表里 (2,2) 是 8.0，怎么用贝尔曼方程验算？
+<details><summary>点击查看参考答案</summary><p>从 (2,2) 往下到 (3,2)：奖励 −1 + 0.9 × 10 = 8.0。</p></details></li>
+<li>把探索率从 0.2 改成 0，会发生什么风险？
+<details><summary>点击查看参考答案</summary><p>机器人只走一开始“碰巧不错”的路，可能永远发现不了更好的路线。这个小地图可能仍能学会，但复杂环境里常会卡在次优策略。</p></details></li>
+<li>PPO 为什么要限制每次更新幅度？
+<details><summary>点击查看参考答案</summary><p>一批数据有偶然性，改太多可能把已经学好的行为毁掉，之后再也采不到好数据。限速让学习更稳定。</p></details></li>
+<li><strong>真实工作题</strong>：你们工厂有哪个 KPI 被“钻过空子”？（比如只考核准时交货率，结果大家把交期报得很宽。）如果给机器人设计奖励，你会怎么避免？
+<details><summary>点击查看提示</summary><p>常见办法：多个指标一起考核（准时率 + 交期长度），对明显的作弊行为直接惩罚，并定期抽查实际行为，而不只看数字。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 9.5 课：Sim-to-Real 与腿足运动。</strong>在仿真里练得再好，一到真实世界就摔倒，为什么？“域随机化”怎么让机器人适应没见过的地面和箱子？</p>
+<h3 id="L95" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 9.5 课：Sim-to-Real 与腿足运动：仿真里练好，真实世界别摔</h3>
+<p class="mute">第九阶段 · 机器人原理 · 约 85 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解“仿真到现实的差距”从哪来：质量、摩擦、电机延迟、传感器噪声。</li>
+<li>掌握域随机化：在仿真里故意把环境弄得五花八门，练出“见过世面”的控制器。</li>
+<li>了解腿足机器人走路的基本思路：步态、平衡、强化学习训练。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：只在一个门店培训的店员</h3>
+<p>新店员只在一家安静的旗舰店培训，客人少、货齐全。调到一家人多、缺货、系统老卡的门店，就手忙脚乱。<mark>更好的培训是：让他轮岗不同门店、不同时段、不同突发情况</mark>，见过的情况越多，到哪都不慌。</p>
+<p>机器人也是这样：仿真里的地面、箱子、电机都是“标准的”，真实世界却各不相同。<strong>域随机化</strong>就是在仿真里随机改变箱子重量、地面摩擦、电机力度、传感器噪声，让控制器在“千店轮岗”中练出来。</p>
+<div class="box key"><b>一句话记住</b><p><mark>Sim-to-Real 差距 = 仿真的“标准世界”和真实的“五花八门”不一样。域随机化：训练时故意把世界弄乱，练出不挑环境的控制器。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>差距从哪来</h4>
+<table class="stack"><thead><tr><th>来源</th><th>例子</th><th>常见办法</th></tr></thead><tbody>
+<tr><td>物理参数</td><td>质量、摩擦、关节间隙</td><td>随机化 + 实测校准</td></tr>
+<tr><td>电机</td><td>力矩达不到标称、有延迟</td><td>建电机模型、随机化延迟</td></tr>
+<tr><td>传感器</td><td>摄像头噪声、IMU 漂移（8.4 课）</td><td>训练时加噪声</td></tr>
+<tr><td>环境</td><td>地面材质、台阶、光照</td><td>随机地形、随机贴图</td></tr>
+</tbody></table>
+<h4>为什么“刚好够用”的控制器最危险</h4>
+<p>在标准仿真里，只要能完成任务，你可能会挑最省力的方案。但它刚好“卡着线”成功：箱子重一点、地面滑一点，就失败了。这和财务预算只按“基准情景”做、不留余量是一个道理（8.17 课敏感性分析）。</p>
+<h4>腿足机器人怎么走路</h4>
+<p>走路是一连串“快要摔倒又接住”：每一步都要决定脚落在哪、什么时候抬脚、身体怎么保持平衡。传统方法用 MPC（9.2 课）根据物理模型算落脚点；现在主流是在仿真里用 PPO（9.4 课）训练神经网络策略，奖励前进和平稳、惩罚摔倒，加上域随机化，然后直接部署到真机器人上。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(3)
+<span class="cmt"># 机器人把箱子推到 1 米处。仿真里箱子 1 kg、摩擦 0.5；真实世界的箱子轻重、地面滑不滑都不一样</span>
+def trial(kp, kd, m, mu, dt=0.01):
+    x = v = 0.0
+    for t in range(200):                              <span class="cmt"># 2 秒</span>
+        f = kp * (1 - x) - kd * v                      <span class="cmt"># 控制器：离目标越远推得越用力，速度快了就收一点</span>
+        fric = mu * m * 9.8 * np.sign(v) if abs(v) &gt; 1e-3 else 0
+        v += (f - fric) / m * dt
+        x += v * dt
+        if x &gt; 1.15:                                   <span class="cmt"># 冲过头撞到货架</span>
+            return False
+    return abs(x - 1) &lt; 0.05                           <span class="cmt"># 2 秒内停在目标 ±5 厘米</span>
+cands = [(kp, kd) for kp in [10, 20, 40, 80] for kd in [0, 1, 3, 6, 10]]
+<span class="cmt"># ① 只在“标准仿真”里挑：箱子 1 kg、摩擦 0.5；能成功的里面挑最省力的（kp 最小，省电、少磨损）</span>
+ok = [c for c in cands if trial(*c, 1.0, 0.5)]
+gentle = min(ok, key=lambda c: (c[0], c[1]))
+<span class="cmt"># ② 域随机化：在 200 个随机的箱子（0.6～1.6 kg）和地面（摩擦 0.1～0.8）上试，挑平均成功率最高的</span>
+worlds = [(rng.uniform(0.6, 1.6), rng.uniform(0.1, 0.8)) for _ in range(200)]
+rate = lambda c, ws: np.mean([trial(*c, m, mu) for m, mu in ws])
+robust = max(cands, key=lambda c: rate(c, worlds))
+<span class="cmt"># ③ 拿到“真实世界”（另一批没见过的箱子和地面）测试</span>
+real = [(rng.uniform(0.6, 1.6), rng.uniform(0.1, 0.8)) for _ in range(200)]
+print(f"仿真里能成功的组合：{len(ok)} 个")
+print(f"只在标准仿真里调：kp={gentle[0]}, kd={gentle[1]}，真实成功率 {rate(gentle, real):.0%}")
+print(f"域随机化调出来的：kp={robust[0]}, kd={robust[1]}，真实成功率 {rate(robust, real):.0%}")</pre>
+<p class="mute">运行结果：</p>
+<pre>仿真里能成功的组合：4 个
+只在标准仿真里调：kp=10, kd=0，真实成功率 8%
+域随机化调出来的：kp=80, kd=10，真实成功率 96%</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def trial(kp, kd, m, mu)</code></td><td>模拟 2 秒推箱子：控制器是 9.2 课的 PD；冲过 1.15 米算撞货架失败，最后停在 ±5 厘米内算成功。</td></tr>
+<tr><td><code>fric = mu * m * 9.8 * np.sign(v)</code></td><td>摩擦力 = 摩擦系数 × 重量，方向和运动相反。速度几乎为 0 时不算，避免来回抖。</td></tr>
+<tr><td><code>min(ok, key=lambda c: (c[0], c[1]))</code></td><td>在标准仿真能成功的组合里，挑 kp 最小（最省力）的。</td></tr>
+<tr><td><code>max(cands, key=lambda c: rate(c, worlds))</code></td><td>域随机化：在 200 个随机世界里平均成功率最高的组合。</td></tr>
+<tr><td><code>real = [...]</code></td><td>另一批从没见过的随机世界，模拟“真实部署”。结果：省力方案只有 8%，域随机化方案 96%。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>随机化的范围要覆盖真实世界。练的时候箱子都在 0.6～1.6 kg，真实来了 2～3 kg 的箱子，成功率会掉到约 39%。但范围也不能无限大：太宽会让控制器变得过于保守、动作很慢。范围要靠实测数据来定。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：样品测试 vs 量产</b><p>样品在实验室测试都合格，量产后不同批次材料、不同产线、不同季节温湿度，就出问题。工程上叫“工艺窗口”：参数在一定范围内波动，产品都要合格。域随机化就是给机器人控制器做“工艺窗口”验证。</p></div>
+<div class="box eg"><b>财务场景：用情景而不是单点做预算</b><p>只用一个基准数做预算，就像只在标准仿真里调参。更稳的做法是：在一组随机情景（汇率、原料价、销量）下都算一遍，选在大多数情景下表现都不错的方案（蒙特卡洛，8.11 课）。</p></div>
+<div class="box eg"><b>前沿连接：开源物理引擎 Newton</b><p>英伟达、谷歌 DeepMind 和迪士尼研究院联合开发了开源 GPU 物理引擎 Newton，由 Linux 基金会管理。它基于英伟达 Warp 和 OpenUSD，兼容 MuJoCo Playground 和 Isaac Lab，目标是更精确地模拟人形机器人的关节、平衡和运动，让机器人能在仿真里大规模并行训练，再迁移到真实世界。<br>来源：<a href="https://blogs.nvidia.com/blog/newton-physics-engine" target="_blank" rel="noopener">NVIDIA Blog：Newton physics engine（2025-09-30）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>Sim-to-Real 差距来自物理参数、电机、传感器、环境。</li>
+<li>域随机化：训练时随机改变环境，练出不挑环境的控制器。</li>
+<li>本课：标准仿真里挑的省力方案真实成功率 8%，域随机化方案 96%。</li>
+<li>随机化范围要覆盖真实情况，但不能无限宽。</li>
+<li>腿足走路：MPC 或仿真 + PPO + 域随机化。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>kp=40、kd=6 这个组合在“真实世界”的成功率是多少？
+<details><summary>点击查看参考答案</summary><p>约 75%（<code>rate((40, 6), real)</code> ≈ 0.745）。比省力方案好很多，但不如 kp=80、kd=10。</p></details></li>
+<li>如果随机化范围很窄（箱子 0.9～1.1 kg，摩擦 0.45～0.55），挑出来的方案在真实世界表现会怎样？
+<details><summary>点击查看参考答案</summary><p>窄范围里很多组合都 100% 成功，挑出的 (20, 3) 在真实世界只有约 31%。见过的世面太少。</p></details></li>
+<li>真实世界来了 2～3 kg 的重箱子，域随机化方案成功率是多少？说明了什么？
+<details><summary>点击查看参考答案</summary><p>约 39%。训练范围没覆盖到的情况，照样会失败。随机化范围要根据真实数据来定。</p></details></li>
+<li>为什么在标准仿真里挑“最省力”的方案最危险？
+<details><summary>点击查看参考答案</summary><p>它刚好卡着线成功，没有余量；任何一个参数变差，就失败。</p></details></li>
+<li><strong>真实工作题</strong>：你们有没有“在试产时没问题，量产后出问题”的经历？当时是哪个参数变了（材料批次、温度、操作员）？如果提前做“随机化测试”，能发现吗？
+<details><summary>点击查看提示</summary><p>可以从质量部门的 8D 报告或客诉分析里找例子，算一下这次问题的损失（报废、返工、索赔），就是“没做随机化测试”的代价。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 9.6 课：模仿学习、遥操作与 Diffusion Policy。</strong>与其让机器人自己摸索，不如让人戴着设备示范给它看。可是示范里有人往左绕、有人往右绕，机器人学了平均值，结果直直撞上去，怎么办？</p>
+<h3 id="L96" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 9.6 课：模仿学习、遥操作与 Diffusion Policy：看人做，学着做</h3>
+<p class="mute">第九阶段 · 机器人原理 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解模仿学习（行为克隆）：把人的示范当成“标准答案”来学。</li>
+<li>知道遥操作数据怎么采集，为什么贵。</li>
+<li>理解两个经典问题：“多种正确做法被平均成错误做法”和“误差累积”，以及 Diffusion Policy、DAgger 怎么解决。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：师傅带徒弟</h3>
+<p>强化学习像让徒弟自己摸索（9.4 课），很慢，还会摔坏东西。<strong>模仿学习</strong>是师傅做一遍，徒弟照着学：看到这个画面，师傅的手是这么动的，我也这么动。</p>
+<p>问题来了：两个师傅绕过一根柱子，一个从左边绕，一个从右边绕，都对。<mark>徒弟如果学“平均值”，就会直直撞上柱子</mark>。这就是“多模态”问题。</p>
+<div class="box key"><b>一句话记住</b><p><mark>模仿学习 = 把示范当标准答案学。最大的坑：多种正确做法被平均成一种错误做法。Diffusion Policy 能保留多种做法，每次选一种走到底。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>遥操作：数据从哪来</h4>
+<p>人戴着 VR 头显、手套或握着一套“主手”，远程操控机器人做任务，同时把摄像头画面和每个关节的动作都录下来。这就是机器人的训练数据。它很贵：一个熟练操作员一小时只能录几十条示范，还要买设备、建场地。所以“每小时数据成本”是机器人公司的关键指标之一。</p>
+<h4>问题一：多模态被平均</h4>
+<p>普通的行为克隆用回归（4.2 课线性回归、5.2 课损失函数）预测“该怎么动”，损失函数是均方误差。均方误差最小的答案就是<strong>平均值</strong>。左绕和右绕的平均，就是正中间。</p>
+<h4>Diffusion Policy：从噪声里“雕”出动作</h4>
+<p>和 AI 画图一样（5.12 课扩散模型）：从一团随机噪声出发，一步步去噪，变成一段动作。因为起点是随机的，有时雕出“左绕”，有时雕出“右绕”，但<strong>不会雕出“中间”</strong>，因为训练数据里没有那样的动作。它还常一次输出一段连续动作（动作块，action chunk），动作更平滑。</p>
+<h4>问题二：误差累积</h4>
+<p>每一步只偏一点点，偏了以后看到的画面就是示范里没见过的，于是偏得更多。DAgger 的办法是：让机器人自己跑，偏了以后请人告诉它“这种情况该怎么做”，把这些纠正数据加进训练集。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># 遥操作员示范 40 次：机械臂从左往右移，中间 x=0.5 处有个障碍物（y 在 −0.1～0.1 之间）</span>
+<span class="cmt"># 有人从上面绕（y≈+0.3），有人从下面绕（y≈−0.3），两种都对</span>
+xs = np.linspace(0, 1, 21)
+demos = []
+for i in range(40):
+    side = 1 if rng.random() &lt; 0.5 else -1
+    y = side * 0.3 * np.exp(-((xs - 0.5) / 0.15) ** 2) + rng.normal(0, 0.02, len(xs))
+    demos.append(y)
+demos = np.array(demos)
+hit = lambda y: bool(np.any(np.abs(y[np.abs(xs - 0.5) &lt; 0.06]) &lt; 0.1))   <span class="cmt"># 在障碍物位置离中线太近 = 撞上</span>
+<span class="cmt"># ① 最简单的模仿（行为克隆 + 求平均）：每个位置取所有示范的平均值</span>
+avg = demos.mean(0)
+print(f"平均示范：在 x=0.5 处 y={avg[10]:+.2f} → {'撞上障碍物 💥' if hit(avg) else '安全'}")
+<span class="cmt"># ② 先把示范分成几种“走法”，再随机选一种照着走（扩散策略、混合模型的思路：保留多种可能）</span>
+modes = {s: demos[np.sign(demos[:, 10]) == s].mean(0) for s in (1, -1)}
+for k in range(3):
+    s = rng.choice([1, -1])
+    y = modes[s] + rng.normal(0, 0.02, len(xs))
+    print(f"采样第 {k + 1} 次：选了从{'上' if s &gt; 0 else '下'}面绕，x=0.5 处 y={y[10]:+.2f} → {'撞上 💥' if hit(y) else '安全'}")
+<span class="cmt"># ③ 误差累积：每一步只偏一点点，走 50 步后偏多少？</span>
+for err in [0.002, 0.01]:
+    drift = np.cumsum(rng.normal(err, 0.002, 50))
+    print(f"每步偏 {err} 米，50 步后偏离 {drift[-1]:.2f} 米")</pre>
+<p class="mute">运行结果：</p>
+<pre>平均示范：在 x=0.5 处 y=-0.04 → 撞上障碍物 💥
+采样第 1 次：选了从上面绕，x=0.5 处 y=+0.30 → 安全
+采样第 2 次：选了从下面绕，x=0.5 处 y=-0.31 → 安全
+采样第 3 次：选了从下面绕，x=0.5 处 y=-0.25 → 安全
+每步偏 0.002 米，50 步后偏离 0.06 米
+每步偏 0.01 米，50 步后偏离 0.50 米</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>side * 0.3 * np.exp(...)</code></td><td>生成一条绕障碍物的路线：在 x=0.5 处偏离最大（0.3），两头回到 0。<code>side</code> 是 +1 或 −1，决定从上还是从下绕。</td></tr>
+<tr><td><code>hit = lambda y: ...</code></td><td>检查在障碍物附近（x 离 0.5 不到 0.06）时，y 有没有离中线太近（小于 0.1）。</td></tr>
+<tr><td><code>demos.mean(0)</code></td><td>每个位置取 40 条示范的平均值：上下抵消，y 接近 0，正好撞上。</td></tr>
+<tr><td><code>modes = {s: ... for s in (1, -1)}</code></td><td>按“从上绕/从下绕”把示范分两组，各自求平均。这是简化版，真正的扩散策略不需要人工分组。</td></tr>
+<tr><td><code>np.cumsum(rng.normal(err, 0.002, 50))</code></td><td>每步偏差累加，模拟误差累积：每步偏 1 厘米，50 步后偏 50 厘米。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>“平均”在财务里很常用，但在动作上很危险。同样，在数据分析里，两类客户（大单少、小单多）混在一起求平均，得到的“平均客户”可能一个都不存在。先分组再看，往往比直接平均更接近真相。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：数据采集成本</b><p>假设一个操作员每小时人工 30 美元，设备和场地每小时 20 美元，每小时录 40 条有效示范，每条成本约 1.25 美元。一个任务要 500 条示范，就是 625 美元；1000 个任务就是 62.5 万美元。这就是为什么各家都在想办法用人类视频、仿真、AI 生成数据来替代一部分遥操作（10.2 课数据飞轮）。</p></div>
+<div class="box eg"><b>工厂场景：老师傅的经验</b><p>工厂里很多“手感”活（打磨、装配、检验）靠老师傅。模仿学习就是把老师傅的动作录下来教给机器人。不同师傅做法不一样，是好事（多模态），但不能简单平均。</p></div>
+<div class="box eg"><b>前沿连接：π0.7 用“提示”学多种数据</b><p>Physical Intelligence 2026 年 4 月 16 日发布 π0.7，一个可以“被引导”的机器人基础模型。训练提示里不只写“做什么”，还写“怎么做”：任务语言、速度和质量标签、控制方式、目标画面。这样，质量一般的数据也能用，只要标清楚，不会把差的做法学进去。它能把学过的技能组合起来完成新任务，比如在一步步语言指导下用从没练过的空气炸锅。采集原始训练数据的遥操作员平均有 375 小时操作经验。<br>来源：<a href="https://pi.website/pi07" target="_blank" rel="noopener">Physical Intelligence：π0.7（2026-04-16）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>模仿学习：把遥操作示范当标准答案学，比强化学习快、更安全。</li>
+<li>遥操作数据贵：设备、场地、熟练操作员。</li>
+<li>多模态问题：左绕和右绕平均成撞上；本课平均路线 y = −0.04，撞上。</li>
+<li>Diffusion Policy：从噪声中去噪出动作，保留多种做法，常输出动作块。</li>
+<li>误差累积：每步小偏差越滚越大；DAgger 用人工纠正数据补救。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把 <code>rng.random() &lt; 0.5</code> 改成 <code>&lt; 0.8</code>（80% 从上绕），平均路线还会撞吗？为什么这样“侥幸安全”也不好？
+<details><summary>点击查看参考答案</summary><p>平均 y 约 +0.18，不撞了。但它只绕了 0.18，比任何一条示范都贴近障碍物，余量很小；而且换一批示范比例就可能又撞上。</p></details></li>
+<li>每步偏 0.005 米，50 步后大约偏多少？
+<details><summary>点击查看参考答案</summary><p>约 0.25 米（0.005 × 50）。</p></details></li>
+<li>为什么说 Diffusion Policy 不会生成“中间那条路”？
+<details><summary>点击查看参考答案</summary><p>它学的是“示范数据长什么样”的分布，从噪声里去噪时会落到数据集中的某一类上；中间路线在示范里从未出现，概率极低。</p></details></li>
+<li>按本课的成本假设（每条 1.25 美元），如果效率提高一倍（每小时 80 条），1000 个任务 × 500 条省多少钱？
+<details><summary>点击查看参考答案</summary><p>原来 62.5 万美元，现在每条 0.625 美元，共 31.25 万，省 31.25 万美元。</p></details></li>
+<li><strong>真实工作题</strong>：你们的数据里有没有“平均数骗人”的情况？比如平均单价、平均交期，把两类完全不同的订单混在一起算。找一个例子，分组后再看。
+<details><summary>点击查看提示</summary><p>常见例子：急单和普通单混算平均交期；样品单和批量单混算平均单价。用 pandas 的 <code>groupby</code>（2.3 课）分组比一比。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：看机器人自学</b><p>让小机器人在有坑的车间里试错 1000 局，每 200 局统计一次成功率，看它怎么从乱走到每次都走对。</p><pre># 看机器人自学：Q 学习每练 200 局统计一次成功率；随机乱试的比例逐渐减少（先多探索，后多利用）
+import random
+random.seed(1)
+grid = [&quot;....&quot;, &quot;.X..&quot;, &quot;...X&quot;, &quot;...G&quot;]
+acts = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+Q = {}
+def step(s, a):
+    r, c = min(max(s[0] + a[0], 0), 3), min(max(s[1] + a[1], 0), 3)
+    cell = grid[r][c]
+    return (r, c), (10 if cell == &quot;G&quot; else -10 if cell == &quot;X&quot; else -1), cell in &quot;GX&quot;
+for block, eps in enumerate([0.9, 0.6, 0.3, 0.1, 0.0]):
+    wins = 0
+    for ep in range(200):
+        s, done, n = (0, 0), False, 0
+        while not done and n &lt; 50:
+            a = random.choice(acts) if random.random() &lt; eps else max(acts, key=lambda a: Q.get((s, a), 0))
+            s2, r, done = step(s, a)
+            best = 0 if done else max(Q.get((s2, b), 0) for b in acts)
+            Q[(s, a)] = Q.get((s, a), 0) + 0.1 * (r + 0.9 * best - Q.get((s, a), 0))
+            s, n = s2, n + 1
+        wins += grid[s[0]][s[1]] == &quot;G&quot;
+    print(f&quot;第 {block * 200 + 1:4d}～{block * 200 + 200:4d} 局：乱试 {eps:.0%}，成功率 {wins / 200:4.0%} &quot; + &quot;🟩&quot; * (wins // 20))</pre><p class="mute">运行效果：</p><pre>第    1～ 200 局：乱试 90%，成功率   6% 
+第  201～ 400 局：乱试 60%，成功率  43% 🟩🟩🟩🟩
+第  401～ 600 局：乱试 30%，成功率  79% 🟩🟩🟩🟩🟩🟩🟩
+第  601～ 800 局：乱试 10%，成功率  92% 🟩🟩🟩🟩🟩🟩🟩🟩🟩
+第  801～1000 局：乱试 0%，成功率 100% 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩</pre><p><strong>加分挑战：</strong>把每走一步的奖励从 −1 改成 0，看学习曲线会不会变慢。</p><button class="btn wbtn" data-work="9.4-9.6">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你发现三个问题都有财务的影子：奖励就是 KPI，设计不好会被钻空子；仿真只在“标准情景”里练，就像只做基准预算；两种做法求平均会撞柱子，就像把两类客户混在一起算平均单价。阿杰说：“你这套比喻，比我们的技术文档好懂。”</p></div><!--/story-->
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 9.7 课：VLA 与人形机器人全栈。</strong>“把红色零件放进左边的料盒”，一句话怎么变成几十个关节的动作？大模型怎么输出动作？为什么要有“慢脑”和“快脑”？</p>
+</template>
+<template id="tpl-9.7-10.1">
+<h2>周末合集 · 2 月 14 日（周日）：第 9.7～10.1 课</h2>
+<p class="mute">计划学习日：2 月 14 日（周日） · 共 3 课，每课一个大标题，可用顶部导航跳转。</p>
+<!--story--><div class="box story"><b>📜 剧情任务 · 第 71 集 · 🦾 Boss：失控机械臂</b><p>试点进入最后一周，演示现场，机器人听到“把红色零件放进左边料盒”，却把零件扔进了右边，还在空中乱挥手臂。供应商说：“演示视频里成功率 80% 的！”林总看向你：“这台机器人，到底值不值？”一只失控的机械臂在你面前狂舞。</p><p><strong>任务：</strong>学会 VLA 和人形机器人全栈，完成第九阶段复习，用投资回报模型打赢 <strong>Boss 战</strong>，再迈进第十阶段：世界模型。</p></div><!--/story-->
+<h3 id="L97" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 9.7 课：VLA 与人形机器人全栈：一句话怎么变成几十个关节的动作</h3>
+<p class="mute">第九阶段 · 机器人原理 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解 VLA（视觉-语言-动作模型）：看图、听指令、直接输出动作。</li>
+<li>知道动作怎么变成“词”（token），以及为什么要一次输出一段动作。</li>
+<li>理解“双系统”：慢脑负责理解和拆任务，快脑负责实时控制；并能画出人形机器人的全栈。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：经理和一线员工</h3>
+<p>经理听到“这批货周五前发给客户”，会拆成：备料、生产、质检、包装、发运。他不管每台机器怎么调。一线员工每分钟都在做具体动作，遇到小问题自己处理。</p>
+<p>人形机器人也分两层：</p>
+<ul>
+<li><strong>慢脑（系统 2）</strong>：一个视觉语言大模型，看懂画面、听懂指令、拆成步骤，每秒想几次；</li>
+<li><strong>快脑（系统 1）</strong>：一个小而快的模型或控制器，每秒几百次输出关节指令，保持平衡、抓稳东西。</li>
+</ul>
+<p><mark>VLA 就是把“看、听、动”放进一个模型：输入画面和一句话，输出接下来的动作</mark>。</p>
+<div class="box key"><b>一句话记住</b><p><mark>VLA = 视觉 + 语言 + 动作。动作可以切格子变成 token，像文字一样让大模型生成；大模型慢，所以一次输出一段动作，并配一个实时的快脑。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>动作 token：把角度切成格子</h4>
+<p>大模型擅长“猜下一个词”（6.1 课 token）。把每个关节的角度范围切成 256 格，每格一个编号，动作就变成了“词”。格子越多越精细，但词表越大。另一种做法是像 9.6 课一样用扩散（或叫流匹配）直接生成连续动作。</p>
+<h4>为什么要动作块（action chunk）</h4>
+<p>大模型想一次要 100～200 毫秒，但电机每秒要 50～200 个指令。如果每想一次只输出一步，中间电机就“没活干”，动作一顿一顿的。所以一次输出一段（比如未来 0.5 秒的动作），边执行边准备下一段。</p>
+<h4>人形机器人全栈</h4>
+<table class="stack"><thead><tr><th>层</th><th>做什么</th><th>本阶段哪课</th></tr></thead><tbody>
+<tr><td>任务规划（慢脑）</td><td>理解指令、拆步骤、检查进度</td><td>9.3、本课</td></tr>
+<tr><td>VLA 策略</td><td>看画面输出手臂和手的动作</td><td>9.6、本课</td></tr>
+<tr><td>全身控制（快脑）</td><td>平衡、走路、关节力矩</td><td>9.2、9.4、9.5</td></tr>
+<tr><td>执行器和传感器</td><td>电机、减速器、编码器、摄像头、力传感器</td><td>9.1</td></tr>
+<tr><td>数据和训练</td><td>遥操作、仿真、真实数据飞轮</td><td>9.5、9.6、10.2</td></tr>
+</tbody></table>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+<span class="cmt"># ① 动作也能变成“词”：把关节角从 −180°～180° 切成 256 格，每格一个编号（token）</span>
+bins = 256
+edges = np.linspace(-180, 180, bins + 1)
+def to_token(angle):
+    return int(np.clip(np.digitize(angle, edges) - 1, 0, bins - 1))
+def to_angle(tok):
+    return (edges[tok] + edges[tok + 1]) / 2           <span class="cmt"># 取格子中点</span>
+for a in [37.0, -92.3]:
+    t = to_token(a)
+    print(f"关节角 {a:6.1f}° → token {t:3d} → 还原 {to_angle(t):6.1f}°（误差 {abs(to_angle(t) - a):.2f}°）")
+print(f"每格宽 {360 / bins:.2f}°")
+<span class="cmt"># ② 大模型慢、电机要快：一次推理输出一“段”动作（action chunk）</span>
+infer_ms, control_hz = 150, 50                         <span class="cmt"># 大模型想一次 150 毫秒；电机每秒要 50 个指令</span>
+need = int(np.ceil(infer_ms / (1000 / control_hz)))
+print(f"大模型想一次的时间里，电机要执行 {need} 个指令 → 每次至少输出 {need} 步动作")
+<span class="cmt"># ③ 双系统：慢脑（看懂指令、拆任务，约 7 次/秒）+ 快脑（实时控制关节，约 200 次/秒）</span>
+plan = {"把红色零件放进左边的料盒": ["找到红色零件", "移动手到零件上方", "抓取", "移动到左边料盒", "松开"]}
+for task, steps in plan.items():
+    print(f"指令：{task}")
+    for i, s in enumerate(steps, 1):
+        print(f"  慢脑第 {i} 步：{s}")
+print(f"慢脑每想一次（约 {1000 // 7} 毫秒），快脑已经执行了约 {200 // 7} 次关节控制")</pre>
+<p class="mute">运行结果：</p>
+<pre>关节角   37.0° → token 154 → 还原   37.3°（误差 0.27°）
+关节角  -92.3° → token  62 → 还原  -92.1°（误差 0.19°）
+每格宽 1.41°
+大模型想一次的时间里，电机要执行 8 个指令 → 每次至少输出 8 步动作
+指令：把红色零件放进左边的料盒
+  慢脑第 1 步：找到红色零件
+  慢脑第 2 步：移动手到零件上方
+  慢脑第 3 步：抓取
+  慢脑第 4 步：移动到左边料盒
+  慢脑第 5 步：松开
+慢脑每想一次（约 142 毫秒），快脑已经执行了约 28 次关节控制</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>np.linspace(-180, 180, bins + 1)</code></td><td>257 条边界，切出 256 个格子，每格 1.41°。</td></tr>
+<tr><td><code>np.digitize(angle, edges) - 1</code></td><td>看角度落在第几个格子里，就是它的 token 编号。37° 落在第 154 格。</td></tr>
+<tr><td><code>(edges[tok] + edges[tok + 1]) / 2</code></td><td>还原时取格子中点，误差最多半格（0.7°）。</td></tr>
+<tr><td><code>np.ceil(infer_ms / (1000 / control_hz))</code></td><td>电机每 20 毫秒要一个指令，大模型想 150 毫秒，这段时间要 7.5 个指令，向上取整为 8。</td></tr>
+<tr><td>慢脑 5 步</td><td>一句话被拆成 5 个子任务。慢脑每秒想约 7 次，快脑每秒约 200 次，两者差约 28 倍。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>VLA 不是“一个模型解决一切”。现实系统里，VLA 通常只管手臂和手；走路和平衡仍由专门训练的全身控制器负责；安全（碰到人立刻停）由独立的、更简单可靠的模块负责。越关键的功能，越不能只交给大模型。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>工厂场景：上料机器人</b><p>“把红色零件放进左边的料盒”：慢脑找到红色零件、拆步骤；VLA 输出伸手、抓取、移动；快脑保持手稳、力度合适。如果零件换了颜色或位置，VLA 的好处是不用重新编程，只要换一句话。</p></div>
+<div class="box eg"><b>财务场景：算力也是 BOM</b><p>机器人身上要跑慢脑和快脑，需要一块高性能计算模组（几百到上千美元）。和 AI 眼镜一样（8.6 课），哪些放在本机、哪些上云，要在延迟、断网风险和成本之间权衡。机器人断网就停工，所以快脑和安全模块必须在本机。</p></div>
+<div class="box eg"><b>前沿连接：Gemini Robotics 2 能控制整个人形身体</b><p>谷歌 DeepMind 2026 年 7 月发布 Gemini Robotics 2：VLA 模型能控制人形机器人全身、双臂和 22 自由度的五指灵巧手；ER 2 负责规划；On-Device 2 是能在机器人本机离线运行的小模型，适配新的双臂机器人通常不到 200 条示范。公布的成功率显示难度差异很大：从桌上拿东西 68.4%、从地上拿 45.7%；拧灯泡 36%、拧下灯泡 92%。官方也承认多指灵巧操作仍然很难、动作速度还要提高。<br>来源：<a href="https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/" target="_blank" rel="noopener">Google DeepMind：Gemini Robotics 2（2026-07-30）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>VLA：输入画面 + 指令，输出动作。</li>
+<li>动作 token：256 格，每格 1.41°，误差最多半格。</li>
+<li>动作块：大模型想 150 毫秒，电机 50 Hz，每次至少输出 8 步。</li>
+<li>双系统：慢脑约 7 Hz 拆任务，快脑约 200 Hz 控关节。</li>
+<li>全栈：规划 → VLA → 全身控制 → 执行器，加上数据和训练；安全模块要独立。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>把格子数改成 512，每格多宽？最大误差多少？
+<details><summary>点击查看参考答案</summary><p>360 ÷ 512 ≈ 0.70°，最大误差半格约 0.35°。</p></details></li>
+<li>大模型想一次要 300 毫秒，电机 50 Hz，每次至少输出几步？
+<details><summary>点击查看参考答案</summary><p>300 ÷ 20 = 15 步。</p></details></li>
+<li>为什么安全功能（碰到人立刻停）不交给 VLA？
+<details><summary>点击查看参考答案</summary><p>大模型会出错、反应慢、行为难以完全预测；安全功能要简单、确定、毫秒级响应，用独立的力传感器和规则更可靠。</p></details></li>
+<li>Gemini Robotics 2 拧灯泡 36%、拧下 92%，你觉得为什么差这么多？
+<details><summary>点击查看参考答案</summary><p>拧上要对准螺纹、控制力度和角度，接触更精细；拧下是已经对准的，只要转就行。越需要精细接触的任务越难（9.4 课 RLT 也专门优化“最精细的阶段”）。</p></details></li>
+<li><strong>真实工作题</strong>：把你们工厂一个岗位的工作，按“慢脑”（判断、拆任务）和“快脑”（重复动作）拆开。哪部分最可能先被机器人替代？
+<details><summary>点击查看提示</summary><p>通常是“快脑”部分里环境固定、动作重复、出错代价低的工序，比如上下料、搬运。需要判断和精细手感的部分，短期内仍要人。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 9.8 课：第九阶段复习与综合测试。</strong>一台人形机器人进工厂，值不值？回本要几年？关节故障一年几次？然后迎战 Boss「失控机械臂」。</p>
+<h3 id="L98" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 9.8 课：第九阶段复习与综合测试：人形机器人进工厂，值不值</h3>
+<p class="mute">第九阶段 · 机器人原理 · 复习 + Boss 战 · 约 90 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>把第九阶段串成一条线：执行器 → 运动学与控制 → 规划 → 强化学习 → Sim-to-Real → 模仿学习 → VLA。</li>
+<li>用财务 BP 的眼光算一台人形机器人的投资回报：回本年数、可靠性。</li>
+<li>知道当前人形机器人离“真正干活”还差什么。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：买一台机器人和招一个人</h3>
+<p>工厂考虑买人形机器人，本质是一道你熟悉的题：<mark>一次性投入 + 每年运营成本，换每年节省的人工</mark>。和买一台数控机床、上一条自动化线是同一套算法：回本年数、NPV（8.16 课）。</p>
+<p>关键的不确定在于：<strong>它到底能干多少活？</strong>能干 30% 和能干 80%，回本年数差好几倍。这就是今天人形机器人行业最大的问题。</p>
+<div class="box key"><b>一句话记住</b><p><mark>机器人投资回报 = 每年节省的人工 − 维护 − 电费；回本年数 = 售价 ÷ 每年净节省。最敏感的假设是“能顶替多少比例的活”。</mark></p></div>
+
+<h3><small>三</small>底层原理：第九阶段必背</h3>
+<table class="stack"><thead><tr><th>主题</th><th>关键公式或结论</th><th>课</th></tr></thead><tbody>
+<tr><td>力矩与减速器</td><td>力矩 = 力 × 力臂；输出力矩 = 电机力矩 × 减速比 × 效率</td><td>9.1</td></tr>
+<tr><td>运动学</td><td>正：角度 → 位置；逆：位置 → 角度，可能多解或无解</td><td>9.2</td></tr>
+<tr><td>PID</td><td>P 冲、D 刹、I 消稳态误差；只用 P 误差 = 外力 ÷ Kp</td><td>9.2</td></tr>
+<tr><td>A*</td><td>优先级 = g + h；h 不高估则最短；本课 74 格 → 20 格</td><td>9.3</td></tr>
+<tr><td>强化学习</td><td>价值 = 奖励 + γ × 下一格价值；PPO 限制每次更新幅度</td><td>9.4</td></tr>
+<tr><td>Sim-to-Real</td><td>域随机化：8% → 96%；范围要覆盖真实世界</td><td>9.5</td></tr>
+<tr><td>模仿学习</td><td>平均会撞；扩散策略保留多种做法；误差会累积</td><td>9.6</td></tr>
+<tr><td>VLA</td><td>动作 token、动作块、慢脑 + 快脑、安全模块独立</td><td>9.7</td></tr>
+</tbody></table>
+<h4>可靠性：串联系统的故障率相加</h4>
+<p>人形机器人有几十个关节，任何一个坏了都可能停机。每个关节每 1000 小时故障 0.05 次看起来很低，28 个关节加起来，一年工作 4800 小时，就是 6.7 次。这和生产线一样：串联的工序越多，整条线越容易停。</p>
+
+<h3><small>四</small>代码实操：人形机器人投资回报</h3>
+<pre><span class="cmt"># 第九阶段 Boss：一台人形机器人进工厂，值不值？（示意数字）</span>
+robot_price = 90_000              <span class="cmt"># 机器人售价（美元）</span>
+life_years = 5
+maint = 0.10 * robot_price        <span class="cmt"># 每年维护约售价 10%</span>
+power = 1.0 * 16 * 300 * 0.15     <span class="cmt"># 1 千瓦 × 每天 16 小时 × 300 天 × 0.15 美元/度</span>
+worker_cost = 45_000              <span class="cmt"># 一个岗位一年人工成本</span>
+for uptime_ratio in [0.3, 0.5, 0.8]:           <span class="cmt"># 机器人能顶替一个工人多少比例的活</span>
+    saving = worker_cost * uptime_ratio * 2     <span class="cmt"># 两班倒，一台顶两个班</span>
+    yearly = saving - maint - power
+    payback = robot_price / yearly if yearly &gt; 0 else float("inf")
+    print(f"能干 {uptime_ratio:.0%} 的活：每年净省 {yearly:8,.0f} 美元，回本 {payback:4.1f} 年")
+<span class="cmt"># 可靠性：每个关节每 1000 小时故障 0.05 次，28 个关节加起来</span>
+joints, fail_per_1000h = 28, 0.05
+hours = 16 * 300
+print(f"每年预计故障 {joints * fail_per_1000h * hours / 1000:.1f} 次")</pre>
+<p class="mute">运行结果：</p>
+<pre>能干 30% 的活：每年净省   17,280 美元，回本  5.2 年
+能干 50% 的活：每年净省   35,280 美元，回本  2.6 年
+能干 80% 的活：每年净省   62,280 美元，回本  1.4 年
+每年预计故障 6.7 次</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>power = 1.0 * 16 * 300 * 0.15</code></td><td>电费：1 千瓦 × 16 小时 × 300 天 × 0.15 美元/度 = 720 美元/年，其实很小。</td></tr>
+<tr><td><code>saving = worker_cost * uptime_ratio * 2</code></td><td>两班倒，一台机器人对应两个班的人工，按能干的比例折算。</td></tr>
+<tr><td><code>robot_price / yearly</code></td><td>回本年数。能干 30% 要 5.2 年（超过 5 年寿命，不划算）；80% 只要 1.4 年。</td></tr>
+<tr><td><code>joints * fail_per_1000h * hours / 1000</code></td><td>串联系统故障次数 = 各部件故障率相加。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>“能干 80% 的活”不是厂商演示视频里的成功率。演示里成功 80%，可能是挑过的场景、重试过多次。工厂里要算的是：<strong>在真实工位上、不用人帮忙、一整班下来完成了多少</strong>。还要算出错的代价：放错一个零件可能比省下的人工还贵。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：给管理层的三行结论</b><p>① 回本年数对“能干多少活”极其敏感：30% 时 5.2 年，80% 时 1.4 年；② 电费可以忽略，维护费和故障停机才是大头；③ 建议先在一个固定、重复、出错代价低的工位试点 3 个月，实测“能干多少”再决定是否扩大。</p></div>
+<div class="box eg"><b>工厂场景：先 AGV，后人形</b><p>很多工厂的自动化路线是：先上 AGV（搬运）和固定机械臂（单一工序），它们便宜、可靠、回本快；人形机器人适合环境多变、需要在为人设计的空间里干活的场景。不是所有活都需要“人形”。</p></div>
+<div class="box eg"><b>前沿连接：量产容易，让它真正干活难</b><p>据 The Information 报道（Electrek 2026-09-25 转述）：特斯拉 Optimus 产量从二季度每周几十台增加到 8 月每周几百台，目标年底每周 1000 台以上；但手和前臂有 100 多个螺丝和小零件仍靠人工装配，部分触觉传感器可靠性有问题，供应商的电机和精密齿轮量产质量不稳定；机器人还不能可靠地完成多种任务，在没训练过的情况下行为难以预测，学基本任务要好几天。生产出来的机器人大多用于内部测试和采集数据。<br>来源：<a href="https://electrek.co/2026/09/25/tesla-optimus-production-ramp-hands-ai-generalization-problems/" target="_blank" rel="noopener">Electrek：Tesla Optimus production ramp, hands, AI generalization problems（2026-09-25）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>第九阶段一条线：执行器 → 控制 → 规划 → 强化学习 → Sim-to-Real → 模仿学习 → VLA。</li>
+<li>回本年数 = 售价 ÷（节省人工 − 维护 − 电费）；最敏感的是“能干多少活”。</li>
+<li>串联系统故障率相加：28 个关节，一年约 6.7 次故障。</li>
+<li>演示成功率 ≠ 真实工位的产出。</li>
+<li>现实瓶颈：灵巧手可靠性、量产一致性、泛化能力。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>机器人降价到 6 万美元（维护仍按售价 10%），能干 50% 的活，回本几年？
+<details><summary>点击查看参考答案</summary><p>每年净省 45,000 × 0.5 × 2 − 6,000 − 720 = 38,280 美元，回本约 1.6 年。</p></details></li>
+<li>如果只上一个班（不是两班倒），能干 50%，9 万美元的机器人回本几年？
+<details><summary>点击查看参考答案</summary><p>45,000 × 0.5 − 9,000 − 720 = 12,780 美元/年，回本约 7.0 年，超过 5 年寿命，不划算。多班运行是机器人回本的关键。</p></details></li>
+<li>关节故障率降一半，一年故障几次？
+<details><summary>点击查看参考答案</summary><p>约 3.4 次（6.7 ÷ 2）。</p></details></li>
+<li>能干 50%、两班倒，5 年累计节省减去售价是多少？（不折现）
+<details><summary>点击查看参考答案</summary><p>35,280 × 5 − 90,000 = 86,400 美元。如果用 12% 折现做 NPV，会更少（8.16 课）。</p></details></li>
+<li><strong>真实工作题</strong>：挑你们工厂一个最重复的岗位（如上下料、搬运、包装），用本课代码填入真实的人工成本、班次，并估计机器人“能干多少”，算回本年数。
+<details><summary>点击查看提示</summary><p>人工成本要用“全成本”（工资 + 社保 + 福利 + 管理）。真实数据只在公司电脑上算。也别忘了加上培训、改造工位和停机损失。</p></details></li>
+</ol>
+
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第十阶段开始：前沿与毕业项目。第 10.1 课：世界模型与视频生成。</strong>如果 AI 能“想象”接下来会发生什么，机器人就能先在脑子里试一遍再动手。视频生成模型和世界模型是什么关系？</p>
+<h3 id="L101" class="lt" style="font-size:1.45em;border-top:3px solid #1f3a80;padding-top:18px;margin-top:40px">第 10.1 课：世界模型与视频生成：先在脑子里试一遍，再动手</h3>
+<p class="mute">第十阶段 · 前沿与毕业项目 · 约 85 分钟</p>
+
+<h3><small>一</small>本节学习目标</h3>
+<ol>
+<li>理解世界模型：一个能预测“我这样做，接下来会发生什么”的模型。</li>
+<li>理解它和视频生成的关系：视频生成是“预测下一帧画面”，世界模型还要考虑“我的动作”。</li>
+<li>会用最小的例子走一遍：收集经验 → 学世界模型 → 在想象中规划 → 真实执行。</li>
+</ol>
+
+<h3><small>二</small>通俗解释：做预算就是在“想象”</h3>
+<p>你做明年预算时，不会真的去试“如果涨价 5% 会怎样”，而是用一个模型（Excel）推算：涨价 → 销量变化 → 收入 → 利润。<mark>这个 Excel 就是公司的“世界模型”</mark>：输入你的决策，输出未来会怎样。模型越准，在表里试 100 种方案就越可靠，真正执行时就越少踩坑。</p>
+<p>机器人也想要这样一个“脑内沙盘”：先在想象里试 500 种推法，挑最好的，再在真实世界做一次。这比真实世界里试错 500 次便宜、安全得多。</p>
+<div class="box key"><b>一句话记住</b><p><mark>世界模型 = 能预测“我的动作会带来什么后果”的模型。有了它，机器人可以在想象中规划、在想象中练习，少在真实世界试错。</mark></p></div>
+
+<h3><small>三</small>底层原理</h3>
+<h4>三种“预测未来”的模型</h4>
+<table class="stack"><thead><tr><th>类型</th><th>输入</th><th>输出</th><th>例子</th></tr></thead><tbody>
+<tr><td>语言模型</td><td>前面的字</td><td>下一个字</td><td>聊天大模型（6.x 课）</td></tr>
+<tr><td>视频生成</td><td>前面的画面 + 文字描述</td><td>后面的画面</td><td>文生视频</td></tr>
+<tr><td>世界模型</td><td>现在的状态 + <strong>我的动作</strong></td><td>下一个状态（或画面）</td><td>可交互的虚拟世界、机器人“脑内沙盘”</td></tr>
+</tbody></table>
+<p>关键区别是“动作”：视频生成只是看电影，世界模型是玩游戏，你按左键，世界就要往左变。</p>
+<h4>世界模型怎么用</h4>
+<ol>
+<li><strong>规划</strong>：在想象中试很多动作序列，挑结果最好的（就是 9.2 课的 MPC，只是模型是学出来的）；</li>
+<li><strong>训练</strong>：让强化学习在世界模型里练，不用真实机器人（像 9.5 课的仿真器，但从视频数据学出来）；</li>
+<li><strong>造数据</strong>：生成罕见、危险的场景（碰撞、摔倒）给机器人练习。</li>
+</ol>
+<h4>最大的风险：模型错了，想象就错了</h4>
+<p>世界模型只是对真实世界的近似。在它没见过的情况下，它会“自信地胡说”，就像 Excel 模型的假设离现实太远。所以要不断用真实数据校正（10.2 课数据飞轮）。</p>
+
+<h3><small>四</small>代码实操</h3>
+<pre>import numpy as np
+rng = np.random.default_rng(0)
+<span class="cmt"># 真实世界（机器人不知道这条规则）：箱子位置 x、速度 v，推力 u；有摩擦</span>
+def real_step(x, v, u):
+    v = 0.9 * v + 0.1 * u          <span class="cmt"># 摩擦让速度每步剩 90%，推力让速度增加</span>
+    return x + v, v
+<span class="cmt"># ① 收集经验：随机乱推 300 次，记下“推之前的状态、推力、推之后的状态”</span>
+X, Y = [], []
+x, v = 0.0, 0.0
+for _ in range(300):
+    u = rng.uniform(-1, 1)
+    x2, v2 = real_step(x, v, u)
+    X.append([v, u]); Y.append(v2 + rng.normal(0, 0.005))      <span class="cmt"># 观测有一点噪声</span>
+    x, v = (x2, v2) if abs(x2) &lt; 5 else (0.0, 0.0)
+<span class="cmt"># ② 学一个“世界模型”：用最小二乘（4.2 课线性回归）猜出 新速度 = a × 旧速度 + b × 推力</span>
+(a, b), *_ = np.linalg.lstsq(np.array(X), np.array(Y), rcond=None)
+print(f"学到的物理规律：新速度 = {a:.3f} × 旧速度 + {b:.3f} × 推力（真实是 0.9 和 0.1）")
+<span class="cmt"># ③ 在“脑子里”想象：试 500 种推法（每种 10 步），用世界模型预测 10 步后箱子到哪，挑最接近 2 米的</span>
+def imagine(us):
+    x, v = 0.0, 0.0
+    for u in us:
+        v = a * v + b * u
+        x += v
+    return x
+plans = rng.uniform(-1, 1, (500, 10))
+scores = [abs(imagine(p) - 2.0) for p in plans]
+best = plans[int(np.argmin(scores))]
+print(f"想象中最好的推法，预测 10 步后到 {imagine(best):.2f} 米")
+<span class="cmt"># ④ 在真实世界执行这套推法</span>
+x, v = 0.0, 0.0
+for u in best:
+    x, v = real_step(x, v, u)
+print(f"真实执行后到了 {x:.2f} 米（只在真实世界推了 1 次）")</pre>
+<p class="mute">运行结果：</p>
+<pre>学到的物理规律：新速度 = 0.899 × 旧速度 + 0.100 × 推力（真实是 0.9 和 0.1）
+想象中最好的推法，预测 10 步后到 1.97 米
+真实执行后到了 1.97 米（只在真实世界推了 1 次）</pre>
+<table class="stack"><thead><tr><th>代码</th><th>逐行解释</th></tr></thead><tbody>
+<tr><td><code>def real_step(x, v, u)</code></td><td>真实世界的规则，机器人不知道。只能通过“推一下、看结果”来了解。</td></tr>
+<tr><td><code>X.append([v, u]); Y.append(v2 + ...)</code></td><td>收集 300 条经验：推之前的速度和推力，推之后的速度（带一点观测噪声）。</td></tr>
+<tr><td><code>np.linalg.lstsq(...)</code></td><td>最小二乘拟合（4.2 课线性回归）：学到“新速度 = 0.899 × 旧速度 + 0.100 × 推力”，和真实规则几乎一样。这就是一个最简单的世界模型。</td></tr>
+<tr><td><code>plans = rng.uniform(-1, 1, (500, 10))</code></td><td>随机生成 500 套推法，每套 10 步。</td></tr>
+<tr><td><code>imagine(p)</code></td><td>只用学到的模型在“脑子里”推演，不碰真实世界。</td></tr>
+<tr><td>结果</td><td>想象中预测 1.97 米，真实执行也是 1.97 米：模型准，想象就可靠。</td></tr>
+</tbody></table>
+<div class="box warn"><b>易错点</b><p>本课的物理很简单，一条直线就能学准。真实世界（布料、液体、人的反应）复杂得多，所以要用大型神经网络从海量视频里学。模型越复杂，越要警惕：<strong>想象中的成功不等于真实的成功</strong>，一定要有真实世界的验证。</p></div>
+
+<h3><small>五</small>实际案例</h3>
+<div class="box eg"><b>财务场景：模型错了会怎样</b><p>如果你的 Excel 以为“价格弹性很低”，就会推荐涨价；真实世界里客户流失，利润反而下降。世界模型也一样：练习 1 中，模型把摩擦学错了，想象中到 0.5 米的推法，真实世界会冲到约 1.6 米。所以财务模型要定期和实际对比（预算 vs 实际分析），世界模型也要用真实数据不断校正。</p></div>
+<div class="box eg"><b>AI 眼镜场景：预测你接下来要做什么</b><p>眼镜如果有一个“你所处世界”的模型，就能预测：你走向会议室 → 可能需要会议资料；你拿起零件 → 可能要查料号。这是 8.7 课“始终在线”助手更聪明的方向。</p></div>
+<div class="box eg"><b>前沿连接：可交互的世界模型进入机器人测试</b><p>谷歌 DeepMind 2026 年 10 月发布 Genie 4 研究预览：一个场景能保持一致最长 2 分钟（是 Genie 3 的两倍），能实时生成配套音频，还能在模拟中途用文字改天气、视角、加人或物体；在 Gemini Robotics 的研究实验中，由 Gemini 把任务拆成步骤，Genie 4 实时模拟，用来在真实试验前测试机器人场景。英伟达 2026 年 6 月发布开放世界模型 Cosmos 3：用 20 万亿 token 的多模态数据训练，能生成机器人关节角、夹爪位置和轨迹等动作数据，也能模拟碰撞等罕见危险场景。<br>来源：<a href="https://techcrunch.com/2026/10/27/googles-genie-4-world-model-adds-audio-more-realistic-worlds-and-real-time-steering/" target="_blank" rel="noopener">TechCrunch：Google's Genie 4 world model（2026-10-27）</a>；<a href="https://axios.com/2026/06/01/nvidia-ai-push-cosmos-3-world-model" target="_blank" rel="noopener">Axios：Nvidia expands AI push with Cosmos 3 world model（2026-06-01）</a></p></div>
+
+<h3><small>六</small>本节总结</h3>
+<ol>
+<li>世界模型：输入状态和动作，预测接下来会发生什么。</li>
+<li>视频生成预测画面；世界模型多了“我的动作”。</li>
+<li>三种用法：在想象中规划、在想象中训练、生成罕见场景数据。</li>
+<li>本课：300 条经验学出物理规律，想象中挑推法，真实执行一次就到位。</li>
+<li>风险：模型错了，想象就错了；要用真实数据持续校正。</li>
+</ol>
+
+<h3><small>七</small>课后练习</h3>
+<ol>
+<li>如果世界模型把摩擦学错了（以为 a = 0.5），在想象中挑一套“10 步后到 0.5 米”的推法，真实世界会到哪？
+<details><summary>点击查看参考答案</summary><p>用 a = 0.5、b = 0.1 想象挑出的推法，在真实世界（a = 0.9）会走到约 1.6 米，远远超过目标。模型低估了“滑行”。</p></details></li>
+<li>每一步都用最大推力 1，10 步后箱子能到多远？目标 3 米能达到吗？
+<details><summary>点击查看参考答案</summary><p>约 4.14 米，3 米能达到。但随机生成的推法很少全是大推力，所以本课用 2 米做目标；要到 3 米，可以多试一些方案，或用更聪明的搜索。</p></details></li>
+<li>视频生成模型和世界模型的关键区别是什么？
+<details><summary>点击查看参考答案</summary><p>世界模型的输入包含“动作”，能回答“如果我这样做会怎样”；视频生成只是续写画面，不受你控制。</p></details></li>
+<li>为什么用世界模型生成“碰撞、摔倒”数据很有价值？
+<details><summary>点击查看参考答案</summary><p>这些场景在真实世界里罕见、危险、昂贵，采集不到足够多；但机器人必须学会应对。</p></details></li>
+<li><strong>真实工作题</strong>：你们的预算模型有没有做过“预算 vs 实际”的偏差分析？挑一个偏差最大的科目，是模型的哪个假设错了？下次怎么校正？
+<details><summary>点击查看提示</summary><p>这就是在校正你们公司的“世界模型”。常见原因：价格或汇率假设、产量假设、某个一次性事件。把校正方法写下来，下次预算直接用。</p></details></li>
+</ol>
+
+<!--story--><div class="box work"><b>🎮 小作品：机器人投资计算器</b><p>输入售价、工人成本、班次和机器人能干多少活，算出回本年数，给出试点建议。</p><pre># 机器人投资计算器：填你们工位的数字，算回本年数
+price = float(input(&quot;机器人售价（美元）？&quot;))
+worker = float(input(&quot;一个工人一年全成本（美元）？&quot;))
+shifts = int(input(&quot;几班倒？&quot;))
+ratio = float(input(&quot;机器人能干多少比例的活（0～1）？&quot;))
+yearly = worker * ratio * shifts - price * 0.10 - 720
+if yearly &lt;= 0:
+    print(&quot;每年净省为负，不划算 ❌&quot;)
+else:
+    years = price / yearly
+    print(f&quot;每年净省 {yearly:,.0f} 美元，回本 {years:.1f} 年 &quot; + (&quot;✅ 值得试点&quot; if years &lt; 3 else &quot;⚠️ 再想想&quot; if years &lt; 5 else &quot;❌ 超过寿命&quot;))</pre><p class="mute">运行效果：</p><pre>机器人售价（美元）？90000
+一个工人一年全成本（美元）？45000
+几班倒？2
+机器人能干多少比例的活（0～1）？0.5
+每年净省 35,280 美元，回本 2.6 年 ✅ 值得试点</pre><p><strong>加分挑战：</strong>加一个输入“每年故障次数 × 每次停机损失”，把停机成本也算进去。</p><button class="btn wbtn" data-work="9.7-10.1">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你拆穿了“80%”：那是挑过场景的演示，真实工位只有 30%，回本要 5.2 年，超过寿命。你建议：先在一个固定、重复的上料工位两班倒试点三个月，实测干活比例再决定。失控机械臂停了下来，乖乖收起手臂。<strong>第九阶段通关！最后一站：第十阶段，前沿与毕业项目。</strong></p></div><!--/story-->
+<h3><small>八</small>下一节预告</h3>
+<p><strong>第 10.2 课：具身基础模型与数据飞轮。</strong>大模型靠互联网文字变聪明，机器人的“互联网”在哪？为什么说谁的机器人在真实世界跑得多，谁就越来越强？</p>
 </template>
 
 
@@ -15126,6 +16342,134 @@ const LESSONS=[
  {id:"8.17-10",q:"安全库存 = ？",o:["z × σ × √交期","σ × 交期","需求 × 2","z × 交期"],a:0,e:"8.15 课。"},
  {id:"8.17-11",q:"8 个麦克风相比 1 个，本课模拟信噪比提升约？",o:["0 dB","8 dB","80 dB","−8 dB"],a:1,e:"8.10 课。"},
  {id:"8.17-12",q:"一次拍照问答的瓶颈是？",o:["唤醒","VLM 首字","拍照","TTS"],a:1,e:"8.11 课。"}
+ ]},
+{id:"9.1",title:"第 9.1 课：机器人系统组成与执行器：为什么一个关节这么贵",
+ pts:["机器人 = 感知 + 规划 + 控制 + 执行器（肌肉）。","力矩 = 力 × 力臂：手臂伸 0.6 米端 5 kg 箱子，肩关节要 38.2 牛·米。","减速器：输出力矩 = 电机力矩 × 减速比 × 效率；转速 ÷ 减速比。","减速比越大越慢、越“硬”，人形机器人要在安全、速度、成本之间权衡。","执行器 = 电机 + 减速器/丝杠 + 编码器 + 驱动器，是人形机器人 BOM 最大头；灵巧手最贵最难。","前沿：2026 上半年全球人形机器人出货约 1.91 万台，同比 +272%，中国厂商占 97%+。"],
+ qs:[
+ {id:"9.1-01",q:"机器人比 AI 眼镜多出的关键部分？",o:["摄像头","执行器（让它动起来）","大模型","电池"],a:1,e:"眼镜只看和说。"},
+ {id:"9.1-02",q:"力矩 = ？",o:["力 + 力臂","力 × 力臂","力 ÷ 力臂","质量 × 速度"],a:1,e:"扳手越长越省力。"},
+ {id:"9.1-03",q:"减速器的作用？",o:["加速","放大力矩、降低转速","省电","测角度"],a:1,e:"像低速挡。"},
+ {id:"9.1-04",q:"电机 0.6 牛·米，减速比 100，效率 80%，输出？",o:["0.6","48","60","600"],a:1,e:"0.6 × 100 × 0.8。"},
+ {id:"9.1-05",q:"电机 3000 转/分，减速比 100，输出转速？",o:["30 转/分","300000","3000","300"],a:0,e:"除以减速比。"},
+ {id:"9.1-06",q:"编码器测什么？",o:["温度","关节转了多少度","电流","力"],a:1,e:"像里程表。"},
+ {id:"9.1-07",q:"把转动变成直线推拉的是？",o:["编码器","丝杠","驱动器","电池"],a:1,e:"像千斤顶。"},
+ {id:"9.1-08",q:"减速比太大的坏处不包括？",o:["太慢","摩擦和间隙大","被推时不顺从","力矩太小"],a:3,e:"力矩反而大。"},
+ {id:"9.1-09",q:"人搬重物要“抱近身体”的原因？",o:["好看","力臂变短，需要的力矩变小","更快","更安全的电"],a:1,e:"力矩 = 力 × 力臂。"},
+ {id:"9.1-10",q:"人形机器人 BOM 最大头通常是？",o:["外壳","执行器","电池","线束"],a:1,e:"几十个关节。"},
+ {id:"9.1-11",q:"为什么灵巧手最难？",o:["太大","20 多个自由度塞进很小空间，还要触觉","不需要电机","太便宜"],a:1,e:"可靠性也最差。"},
+ {id:"9.1-12",q:"2026 上半年全球人形机器人出货约？",o:["1900 台","1.91 万台","19 万台","190 万台"],a:1,e:"同比 +272%。"}
+ ]},
+{id:"9.2",title:"第 9.2 课：运动学与控制：手在哪、怎么转、怎么停得准",
+ pts:["正运动学：关节角 → 手的位置；x = L1·cos(a1) + L2·cos(a1+a2)。","逆运动学：位置 → 关节角，可能多解（肘上/肘下）或无解（够不着）。","PID 控制量 = Kp × 偏差 + Ki × 累计偏差 + Kd × 偏差变化速度。","P 冲过去、D 刹车防超调、I 消灭稳态误差；要防“积分饱和”。","只用 P 的稳态误差 = 外力 ÷ Kp（本课 45 ÷ 10 = 4.5°）。","MPC：往前模拟几步、只执行第一步、下一刻重算，像滚动预测。"],
+ qs:[
+ {id:"9.2-01",q:"正运动学求的是？",o:["关节角 → 手的位置","手的位置 → 关节角","速度","力"],a:0,e:"逆运动学反过来。"},
+ {id:"9.2-02",q:"逆运动学的两个坑？",o:["太快、太慢","可能多解，也可能无解","没有坑","只能整数"],a:1,e:"肘上肘下；够不着。"},
+ {id:"9.2-03",q:"肩 0°、肘 0°，L1=0.3、L2=0.25，手在？",o:["(0.3, 0.25)","(0.55, 0)","(0, 0.55)","(0.05, 0)"],a:1,e:"伸直。"},
+ {id:"9.2-04",q:"PID 里 D 的作用？",o:["累计偏差","看偏差变化速度，提前刹车","放大偏差","没作用"],a:1,e:"防冲过头。"},
+ {id:"9.2-05",q:"PID 里 I 的作用？",o:["刹车","消灭一直差一点的稳态误差","加速","测量"],a:1,e:"累计偏差。"},
+ {id:"9.2-06",q:"只用 P、Kp=10、重力 45，稳态误差约？",o:["0°","4.5°","45°","10°"],a:1,e:"45 ÷ 10。"},
+ {id:"9.2-07",q:"加大 Kp 的副作用？",o:["更慢","超调更大、更容易晃","稳态误差变大","没有"],a:1,e:"Kp=20 超调约 40°。"},
+ {id:"9.2-08",q:"“积分饱和”指？",o:["积分太小","开始的大偏差让 I 累积过多，导致严重超调","电池满了","编码器坏了"],a:1,e:"快到目标才开始累计。"},
+ {id:"9.2-09",q:"MPC 的做法？",o:["只看现在","模拟未来几步挑最好方案，只执行第一步再重算","随机","只用 P"],a:1,e:"像滚动预测。"},
+ {id:"9.2-10",q:"MPC 的代价？",o:["不准","计算量大","不能用于腿足","太便宜"],a:1,e:"每一刻都要重算。"},
+ {id:"9.2-11",q:"本课 P+I+D 的结果？",o:["冲过头 25°","几乎不超调，停在约 89.9°","停在 85.5°","不动"],a:1,e:"三者配合。"},
+ {id:"9.2-12",q:"量产版 Atlas 有多少个自由度？",o:["6","28","56","100"],a:2,e:"CES 2026。"}
+ ]},
+{id:"9.3",title:"第 9.3 课：运动规划与仿真：绕开货架找最短路",
+ pts:["A* 优先级 = g（已走步数）+ h（估计剩余距离）；h 不高估就保证最短路。","曼哈顿距离 = 横向差 + 纵向差，适合只能上下左右走的网格。","本课：同样 19 步最短路，Dijkstra 检查 74 格，A* 只检查 20 格。","h 恒为 0 时 A* 退化成 Dijkstra；h 高估会更快但可能不是最短。","高维（机械臂 7 个关节）用 RRT：随机撒点、从树上最近点长一步。","仿真：安全、便宜、可并行；和现实有差距（9.5 课）。前沿：Gemini Robotics ER 2 负责高层多步规划。"],
+ qs:[
+ {id:"9.3-01",q:"A* 的优先级是？",o:["只看已走步数","已走步数 g + 估计剩余距离 h","随机","只看 h"],a:1,e:"老员工找货。"},
+ {id:"9.3-02",q:"A* 保证最短路的条件？",o:["h 越大越好","h 不高估真实距离","h 必须为 0","没有条件"],a:1,e:"可采纳的启发函数。"},
+ {id:"9.3-03",q:"曼哈顿距离 = ？",o:["直线距离","横向差 + 纵向差","横向差 × 纵向差","最大差"],a:1,e:"上下左右走。"},
+ {id:"9.3-04",q:"h 恒为 0 时 A* 变成？",o:["RRT","Dijkstra（地毯式搜索）","PID","随机搜索"],a:1,e:"不看目标方向。"},
+ {id:"9.3-05",q:"本课 A* 比 Dijkstra 少检查多少格？",o:["一样","74 → 20","20 → 74","10 → 5"],a:1,e:"路径一样 19 步。"},
+ {id:"9.3-06",q:"<code>heapq.heappop</code> 的作用？",o:["加入元素","取出最小的元素","排序全部","删除全部"],a:1,e:"优先队列。"},
+ {id:"9.3-07",q:"<code>came[nxt] = cur</code> 的用途？",o:["计数","记下从哪来，最后倒推路径","画图","算距离"],a:1,e:"像凭证追溯。"},
+ {id:"9.3-08",q:"为什么机械臂常用 RRT 而不是划格子？",o:["RRT 更准","维度太高，格子数爆炸","格子更慢","RRT 更便宜"],a:1,e:"100 的 7 次方。"},
+ {id:"9.3-09",q:"RRT 找到的路？",o:["一定最短","不一定最短，但快","一定最长","找不到"],a:1,e:"随机撒点。"},
+ {id:"9.3-10",q:"能斜着走时，曼哈顿距离会？",o:["低估","高估，不再保证最短","刚好","无关"],a:1,e:"用切比雪夫距离。"},
+ {id:"9.3-11",q:"仿真最大的好处？",o:["完全等于现实","安全、便宜、可同时练几千个","不需要电脑","不需要模型"],a:1,e:"缺点是有差距。"},
+ {id:"9.3-12",q:"Gemini Robotics ER 2 主要负责？",o:["电机控制","高层多步规划和进度跟踪","电池管理","拍照"],a:1,e:"动作交给 VLA。"}
+ ]},
+{id:"9.4-9.6",title:"周末合集：第 9.4～9.6 课（强化学习原理：不教动作，只给奖励，它自己学会、Sim-to-Real 与腿足运动：仿真里练好，真实世界别摔、模仿学习、遥操作与 Diffusion Policy：看人做，学着做）",
+ pts:["MDP 五要素：状态、动作、奖励、转移、折扣 γ。", "贝尔曼方程：价值 = 最好动作的［奖励 + γ × 下一格价值］；反复更新 = 价值迭代。", "Q 学习：不知道规则也能靠试错学；Q 往“奖励 + γ × 下一格最好 Q”挪一点；要留探索。", "策略梯度：好于预期的动作提高概率；PPO 把新旧概率比限制在 0.8～1.2。", "γ 就是折现率：γ 越小越短视（γ=0.5 时起点价值变负）。", "奖励设计像 KPI：考核什么就得到什么，小心钻空子。前沿：π 的 RLT 15 分钟真实数据让精细阶段快 3 倍。", "Sim-to-Real 差距来自物理参数（质量、摩擦）、电机、传感器噪声、环境。", "域随机化：训练时随机改变环境，像店员轮岗不同门店。", "本课：标准仿真里挑的省力方案真实成功率 8%，域随机化方案 96%。", "随机化范围要覆盖真实情况：没见过的 2～3 kg 重箱子成功率掉到约 39%。", "“刚好够用”的方案没有余量，最危险。", "腿足走路：MPC 或仿真 + PPO + 域随机化。前沿：开源 GPU 物理引擎 Newton（英伟达、DeepMind、迪士尼）。", "模仿学习（行为克隆）：把遥操作示范当标准答案学，比强化学习快、更安全。", "遥操作：人远程操控机器人并录下画面和动作；设备、场地、熟练操作员都贵。", "多模态问题：左绕和右绕被平均成正中间，撞上障碍物（均方误差的最优解是平均值）。", "Diffusion Policy：从噪声一步步去噪出动作，保留多种做法；常一次输出一段动作（action chunk）。", "误差累积：每步小偏差越滚越大；DAgger 让人纠正机器人自己跑偏时的动作。", "前沿：π0.7 在提示里写清“做什么、怎么做、质量如何”，质量一般的数据也能用。"],
+ qs:[
+ {id:"9.4-01",q:"强化学习和监督学习的主要区别？",o:["没区别","不给标准答案，只给奖励，靠试错","数据更多","不用神经网络"],a:1,e:"像提成制度。"},
+ {id:"9.4-02",q:"折扣 γ 类似财务里的？",o:["毛利率","折现率","税率","汇率"],a:1,e:"未来奖励打折。"},
+ {id:"9.4-03",q:"贝尔曼方程：价值 = ？",o:["奖励","最好动作的［奖励 + γ × 下一格价值］","随机数","步数"],a:1,e:"反复更新。"},
+ {id:"9.4-04",q:"(2,2) 往下到 G 旁的价值 10，奖励 −1，γ 0.9，价值？",o:["10","8.0","9","−1"],a:1,e:"−1 + 0.9 × 10。"},
+ {id:"9.4-05",q:"Q 值指？",o:["位置的价值","在某位置做某动作的价值","奖励","步数"],a:1,e:"Q(状态, 动作)。"},
+ {id:"9.4-06",q:"为什么要保留随机探索？",o:["好玩","否则可能永远发现不了更好的路","更快","省电"],a:1,e:"探索与利用。"},
+ {id:"9.4-07",q:"<code>Q += 0.1 * (target - Q)</code> 的意思？",o:["Q 直接等于目标","往目标挪 10%","Q 加 0.1","Q 清零"],a:1,e:"像移动平均。"},
+ {id:"9.4-08",q:"策略梯度的直觉？",o:["随机改","好于预期的动作提高概率，差的降低","只改坏动作","不改"],a:1,e:"用梯度下降。"},
+ {id:"9.4-09",q:"PPO 的“限速器”是？",o:["学习率为 0","新旧策略概率比限制在约 0.8～1.2","只训练一次","不用奖励"],a:1,e:"防止一次改太多。"},
+ {id:"9.4-10",q:"γ 从 0.9 改成 0.5，机器人会？",o:["更有远见","更短视","不变","不动"],a:1,e:"起点价值变负。"},
+ {id:"9.4-11",q:"只奖励“离终点更近”可能导致？",o:["学得更快","在终点附近来回晃刷分","不动","直接到终点"],a:1,e:"钻空子。"},
+ {id:"9.4-12",q:"π 的 RLT 方法插网线用了多少真实机器人数据？",o:["15 分钟左右","1 万小时","1 年","0"],a:0,e:"精细阶段最多快 3 倍。"},
+ {id:"9.5-01",q:"Sim-to-Real 差距指？",o:["仿真太慢","仿真里的标准世界和真实世界不一样","机器人太贵","没有差距"],a:1,e:"摩擦、质量、噪声都不同。"},
+ {id:"9.5-02",q:"域随机化的做法？",o:["只用一个标准环境","训练时随机改变质量、摩擦、噪声等","不用仿真","只在真机训练"],a:1,e:"千店轮岗。"},
+ {id:"9.5-03",q:"本课省力方案在真实世界成功率？",o:["96%","8%","50%","100%"],a:1,e:"卡着线成功。"},
+ {id:"9.5-04",q:"本课域随机化方案真实成功率？",o:["8%","96%","39%","0%"],a:1,e:"kp=80，kd=10。"},
+ {id:"9.5-05",q:"随机化范围没覆盖重箱子时？",o:["照样 96%","成功率掉到约 39%","100%","没影响"],a:1,e:"范围要靠实测数据定。"},
+ {id:"9.5-06",q:"随机化范围太宽的坏处？",o:["没有","控制器变得过于保守、动作慢","成本变低","更快"],a:1,e:"要适度。"},
+ {id:"9.5-07",q:"<code>mu * m * 9.8</code> 算的是？",o:["速度","摩擦力","力矩","位置"],a:1,e:"摩擦系数 × 重量。"},
+ {id:"9.5-08",q:"为什么“最省力”的方案危险？",o:["太贵","没有余量，参数一变就失败","太快","太重"],a:1,e:"像不留余量的预算。"},
+ {id:"9.5-09",q:"现在腿足机器人走路主流训练方法？",o:["人工写规则","仿真 + PPO + 域随机化","只用 PID","不训练"],a:1,e:"9.4 课 PPO。"},
+ {id:"9.5-10",q:"工厂里和域随机化最像的概念？",o:["工艺窗口验证","月结","盘点","报销"],a:0,e:"参数波动也要合格。"},
+ {id:"9.5-11",q:"Newton 物理引擎由谁联合开发？",o:["苹果","英伟达、谷歌 DeepMind、迪士尼研究院","微软","特斯拉"],a:1,e:"Linux 基金会管理，开源。"},
+ {id:"9.5-12",q:"传感器噪声的常见处理？",o:["忽略","训练时就加噪声","换更贵的传感器","不用传感器"],a:1,e:"让策略习惯噪声。"},
+ {id:"9.6-01",q:"模仿学习的“标准答案”来自？",o:["奖励","人的示范","随机","仿真物理"],a:1,e:"师傅带徒弟。"},
+ {id:"9.6-02",q:"遥操作数据贵的原因？",o:["免费","需要设备、场地和熟练操作员，每小时条数有限","数据太大","不需要人"],a:1,e:"每条都有成本。"},
+ {id:"9.6-03",q:"左绕和右绕的示范求平均，结果？",o:["更安全","正中间，撞上障碍物","随机","不动"],a:1,e:"多模态问题。"},
+ {id:"9.6-04",q:"均方误差最小的预测是？",o:["中位数","平均值","最大值","众数"],a:1,e:"所以回归会平均。"},
+ {id:"9.6-05",q:"Diffusion Policy 生成动作的方式？",o:["查表","从随机噪声一步步去噪","求平均","规则"],a:1,e:"和 AI 画图一样。"},
+ {id:"9.6-06",q:"Diffusion Policy 为什么不走中间？",o:["规则禁止","中间路线在示范数据里几乎不存在","太慢","太贵"],a:1,e:"学的是数据分布。"},
+ {id:"9.6-07",q:"action chunk 指？",o:["一个关节","一次输出一段连续动作","一张图","一个奖励"],a:1,e:"更平滑。"},
+ {id:"9.6-08",q:"误差累积的原因？",o:["电池","偏了以后看到的是没见过的画面，越偏越多","太快","太慢"],a:1,e:"每步 1 厘米 50 步偏 50 厘米。"},
+ {id:"9.6-09",q:"DAgger 的做法？",o:["不用人","让机器人自己跑，偏了请人纠正，把纠正数据加入训练","只用仿真","随机"],a:1,e:"补上没见过的情况。"},
+ {id:"9.6-10",q:"每条示范 1.25 美元，500 条 × 1000 个任务？",o:["6.25 万","62.5 万","625 万","625"],a:1,e:"数据成本。"},
+ {id:"9.6-11",q:"数据分析里“平均数骗人”的对策？",o:["只看平均","先分组再看（groupby）","删数据","取最大"],a:1,e:"两类客户混在一起。"},
+ {id:"9.6-12",q:"π0.7 让质量一般的数据也能用的方法？",o:["丢掉它们","在提示里标清速度、质量等信息","只用仿真","人工重录"],a:1,e:"可引导的基础模型。"}
+ ]},
+{id:"9.7-10.1",title:"周末合集：第 9.7～10.1 课（VLA 与人形机器人全栈：一句话怎么变成几十个关节的动作、第九阶段复习与综合测试：人形机器人进工厂，值不值、世界模型与视频生成：先在脑子里试一遍，再动手）",
+ pts:["VLA = 视觉 + 语言 + 动作：输入画面和指令，直接输出动作。", "动作 token：关节角切成 256 格，每格 1.41°，还原误差最多半格。", "动作块：大模型想 150 毫秒、电机 50 Hz（每 20 毫秒一个指令），每次至少输出 8 步。", "双系统：慢脑（约 7 Hz）理解、拆任务；快脑（约 200 Hz）平衡和关节控制。", "全栈：任务规划 → VLA → 全身控制 → 执行器与传感器，加数据和训练；安全模块要独立、简单、可靠。", "前沿：Gemini Robotics 2 控制全身和 22 自由度灵巧手；拧灯泡 36%、拧下 92%，精细操作仍难。", "第九阶段一条线：执行器 → 运动学与控制 → 规划 → 强化学习 → Sim-to-Real → 模仿学习 → VLA。", "回本年数 = 售价 ÷（节省人工 − 维护 − 电费）；最敏感的是“能顶替多少活”：30% 要 5.2 年，80% 只要 1.4 年。", "多班运行是回本关键：只上一个班、能干 50%，回本约 7 年。", "串联系统故障率相加：28 个关节 × 0.05 次/千小时 × 4800 小时 ≈ 6.7 次/年。", "演示成功率 ≠ 真实工位产出；还要算出错代价。", "前沿：Optimus 产量爬坡快，但手部装配、零件一致性、泛化能力仍是瓶颈。", "世界模型：输入“现在的状态 + 我的动作”，预测接下来会发生什么。", "视频生成只续写画面；世界模型多了“动作”，像游戏而不是电影。", "三种用法：在想象中规划（MPC）、在想象中训练（强化学习）、生成罕见危险场景数据。", "本课：300 条经验用最小二乘学出 0.899/0.100（真实 0.9/0.1），想象中挑推法，真实执行一次就到 1.97 米。", "风险：模型错了想象就错（摩擦学错，目标 0.5 米冲到 1.6 米）；要用真实数据持续校正。", "前沿：Genie 4（场景一致 2 分钟、实时音频、用于机器人测试）；Cosmos 3（开放世界模型，生成动作数据）。"],
+ qs:[
+ {id:"9.7-01",q:"VLA 的三个字母是？",o:["视觉、语言、动作","速度、长度、角度","电压、电流、功率","视频、音频、文字"],a:0,e:"Vision-Language-Action。"},
+ {id:"9.7-02",q:"动作怎么变成 token？",o:["翻译成英文","把关节角范围切成格子，每格一个编号","拍照","录音"],a:1,e:"像分词。"},
+ {id:"9.7-03",q:"360° 切 256 格，每格约？",o:["0.7°","1.41°","3.6°","256°"],a:1,e:"360 ÷ 256。"},
+ {id:"9.7-04",q:"为什么要一次输出一段动作？",o:["好看","大模型慢，电机要连续指令，避免一顿一顿","省内存","更便宜"],a:1,e:"action chunk。"},
+ {id:"9.7-05",q:"推理 150 毫秒、电机 50 Hz，每次至少几步？",o:["3","8","50","150"],a:1,e:"150 ÷ 20 = 7.5 → 8。"},
+ {id:"9.7-06",q:"慢脑负责？",o:["关节力矩","理解指令、拆任务、检查进度","电池","编码器"],a:1,e:"像经理。"},
+ {id:"9.7-07",q:"快脑负责？",o:["写报告","每秒几百次的平衡和关节控制","理解语言","上云"],a:1,e:"像一线员工。"},
+ {id:"9.7-08",q:"安全功能（碰人即停）应该？",o:["交给 VLA","用独立、简单、毫秒级的模块","上云处理","不需要"],a:1,e:"越关键越不能只靠大模型。"},
+ {id:"9.7-09",q:"机器人上为什么快脑必须在本机？",o:["便宜","断网或延迟会让机器人失控或停工","好看","法规"],a:1,e:"和 8.6 课端云切分一样。"},
+ {id:"9.7-10",q:"VLA 相比传统编程的好处？",o:["更便宜","换任务只要换一句话，不用重新编程","更准","不需要数据"],a:1,e:"泛化。"},
+ {id:"9.7-11",q:"Gemini Robotics 2 拧灯泡成功率约？",o:["36%","92%","100%","5%"],a:0,e:"拧下是 92%。"},
+ {id:"9.7-12",q:"Gemini Robotics On-Device 2 的特点？",o:["只能上云","能在机器人本机离线运行，适配新机器人通常不到 200 条示范","不能控制手","只做规划"],a:1,e:"小模型。"},
+ {id:"9.8-01",q:"机器人回本年数 = ？",o:["售价 ÷ 每年净节省","售价 × 寿命","人工 ÷ 售价","电费 × 年数"],a:0,e:"像设备投资。"},
+ {id:"9.8-02",q:"回本最敏感的假设？",o:["电费","能顶替多少比例的活","颜色","重量"],a:1,e:"30% vs 80% 差好几倍。"},
+ {id:"9.8-03",q:"本课电费一年约？",o:["720 美元","7200 美元","72000 美元","72 美元"],a:0,e:"其实很小。"},
+ {id:"9.8-04",q:"串联系统的故障率？",o:["取最小","各部件相加","取平均","相乘"],a:1,e:"任何一个坏都停。"},
+ {id:"9.8-05",q:"PID 里消除稳态误差的是？",o:["P","I","D","都不是"],a:1,e:"9.2 课。"},
+ {id:"9.8-06",q:"A* 保证最短路的条件？",o:["h 不高估","h 越大越好","h 为负","没有条件"],a:0,e:"9.3 课。"},
+ {id:"9.8-07",q:"强化学习的 γ 类似？",o:["税率","折现率","汇率","毛利率"],a:1,e:"9.4 课。"},
+ {id:"9.8-08",q:"域随机化解决什么问题？",o:["电池","仿真和现实的差距","网络","价格"],a:1,e:"9.5 课。"},
+ {id:"9.8-09",q:"模仿学习平均左右两种示范的后果？",o:["更安全","撞上中间的障碍物","更快","没影响"],a:1,e:"9.6 课。"},
+ {id:"9.8-10",q:"VLA 一次输出一段动作叫？",o:["action chunk 动作块","token","epoch","batch"],a:0,e:"9.7 课。"},
+ {id:"9.8-11",q:"减速比 100、电机 0.6 牛·米、效率 80%，输出？",o:["48 牛·米","60","0.48","4.8"],a:0,e:"9.1 课。"},
+ {id:"9.8-12",q:"为什么演示视频的成功率不能直接用？",o:["视频太短","可能挑过场景、重试多次，不等于真实工位产出","太贵","没声音"],a:1,e:"要实测。"},
+ {id:"10.1-01",q:"世界模型预测什么？",o:["下一个字","我做了某个动作后接下来会怎样","股价","天气"],a:1,e:"脑内沙盘。"},
+ {id:"10.1-02",q:"世界模型和视频生成的关键区别？",o:["分辨率","世界模型的输入有“动作”","颜色","长度"],a:1,e:"游戏 vs 电影。"},
+ {id:"10.1-03",q:"财务里最像世界模型的是？",o:["凭证","预算/经营模型（输入决策，输出未来）","发票","工资条"],a:1,e:"在表里试方案。"},
+ {id:"10.1-04",q:"在想象中试很多方案再执行最好的，类似？",o:["PID","MPC（9.2 课）","A*","PPO"],a:1,e:"模型是学出来的。"},
+ {id:"10.1-05",q:"本课用什么方法学世界模型？",o:["决策树","最小二乘线性回归","聚类","PPO"],a:1,e:"np.linalg.lstsq。"},
+ {id:"10.1-06",q:"本课学到的系数和真实规则比？",o:["差很多","几乎一样（0.899 vs 0.9）","完全相反","没学到"],a:1,e:"物理简单。"},
+ {id:"10.1-07",q:"世界模型最大的风险？",o:["太便宜","模型错了，想象的成功不等于真实成功","太快","没有风险"],a:1,e:"要真实验证。"},
+ {id:"10.1-08",q:"摩擦学错（a=0.5），目标 0.5 米，真实到约？",o:["0.5 米","1.6 米","0 米","10 米"],a:1,e:"低估滑行。"},
+ {id:"10.1-09",q:"为什么用世界模型生成碰撞、摔倒数据？",o:["好看","真实世界罕见、危险、昂贵","更便宜的硬件","法律要求"],a:1,e:"机器人必须会应对。"},
+ {id:"10.1-10",q:"Genie 4 场景能保持一致最长约？",o:["2 秒","2 分钟","2 小时","2 天"],a:1,e:"是 Genie 3 的两倍。"},
+ {id:"10.1-11",q:"Cosmos 3 和普通视频生成器的区别？",o:["只生成图片","能建模机器怎么动，生成关节角、轨迹等动作数据","只做音频","不开放"],a:1,e:"英伟达开放世界模型。"},
+ {id:"10.1-12",q:"校正世界模型的方法？",o:["不管它","持续用真实数据对比和更新","删掉模型","只用想象"],a:1,e:"像预算 vs 实际。"}
  ]}
 ];
 const IV=[0,1,2,4,7,15,30],GOAL=50,NEW_PER_DAY=10,KEY="py-quest-v1";
