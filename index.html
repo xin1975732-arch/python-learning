@@ -184,6 +184,16 @@ h1::after{content:"  学习星球";font-size:.5em;color:light-dark(#4b6e9e,#a9bf
 .shoot{animation:sh 7s ease-in infinite;opacity:0}
 @keyframes sh{0%,70%{opacity:0;transform:translate(0,0)}74%{opacity:1}88%{opacity:0;transform:translate(-260px,64px)}100%{opacity:0}}
 .bob{animation:fl2 6s ease-in-out infinite}.bob.b2{animation-duration:8s;animation-delay:-2s}.bob.b3{animation-duration:7s;animation-delay:-4s}
+.langsw{display:inline-flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+.langsw button{background:transparent;color:#fff;border:0;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.langsw button.on{background:rgba(255,255,255,.25);font-weight:700}
+#art .enline{color:#3d5291;border-left:3px solid #8fa4ff;padding-left:12px;margin-top:-4px}
+#art li>div.enline{margin:4px 0 8px}
+#art tr.enline td,#art tr.enline th{color:#3d5291;font-size:.95em;border-top:0}
+body.dark #art tr.enline td{color:#b9c6ff}
+#art h2.enline,#art h3.enline{font-size:1.05em;font-weight:600}
+body.dark #art .enline{color:#b9c6ff}
+#art .box.gloss table td:first-child{white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -405,6 +415,7 @@ for ch in &quot;镜界科技G100&quot;:
 界 [231, 149, 140] 3 字节
 ...
 G [71] 1 字节</pre><p><strong>加分挑战：</strong>把“镜界科技”换成你自己的名字，再试试 emoji “😀”，它占几个字节？</p><button class="btn wbtn" data-work="1.1">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你发现：一个汉字在 UTF-8 里占 3 个字节，老系统却按 1 个字节一个字去读，于是 3 个数字被拆成 3 个怪符号。你把结论发给老周，他第一次对你竖起了大拇指。<strong>职级经验 +1。</strong></p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>源代码</td><td><strong>source code</strong></td><td>The source code is just a text file until Python runs it.</td></tr><tr><td>解释器</td><td><strong>interpreter</strong></td><td>The interpreter reads your script and executes it line by line.</td></tr><tr><td>字节码</td><td><strong>bytecode</strong></td><td>Python compiles your code to bytecode before running it.</td></tr><tr><td>内存</td><td><strong>memory (RAM)</strong></td><td>The data is loaded into memory before the CPU can work on it.</td></tr><tr><td>硬盘</td><td><strong>disk / storage</strong></td><td>The file is saved to disk, so it survives a restart.</td></tr><tr><td>中央处理器</td><td><strong>CPU (central processing unit)</strong></td><td>The CPU does the actual calculations.</td></tr><tr><td>编码</td><td><strong>encoding</strong></td><td>Make sure the CSV encoding is UTF-8.</td></tr><tr><td>变量</td><td><strong>variable</strong></td><td>Store the exchange rate in a variable so you can reuse it.</td></tr><tr><td>运行 / 执行</td><td><strong>run / execute</strong></td><td>Run the script again after you fix the error.</td></tr><tr><td>报错</td><td><strong>error / to throw an error</strong></td><td>The script throws an error on line 12.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.2 课：Python 与 Java、C++、JavaScript 有什么区别？</strong>并在你的 Windows 电脑上安装 Python 和 VS Code，跑出第一个程序。</p>
 </template>
@@ -797,6 +808,7 @@ print(&quot;0.1 + 0.2 =&quot;, 0.1 + 0.2, &quot; 用 round 修正：&quot;, roun
 <div class="box eg"><b>2. 行业格局：Meta 占全球 AI 眼镜出货九成以上</b><p>据 Counterpoint 报告，2026 年上半年 Meta 占全球 AI 眼镜出货量 90% 以上，高通占 AI 眼镜芯片市场约 86%。Google 新品定价 395 美元，低于 Ray-Ban Meta 第三代的 449 美元，明显在用价格抢份额。<br><strong>关联原理：</strong>这是第 8.13～8.15 课（BOM、定价、行业格局）要分析的典型问题：芯片高度集中意味着整机厂对高通的议价能力弱。<br>来源：<a href="https://finance.biggo.com/news/f8d235af-99ef-48b8-8761-0d651185be04" target="_blank" rel="noopener">BigGo Finance</a></p></div>
 <div class="box eg"><b>3. 隐私设计：拍照前先模糊路人的脸</b><p>Google 称图像交给 Gemini 处理前会先模糊旁人面部，录像时有指示灯，灯被遮挡就停止录制；Meta 也有类似指示灯。批评者认为强光下指示灯不明显。<br><strong>关联原理：</strong>1.1 课说过，图片在计算机里就是一堆数字，“模糊人脸”就是先用检测模型找到人脸区域，再改写这些像素的数值（第 7.3 课、第 8.9 课）。<br>来源：<a href="https://www.sparknify.com/post/20261205-gemini-on-your-face-en" target="_blank" rel="noopener">Sparknify</a></p></div>
 <div class="box eg"><b>4. 小米新一代 AI 眼镜开放预约，12 月发布</b><p>小米已开始接受新一代 AI 眼镜预约，计划本月发布，有消息称可能带显示屏（<strong>尚未官方确认</strong>）。<br><strong>关联原理：</strong>“有屏还是无屏”是 AI 眼镜最大的产品分岔，牵涉光学、功耗、重量和成本，第 8.1、8.3 课讲。<br>来源：<a href="https://www.gizmochina.com/2026/12/03/xiaomi-is-already-taking-reservations-for-its-next-gen-ai-glasses/" target="_blank" rel="noopener">Gizmochina</a>、<a href="https://www.gsmgotech.com/2026/12/xiaomi-teases-next-gen-ai-glasses-for.html" target="_blank" rel="noopener">GSMGoTech</a></p></div>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>安装</td><td><strong>install</strong></td><td>Install Python from the official website first.</td></tr><tr><td>集成开发环境 / 编辑器</td><td><strong>IDE / code editor</strong></td><td>VS Code is the code editor we use in this course.</td></tr><tr><td>终端</td><td><strong>terminal</strong></td><td>Open a terminal and type py --version.</td></tr><tr><td>数据类型</td><td><strong>data type</strong></td><td>The amount column has the wrong data type — it’s text, not a number.</td></tr><tr><td>整数 / 浮点数</td><td><strong>integer / float</strong></td><td>Prices are floats; quantities are usually integers.</td></tr><tr><td>字符串</td><td><strong>string</strong></td><td>The invoice number is stored as a string.</td></tr><tr><td>布尔值</td><td><strong>Boolean (True / False)</strong></td><td>The flag is a Boolean: True if the invoice is paid.</td></tr><tr><td>运算符</td><td><strong>operator</strong></td><td>Use the % operator to get the remainder.</td></tr><tr><td>取整 / 四舍五入</td><td><strong>round</strong></td><td>Round the result to two decimal places.</td></tr><tr><td>浮点误差</td><td><strong>floating-point error</strong></td><td>0.1 + 0.2 isn’t exactly 0.3 because of floating-point error.</td></tr><tr><td>格式化字符串</td><td><strong>f-string (formatted string)</strong></td><td>Use an f-string to print the total with a thousands separator.</td></tr></tbody></table></div><!--/gl-->
 </template>
 <template id="tpl-1.5">
 <h2>第 1.5 课：列表、元组、字典、集合（以及字典为什么查得那么快）</h2>
@@ -958,6 +970,7 @@ print(code, &quot;→&quot;, parts.get(code, &quot;查无此料号&quot;))
 print(&quot;仓库里一共有&quot;, len(parts), &quot;个料号：&quot;, sorted(parts))</pre><p class="mute">运行效果：</p><pre>请输入料号（如 P01）：p02
 P02 → 摄像头模组 160 元
 仓库里一共有 3 个料号： [&#x27;P01&#x27;, &#x27;P02&#x27;, &#x27;P04&#x27;]</pre><p><strong>加分挑战：</strong>再加 3 个料号（比如 P05 麦克风 38 元）；把输入的小写字母也能查到，这行代码已经帮你做了，找找是哪一句。</p><button class="btn wbtn" data-work="1.5">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>小美试了三次，每次不到 1 秒就查到。她把你的小程序装到了采购部每台电脑上。你在公司的第一个“用户”诞生了。</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>列表</td><td><strong>list</strong></td><td>Put the monthly sales figures in a list.</td></tr><tr><td>元组</td><td><strong>tuple</strong></td><td>Coordinates are often stored as a tuple, like (x, y).</td></tr><tr><td>字典</td><td><strong>dictionary (dict)</strong></td><td>Map each supplier to its balance with a dictionary.</td></tr><tr><td>集合</td><td><strong>set</strong></td><td>Use a set to find the unique customer IDs.</td></tr><tr><td>键 / 值</td><td><strong>key / value</strong></td><td>The key is the material number; the value is the unit price.</td></tr><tr><td>索引</td><td><strong>index</strong></td><td>Python indexes start at 0, not 1.</td></tr><tr><td>切片</td><td><strong>slicing</strong></td><td>Slicing [0:3] gives you the first three months.</td></tr><tr><td>可变 / 不可变</td><td><strong>mutable / immutable</strong></td><td>Lists are mutable; tuples are immutable.</td></tr><tr><td>哈希表</td><td><strong>hash table</strong></td><td>A dictionary is a hash table, which is why lookups are so fast.</td></tr><tr><td>去重</td><td><strong>deduplicate / remove duplicates</strong></td><td>Convert the list to a set to remove duplicates.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.6 课：条件判断与循环。</strong>学会让程序“如果金额超过 5000 就标红”“把 200 张发票一张张过一遍”。有了今天的容器 + 明天的循环，就能开始写真正替你干活的小脚本了。</p>
 </template>
@@ -1153,6 +1166,7 @@ while True:
 高了！
 ...
 猜中了！就是 1203 元，你用了 9 次。</pre><p><strong>加分挑战：</strong>限制最多猜 10 次，超过就输出“游戏结束”；或者用二分法，看看自己几次能猜中。</p><button class="btn wbtn" data-work="1.6">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你用一个 for 循环加一个 if，3 秒挑出 7 张负数单。老周拿着清单去追责，嘴里念叨：“早知道 Python 这么好用……”。顺便说一句：猜成本游戏最快的猜法是每次猜中间数（二分法），701 个数最多 10 次就能猜中。</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>条件判断</td><td><strong>conditional (if statement)</strong></td><td>Add a conditional to flag any invoice over 10,000.</td></tr><tr><td>循环</td><td><strong>loop</strong></td><td>Loop through every row in the goods-receipt file.</td></tr><tr><td>遍历</td><td><strong>iterate over</strong></td><td>Iterate over the suppliers and print each balance.</td></tr><tr><td>缩进</td><td><strong>indentation</strong></td><td>Python uses indentation to mark which lines belong to the loop.</td></tr><tr><td>比较运算符</td><td><strong>comparison operator</strong></td><td>== is a comparison operator; = is assignment.</td></tr><tr><td>跳过 / 跳出</td><td><strong>continue / break</strong></td><td>Use continue to skip blank rows, and break to stop early.</td></tr><tr><td>安全库存</td><td><strong>safety stock</strong></td><td>The SoC inventory has dropped below safety stock.</td></tr><tr><td>补货</td><td><strong>replenish / reorder</strong></td><td>We need to reorder batteries this week.</td></tr><tr><td>盘点</td><td><strong>stock count / physical inventory</strong></td><td>Month-end stock count starts on the 28th.</td></tr><tr><td>阈值</td><td><strong>threshold</strong></td><td>Set the alert threshold at 2,000 units.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.7 课：函数。</strong>把今天“分档审批”的逻辑打包成一个自己的小工具 <code>approve(amount)</code>，以后哪里要用就调用一下，像 Excel 里自己定义一个公式。</p>
 </template>
@@ -1331,6 +1345,7 @@ for name, pay in sorted(staff, key=lambda x: x[1], reverse=True):
     print(f&quot;{name:&lt;4} 税前 {pay:&gt;9,.2f}  个税 {tax(pay):&gt;8,.2f}  到手 {pay - tax(pay):&gt;9,.2f}&quot;)</pre><p class="mute">运行效果：</p><pre>小美   税前 16,800.00  个税   970.00  到手 15,830.00
 小林   税前  9,700.50  个税   260.05  到手  9,440.45
 老周   税前  6,200.00  个税    36.00  到手  6,164.00</pre><p><strong>加分挑战：</strong>给 tax() 加一个参数“专项附加扣除”，默认 0。</p><button class="btn wbtn" data-work="1.7">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>税率要改？只改函数里一处，40 个人自动全对。王姐把你的函数存进了财务部的共享文件夹，起名叫“小林牌个税机”。</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>函数</td><td><strong>function</strong></td><td>Wrap the margin calculation in a function.</td></tr><tr><td>参数</td><td><strong>parameter / argument</strong></td><td>The function takes price and cost as parameters.</td></tr><tr><td>默认参数</td><td><strong>default argument</strong></td><td>The channel margin has a default value of 30%.</td></tr><tr><td>返回值</td><td><strong>return value</strong></td><td>The function’s return value is the contribution per unit.</td></tr><tr><td>调用</td><td><strong>call (a function)</strong></td><td>Call the function once for each price point.</td></tr><tr><td>作用域</td><td><strong>scope</strong></td><td>Variables inside a function have local scope.</td></tr><tr><td>单台贡献</td><td><strong>unit contribution / contribution margin</strong></td><td>At $299, unit contribution is about $59.</td></tr><tr><td>零售价</td><td><strong>retail price / MSRP</strong></td><td>The MSRP is $299, but we only receive $209.</td></tr><tr><td>渠道毛利</td><td><strong>channel margin</strong></td><td>Retailers typically take a 30% channel margin.</td></tr><tr><td>情景分析</td><td><strong>scenario analysis</strong></td><td>Run a quick scenario analysis at $249, $299 and $349.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.8 课：类与对象。</strong>函数是“一个动作”，类是“一种东西”：比如“供应商”既有数据（名称、账期、余额），又有动作（下单、付款、对账）。PyTorch 里每个神经网络都是一个类。</p>
 </template>
@@ -1528,6 +1543,7 @@ g.charge()</pre><p class="mute">运行效果：</p><pre>小林 的眼镜：语�
 🔋 只剩 15%，拍照失败，请充电！
 小林 的眼镜：语音 ✓  剩余电量 0%
 ⚡ 充满了！</pre><p><strong>加分挑战：</strong>加一个 report() 方法，打印今天各功能分别用了几次。</p><button class="btn wbtn" data-work="1.8">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>模拟一跑就明白：拍照一次掉 40%，是语音的近 3 倍。你建议“拍照前先压缩、少传云端”，阿杰说要回去试试。你第一次参与了产品决策。</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>类</td><td><strong>class</strong></td><td>Define a Product class with a margin() method.</td></tr><tr><td>对象 / 实例</td><td><strong>object / instance</strong></td><td>Each product line is an instance of the class.</td></tr><tr><td>属性</td><td><strong>attribute</strong></td><td>price and bom are attributes of the product.</td></tr><tr><td>方法</td><td><strong>method</strong></td><td>margin() is a method that every product can call.</td></tr><tr><td>构造函数</td><td><strong>constructor (__init__)</strong></td><td>The constructor sets the starting values.</td></tr><tr><td>继承</td><td><strong>inheritance</strong></td><td>A Watch class can inherit from Product.</td></tr><tr><td>封装</td><td><strong>encapsulation</strong></td><td>Encapsulation keeps the data and the logic together.</td></tr><tr><td>毛利率</td><td><strong>gross margin</strong></td><td>The watch has a 44% gross margin.</td></tr><tr><td>产品线</td><td><strong>product line</strong></td><td>Our product line has two glasses and one watch.</td></tr><tr><td>物料清单</td><td><strong>bill of materials (BOM)</strong></td><td>The BOM cost for G300 is $140.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.9 课：模块、pip、虚拟环境、文件读写。</strong>终于不用手抄数据了：直接让 Python 读 CSV、JSON 文件，把结果写回文件，还能装别人写好的工具包。</p>
 </template>
@@ -1653,6 +1669,7 @@ with open("vendor.json", "w", encoding="utf-8") as f:
 <details><summary>点击查看提示</summary><p>把代码里的 <code>"科目"</code>、<code>"金额"</code> 换成你表头里的真实列名。金额列如果有千分位逗号，先 <code>.replace(",", "")</code> 再转 float（1.3 课）。报 UnicodeDecodeError 就换编码试试。</p></details></li>
 </ol>
 
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>模块</td><td><strong>module</strong></td><td>Import the csv module from the standard library.</td></tr><tr><td>标准库</td><td><strong>standard library</strong></td><td>json and datetime are part of the standard library.</td></tr><tr><td>第三方包</td><td><strong>third-party package</strong></td><td>pandas is a third-party package you install with pip.</td></tr><tr><td>虚拟环境</td><td><strong>virtual environment (venv)</strong></td><td>Create a virtual environment for each project.</td></tr><tr><td>激活</td><td><strong>activate</strong></td><td>Activate the environment before you run pip.</td></tr><tr><td>依赖</td><td><strong>dependency</strong></td><td>List all dependencies in requirements.txt.</td></tr><tr><td>读写文件</td><td><strong>read / write a file</strong></td><td>Read the CSV, then write the summary to JSON.</td></tr><tr><td>覆盖 / 追加</td><td><strong>overwrite / append</strong></td><td>&quot;w&quot; overwrites the file; &quot;a&quot; appends to it.</td></tr><tr><td>编码 / 乱码</td><td><strong>encoding / garbled text (mojibake)</strong></td><td>The text is garbled because the file is GBK-encoded.</td></tr><tr><td>导出</td><td><strong>export</strong></td><td>Export the cost-center report from SAP as CSV.</td></tr><tr><td>按类别汇总</td><td><strong>total by category / roll up by category</strong></td><td>Roll the BOM up by category to see where the money goes.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.10 课：异常处理与 API 基础。</strong>文件找不到、数字格式不对时程序不再直接崩掉；再学会用代码去网上“问”数据，比如自动查汇率。</p>
 </template>
@@ -1794,6 +1811,7 @@ for i, row in enumerate(csv.DictReader(f), start=2):   # 第 1 行是表头
     totals[row["科目"]] = totals.get(row["科目"], 0) + amt</pre></details></li>
 </ol>
 
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>异常</td><td><strong>exception</strong></td><td>A ValueError exception is raised when the text isn’t a number.</td></tr><tr><td>异常处理</td><td><strong>exception handling (try / except)</strong></td><td>Use try/except so one bad row doesn’t crash the run.</td></tr><tr><td>抛出异常</td><td><strong>raise an exception</strong></td><td>Raise an exception if the amount is negative.</td></tr><tr><td>报错信息 / 回溯</td><td><strong>error message / traceback</strong></td><td>Read the traceback from the bottom up.</td></tr><tr><td>接口</td><td><strong>API (application programming interface)</strong></td><td>Call the exchange-rate API every morning.</td></tr><tr><td>请求 / 响应</td><td><strong>request / response</strong></td><td>The response comes back as JSON.</td></tr><tr><td>状态码</td><td><strong>status code</strong></td><td>Status code 200 means the request succeeded.</td></tr><tr><td>超时</td><td><strong>timeout</strong></td><td>Set a 10-second timeout in case the server is slow.</td></tr><tr><td>汇率</td><td><strong>exchange rate (FX rate)</strong></td><td>Convert the invoices at today’s EUR/CNY exchange rate.</td></tr><tr><td>报价</td><td><strong>quotation / quote</strong></td><td>Supplier B’s quote is still pending.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.11 课：命令行与 Git。</strong>你的 GitHub 学习网页背后就是 Git。学会给代码“存版本”，改坏了能一键退回，就像 Excel 的版本历史，但强大得多。</p>
 </template>
@@ -1936,6 +1954,7 @@ with open(&quot;receipts.csv&quot;, encoding=&quot;utf-8&quot;) as f:
 with open(&quot;report.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
     json.dump(report, f, ensure_ascii=False, indent=2)
 print(json.dumps(report, ensure_ascii=False))</pre><p class="mute">运行效果：</p><pre>{&quot;正常&quot;: 2, &quot;负数&quot;: [&quot;R002&quot;], &quot;坏数据&quot;: [&quot;R003&quot;]}</pre><p><strong>加分挑战：</strong>把报告里再加一项“总数量”（只算正常单）。</p><button class="btn wbtn" data-work="1.9-1.11">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>脚本不再崩溃，还把坏数据的单号列得清清楚楚。你用 Git 提交了第一个版本，备注写着“v1：不怕脏数据”。</p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>命令行</td><td><strong>command line</strong></td><td>Open the command line in your project folder.</td></tr><tr><td>目录 / 路径</td><td><strong>directory / path</strong></td><td>Use a relative path so the script works on any PC.</td></tr><tr><td>版本控制</td><td><strong>version control</strong></td><td>Git is the most widely used version-control system.</td></tr><tr><td>仓库</td><td><strong>repository (repo)</strong></td><td>Push the code to the team repository.</td></tr><tr><td>提交</td><td><strong>commit</strong></td><td>Write a clear commit message, like “Fix FX rounding”.</td></tr><tr><td>分支</td><td><strong>branch</strong></td><td>Try the new model on a separate branch.</td></tr><tr><td>回退</td><td><strong>revert / roll back</strong></td><td>Roll back to yesterday’s version if the change breaks something.</td></tr><tr><td>差异对比</td><td><strong>diff</strong></td><td>Check the diff before you commit.</td></tr><tr><td>推送 / 拉取</td><td><strong>push / pull</strong></td><td>Pull the latest changes before you start work.</td></tr><tr><td>假设</td><td><strong>assumption</strong></td><td>The model assumes a 30% channel margin.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第 1.12 课：第一阶段复习 + 综合测试。</strong>用前 11 课的全部知识，写一个真正能用的“发票核对脚本”。</p>
 </template>
@@ -2105,6 +2124,7 @@ PO02 P02    -5  -800
 PO04 P05    10   380
 PO05 P06   -80 -1760
 差异单数： 3  差异金额合计： -2180</pre><p><strong>加分挑战：</strong>再加一列“状态”：差异为 0 写“已对平”，否则写“待查”。</p><button class="btn wbtn" data-work="1.12-2.2">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>乱码发票怪倒下了！以前对账要两天，现在 1 秒。王姐在部门群里发了一句：“以后对账交给小林的脚本。”<strong>第一阶段通关。</strong></p></div><!--/story-->
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>复习</td><td><strong>review</strong></td><td>Spend the weekend on review instead of new lessons.</td></tr><tr><td>综合测试</td><td><strong>comprehensive test / final quiz</strong></td><td>Stage 1 ends with a comprehensive test.</td></tr><tr><td>发票核对</td><td><strong>invoice matching / invoice verification</strong></td><td>The script automates invoice matching.</td></tr><tr><td>三单匹配</td><td><strong>three-way match (PO, GR, invoice)</strong></td><td>SAP runs a three-way match before payment.</td></tr><tr><td>差异</td><td><strong>discrepancy / variance</strong></td><td>Flag any discrepancy over 1%.</td></tr><tr><td>容差</td><td><strong>tolerance</strong></td><td>Price differences within tolerance are approved automatically.</td></tr><tr><td>采购订单</td><td><strong>purchase order (PO)</strong></td><td>Every invoice must reference a PO.</td></tr><tr><td>收货</td><td><strong>goods receipt (GR)</strong></td><td>Post the goods receipt before the invoice arrives.</td></tr><tr><td>应付账款</td><td><strong>accounts payable (AP)</strong></td><td>AP closes the books on day three.</td></tr><tr><td>自动化</td><td><strong>automation</strong></td><td>This small piece of automation saves two hours a week.</td></tr></tbody></table></div><!--/gl-->
 <h3 id="p8"><small>八</small>下一节预告</h3>
 <p><strong>第二阶段开始！第 2.1 课：NumPy。</strong>为什么一行 NumPy 能比 for 循环快 100 倍？这是所有 AI 计算的地基。</p>
 </template>
@@ -16667,11 +16687,546 @@ print(&quot;🌟&quot; * 20)</pre><p class="mute">运行效果：</p><pre>你的
   我 完成了 Python→AI 一年十阶段 123 课
   ...</pre><p><strong>加分挑战：</strong>把 8.21 课的龙卷风图套到这里：订阅价、云成本、流失率、CAC 各动 ±20%，看哪个最敏感。</p><button class="btn wbtn" data-work="10.10-10.11">我做完了 +30 XP</button></div><div class="box win"><b>🏁 任务结局</b><p>你没有被迷雾吓到。你知道去哪里找前沿、怎么验算数字、怎么把技术翻译成钱。你在董事会上讲完 WARM 方案：技术可行、隐私可控、留存是最大杠杆。迷雾一点点散去，星舰化成了一片星空。林总站起来鼓掌：“这一年，你从一个 0 基础的财务，变成了我们最懂 AI 的 BP。”<strong>🎓 全部通关，毕业快乐！</strong></p></div><!--/story-->
 </template>
+<!--en--><template id="tpl-1.10-en">
+<h2>Lesson 1.10: Exceptions and API Basics (Handle Errors Gracefully, and Pull Data From the Web)</h2>
+<p class="mute">Scheduled: Tue, Dec 15 · Stage 1 · Python Fast Track · ~70 min</p>
+<div class="box story"><b>📜 Story Mission · Episode 7 · The Script That Kept Crashing (part 2 of 3)</b><p>The mission is still under way. This episode spans 3 lessons; the mini-project and the ending come in Lesson 1.11.</p></div>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Read an error message (traceback) and handle errors with <code>try / except</code>.</li>
+<li>Understand how HTTP, APIs and JSON work together.</li>
+<li>Use <code>requests</code> to call a real API (exchange rates).</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words</h3>
+<table class="stack"><thead><tr><th>Concept</th><th>Think of it as</th></tr></thead><tbody>
+<tr><td><strong>Exception</strong></td><td>Something the program can’t do — “file not found”, “turn ‘one thousand’ into a number”. Left unhandled, it stops the program.</td></tr>
+<tr><td><strong>try / except</strong></td><td>Excel’s <code>IFERROR</code>: try it first, fall back to plan B if it fails.</td></tr>
+<tr><td><strong>API</strong></td><td>A service counter another system opens to the public. Hand in a request in the agreed format and you get a reply in the agreed format.</td></tr>
+<tr><td><strong>HTTP</strong></td><td>The postal rules for handing in that request. Browsers loading pages and apps refreshing data all use it.</td></tr>
+</tbody></table>
+<h3 id="p3"><small>3</small>How it works under the hood</h3>
+<h4>1. How an exception “bubbles up”</h4>
+<p>As Lesson 1.7 explained, each function call opens a fresh scratch sheet on top of the last. When something fails at one level, Python creates an <strong>exception object</strong> (recording the error type and message) and then <mark>works its way outward looking for an except that can catch it</mark>: if the current function has none, that scratch sheet is thrown away and the error passes to the caller… If nobody catches it by the outermost level, the program stops and prints every place it passed through. That printout is the <strong>traceback</strong>.</p>
+<pre>Traceback (most recent call last):
+  File "report.py", line 8, in &lt;module&gt;
+    total += float(row["金额"])
+ValueError: could not convert string to float: '1,200'</pre>
+<div class="box key"><b>The trick to reading errors</b><p><strong>Read from the bottom up.</strong> The last line gives the error type and reason (here a ValueError: “1,200” has a comma and can’t be converted). The line above tells you which line of code failed.</p></div>
+<table class="stack"><thead><tr><th>Common exception</th><th>Usual cause</th></tr></thead><tbody>
+<tr><td><code>FileNotFoundError</code></td><td>A typo in the file name or path, or the file isn’t in the current folder</td></tr>
+<tr><td><code>ValueError</code></td><td>The value is in the wrong format, e.g. <code>float("1,200")</code></td></tr>
+<tr><td><code>KeyError</code></td><td>The dictionary has no such key (Lesson 1.5)</td></tr>
+<tr><td><code>TypeError</code></td><td>The wrong type, e.g. <code>"100" + 5</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>Dividing by zero, e.g. unit price when quantity is 0</td></tr>
+</tbody></table>
+<h4>2. What happens when you call an API</h4>
+<div class="flow">
+<div>Your program</div><i>sends an HTTP request: GET + URL + parameters</i>
+<div>Across the network to the server</div><i>the server queries its database and computes a result</i>
+<div>It returns an HTTP response: status code + JSON</div><i>your program parses the JSON into a dictionary</i>
+<div>You carry on calculating with the data</div>
+</div>
+<p>The status code is the server’s receipt stamp: <strong>200</strong> success; <strong>404</strong> no such address; <strong>401/403</strong> not authorised (you need a key); <strong>429</strong> too many requests; <strong>500</strong> the server itself broke.</p>
+<p><strong>GET</strong> means “look something up”, with parameters in the URL. <strong>POST</strong> means “submit something”, with the content in the request body (for example, sending a passage of text to a large language model).</p>
+<h3 id="p4"><small>4</small>Hands-on: read amounts safely + fetch a live exchange rate</h3>
+<pre>def to_amount(text):
+    try:
+        return float(text.replace(",", ""))
+    except ValueError:
+        print("无法识别的金额：", text)
+        return 0.0
+
+print(to_amount("1,200.50"))   <span class="cmt"># 1200.5</span>
+print(to_amount("一千"))        <span class="cmt"># prints "unrecognised amount: 一千", then 0.0</span></pre>
+<p>First run <code>pip install requests</code> inside your virtual environment (Lesson 1.9), then:</p>
+<pre>import requests
+
+url = "https://api.frankfurter.app/latest"
+try:
+    resp = requests.get(url, params={"from": "USD", "to": "CNY"}, timeout=10)
+    resp.raise_for_status()                <span class="cmt"># raise an exception unless the status is 2xx</span>
+    data = resp.json()                     <span class="cmt"># JSON → dictionary</span>
+    rate = data["rates"]["CNY"]
+    print(data["date"], "1 美元 =", rate, "人民币")
+except requests.RequestException as e:
+    print("查询失败，用上月汇率 7.10。原因：", e)
+    rate = 7.10
+finally:
+    print("汇率查询步骤结束")</pre>
+<table class="stack"><thead><tr><th>Code</th><th>Line by line</th></tr></thead><tbody>
+<tr><td><code>try:</code></td><td>Put the code that might fail in here — “give it a try”.</td></tr>
+<tr><td><code>except ValueError:</code></td><td>Catch only ValueError. <mark>Don’t write a bare <code>except:</code></mark> — it also hides real bugs like typos.</td></tr>
+<tr><td><code>requests.get(url, params=..., timeout=10)</code></td><td>Sends a GET request; the parameters are added to the URL as <code>?from=USD&amp;to=CNY</code>. Wait at most 10 seconds — otherwise a stuck network would make you wait forever.</td></tr>
+<tr><td><code>resp.raise_for_status()</code></td><td>If the status is 404, 500 and so on, raise an exception so except can deal with it.</td></tr>
+<tr><td><code>resp.json()</code></td><td>Turns the JSON text into a dictionary such as <code>{"date": "...", "rates": {"CNY": 7.1}}</code>.</td></tr>
+<tr><td><code>except requests.RequestException as e:</code></td><td>A dropped connection, a timeout or a bad status code all end up here. <code>e</code> is the exception object — print it to see why.</td></tr>
+<tr><td><code>finally:</code></td><td>Runs at the end whether things worked or not. Typically used to close files or write logs.</td></tr>
+</tbody></table>
+<div class="box warn"><b>Heads-up</b><p>This exchange-rate API is free and public (the data comes from the European Central Bank), and its address may change. If you get a 404, search for “Frankfurter API” to find the current URL. For company work, always use the official rates from your finance system or bank.</p></div>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: process 3,000 rows without stopping on one bad line</b><p>Exports always have a few rows where the amount is blank, says “estimate”, or includes a unit. With <code>try/except</code>, log the bad rows in a “problem list”, total everything else as normal, and when the run finishes, write the problem list to a CSV for the business team to check. Far better than having the whole batch fail and starting over.</p></div>
+<div class="box eg"><b>AI glasses: what if the network drops?</b><p>When the glasses ask an LLM something, they’re really sending a POST request to a cloud API. Weak signal and timeouts on the subway are common. A good product catches the timeout with <code>except</code> and either falls back to a small model on the glasses or phone for a simpler answer, or says “please try again” — instead of freezing. This is exactly the edge-vs-cloud split discussed in Lesson 8.6.</p></div>
+<div class="box eg"><b>Frontier link: calling an LLM is just an API request</b><p>When you chat with an AI model in an app, the program behind it is sending an HTTP POST to the model provider’s API: the request body is JSON (model name, your question), and so is the reply (the model’s answer). It’s the same flow as today’s exchange-rate lookup, plus an API key. Handling 429 (too many requests) and timeouts is exception handling every AI app has to write.<br>Sources: <a href="https://docs.anthropic.com/en/api/messages" target="_blank" rel="noopener">Anthropic Messages API docs</a>; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" target="_blank" rel="noopener">MDN: HTTP status codes</a></p></div>
+<div class="box eg"><b>💼 BP in practice: the quote sheet says “TBD”, and the program mustn’t crash</b><p>Real data is always a bit dirty. <code>try/except</code> lets the program skip bad entries and note them down instead of stopping altogether.</p><pre># The supplier quote sheet contains "TBD" (待定) and "N/A" — skip them and note them down
+quotes = {"供应商A": "38.5", "供应商B": "待定", "供应商C": "36.9", "供应商D": "N/A", "供应商E": "37.2"}
+ok, bad = {}, []
+for name, q in quotes.items():
+    try:
+        ok[name] = float(q)
+    except ValueError:
+        bad.append(name)
+best = min(ok, key=ok.get)
+print(f"有效报价 {len(ok)} 家，最低：{best} {ok[best]} 美元")
+print("需要催报价：", "、".join(bad))</pre><p class="mute">Output (3 valid quotes, lowest is Supplier C at $36.9; chase Suppliers B and D):</p><pre>有效报价 3 家，最低：供应商C 36.9 美元
+需要催报价： 供应商B、供应商D</pre><p><strong>Where you’ll use it:</strong> comparing quotes and qualifying a second source are covered in Lesson 8.15 on the supply chain.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li>Read errors from the bottom up: the last line is the error type and reason.</li>
+<li><code>try / except SpecificError / finally</code> works like IFERROR; never write a bare except.</li>
+<li>Exceptions bubble up level by level; the program only stops if nobody catches them.</li>
+<li>API = another system’s service counter; HTTP request + JSON response; watch for status codes 200/404/429/500.</li>
+<li><code>requests.get(url, params=..., timeout=...)</code>, then <code>resp.json()</code> to get a dictionary.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>Explain this error: <code>KeyError: '6699'</code>, raised on the line <code>name = accounts[code]</code>.
+<details><summary>Show answer</summary><p>The accounts dictionary has no key "6699". Use <code>accounts.get(code, "未知科目")</code> (unknown account) instead, or catch KeyError with try/except and log the code.</p></details></li>
+<li>Write a function <code>unit_price(amount, qty)</code> that returns None and prints a message when qty is 0, instead of crashing.
+<details><summary>Show answer</summary><pre>def unit_price(amount, qty):
+    try:
+        return amount / qty
+    except ZeroDivisionError:
+        print("Quantity is 0 — can't calculate a unit price")
+        return None</pre></details></li>
+<li>Why is a bare <code>except:</code> (with no exception type) a bad idea?
+<details><summary>Show answer</summary><p>It catches every error, including real bugs like a misspelled variable name (NameError). The program appears to finish “normally” but the result is wrong, and you’ll struggle to notice. Only catch the errors you expect and know how to handle.</p></details></li>
+<li>What do status codes 429 and 404 mean when calling an API?
+<details><summary>Show answer</summary><p>429: too many requests — you’ve been rate-limited, so wait and retry. 404: the address doesn’t exist — most likely a typo in the URL or the API has changed.</p></details></li>
+<li>What’s the difference between GET and POST? Which would you use to look up an exchange rate, and which to ask an LLM to summarise a passage?
+<details><summary>Show answer</summary><p>GET looks something up, with parameters in the URL; POST submits something, with the content in the request body — better for large amounts of data. Use GET for the exchange rate and POST to send long text to an LLM.</p></details></li>
+<li><strong>Real-work task</strong>: take your script from the Lesson 1.9 real-work task, deliberately break 2 rows in the CSV (write “estimate” in the amount, leave one blank), and wrap the amount-reading step in try/except. Log bad rows in a <code>problems</code> list (row number + original value), then write it out as <code>问题清单.csv</code> (problem list). If your work involves foreign currency, add the exchange-rate code too and convert USD amounts to CNY.
+<details><summary>Show sample code</summary><pre>problems = []
+for i, row in enumerate(csv.DictReader(f), start=2):   # row 1 is the header
+    try:
+        amt = float(row["金额"].replace(",", ""))
+    except ValueError:
+        problems.append({"行号": i, "原值": row["金额"]})
+        continue
+    totals[row["科目"]] = totals.get(row["科目"], 0) + amt</pre></details></li>
+</ol>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>异常</td><td><strong>exception</strong></td><td>A ValueError exception is raised when the text isn’t a number.</td></tr><tr><td>异常处理</td><td><strong>exception handling (try / except)</strong></td><td>Use try/except so one bad row doesn’t crash the run.</td></tr><tr><td>抛出异常</td><td><strong>raise an exception</strong></td><td>Raise an exception if the amount is negative.</td></tr><tr><td>报错信息 / 回溯</td><td><strong>error message / traceback</strong></td><td>Read the traceback from the bottom up.</td></tr><tr><td>接口</td><td><strong>API (application programming interface)</strong></td><td>Call the exchange-rate API every morning.</td></tr><tr><td>请求 / 响应</td><td><strong>request / response</strong></td><td>The response comes back as JSON.</td></tr><tr><td>状态码</td><td><strong>status code</strong></td><td>Status code 200 means the request succeeded.</td></tr><tr><td>超时</td><td><strong>timeout</strong></td><td>Set a 10-second timeout in case the server is slow.</td></tr><tr><td>汇率</td><td><strong>exchange rate (FX rate)</strong></td><td>Convert the invoices at today’s EUR/CNY exchange rate.</td></tr><tr><td>报价</td><td><strong>quotation / quote</strong></td><td>Supplier B’s quote is still pending.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 1.11: The command line and Git.</strong> Your GitHub learning site runs on Git. You’ll learn to “save versions” of your code and roll back with one command when something breaks — like Excel’s version history, only far more powerful.</p>
+</template>
+<template id="tpl-1.11-en">
+<h2>Lesson 1.11: The Command Line and Git (Save Versions of Your Code, Roll Back When It Breaks)</h2>
+<p class="mute">Scheduled: Wed, Dec 16 · Stage 1 · Python Fast Track · ~60 min</p>
+<div class="box story"><b>📜 Story Mission · Episode 7 · The Script That Kept Crashing (part 3 of 3)</b><p>The mission is still under way. Finish this lesson to unlock the episode’s 🎮 mini-project and see how it ends.</p></div>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Move between folders, list files and run scripts in PowerShell.</li>
+<li>Understand Git’s three areas and what a “commit” is.</li>
+<li>Use Git to save versions, view history and push to GitHub (the same kind of repo that hosts your learning site).</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words</h3>
+<table class="stack"><thead><tr><th>Concept</th><th>Think of it as</th></tr></thead><tbody>
+<tr><td><strong>Command line</strong></td><td>Typing commands instead of clicking — like entering a transaction code directly in SAP (Lesson 1.2).</td></tr>
+<tr><td><strong>Git</strong></td><td>Version history plus a journal system for code: every save has a number, a timestamp, an author and a record of what changed.</td></tr>
+<tr><td><strong>Commit</strong></td><td>Posting a journal entry: you formally book a batch of changes with a one-line description.</td></tr>
+<tr><td><strong>GitHub</strong></td><td>A Git repository hosted online — an off-site backup and a shop window in one.</td></tr>
+</tbody></table>
+<div class="box key"><b>Why not “report_v3_final_REALLY_final.xlsx”?</b><p>File names can’t tell you what changed in each version, and they can’t merge two people’s edits. Git records <strong>exactly which lines changed</strong> in every version, so you can compare and roll back at any time.</p></div>
+<h3 id="p3"><small>3</small>How it works under the hood</h3>
+<h4>1. What the command line is doing</h4>
+<p>A terminal always has a “current folder” (the path shown in the prompt). Every command you type runs a program — <code>python report.py</code> runs python.exe and hands it report.py. Relative paths start from the current folder, which is why <code>open("bills.csv")</code> from Lesson 1.9 often can’t find the file: you’re simply not in that folder.</p>
+<table class="stack"><thead><tr><th>Command (PowerShell)</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Which folder am I in?</td></tr>
+<tr><td><code>ls</code></td><td>List the files in the current folder</td></tr>
+<tr><td><code>cd folder</code> / <code>cd ..</code></td><td>Go into a folder / go up one level</td></tr>
+<tr><td><code>mkdir name</code></td><td>Create a folder</td></tr>
+<tr><td><code>python script.py</code></td><td>Run a Python script</td></tr>
+<tr><td>↑ key / Tab key</td><td>Recall the previous command / auto-complete a file name</td></tr>
+</tbody></table>
+<h4>2. Git’s three areas</h4>
+<div class="flow">
+<div>Working directory<small>the files you’re editing</small></div><i>git add: pick the changes to book this time</i>
+<div>Staging area<small>draft entries waiting to be posted</small></div><i>git commit: post them and get a version number</i>
+<div>Local repository<small>the full version history</small></div><i>git push: sync it online</i>
+<div>GitHub</div>
+</div>
+<p>Every commit gets a 40-character ID (a hash, e.g. <code>a039f48...</code>) calculated from its contents — the same idea as the dictionary hashing in Lesson 1.5. Change a single character and the ID is completely different, so history <strong>can’t be quietly altered</strong> — much like sequential journal-entry numbers in accounting.</p>
+<p>Git stores a <strong>full snapshot</strong> of every version, but unchanged files are just a pointer to the old copy, so it doesn’t take much space.</p>
+<h3 id="p4"><small>4</small>Hands-on: put your scripts in a repository</h3>
+<p>Install Git first: run <code>winget install Git.Git</code> in PowerShell, then reopen the terminal. Then:</p>
+<pre>cd D:\python-work                      <span class="cmt"># go to your project folder</span>
+git init                                <span class="cmt"># create the repository (once)</span>
+git config --global user.name "Money"
+git config --global user.email "your email"   <span class="cmt"># once only</span>
+
+git status                              <span class="cmt"># which files have changed?</span>
+git add report.py                       <span class="cmt"># move it to the staging area</span>
+git commit -m "按科目汇总费用"            <span class="cmt"># post it, with a description</span>
+
+<span class="cmt"># ...after editing your code</span>
+git diff                                <span class="cmt"># see exactly which lines changed</span>
+git add . ; git commit -m "加上坏数据清单"
+git log --oneline                       <span class="cmt"># history: ID + description</span>
+git restore report.py                   <span class="cmt"># broke it and haven't committed? go back to the last commit</span></pre>
+<table class="stack"><thead><tr><th>Command</th><th>Explanation</th></tr></thead><tbody>
+<tr><td><code>git init</code></td><td>Creates a hidden <code>.git</code> folder in the current folder; all history lives there.</td></tr>
+<tr><td><code>git add .</code></td><td>The dot means “every change in this folder”.</td></tr>
+<tr><td><code>git commit -m "..."</code></td><td>Say clearly what you did, like the description on a journal entry.</td></tr>
+<tr><td><code>git diff</code></td><td>Red lines were removed, green lines were added.</td></tr>
+<tr><td><code>git log --oneline</code></td><td>One version per line, newest at the top.</td></tr>
+</tbody></table>
+<div class="box warn"><b>Important</b><p>Add a <code>.gitignore</code> file listing <code>.venv/</code>, <code>*.xlsx</code> and <code>*.csv</code>. There’s no need to store the virtual environment, and <mark>real company data must never be committed — let alone pushed to a public GitHub repo</mark>. Commit code only.</p></div>
+<p>To push to GitHub: create an empty repository on the GitHub website, then run <code>git remote add origin &lt;repo URL&gt;</code> and <code>git push -u origin main</code>. That’s exactly how your learning-site repository was set up.</p>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: an audit trail for your month-end scripts</b><p>Put the month-end summary script in Git. Which month the allocation rule changed, why, and which lines — <code>git log</code> tells you instantly. When the auditor asks “why is March on a different basis from February?”, you can show them the exact commit.</p></div>
+<div class="box eg"><b>AI glasses: hardware companies live on version control</b><p>Glasses firmware, the phone app, cloud services and AI models all have version numbers. When users report “battery life got worse after the update”, engineers use Git history to find the commit that caused it. The “release cadence” a finance BP sees is built on exactly this.</p></div>
+<div class="box eg"><b>Frontier link: AI is changing who writes code</b><p>GitHub’s annual Octoverse 2025 report found that a new developer joins GitHub every second and that huge numbers of developers now code with AI help. TypeScript overtook Python as the most-used language on GitHub for the first time, which the report links to AI coding tools favouring typed languages. Python is still the workhorse for AI and data. For you, knowing Git and being able to read AI-written code matters more than writing everything from scratch.<br>Source: <a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/" target="_blank" rel="noopener">GitHub Blog: Octoverse 2025</a></p></div>
+<div class="box eg"><b>💼 BP in practice: what changed in the business-model assumptions?</b><p>Git records “who changed which line, and when”. Business-model assumptions deserve the same treatment, so reviewers can see every change at a glance.</p><pre># What changed in the model's assumptions? Compare two versions, Git-style
+v1 = {"售价": 299, "BOM": 130, "渠道毛利": 0.30, "年销量(万)": 50}
+v2 = {"售价": 279, "BOM": 136, "渠道毛利": 0.30, "年销量(万)": 60}
+print("假设变动（v1 → v2）：")
+for k in v1:
+    if v1[k] != v2[k]:
+        print(f"  - {k}: {v1[k]}\n  + {k}: {v2[k]}")</pre><p class="mute">Output (price 299 → 279, BOM 130 → 136, annual volume 500k → 600k):</p><pre>假设变动（v1 → v2）：
+  - 售价: 299
+  + 售价: 279
+  - BOM: 130
+  + BOM: 136
+  - 年销量(万): 50
+  + 年销量(万): 60</pre><p><strong>Where you’ll use it:</strong> these assumptions (price, BOM, volume) are the inputs to the 3-year business model in Lesson 8.20.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li>The command line has a “current folder”, and relative paths start there; <code>pwd / ls / cd / python script.py</code>.</li>
+<li>Git in three steps: <code>add</code> (select) → <code>commit</code> (post) → <code>push</code> (upload).</li>
+<li>Every commit has a hash ID calculated from its contents, so history can’t be quietly altered.</li>
+<li><code>status / diff / log / restore</code>: check status, see changes, view history, roll back.</li>
+<li><code>.gitignore</code> excludes the virtual environment and data; company data is never uploaded.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>Running <code>python report.py</code> gives “No such file or directory”, but the file definitely exists. What’s the most likely cause, and how do you check?
+<details><summary>Show answer</summary><p>The terminal’s current folder isn’t the one the script is in. Use <code>pwd</code> to see where you are and <code>ls</code> to check whether the file is there, then <code>cd</code> into the right folder and run it again.</p></details></li>
+<li>Explain the difference between add and commit in finance terms.
+<details><summary>Show answer</summary><p>add is like putting documents on the list waiting to be posted (you can still adjust it); commit is posting them — you get an entry number and description, and it goes into the permanent record.</p></details></li>
+<li>Why is Git history so hard to alter quietly?
+<details><summary>Show answer</summary><p>Each commit’s ID is a hash calculated from its contents, including the previous commit’s ID. Change any old version and its ID — and every ID after it — changes, which is obvious at a glance.</p></details></li>
+<li>You’ve broken your code and haven’t committed yet. Which command takes you back to the last commit?
+<details><summary>Show answer</summary><p><code>git restore filename</code>. Uncommitted changes will be lost, so double-check before running it.</p></details></li>
+<li>What belongs in .gitignore?
+<details><summary>Show answer</summary><p>The virtual environment <code>.venv/</code>, the cache <code>__pycache__/</code>, data files (<code>*.xlsx</code>, <code>*.csv</code>), and any password or key files. Rule of thumb: commit code and documentation, never data or secrets.</p></details></li>
+<li><strong>Real-work task</strong>: create a <code>python-work</code> folder on your PC, put the real-work scripts from Lessons 1.6–1.10 in it, add a .gitignore (excluding data), run <code>git init</code> and make your first commit. Then change one thing (say, an approval limit), look at it with <code>git diff</code>, commit again, and finally send me a screenshot of <code>git log --oneline</code>.
+<details><summary>Show hint</summary><p>Your .gitignore could contain:<br><code>.venv/</code><br><code>__pycache__/</code><br><code>*.csv</code><br><code>*.xlsx</code><br><code>*.json</code><br>This is a private practice repo on your own machine — no need to push it to GitHub.</p></details></li>
+</ol>
+<div class="box work"><b>🎮 Mini-project: goods-receipt health check</b><p>Write a CSV, read it back and check it line by line: pick out negative quantities, log bad data, and output a JSON report.</p><pre># Goods-receipt health check: write CSV → read it back → survive bad data → output a JSON report (sample data)
+import csv, json
+rows = [["单号", "料号", "数量"], ["R001", "P01", "100"], ["R002", "P02", "-5"],
+        ["R003", "P04", "abc"], ["R004", "P01", "60"]]
+with open("receipts.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows(rows)
+
+report = {"正常": 0, "负数": [], "坏数据": []}
+with open("receipts.csv", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        try:
+            qty = int(r["数量"])
+        except ValueError:
+            report["坏数据"].append(r["单号"])
+            continue
+        if qty &lt; 0:
+            report["负数"].append(r["单号"])
+        else:
+            report["正常"] += 1
+
+with open("report.json", "w", encoding="utf-8") as f:
+    json.dump(report, f, ensure_ascii=False, indent=2)
+print(json.dumps(report, ensure_ascii=False))</pre><p class="mute">Output (2 OK, R002 negative, R003 bad data):</p><pre>{"正常": 2, "负数": ["R002"], "坏数据": ["R003"]}</pre><p><strong>Bonus challenge:</strong> add a “total quantity” to the report (counting OK receipts only).</p><button class="btn wbtn" data-work="1.9-1.11">Done it! +30 XP</button></div>
+<div class="box win"><b>🏁 Mission complete</b><p>The script no longer crashes, and it lists every bad receipt number clearly. You commit your first version with Git, with the message “v1: survives dirty data”.</p></div>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>命令行</td><td><strong>command line</strong></td><td>Open the command line in your project folder.</td></tr><tr><td>目录 / 路径</td><td><strong>directory / path</strong></td><td>Use a relative path so the script works on any PC.</td></tr><tr><td>版本控制</td><td><strong>version control</strong></td><td>Git is the most widely used version-control system.</td></tr><tr><td>仓库</td><td><strong>repository (repo)</strong></td><td>Push the code to the team repository.</td></tr><tr><td>提交</td><td><strong>commit</strong></td><td>Write a clear commit message, like “Fix FX rounding”.</td></tr><tr><td>分支</td><td><strong>branch</strong></td><td>Try the new model on a separate branch.</td></tr><tr><td>回退</td><td><strong>revert / roll back</strong></td><td>Roll back to yesterday’s version if the change breaks something.</td></tr><tr><td>差异对比</td><td><strong>diff</strong></td><td>Check the diff before you commit.</td></tr><tr><td>推送 / 拉取</td><td><strong>push / pull</strong></td><td>Pull the latest changes before you start work.</td></tr><tr><td>假设</td><td><strong>assumption</strong></td><td>The model assumes a 30% channel margin.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 1.12: Stage 1 review + comprehensive test.</strong> Use everything from the first 11 lessons to write an invoice-matching script you can actually use.</p>
+</template>
+<template id="tpl-1.12-en">
+<h2>Lesson 1.12: Stage 1 Review + Comprehensive Test (Mini-Project: an Invoice-Matching Script)</h2>
+<p class="mute">Scheduled: Thu, Dec 17 · Stage 1 · Python Fast Track · ~90 min</p>
+<div class="box story"><b>📜 Story Mission · Episode 8 · 👾 Boss: The Garbled-Invoice Monster</b><p>It’s month-end close night. The system suddenly spits out over a thousand invoices full of garbled text, missing fields and misaligned amounts, and a line appears on screen: <em>“I am the Garbled-Invoice Monster. You’re not closing this month!”</em></p><p><strong>Mission:</strong> defeat it with everything you learned in Stage 1, then pick up NumPy and Pandas so you never reconcile by hand again. This episode’s quiz is a <strong>boss fight</strong>: 3 hearts, and you lose one for each wrong answer.</p></div>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Pull the 11 lessons of Stage 1 into a single picture and fill any gaps.</li>
+<li>Read and adapt a real ~60-line mini-project on your own: an invoice-matching script.</li>
+<li>Pass the comprehensive test (the quiz mixes key points from Lessons 1.1–1.11).</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words: Stage 1 on one page</h3>
+<table class="stack"><thead><tr><th>Lesson</th><th>Topic</th><th>In one line</th></tr></thead><tbody>
+<tr><td>1.1</td><td>How computers run code</td><td>Code → bytecode → virtual machine → CPU; memory holds what’s in use, disk keeps it long-term</td></tr>
+<tr><td>1.2</td><td>Languages and setup</td><td>Python is quick to write with the richest libraries; the interpreter runs it, VS Code edits it, the terminal gives commands</td></tr>
+<tr><td>1.3</td><td>Variables and types</td><td>A variable is a label; int/float/str/bool; use Decimal for exact financial maths</td></tr>
+<tr><td>1.4</td><td>Operators and strings</td><td>// % == slicing split strip f-strings</td></tr>
+<tr><td>1.5</td><td>The four containers</td><td>Lists queue up, tuples are locked, dicts look things up, sets remove duplicates; hash tables make lookups lightning-fast</td></tr>
+<tr><td>1.6</td><td>Conditions and loops</td><td>if picks a path, for goes through every item, while runs until told to stop; break / continue</td></tr>
+<tr><td>1.7</td><td>Functions</td><td>def + return; write once, use everywhere, fix in one place</td></tr>
+<tr><td>1.8</td><td>Classes and objects</td><td>A class is a template, an object is an instance; self is the current object</td></tr>
+<tr><td>1.9</td><td>Modules and files</td><td>import, pip, virtual environments; reading and writing CSV and JSON</td></tr>
+<tr><td>1.10</td><td>Exceptions and APIs</td><td>try/except works like IFERROR; HTTP request + JSON response</td></tr>
+<tr><td>1.11</td><td>Command line and Git</td><td>add → commit → push; data never gets uploaded</td></tr>
+</tbody></table>
+<h3 id="p3"><small>3</small>Under the hood, revisited: a script from start to finish</h3>
+<p>When you type <code>python check_invoices.py</code> in the terminal:</p>
+<ol>
+<li>The operating system finds the script in the <strong>current folder</strong> and starts python.exe (1.11).</li>
+<li>The interpreter compiles the whole .py file into <strong>bytecode</strong>, and the virtual machine starts executing it instruction by instruction (1.1).</li>
+<li><code>import csv</code> finds the module in the standard library and runs it once (1.9).</li>
+<li><code>def</code> only registers a function; a <strong>stack frame</strong> is opened to run it when it’s actually called (1.7).</li>
+<li><code>open</code> moves the CSV <strong>from disk into memory</strong>, and each line becomes a <strong>dictionary</strong> (1.9, 1.5).</li>
+<li>The <code>for</code> loop goes through line by line, and <code>if</code> uses True/False to decide where to go next (1.6).</li>
+<li>Invoice numbers go into a <strong>set</strong>, so duplicate checks take a single hash lookup (1.5).</li>
+<li>Bad data raises an <strong>exception</strong>, which except catches and logs in the problem list (1.10).</li>
+<li>Results are written back to disk, the program ends and the memory is released.</li>
+</ol>
+<h3 id="p4"><small>4</small>Hands-on: the invoice-matching script</h3>
+<p>Scenario: finance receives a list of supplier invoices, <code>invoices.csv</code>, and must check it against the purchase orders in the system, <code>po.csv</code>. Four checks: <strong>duplicate invoice numbers, missing POs, amount mismatches and wrong tax amounts</strong>. (Columns: invoice no., PO no., net amount, tax rate, tax; and PO no., supplier, PO amount.)</p>
+<pre>invoices.csv：
+发票号,订单号,不含税金额,税率,税额
+INV001,PO100,10000,0.13,1300
+INV002,PO101,5000,0.13,650
+INV001,PO100,10000,0.13,1300
+INV003,PO999,800,0.13,104
+INV004,PO102,2000,0.13,200
+INV005,PO103,暂估,0.13,0
+
+po.csv：
+订单号,供应商,订单金额
+PO100,华东光学,10000
+PO101,深圳电池,4800
+PO102,宁波模具,2000
+PO103,杭州芯片,3000</pre>
+<pre>import csv
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+def check(invoices, pos, tolerance=1.0):
+    po_amt = {p["订单号"]: float(p["订单金额"]) for p in pos}   <span class="cmt"># PO number → amount dictionary</span>
+    seen = set()
+    problems = []
+    for row in invoices:
+        no = row["发票号"]
+        if no in seen:
+            problems.append((no, "发票号重复"))
+            continue
+        seen.add(no)
+        try:
+            amt = float(row["不含税金额"])
+            tax = float(row["税额"])
+            rate = float(row["税率"])
+        except ValueError:
+            problems.append((no, "金额格式错误：" + row["不含税金额"]))
+            continue
+        if row["订单号"] not in po_amt:
+            problems.append((no, "找不到订单 " + row["订单号"]))
+            continue
+        if abs(amt - po_amt[row["订单号"]]) &gt; tolerance:
+            problems.append((no, f"金额不符：发票 {amt:,.2f} / 订单 {po_amt[row['订单号']]:,.2f}"))
+        if abs(round(amt * rate, 2) - tax) &gt; 0.01:
+            problems.append((no, f"税额应为 {amt * rate:,.2f}，发票写 {tax:,.2f}"))
+    return problems
+
+if __name__ == "__main__":
+    result = check(read_csv("invoices.csv"), read_csv("po.csv"))
+    with open("核对结果.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["发票号", "问题"])
+        w.writerows(result)
+    print(f"共发现 {len(result)} 个问题，已写入 核对结果.csv")
+    for no, msg in result:
+        print(no, msg)</pre>
+<p>Output (5 problems: INV002 amount mismatch, INV001 duplicate, INV003 PO not found, INV004 tax should be 260, INV005 bad amount format):</p>
+<pre>共发现 5 个问题，已写入 核对结果.csv
+INV002 金额不符：发票 5,000.00 / 订单 4,800.00
+INV001 发票号重复
+INV003 找不到订单 PO999
+INV004 税额应为 260.00，发票写 200.00
+INV005 金额格式错误：暂估</pre>
+<table class="stack"><thead><tr><th>New syntax</th><th>Explanation</th></tr></thead><tbody>
+<tr><td><code>{p["订单号"]: float(p["订单金额"]) for p in pos}</code></td><td>A <strong>dictionary comprehension</strong>: build a dictionary with a one-line for loop. It’s the same as creating an empty dict and filling it in a loop. Lists have the same trick: <code>[x*2 for x in nums]</code>.</td></tr>
+<tr><td><code>abs(a - b) &gt; tolerance</code></td><td>abs takes the absolute value. Always allow a tolerance when comparing amounts — as Lesson 1.3 showed, decimals carry tiny storage errors, so == isn’t safe.</td></tr>
+<tr><td><code>if __name__ == "__main__":</code></td><td>The code below runs only when you run this file directly, not when another script imports it. That way the check function can be reused elsewhere.</td></tr>
+<tr><td><code>csv.writer / writerows</code></td><td>Write CSV, one row or many rows at a time.</td></tr>
+</tbody></table>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: three-way match</b><p>At work this is called a “three-way match”: the purchase order, goods receipt and invoice must agree on quantity and amount. Today’s script is a two-way match; read in a goods-receipt CSV as well, compare one more column (quantity) by PO number, and you have a three-way match. It’s what SAP’s MIRO invoice verification does behind the scenes.</p></div>
+<div class="box eg"><b>AI glasses: snap an invoice and check it</b><p>One idea for WARM: on a business trip, the glasses photograph a paper invoice, a vision model reads the invoice number, amount and tax into a line of JSON, and a checking function like today’s tells you immediately, “the tax on this one is wrong” or “you’ve already claimed this one”. The recognition part is the vision-language model from Lesson 7.5; the checking part is today’s code.</p></div>
+<div class="box eg"><b>Frontier link: invoices themselves are going fully digital</b><p>In November 2024, China’s State Taxation Administration announced that “fully digitalised e-invoices” would be rolled out nationwide from December 1, 2024. As invoices turn from paper into structured data, using programs like today’s to check, de-duplicate and verify tax automatically will become everyday finance work.<br>Source: <a href="https://jiangsu.chinatax.gov.cn/art/2024/11/25/art_8349_480232.html" target="_blank" rel="noopener">State Taxation Administration announcement on fully digitalised e-invoices</a></p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li>One script uses almost everything from Stage 1: files, dictionaries, sets, loops, conditions, functions and exceptions.</li>
+<li>Use a set to find duplicates, a dictionary to look things up, and try/except to log bad data instead of crashing.</li>
+<li>Compare amounts with a tolerance, never with a bare ==.</li>
+<li>Comprehensions like <code>{k: v for ...}</code> and <code>[x for ...]</code> are shorthand for loops.</li>
+<li><code>if __name__ == "__main__":</code> lets a file run on its own and still be imported by others.</li>
+</ol>
+<h3 id="p7"><small>7</small>Review exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>Why does the script use <code>seen = set()</code> for duplicates rather than a list?
+<details><summary>Show answer</summary><p>A set finds an item with a single hash lookup, so checking “is it there?” takes about the same time however much data you have; a list has to compare from start to finish. With tens of thousands of invoices the difference is huge (Lesson 1.5).</p></details></li>
+<li>When INV001 appears the second time, why are none of the later checks run?
+<details><summary>Show answer</summary><p>After logging “duplicate invoice number”, <code>continue</code> jumps straight to the next row (Lesson 1.6). There’s no need to check the amount on a duplicate.</p></details></li>
+<li>To change the tolerance from 1 yuan to 0 (amounts must match exactly), what do you change? Do you need to edit the function?
+<details><summary>Show answer</summary><p>No need to touch the function — pass it when you call it: <code>check(invs, pos, tolerance=0)</code> (default arguments, Lesson 1.7). Still, keeping a 0.01 tolerance is safer, so decimal storage errors don’t cause false alarms.</p></details></li>
+<li>Add a check: when several invoices are billed against the same PO and their total exceeds the PO amount, flag “over-invoicing”. Describe your approach.
+<details><summary>Show answer</summary><p>Create a dictionary <code>billed = {}</code>; for each invoice do <code>billed[po] = billed.get(po, 0) + amt</code>. After adding, if <code>billed[po] &gt; po_amt[po] + tolerance</code>, log “over-invoicing”.</p></details></li>
+<li>If you put this script on GitHub as a showcase, which files must stay off it?
+<details><summary>Show answer</summary><p>Real data like invoices.csv, po.csv and 核对结果.csv (the results). You can include the script and a sample dataset you made up (fake data like this lesson’s), and exclude real data in .gitignore (Lesson 1.11).</p></details></li>
+<li><strong>Real-work task</strong>: export one real month of supplier invoices and purchase orders (or goods receipts) from your system, adapt the script to the real column names and run it. Does it find the same problems as your manual check? Did it catch anything the manual check missed?
+<details><summary>Show hint</summary><p>Start by changing only the file names in <code>read_csv</code> and the column names in <code>check</code>. If amounts have thousands separators, <code>.replace(",", "")</code> first. Once it runs, commit a version with Git (Lesson 1.11) — that’s the first real project in your portfolio.</p></details></li>
+</ol>
+<div class="box work"><b>🎮 Mini-project: one-click reconciler</b><p>Compare ordered quantity with received quantity for a whole column at once, pick out the problem orders automatically, and export them to Excel.</p><pre># One-click reconciler: ordered vs received quantity, flag the differences (sample data)
+import pandas as pd
+df = pd.DataFrame({
+    "单号": ["PO01", "PO02", "PO03", "PO04", "PO05"],
+    "料号": ["P01", "P02", "P04", "P05", "P06"],
+    "订单数量": [100, 200, 300, 150, 80],
+    "收货数量": [100, 195, 300, 160, 0],
+    "单价": [420, 160, 45, 38, 22],
+})
+df["差异数量"] = df["收货数量"] - df["订单数量"]          # whole column at once: NumPy vectorisation
+df["差异金额"] = df["差异数量"] * df["单价"]
+bad = df[df["差异数量"] != 0]
+print(bad[["单号", "料号", "差异数量", "差异金额"]].to_string(index=False))
+print("差异单数：", len(bad), " 差异金额合计：", bad["差异金额"].sum())
+bad.to_excel("对账差异.xlsx", index=False)   # needs pip install openpyxl</pre><p class="mute">Output (3 orders with differences, totalling −2,180):</p><pre>  单号  料号  差异数量  差异金额
+PO02 P02    -5  -800
+PO04 P05    10   380
+PO05 P06   -80 -1760
+差异单数： 3  差异金额合计： -2180</pre><p><strong>Bonus challenge:</strong> add a “status” column: “reconciled” if the difference is 0, otherwise “to investigate”.</p><button class="btn wbtn" data-work="1.12-2.2">Done it! +30 XP</button></div>
+<div class="box win"><b>🏁 Mission complete</b><p>The Garbled-Invoice Monster is down! Reconciliation used to take two days; now it takes one second. Sister Wang posts in the team chat: “From now on, reconciliations go through Xiao Lin’s script.” <strong>Stage 1 cleared.</strong></p></div>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>复习</td><td><strong>review</strong></td><td>Spend the weekend on review instead of new lessons.</td></tr><tr><td>综合测试</td><td><strong>comprehensive test / final quiz</strong></td><td>Stage 1 ends with a comprehensive test.</td></tr><tr><td>发票核对</td><td><strong>invoice matching / invoice verification</strong></td><td>The script automates invoice matching.</td></tr><tr><td>三单匹配</td><td><strong>three-way match (PO, GR, invoice)</strong></td><td>SAP runs a three-way match before payment.</td></tr><tr><td>差异</td><td><strong>discrepancy / variance</strong></td><td>Flag any discrepancy over 1%.</td></tr><tr><td>容差</td><td><strong>tolerance</strong></td><td>Price differences within tolerance are approved automatically.</td></tr><tr><td>采购订单</td><td><strong>purchase order (PO)</strong></td><td>Every invoice must reference a PO.</td></tr><tr><td>收货</td><td><strong>goods receipt (GR)</strong></td><td>Post the goods receipt before the invoice arrives.</td></tr><tr><td>应付账款</td><td><strong>accounts payable (AP)</strong></td><td>AP closes the books on day three.</td></tr><tr><td>自动化</td><td><strong>automation</strong></td><td>This small piece of automation saves two hours a week.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Stage 2 begins! Lesson 2.1: NumPy.</strong> Why can one line of NumPy run 100 times faster than a for loop? This is the foundation of all AI computing.</p>
+</template>
+<template id="tpl-1.9-en">
+<h2>Lesson 1.9: Modules, pip, Virtual Environments, and File I/O (CSV, JSON)</h2>
+<p class="mute">Scheduled: Mon, Dec 14 · Stage 1 · Python Fast Track · ~70 min</p>
+<div class="box story"><b>📜 Story Mission · Episode 7 · The Script That Kept Crashing</b><p>You’re working the weekend. Lao Zhou sends over the goods-receipt export from the warehouse, and your script crashes the moment you run it: someone typed “abc” in the Quantity column.</p><p><strong>Mission:</strong> learn to read and write CSV and JSON, use try/except so bad data doesn’t take the whole script down, and use Git to save versions of your code.</p></div>
+<h3 id="p1"><small>1</small>Learning goals</h3>
+<ol>
+<li>Use <code>import</code> to borrow code other people have written, and <code>pip</code> to install packages.</li>
+<li>Understand what a virtual environment is for, and create one.</li>
+<li>Read and write text, CSV and JSON files instead of copying data by hand.</li>
+</ol>
+<h3 id="p2"><small>2</small>In plain words: add-ins, separate ledgers, import/export</h3>
+<table class="stack"><thead><tr><th>Concept</th><th>Think of it as</th></tr></thead><tbody>
+<tr><td><strong>Module</strong></td><td>A .py file full of ready-made functions and classes — like an Excel add-in. The ones that ship with Python are called the <strong>standard library</strong> (csv, json, datetime…).</td></tr>
+<tr><td><strong>pip</strong></td><td>Python’s app store. It downloads other people’s packages, such as pandas or openpyxl.</td></tr>
+<tr><td><strong>Virtual environment</strong> (venv)</td><td>A separate “company code” for each project. Packages installed for project A don’t touch project B — just like keeping the test client apart from production.</td></tr>
+<tr><td><strong>CSV</strong></td><td>The plainest table file there is: one record per line, values separated by commas. Excel opens it directly.</td></tr>
+<tr><td><strong>JSON</strong></td><td>Dictionaries and lists written out as text (Lesson 1.5). It’s what apps, APIs and config files use most.</td></tr>
+</tbody></table>
+<h3 id="p3"><small>3</small>How it works under the hood</h3>
+<h4>1. What happens when you import</h4>
+<p>When <code>import json</code> runs, Python looks for <code>json.py</code> (or a folder with that name) in a fixed order: first <strong>the folder your script is in</strong>, then the standard library, then packages installed by pip (site-packages). Once found, it runs the file once and bundles its functions and classes into a module object labelled <code>json</code>. Importing it again doesn’t re-run it.</p>
+<div class="box warn"><b>Common mistake</b><p>Never name your own script <code>json.py</code>, <code>pandas.py</code> or <code>csv.py</code>. Python finds your file first, the real library gets “shadowed”, and you get baffling errors.</p></div>
+<h4>2. pip and virtual environments</h4>
+<p><code>pip install pandas</code> downloads a package from PyPI (the official Python package index) and unpacks it into the current Python’s site-packages folder. Under the hood, a virtual environment is just <mark>a private site-packages folder inside your project, plus a shortcut to Python</mark>. Once it’s activated, pip installs only into that folder.</p>
+<pre><span class="cmt"># Windows PowerShell, inside your project folder</span>
+py -m venv .venv                 <span class="cmt"># create the environment (folder .venv)</span>
+.venv\Scripts\Activate.ps1       <span class="cmt"># activate it — your prompt now starts with (.venv)</span>
+pip install pandas openpyxl      <span class="cmt"># installs into this project only</span>
+pip freeze &gt; requirements.txt    <span class="cmt"># record which packages and versions you used</span></pre>
+<p>VS Code detects .venv automatically; just pick it as the interpreter in the bottom-right corner. If activation fails with “running scripts is disabled”, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once.</p>
+<h4>3. File I/O: open, read or write, close</h4>
+<p>Files live on disk (the archive room from Lesson 1.1). Reading a file means <strong>moving its contents from disk into memory</strong>; writing is the reverse. The operating system hands you a “file handle” — like a library slip — and you must give it back when you’re done. <code>with open(...) as f:</code> hands it back <mark>automatically</mark> when the indented block ends, even if something goes wrong halfway.</p>
+<p>A text file is really just bytes, and an <strong>encoding</strong> turns those bytes into characters (Lesson 1.1: “财” takes 3 bytes in UTF-8). On Chinese-language Windows, a CSV saved from Excel is often GBK-encoded, so reading it as UTF-8 gives garbled text. Use <code>encoding="gbk"</code> or <code>"utf-8-sig"</code>.</p>
+<h3 id="p4"><small>4</small>Hands-on: read a CSV, total it up, write JSON</h3>
+<p>Say <code>bills.csv</code> looks like this (columns: bill no., account, amount):</p>
+<pre>单号,科目,金额
+B01,差旅费,1200
+B02,办公费,350
+B03,差旅费,800</pre>
+<pre>import csv, json
+from datetime import date
+
+totals = {}
+with open("bills.csv", encoding="utf-8-sig", newline="") as f:
+    for row in csv.DictReader(f):            <span class="cmt"># each row becomes a dictionary</span>
+        acct = row["科目"]
+        totals[acct] = totals.get(acct, 0) + float(row["金额"])
+
+result = {"日期": str(date.today()), "按科目合计": totals}
+with open("summary.json", "w", encoding="utf-8") as f:
+    json.dump(result, f, ensure_ascii=False, indent=2)
+
+print(totals)    <span class="cmt"># {'差旅费': 2000.0, '办公费': 350.0}</span></pre>
+<table class="stack"><thead><tr><th>Code</th><th>Line by line</th></tr></thead><tbody>
+<tr><td><code>import csv, json</code></td><td>Borrow two standard-library modules — no pip needed.</td></tr>
+<tr><td><code>from datetime import date</code></td><td>Take just <code>date</code> from the datetime module, so you can write <code>date</code> directly.</td></tr>
+<tr><td><code>with open("bills.csv", encoding="utf-8-sig", newline="") as f:</code></td><td>Open the file; the handle is called f. <code>utf-8-sig</code> copes with the hidden marker Excel adds to UTF-8 files. Always pass <code>newline=""</code> for CSV.</td></tr>
+<tr><td><code>csv.DictReader(f)</code></td><td>Uses the first line as headers; every later line becomes <code>{"单号": "B01", "科目": "差旅费", "金额": "1200"}</code>.</td></tr>
+<tr><td><code>float(row["金额"])</code></td><td>Everything comes in as a <strong>string</strong>; convert it to a number before adding (Lesson 1.3).</td></tr>
+<tr><td><code>open("summary.json", "w", ...)</code></td><td><code>"w"</code> is write mode: it creates the file if it doesn’t exist and <mark>wipes it if it does</mark>. Use <code>"a"</code> to append.</td></tr>
+<tr><td><code>json.dump(..., ensure_ascii=False, indent=2)</code></td><td>Writes the dictionary as JSON. <code>ensure_ascii=False</code> keeps Chinese readable; <code>indent=2</code> makes it tidy.</td></tr>
+</tbody></table>
+<div class="box key"><b>Reading JSON is the reverse</b><p><code>with open("summary.json", encoding="utf-8") as f: data = json.load(f)</code> — you get a dictionary back, so <code>data["按科目合计"]["差旅费"]</code> just works.</p></div>
+<h3 id="p5"><small>5</small>Real-world examples</h3>
+<div class="box eg"><b>Factory finance: merging dozens of CSVs every month</b><p>Every workshop sends in a material-usage CSV each month. With <code>import glob</code> and <code>for path in glob.glob("耗用/*.csv"):</code> you read and total them one by one, then write a single summary file. What used to be 30 files of copy-and-paste is now a few seconds after a double-click. With pandas in Stage 2 it gets even shorter.</p></div>
+<div class="box eg"><b>AI glasses: the glasses and the phone talk in JSON</b><p>When the glasses snap a photo and recognise “receipt, 85 yuan”, what they send to the phone app is usually a bit of JSON: <code>{"type":"receipt","amount":85,"time":"..."}</code>. The app runs <code>json.loads</code> on it and gets a dictionary to work with. Settings, logs and model config files are almost all JSON too.</p></div>
+<div class="box eg"><b>Frontier link: AI glasses open up to developers</b><p>Meta launched the Wearables Device Access Toolkit, which lets third-party phone apps use the camera and microphones on glasses like Ray-Ban Meta to build their own “glasses apps”. What developers get is a set of modules and functions (today’s import), and passing data between glasses and app relies on exactly the file and JSON handling you learned today.<br>Sources: <a href="https://developers.meta.com/blog/introducing-meta-wearables-device-access-toolkit/" target="_blank" rel="noopener">Meta developer blog: Introducing the Meta Wearables Device Access Toolkit</a>; <a href="https://www.uploadvr.com/meta-wearables-device-access-toolkit-public-preview/" target="_blank" rel="noopener">UploadVR: public preview coverage</a></p></div>
+<div class="box eg"><b>💼 BP in practice: save a BOM to a file, then total it by category</b><p>At work, the data always lives in files. Write it to CSV, read it back, sum by category — that’s the smallest possible BOM cost analysis.</p><pre># Save the BOM as a CSV file, then read it back and total by category
+import csv
+rows = [["物料", "类别", "单价"], ["SoC", "芯片", 38], ["内存", "芯片", 14],
+        ["摄像头", "光学", 12], ["镜框", "结构", 18], ["电池", "电源", 6], ["扬声器", "声学", 5]]
+with open("bom.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows(rows)
+
+total = {}
+with open("bom.csv", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        total[r["类别"]] = total.get(r["类别"], 0) + float(r["单价"])
+for k, v in sorted(total.items(), key=lambda x: -x[1]):
+    print(f"{k}：{v:.0f} 美元（{v/sum(total.values()):.0%}）")</pre><p class="mute">Output (chips 56%, structure 19%, optics 13%, power 6%, audio 5%):</p><pre>芯片：52 美元（56%）
+结构：18 美元（19%）
+光学：12 美元（13%）
+电源：6 美元（6%）
+声学：5 美元（5%）</pre><p><strong>Where you’ll use it:</strong> chips make up more than half the BOM, which is typical for AI glasses. Lessons 8.2 and 8.13 break this down in detail.</p></div>
+<h3 id="p6"><small>6</small>Summary</h3>
+<ol>
+<li><code>import</code> borrows a module; the standard library is built in, third-party packages come from <code>pip install</code>.</li>
+<li>Python looks in the current folder first, so don’t name scripts json.py or pandas.py.</li>
+<li>One virtual environment per project: <code>py -m venv .venv</code>, activate it, then pip.</li>
+<li><code>with open(...) as f:</code> closes the file for you; <code>"w"</code> overwrites, <code>"a"</code> appends.</li>
+<li>Everything read from a CSV is a string — convert it to numbers. Garbled Chinese is almost always an encoding issue (utf-8-sig / gbk).</li>
+<li><code>json.load / json.dump</code> read and write JSON, and what you read back is plain dictionaries and lists.</li>
+</ol>
+<h3 id="p7"><small>7</small>Exercises (think first, then open the answer — or send me your answer in the chat)</h3>
+<ol>
+<li>In your own words: what problem does a virtual environment solve?
+<details><summary>Show answer</summary><p>Different projects may need different versions of the same package (one needs pandas 2, another pandas 3). A virtual environment gives each project its own package folder so they never interfere — like keeping the test client separate from production.</p></details></li>
+<li>A colleague names his script <code>csv.py</code> and writes <code>import csv</code> inside it. It fails, saying the csv module has no DictReader. Why?
+<details><summary>Show answer</summary><p>Python looks in the current folder first and finds his own csv.py instead of the standard-library csv, which has no DictReader. Rename the file (e.g. read_bills.py) and delete the __pycache__ folder next to it.</p></details></li>
+<li>Write code that saves <code>{"供应商": "华东光学", "余额": 7000}</code> (supplier, balance) to <code>vendor.json</code> without escaping the Chinese.
+<details><summary>Show answer</summary><pre>import json
+with open("vendor.json", "w", encoding="utf-8") as f:
+    json.dump({"供应商": "华东光学", "余额": 7000}, f, ensure_ascii=False, indent=2)</pre></details></li>
+<li>You open an existing 100-line file in <code>"w"</code> mode, write one line and close it. How many lines are left?
+<details><summary>Show answer</summary><p>Just <strong>one</strong>. <code>"w"</code> wipes the file the moment it opens it. To add to the end, use <code>"a"</code>.</p></details></li>
+<li>You read a CSV saved from Excel and all the Chinese comes out garbled. What’s the likely cause, and how do you fix it?
+<details><summary>Show answer</summary><p>An encoding mismatch. On Chinese Windows, Excel’s “CSV (Comma delimited)” is usually GBK, so reading it as UTF-8 garbles it. Use <code>open(..., encoding="gbk")</code>; if you saved it as “CSV UTF-8”, use <code>encoding="utf-8-sig"</code>.</p></details></li>
+<li><strong>Real-work task</strong>: export a report you use often from SAP/ERP (cost-center expenses, goods receipts, payables — any will do) and save it as CSV in Excel. In VS Code, create a project folder and a virtual environment, read the file with today’s code, total the amount by one column (account, supplier, material group) and write the result to JSON. Check it against an Excel pivot table.
+<details><summary>Show hint</summary><p>Replace <code>"科目"</code> and <code>"金额"</code> with the real column headers in your file. If the amounts contain thousands separators, <code>.replace(",", "")</code> before converting to float (Lesson 1.3). If you hit UnicodeDecodeError, try a different encoding.</p></details></li>
+</ol>
+<!--gl--><div class="box eg gloss"><b>📖 中英术语 Glossary</b><p class="mute">面试和读英文资料时最常用的说法。Key terms you’ll hear in interviews and read in English sources.</p><table class="stack"><thead><tr><th>中文</th><th>English</th><th>例句 Example</th></tr></thead><tbody><tr><td>模块</td><td><strong>module</strong></td><td>Import the csv module from the standard library.</td></tr><tr><td>标准库</td><td><strong>standard library</strong></td><td>json and datetime are part of the standard library.</td></tr><tr><td>第三方包</td><td><strong>third-party package</strong></td><td>pandas is a third-party package you install with pip.</td></tr><tr><td>虚拟环境</td><td><strong>virtual environment (venv)</strong></td><td>Create a virtual environment for each project.</td></tr><tr><td>激活</td><td><strong>activate</strong></td><td>Activate the environment before you run pip.</td></tr><tr><td>依赖</td><td><strong>dependency</strong></td><td>List all dependencies in requirements.txt.</td></tr><tr><td>读写文件</td><td><strong>read / write a file</strong></td><td>Read the CSV, then write the summary to JSON.</td></tr><tr><td>覆盖 / 追加</td><td><strong>overwrite / append</strong></td><td>&quot;w&quot; overwrites the file; &quot;a&quot; appends to it.</td></tr><tr><td>编码 / 乱码</td><td><strong>encoding / garbled text (mojibake)</strong></td><td>The text is garbled because the file is GBK-encoded.</td></tr><tr><td>导出</td><td><strong>export</strong></td><td>Export the cost-center report from SAP as CSV.</td></tr><tr><td>按类别汇总</td><td><strong>total by category / roll up by category</strong></td><td>Roll the BOM up by category to see where the money goes.</td></tr></tbody></table></div><!--/gl-->
+<h3 id="p8"><small>8</small>Coming up next</h3>
+<p><strong>Lesson 1.10: Exceptions and API basics.</strong> Your program stops crashing when a file is missing or a number is malformed — and you’ll learn to “ask” the internet for data in code, such as fetching exchange rates automatically.</p>
+</template><!--/en-->
 
 
 
 <div class="reader" id="reader" role="dialog" aria-label="课程讲义">
-  <div class="rtop"><div class="in"><button class="btn ghost" id="rback" style="padding:8px 16px;min-height:44px;color:#fff">返回</button><b id="rtitle"></b><button class="btn" id="rquiz" style="padding:8px 16px;min-height:44px">去闯关</button></div>
+  <div class="rtop"><div class="in"><button class="btn ghost" id="rback" style="padding:8px 16px;min-height:44px;color:#fff">返回</button><b id="rtitle"></b><span class="langsw" role="group" aria-label="语言 Language"><button data-lang="zh">中</button><button data-lang="en">EN</button><button data-lang="bi">双语</button></span><button class="btn" id="rquiz" style="padding:8px 16px;min-height:44px">去闯关</button></div>
   <nav class="rnav" id="rnav"></nav></div>
   <article class="art" id="art"></article>
 </div>
@@ -19135,12 +19690,25 @@ document.addEventListener("click",e=>{const b=e.target.closest(".sqlgo,.sqlundo,
  if(b.classList.contains("sqlundo")){t.value=t.dataset.q;return}
  if(b.classList.contains("sqlreset")){sqlDb(true);o.innerHTML='<p class="mute">数据库已恢复成初始数据。</p>';return}
  o.innerHTML='<p class="mute">运行中…</p>';sqlDb().then(d=>{try{sqlShow(o,d.exec(t.value))}catch(err){o.innerHTML='<p class="err">出错了：'+esc(err.message)+'</p>'}}).catch(err=>{o.innerHTML='<p class="err">'+esc(err.message)+'</p>'})});
-function openReader(id){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
-  const a=$("#art");a.innerHTML="";a.appendChild(t.content.cloneNode(true));
-  const done=document.createElement("div");done.className="done";done.innerHTML='<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);sqlBoxes(a);a.querySelectorAll("[data-work]").forEach(b=>{if((S.works||{})[b.dataset.work]){b.textContent="✅ 已完成";b.disabled=true}});
-  $("#rtitle").textContent="第 "+id+" 课";
-  $("#rnav").innerHTML=[...a.querySelectorAll("h3[id]")].map(h=>`<a href="#${h.id}" data-j="${h.id}">${esc(h.textContent.replace(/^[一二三四五六七八]/,""))}</a>`).join("");
-  $("#reader").classList.add("on");$("#reader").scrollTop=0;document.body.style.overflow="hidden";
+let LANG=(()=>{try{return localStorage.getItem("lang")||"zh"}catch(e){return "zh"}})();
+function setLang(v){LANG=v;try{localStorage.setItem("lang",v)}catch(e){};if(curL)openReader(curL,true)}
+function openReader(id,keep){const l=LESSONS.find(x=>x.id===id),t=document.getElementById("tpl-"+id);if(!l||!t)return;curL=id;
+  const te=document.getElementById("tpl-"+id+"-en"),a=$("#art");a.innerHTML="";
+  const zh=t.content.cloneNode(true);
+  if(LANG==="en"&&te){a.appendChild(te.content.cloneNode(true))}
+  else if(LANG==="bi"&&te){const en=te.content.cloneNode(true),Z=[...zh.children],E=[...en.children],same=Z.length===E.length;
+    if(same){Z.forEach((z,i)=>{a.appendChild(z);const e=E[i];if(!e||e.tagName==="PRE"||e.outerHTML===z.outerHTML)return;
+      const zi=z.matches("ol,ul")?[...z.children]:z.matches("table")?[...z.querySelectorAll("tr")]:null,ei=zi&&(z.matches("ol,ul")?[...e.children]:[...e.querySelectorAll("tr")]);
+      if(zi&&ei.length===zi.length){zi.forEach((x,k)=>{const y=ei[k];if(y.outerHTML===x.outerHTML)return;if(x.tagName==="LI"){const d=document.createElement("div");d.className="enline";d.innerHTML=y.innerHTML;x.appendChild(d)}else{y.classList.add("enline");x.after(y)}})}
+      else{e.classList.add("enline");e.removeAttribute("id");a.appendChild(e)}})}
+    else{a.appendChild(zh);en.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));const w=document.createElement("div");w.className="enline";w.appendChild(en);a.appendChild(w)}}
+  else{a.appendChild(zh);if(LANG!=="zh"&&!te){const n=document.createElement("div");n.className="box warn";n.innerHTML="<b>English version coming soon</b><p>This lesson will be translated a few days before its scheduled date. 本课英文版会在计划学习日前几天翻好。</p>";a.insertBefore(n,a.children[2]||null)}}
+  const E2=LANG==="en"&&te;
+  const done=document.createElement("div");done.className="done";done.innerHTML=E2?'<p class="mute">Finished reading? Take the quiz while it’s fresh.</p><button class="btn" id="rfinish">Done — start the quiz</button>':'<p class="mute">读完了？趁热做题，记得最牢。</p><button class="btn" id="rfinish">我学完了，开始本课闯关</button>';a.appendChild(done);labelStack(a);
+  $("#rtitle").textContent=E2?"Lesson "+id:"第 "+id+" 课";$("#rback").textContent=E2?"Back":"返回";$("#rquiz").textContent=E2?"Quiz":"去闯关";
+  document.querySelectorAll(".langsw button").forEach(x=>x.classList.toggle("on",x.dataset.lang===LANG));
+  $("#rnav").innerHTML=[...a.querySelectorAll("h3[id]")].map(h=>`<a href="#${h.id}" data-j="${h.id}">${esc(h.textContent.replace(/^[一二三四五六七八1-8]/,""))}</a>`).join("");
+  $("#reader").classList.add("on");if(!keep)$("#reader").scrollTop=0;document.body.style.overflow="hidden";
   try{history.replaceState(null,"","#lesson-"+id.replace(".","-"))}catch(e){}}
 function closeReader(){$("#reader").classList.remove("on");document.body.style.overflow="";try{history.replaceState(null,"","#")}catch(e){};render()}
 function markRead(){if(!curL)return;S.read=S.read||{};if(!S.read[curL]){const r0=rank()[0];S.read[curL]=day();S.xp+=20;S.todayXp+=20;save();const r1=rank()[0];if(r1!==r0)setTimeout(()=>{toast("🎉 升职啦："+r1);confetti(150)},300);checkBadges()}}
@@ -19220,6 +19788,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a[data-j]
   if(t.id==="go")startToday();
   else if(t.dataset.r)openReader(t.dataset.r);
   else if(t.id==="rback")closeReader();
+  else if(t.dataset&&t.dataset.lang)setLang(t.dataset.lang);
   else if(t.id==="rquiz"||t.id==="rfinish"){if(t.id==="rfinish")markRead();const id=curL;$("#reader").classList.remove("on");const l=LESSONS.find(x=>x.id===id);curQL=id;start(shuffle(l.qs.map(q=>q.id)))}
   else if(t.dataset.l){const l=LESSONS.find(x=>x.id===t.dataset.l);curQL=l.id;start(shuffle(l.qs.map(q=>q.id)))}
   else if(t.id==="goWrong")start(shuffle(Object.keys(S.cards).filter(id=>ALLQ[id]&&S.cards[id].w>0)));
