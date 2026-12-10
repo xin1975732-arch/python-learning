@@ -1064,6 +1064,18 @@ B04 15000 总经理审批
 <div class="box eg"><b>AI 眼镜场景：一直在听的唤醒词</b><p>眼镜上的“嘿，XX”唤醒功能，底层就是一个<strong>永不结束的 while 循环</strong>：每隔几十毫秒取一小段声音 → 用一个很小的模型判断是不是唤醒词 → 不是就继续下一段，是就 break 出来叫醒大模型。这个循环要一直跑，所以必须用极省电的小芯片跑，8.7 课会细讲。</p></div>
 <div class="box eg"><b>前沿连接：AI Agent 本质上就是一个循环</b><p>2026 年最火的 AI Agent（能自己查资料、调用工具、完成任务的 AI），核心结构就是今天学的循环加判断：<br><code>while 任务没完成: 模型想下一步 → 调用工具 → 看结果 → if 完成: break</code><br>Agent 能接上各种工具，靠的是 MCP 这类标准接口，2026 年它已经从“插件连接器”变成 Agent 系统的基础设施。6.13 课会细讲。<br>来源：<a href="https://pub.towardsai.net/mcp-in-2026-it-stopped-being-a-tool-connector-c16f246f96aa" target="_blank" rel="noopener">MCP in 2026: It Stopped Being a Tool Connector</a>；<a href="https://news.agentcommunity.org/issues/2026-07-27-from-chatbots-to" target="_blank" rel="noopener">From Chatbots to Autonomous Workers（2026-07）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：月底盘点：谁该补货</b><p>用 <code>for</code> 一个个看物料，用 <code>if</code> 判断低于安全库存就报警。你月底对库存，就是在人工跑这个循环。</p><pre># 月底盘点：哪些物料低于安全库存，要马上补货？
+stock = {&quot;SoC 芯片&quot;: 1200, &quot;镜框&quot;: 5200, &quot;电池&quot;: 800, &quot;摄像头&quot;: 3100}
+safety = {&quot;SoC 芯片&quot;: 2000, &quot;镜框&quot;: 3000, &quot;电池&quot;: 1500, &quot;摄像头&quot;: 2500}
+for part in stock:
+    if stock[part] &lt; safety[part]:
+        gap = safety[part] - stock[part]
+        print(f&quot;⚠️ {part}：还差 {gap} 个，马上下单&quot;)
+    else:
+        print(f&quot;✅ {part}：够用&quot;)</pre><p class="mute">运行结果：</p><pre>⚠️ SoC 芯片：还差 800 个，马上下单
+✅ 镜框：够用
+⚠️ 电池：还差 700 个，马上下单
+✅ 摄像头：够用</pre><p><strong>用武之地：</strong>安全库存怎么定，在 3.6 课用标准差算，8.15 课讲供应链交期。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li><code>if / elif / else</code>：从上往下判断，<mark>只走第一个满足的分支</mark>。</li>
@@ -1245,6 +1257,15 @@ print(summary([1200, 6800, 15000, 300]))
 <div class="box eg"><b>AI 眼镜场景：眼镜上的“功能”就是函数</b><p>“拍照”“翻译”“记一笔账”在眼镜的程序里都是一个个函数，比如 <code>translate(text, to="zh")</code>。语音助手听懂你的话之后，做的事就是决定<strong>调用哪个函数、填什么参数</strong>。</p></div>
 <div class="box eg"><b>前沿连接：大模型的“函数调用”和 MCP</b><p>现在的大模型可以“调用函数”：开发者把函数的名字、参数说明告诉模型，模型回复时不直接回答，而是输出“请调用 <code>get_weather(city="杭州")</code>”，程序真的去调用，再把结果还给模型。把各种工具包装成模型能调用的函数，业界有一套开放标准叫 <strong>MCP</strong>，2025 年底它满一周年，已经成为 AI Agent 接工具的通用接口。今天学的“函数名 + 参数 + 返回值”，就是这一切的地基。<br>来源：<a href="https://blog.modelcontextprotocol.io/posts/2025-11-25-first-mcp-anniversary/" target="_blank" rel="noopener">MCP 官方博客：一周年回顾</a>；<a href="https://pub.towardsai.net/mcp-in-2026-it-stopped-being-a-tool-connector-c16f246f96aa" target="_blank" rel="noopener">MCP in 2026</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：把“卖一副赚多少”写成函数</b><p>函数就是一个能反复用的公式。定价会上老板问“249 呢？349 呢？”，你改一个数字马上回答。</p><pre># 把“卖一副眼镜赚多少”写成函数，换个价格马上出结果
+def contribution(price, bom, channel=0.30):
+    net = price * (1 - channel)        # 渠道拿走 30%
+    return net - bom * 1.08            # 到岸成本 = BOM × 1.08
+
+for p in [249, 299, 349]:
+    print(f&quot;零售价 {p}：每副赚 {contribution(p, 130):.1f} 美元&quot;)</pre><p class="mute">运行结果：</p><pre>零售价 249：每副赚 33.9 美元
+零售价 299：每副赚 68.9 美元
+零售价 349：每副赚 103.9 美元</pre><p><strong>用武之地：</strong>这是简化版。8.13 课会再加保修、退货和云成本，算出完整的单台贡献。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li><code>def 名字(参数):</code> 定义函数，<code>return</code> 交回结果；<code>def</code> 只登记不执行。</li>
@@ -1406,6 +1427,18 @@ print(s2)</pre>
 <div class="box eg"><b>AI 眼镜场景：一条“记忆”也可以是对象</b><p>1.5 课里 WARM 的一条记忆是字典；做大了更适合写成 <code>Memory</code> 类：属性有时间、地点、内容、标签，方法有 <code>summarize()</code>（让大模型总结）、<code>similar_to(other)</code>（找相似记忆）。数据和操作放在一起，代码更好维护。</p></div>
 <div class="box eg"><b>前沿连接：PyTorch 里每个神经网络都是一个类</b><p>当今几乎所有 AI 模型都用 PyTorch 写。写一个神经网络，就是写一个继承 <code>nn.Module</code> 的类：<code>__init__</code> 里放网络的各层，<code>forward</code> 方法写数据怎么一层层算过去。从手机上的小模型到大语言模型都是这个写法，PyTorch 2026 年仍在频繁发新版本（2.14 等）。5.6 课你会亲手写一个。<br>来源：<a href="https://pytorch.org/blog/pytorch-2-14-release-blog/" target="_blank" rel="noopener">PyTorch 官方博客：2.14 版本发布</a>；<a href="https://en.wikipedia.org/wiki/PyTorch" target="_blank" rel="noopener">PyTorch（维基百科）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：每款产品是一个对象</b><p>类把“数据”（价格、成本）和“动作”（算毛利）打包在一起。产品线一多，一个循环就能比完所有型号。</p><pre># 每款产品是一个对象：数据（价格、成本）+ 动作（算毛利）
+class Product:
+    def __init__(self, name, net_price, bom):
+        self.name, self.net_price, self.bom = name, net_price, bom
+    def margin(self):
+        return (self.net_price - self.bom) / self.net_price
+
+line = [Product(&quot;G200 眼镜&quot;, 160, 115), Product(&quot;G300 眼镜&quot;, 209, 140), Product(&quot;W1 手表&quot;, 250, 140)]
+for p in line:
+    print(f&quot;{p.name}：毛利率 {p.margin():.1%}&quot;)</pre><p class="mute">运行结果：</p><pre>G200 眼镜：毛利率 28.1%
+G300 眼镜：毛利率 33.0%
+W1 手表：毛利率 44.0%</pre><p><strong>用武之地：</strong>为什么手表毛利比眼镜高？8.19 课用小米、苹果真实财报讲品类差异。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li><strong>类</strong>是模板，<strong>对象</strong>是按模板做出来的具体一个。</li>
@@ -1575,6 +1608,23 @@ print(totals)    <span class="cmt"># {'差旅费': 2000.0, '办公费': 350.0}</
 <div class="box eg"><b>AI 眼镜场景：眼镜和手机之间传的是 JSON</b><p>眼镜拍到一张照片、识别出“发票 85 元”，传给手机 App 的数据通常就是一段 JSON：<code>{"type":"receipt","amount":85,"time":"..."}</code>。App 收到后 <code>json.loads</code> 变成字典再处理。设置、日志、模型配置文件也基本都是 JSON。</p></div>
 <div class="box eg"><b>前沿连接：AI 眼镜开放给开发者了</b><p>Meta 推出了 Wearables Device Access Toolkit，让第三方手机 App 能调用 Ray-Ban Meta 等眼镜的摄像头和麦克风，做自己的“眼镜应用”。开发者拿到的就是一个个模块和函数（今天的 import），眼镜和 App 之间的数据交换离不开今天的文件和 JSON 处理。<br>来源：<a href="https://developers.meta.com/blog/introducing-meta-wearables-device-access-toolkit/" target="_blank" rel="noopener">Meta 开发者博客：Introducing the Meta Wearables Device Access Toolkit</a>；<a href="https://www.uploadvr.com/meta-wearables-device-access-toolkit-public-preview/" target="_blank" rel="noopener">UploadVR：公开预览报道</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：BOM 存成文件，再按类别汇总</b><p>工作里的数据都在文件里。写进 CSV、读出来、按类别加总，就是一份最小的 BOM 成本分析。</p><pre># 把 BOM 存成 CSV 文件，再读回来按类别汇总
+import csv
+rows = [[&quot;物料&quot;, &quot;类别&quot;, &quot;单价&quot;], [&quot;SoC&quot;, &quot;芯片&quot;, 38], [&quot;内存&quot;, &quot;芯片&quot;, 14],
+        [&quot;摄像头&quot;, &quot;光学&quot;, 12], [&quot;镜框&quot;, &quot;结构&quot;, 18], [&quot;电池&quot;, &quot;电源&quot;, 6], [&quot;扬声器&quot;, &quot;声学&quot;, 5]]
+with open(&quot;bom.csv&quot;, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+    csv.writer(f).writerows(rows)
+
+total = {}
+with open(&quot;bom.csv&quot;, encoding=&quot;utf-8&quot;) as f:
+    for r in csv.DictReader(f):
+        total[r[&quot;类别&quot;]] = total.get(r[&quot;类别&quot;], 0) + float(r[&quot;单价&quot;])
+for k, v in sorted(total.items(), key=lambda x: -x[1]):
+    print(f&quot;{k}：{v:.0f} 美元（{v/sum(total.values()):.0%}）&quot;)</pre><p class="mute">运行结果：</p><pre>芯片：52 美元（56%）
+结构：18 美元（19%）
+光学：12 美元（13%）
+电源：6 美元（6%）
+声学：5 美元（5%）</pre><p><strong>用武之地：</strong>芯片占了一半多，这在 AI 眼镜里很常见，8.2 和 8.13 课会细拆。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li><code>import</code> 借用模块；标准库自带，第三方包用 <code>pip install</code>。</li>
@@ -1695,6 +1745,18 @@ finally:
 <div class="box eg"><b>AI 眼镜场景：网断了怎么办</b><p>眼镜问大模型，本质是向云端 API 发一个 POST 请求。地铁里信号差、请求超时很常见。好的产品会 <code>except</code> 超时，然后改用眼镜或手机上的小模型给个简化回答，或者提示“稍后重试”，而不是直接卡死。这就是 8.6 课“端、边、云切分”要讨论的问题。</p></div>
 <div class="box eg"><b>前沿连接：调用大模型就是一次 API 请求</b><p>你在 App 里和大模型聊天，背后就是程序向模型服务商的 API 发一个 HTTP POST：请求体是 JSON（模型名、你的问题），返回也是 JSON（模型的回答）。和今天查汇率是同一套流程，只是多了一个 API 密钥。状态码 429（太频繁）和超时处理，是所有 AI 应用都要写的异常处理。<br>来源：<a href="https://docs.anthropic.com/en/api/messages" target="_blank" rel="noopener">Anthropic Messages API 文档</a>；<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status" target="_blank" rel="noopener">MDN：HTTP 状态码</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：报价表里有“待定”，程序不能崩</b><p>真实数据总有脏东西。<code>try/except</code> 让程序跳过坏数据、记下来，而不是整个停掉。</p><pre># 供应商报价表里混进了“待定”“N/A”，程序不能崩，要跳过并记下来
+quotes = {&quot;供应商A&quot;: &quot;38.5&quot;, &quot;供应商B&quot;: &quot;待定&quot;, &quot;供应商C&quot;: &quot;36.9&quot;, &quot;供应商D&quot;: &quot;N/A&quot;, &quot;供应商E&quot;: &quot;37.2&quot;}
+ok, bad = {}, []
+for name, q in quotes.items():
+    try:
+        ok[name] = float(q)
+    except ValueError:
+        bad.append(name)
+best = min(ok, key=ok.get)
+print(f&quot;有效报价 {len(ok)} 家，最低：{best} {ok[best]} 美元&quot;)
+print(&quot;需要催报价：&quot;, &quot;、&quot;.join(bad))</pre><p class="mute">运行结果：</p><pre>有效报价 3 家，最低：供应商C 36.9 美元
+需要催报价： 供应商B、供应商D</pre><p><strong>用武之地：</strong>比价和第二供应商的逻辑，8.15 课供应链会讲。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>报错从最后一行往上看：最后一行是错误类型和原因。</li>
@@ -1811,6 +1873,19 @@ git restore report.py                   <span class="cmt"># 改坏了还没提�
 <div class="box eg"><b>AI 眼镜场景：硬件公司离不开版本管理</b><p>眼镜固件、手机 App、云端服务、AI 模型，每个都有版本号。用户反馈“升级后续航变差”，工程师就靠 Git 历史找到是哪次提交引入的问题。财务 BP 看到的“版本发布节奏”，背后就是这套东西。</p></div>
 <div class="box eg"><b>前沿连接：AI 正在改变谁在写代码</b><p>GitHub 年度报告 Octoverse 2025 显示：平均每秒有一个新开发者加入 GitHub，大量开发者用 AI 辅助写代码；TypeScript 首次超过 Python 成为 GitHub 上使用最多的语言，报告认为这和 AI 写代码更偏好“有类型”的语言有关。Python 仍是 AI 和数据领域的主力。对你来说，会用 Git、看得懂 AI 写的代码，比自己从零手写更重要。<br>来源：<a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/" target="_blank" rel="noopener">GitHub 博客：Octoverse 2025</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：经营模型的假设改了什么</b><p>Git 记录的就是“谁、什么时候、改了哪一行”。经营模型的假设也该这样管，评审时一眼看出改动。</p><pre># 经营模型的假设改了什么？像 Git 一样对比两个版本
+v1 = {&quot;售价&quot;: 299, &quot;BOM&quot;: 130, &quot;渠道毛利&quot;: 0.30, &quot;年销量(万)&quot;: 50}
+v2 = {&quot;售价&quot;: 279, &quot;BOM&quot;: 136, &quot;渠道毛利&quot;: 0.30, &quot;年销量(万)&quot;: 60}
+print(&quot;假设变动（v1 → v2）：&quot;)
+for k in v1:
+    if v1[k] != v2[k]:
+        print(f&quot;  - {k}: {v1[k]}\n  + {k}: {v2[k]}&quot;)</pre><p class="mute">运行结果：</p><pre>假设变动（v1 → v2）：
+  - 售价: 299
+  + 售价: 279
+  - BOM: 130
+  + BOM: 136
+  - 年销量(万): 50
+  + 年销量(万): 60</pre><p><strong>用武之地：</strong>这些假设（售价、BOM、销量）就是 8.20 课 3 年经营模型的输入。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>命令行有“当前文件夹”，相对路径从这里算；<code>pwd / ls / cd / python 脚本.py</code>。</li>
@@ -2114,6 +2189,14 @@ print(np.where(qty &lt; 100, "补货", "正常"))</pre>
 <div class="box eg"><b>AI 眼镜场景：一张照片就是一个三维数组</b><p>眼镜摄像头拍的一张 1920×1080 彩色照片，在程序里就是一个形状为 <code>(1080, 1920, 3)</code> 的 NumPy 数组，约 600 万个 0～255 的数字。调亮度就是整个数组乘一个数，裁剪就是切片 <code>img[100:500, 200:800]</code>。7.1 课会讲摄像头如何产生这些数字。</p></div>
 <div class="box eg"><b>前沿连接：NumPy 仍在快速演进</b><p>NumPy 2.x 系列在 2025-2026 年持续更新（2.4 版于 2025 年底发布，2026 年还在发小版本），改进了类型系统、对新版 Python 的支持和对无 GIL 多线程 Python 的支持。Pandas、PyTorch、各种 AI 库都建立在它的“连续内存数组”思想上，PyTorch 的张量和 NumPy 数组可以几乎零成本互相转换。<br>来源：<a href="https://numpy.org/devdocs/release/2.4.0-notes.html" target="_blank" rel="noopener">NumPy 2.4.0 发布说明</a>；<a href="https://numpy.org/news/" target="_blank" rel="noopener">NumPy 官方新闻</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：一次算出整条良率爬坡</b><p>NumPy 让一整列数一起算，不用写循环。良率从 70% 爬到 97%，好品成本一行代码全出来。</p><pre># 良率从 70% 爬到 97%，一次算出每个月的好品成本（不用写循环）
+import numpy as np
+yield_rate = np.array([0.70, 0.76, 0.82, 0.88, 0.94, 0.97])
+cost = 152                                  # 料本 + 加工费
+good_cost = cost / yield_rate               # 一整列一起除
+print(&quot;好品成本：&quot;, good_cost.round(1))
+print(&quot;比第 1 个月省了：&quot;, (good_cost[0] - good_cost).round(1))</pre><p class="mute">运行结果：</p><pre>好品成本： [217.1 200.  185.4 172.7 161.7 156.7]
+比第 1 个月省了： [ 0.  17.1 31.8 44.4 55.4 60.4]</pre><p><strong>用武之地：</strong>良率和成本的关系，8.16 课“新品的一生”会完整讲。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>NumPy 数组：同一种类型、连续内存，比列表省内存得多。</li>
@@ -2222,6 +2305,19 @@ df.to_excel("费用_处理后.xlsx", index=False)                    <span class
 <div class="box eg"><b>AI 眼镜场景：从销售明细看新品表现</b><p>假设你是 AI 眼镜公司的经营分析：把各渠道导出的销售明细读进 DataFrame，筛出“新款 + 线上渠道 + 首月”的行，看退货率和客单价。2.8 课的项目就做这个，用的是我们模拟的眼镜公司数据库。</p></div>
 <div class="box eg"><b>前沿连接：Pandas 3.0 来了</b><p>2026 年 1 月 Pandas 发布 3.0 大版本：默认启用“写时复制”（Copy-on-Write，改一份数据不会意外改到另一份，和 1.5 课 <code>b = a</code> 的坑正好相关），文本列有了专门的 <code>str</code> 类型，底层更多用 Apache Arrow 提速。你现在 <code>pip install pandas</code> 装的就是 3.x，网上很多老教程里的写法会有警告。<br>来源：<a href="https://pandas.pydata.org/community/blog/pandas-3.0.html" target="_blank" rel="noopener">Pandas 官方博客：pandas 3.0 released</a>；<a href="https://pandas.pydata.org/docs/dev/whatsnew/v3.0.0.html" target="_blank" rel="noopener">What's new in 3.0.0</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：五个渠道一张表</b><p>DataFrame 就是 Python 里的 Excel 表。新增一列公式、排个序，渠道谁最赚钱一目了然。</p><pre># 五个渠道，一张表算出每副到手多少钱
+import pandas as pd
+df = pd.DataFrame({&quot;渠道&quot;: [&quot;自营&quot;, &quot;电商经销&quot;, &quot;门店&quot;, &quot;运营商&quot;, &quot;海外&quot;],
+                   &quot;到手价&quot;: [299, 230, 209, 215, 190],
+                   &quot;营销费&quot;: [30, 10, 8, 5, 6]})
+df[&quot;单台贡献&quot;] = df[&quot;到手价&quot;] - 155 - df[&quot;营销费&quot;]
+df[&quot;贡献率&quot;] = (df[&quot;单台贡献&quot;] / df[&quot;到手价&quot;]).round(3)
+print(df.sort_values(&quot;单台贡献&quot;, ascending=False).to_string(index=False))</pre><p class="mute">运行结果：</p><pre>  渠道  到手价  营销费  单台贡献   贡献率
+  自营  299   30   114 0.381
+电商经销  230   10    65 0.283
+ 运营商  215    5    55 0.256
+  门店  209    8    46 0.220
+  海外  190    6    29 0.153</pre><p><strong>用武之地：</strong>8.18 课会再加平台费、退货和账期，结论会变。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>DataFrame = 一张表，Series = 一列；底层每列是一个 NumPy 数组。</li>
@@ -2336,6 +2432,19 @@ print(pt)</pre>
 <div class="box eg"><b>AI 眼镜场景：渠道 × 型号的销售透视</b><p>眼镜公司的销售明细 merge 产品主数据（型号、上市时间）和渠道主数据（线上/线下/运营商），再透视成“型号 × 渠道”的销量和毛利，就是经营分析周报的核心表。2.8 课会完整做一遍。</p></div>
 <div class="box eg"><b>前沿连接：Excel 里也能直接跑 Python 和 AI 了</b><p>微软已经在 Excel 里内置了 Python（单元格里写 <code>=PY(...)</code>，背后就是 Pandas），Copilot 也能用 Python 帮你做高级分析，Excel 的 Agent Mode 还能按一句话自动完成多步操作。会 Pandas 的人能看懂 AI 生成的代码、判断它对不对，这比只会点按钮的人更有优势。<br>来源：<a href="https://support.microsoft.com/office/copilot-in-excel-with-python-364e4ae9-9343-4d56-952a-5f62b0f70db6" target="_blank" rel="noopener">微软支持：Copilot in Excel with Python</a>；<a href="https://techcommunity.microsoft.com/blog/excelblog/agent-mode-in-excel-is-now-generally-available-on-desktop/4457408" target="_blank" rel="noopener">Excel 博客：Agent Mode 正式发布</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：销售明细 + 成本表 = 型号 × 渠道毛利</b><p><code>merge</code> 就是 VLOOKUP，<code>pivot_table</code> 就是数据透视表。两步做出 BP 最常用的毛利矩阵。</p><pre># 销售明细 + 成本表 → 每个型号、每个渠道赚了多少（透视 + 合并）
+import pandas as pd
+sales = pd.DataFrame({&quot;型号&quot;: [&quot;G200&quot;, &quot;G300&quot;, &quot;G300&quot;, &quot;G200&quot;, &quot;G300&quot;, &quot;G200&quot;],
+                      &quot;渠道&quot;: [&quot;线上&quot;, &quot;线上&quot;, &quot;门店&quot;, &quot;门店&quot;, &quot;线上&quot;, &quot;线上&quot;],
+                      &quot;台数&quot;: [500, 800, 300, 200, 600, 400],
+                      &quot;单价&quot;: [160, 209, 209, 160, 199, 155]})
+cost = pd.DataFrame({&quot;型号&quot;: [&quot;G200&quot;, &quot;G300&quot;], &quot;单位成本&quot;: [115, 140]})
+df = sales.merge(cost, on=&quot;型号&quot;)                       # 像 VLOOKUP
+df[&quot;毛利&quot;] = (df[&quot;单价&quot;] - df[&quot;单位成本&quot;]) * df[&quot;台数&quot;]
+print(df.pivot_table(index=&quot;型号&quot;, columns=&quot;渠道&quot;, values=&quot;毛利&quot;, aggfunc=&quot;sum&quot;))</pre><p class="mute">运行结果：</p><pre>渠道       线上     门店
+型号                
+G200  38500   9000
+G300  90600  20700</pre><p><strong>用武之地：</strong>这张表是 2.8 课经营分析项目和 8.18 课渠道分析的雏形。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li><code>groupby(...)[列].sum()</code> = SUMIFS；<code>.agg()</code> 一次算多个指标。</li>
@@ -2466,6 +2575,21 @@ print(clean)</pre>
 <div class="box eg"><b>AI 眼镜场景：传感器数据更脏</b><p>眼镜的 IMU（运动传感器）、电池温度、麦克风数据，会有丢包（缺失）、毛刺（异常值）、时间戳乱序（日期问题）。工程师分析“续航为什么变差”之前，第一步也是清洗：对齐时间、补缺、去毛刺。4.7 课的卡尔曼滤波就是一种更聪明的“去毛刺”。</p></div>
 <div class="box eg"><b>前沿连接：AI 的竞争越来越是“数据质量”的竞争</b><p>大模型训练前要对海量网页、书籍、代码做去重、过滤低质量内容、清除个人隐私信息，这本质上就是今天学的清洗，只是规模大到上万亿个词。企业做自己的 AI 应用时，失败的常见原因也不是模型不够强，而是内部数据又脏又散。<br>来源：<a href="https://www.ibm.com/cn-zh/think/topics/ai-data-quality" target="_blank" rel="noopener">IBM：为何 AI 数据质量是 AI 成功的关键</a>；<a href="https://zilliz.com/blog/why-poor-data-curation-is-killing-your-ai-models" target="_blank" rel="noopener">Zilliz：Garbage In, Garbage Out</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：脏乱的退货记录，清洗后算退货率</b><p>日期格式不一、有空值，是真实数据的常态。先统一格式、处理空值，再按月汇总。</p><pre># 退货记录又脏又乱：日期格式不一、有空值。清洗后算每月退货率
+import pandas as pd
+df = pd.DataFrame({&quot;日期&quot;: [&quot;2026-10-03&quot;, &quot;2026/10/18&quot;, &quot;2026-11-02&quot;, None, &quot;2026-11-20&quot;, &quot;2026-12-01&quot;],
+                   &quot;卖出&quot;: [1000, 1200, 1500, 900, 1800, 2000],
+                   &quot;退回&quot;: [80, None, 150, 60, 170, 130]})
+df[&quot;日期&quot;] = pd.to_datetime(df[&quot;日期&quot;].str.replace(&quot;/&quot;, &quot;-&quot;))
+df = df.dropna(subset=[&quot;日期&quot;])               # 没日期的没法归月，先剔除
+df[&quot;退回&quot;] = df[&quot;退回&quot;].fillna(0)            # 没填退回，当 0 处理（要和业务确认！）
+m = df.groupby(df[&quot;日期&quot;].dt.to_period(&quot;M&quot;))[[&quot;卖出&quot;, &quot;退回&quot;]].sum()
+m[&quot;退货率&quot;] = (m[&quot;退回&quot;] / m[&quot;卖出&quot;]).map(&quot;{:.1%}&quot;.format)
+print(m)</pre><p class="mute">运行结果：</p><pre>           卖出     退回   退货率
+日期                        
+2026-10  2200   80.0  3.6%
+2026-11  3300  320.0  9.7%
+2026-12  2000  130.0  6.5%</pre><p><strong>用武之地：</strong>11 月退货率跳到 9.7%，正好是大促后。为什么？8.17 课讲大促。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>日期用 <code>pd.to_datetime</code> 变成真正的日期（底层是数字），格式不确定时明确写 format。</li>
@@ -2616,6 +2740,21 @@ plt.show()</pre>
 <div class="box eg"><b>AI 眼镜场景：续航曲线</b><p>硬件团队测试眼镜续航时，会画“电量 vs 使用时间”折线：录像、翻译、待机三条线放在一张图上对比。财务 BP 看到“录像模式 40 分钟掉 50%”，就能理解为什么电池成本要加，或者为什么某功能要限时。</p></div>
 <div class="box eg"><b>前沿连接：Matplotlib 还在持续更新</b><p>Matplotlib 3.11 于 2026 年 6 月发布，改进了文字排版和多种绘图细节。现在很多 AI 工具（包括 Claude、ChatGPT 的数据分析功能）帮你画图时，底层写的也是 Matplotlib 代码。学会读懂这些代码，你就能改 AI 生成的图。<br>来源：<a href="https://matplotlib.org/stable/release/prev_whats_new/whats_new_3.11.0" target="_blank" rel="noopener">Matplotlib 3.11.0 更新说明</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：一张图：降本跑赢降价了吗</b><p>两条线中间的面积就是毛利空间。第 13 个月降价后空间突然变窄，图比表格更快让老板看到。</p><pre># 降本 vs 降价：一张图看出哪个月毛利开始变差
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+plt.rcParams[&quot;font.sans-serif&quot;] = [&quot;Microsoft YaHei&quot;, &quot;WenQuanYi Zen Hei Mono&quot;]   # Windows 用微软雅黑
+months = list(range(1, 19))
+cost = [152 / min(0.97, 0.70 + 0.03 * (m - 1)) * 0.99 ** (m - 1) for m in months]
+price = [209 if m &lt;= 12 else 174 for m in months]
+plt.figure(figsize=(7, 3.2))
+plt.plot(months, price, label=&quot;品牌净收入&quot;, lw=2.5)
+plt.plot(months, cost, label=&quot;好品单位成本&quot;, lw=2.5)
+plt.fill_between(months, cost, price, alpha=0.15)
+plt.xlabel(&quot;量产第几个月&quot;); plt.ylabel(&quot;美元&quot;); plt.legend(); plt.title(&quot;G300：降本跑赢降价了吗？&quot;)
+plt.tight_layout(); plt.savefig(&quot;bp.png&quot;, dpi=110)
+print(&quot;图已保存为 bp.png&quot;)</pre><p class="mute">运行效果：</p><img alt="运行效果" style="max-width:100%;border-radius:8px" src="data:image/png;base64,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1cmBZrLwvGsSnzK8fUwEiIiIiEqKgnZLEgJIj3+h+1F03t2SCnG2JIlQQp4aBXlq1Cvbqoytcp4yqMcwaHZHyk0c+JThzTERICIiIiptJBLA3C7n5VQt/7ZZaTkDm19+wqDxlCE650+hLLQQpVnJMM5KBhIe5dtOvfKzueNLYxmcXuqm5ARhbFFo8ZUETASIiIiIKG/G5oCxF2DrlX87jcHPT3V0UXrhfWE/Zfh35edXjmWQm/87+NnxpacNTv++/3eqVTMHQFryb5NL/hkSERER0dv3OoOfs9K0k4WXuyml/PsUojCfMijSIE0KhlFScL7tBCRQmdm98HRBsztSbvIAS2dAmBnsugxMBIiIiIioaBmbA3blc175UalyZkJ6cbYkjW5K0c8TiszEQgtPAgFZehxk6XFA3O38G8tMctaWmHCu0I5fVJgIEBEREVHxJJUClo45r1c9ZchOfyExeGnswsuJgyq78GJUZua8DBATASIiIiIyfEZmgG25nFd+1DMmvdQt6cXEIXcQdPqzgh3b0vm/x68HTASIiIiIqPTQmDGpav5tFVlAaozu8QwvJg5lXpF8FFNMBIiIiIiIdJEbF2xdBgPF1ReIiIiIiEohJgJERERERKUQEwEiIiIiolKIiQARERERUSnERICIiIiIqBRiIkBEREREVAoxESAiIiIiKoW4jsB/oFAoAACRkZF6joSIiIiISpPc+8/c+9E3wUTgP4iJiQEANGrUSM+REBEREVFpFBMTAy8vrzfaViKEEIUbTumRkZGB69evw9HREXI5c6rCEBkZiUaNGiEoKAiurq76DqfE4nUuGrzORYPXuWjwOhcNXueiURKus0KhQExMDHx8fGBqavpG++Dd639gamqKhg0b6juMEsnV1RUeHh76DqPE43UuGrzORYPXuWjwOhcNXueiYejX+U2fBOTiYGEiIiIiolKIiQARERERUSnERICKFWtra/j5+cHa2lrfoZRovM5Fg9e5aPA6Fw1e56LB61w0eJ1zcLAwEREREVEpxCcCRERERESlEBMBIiIiIqJSiIkAEREREVEpxESAiIiIiKgUYiJARERERFQKMREgIiIiIiqFmAiQXiiVSn2HQHlQqVT6DoHold7kc8rP9uvj7+rii59nKgxMBKjIJCYmYvz48XB0dISZmRkaN26MkydPvnK7cuXKwdXVVeNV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"><p><strong>用武之地：</strong>这张图背后的模型就是 8.16 课的良率爬坡。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>fig 是整张纸，ax 是图框；<code>fig, ax = plt.subplots()</code> 是标准开头。</li>
@@ -2764,6 +2903,18 @@ conn.close()</pre>
 <div class="box eg"><b>AI 眼镜场景：用户行为数据</b><p>眼镜每天上传大量使用日志（哪个功能用了几次、续航多久）。产品经理和经营分析用 SQL 查“上市 30 天内，翻译功能日活多少”，决定下一代要不要加大投入。</p></div>
 <div class="box eg"><b>前沿连接：用中文提问，AI 写 SQL（Text-to-SQL）</b><p>大模型已经能把“12 月线上渠道前 5 大订单”翻译成 SQL。但在真实企业数据库上（几百张表、复杂业务口径），正确率还远不到 100%。权威评测 Spider 2.0 专门用真实企业级数据库考 AI，最新研究还在让 AI 在 SQL 里调用大模型函数。所以<strong>自己能看懂 SQL，才能检查 AI 写得对不对</strong>。<br>来源：<a href="https://spider2-sql.github.io/" target="_blank" rel="noopener">Spider 2.0 评测官网</a>；<a href="https://arxiv.org/pdf/2607.06229" target="_blank" rel="noopener">Spider 2.0-AIFunc 论文（arXiv 2607.06229）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：用 SQL 查出贵的物料</b><p><code>WHERE</code> 筛选、<code>ORDER BY</code> 排序。公司的采购价格都在数据库里，SQL 是去拿数据的钥匙。</p><pre># 用 SQL 从数据库里查：哪些采购单价比上个季度涨了？
+import sqlite3
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE price(part TEXT, q TEXT, unit REAL)&quot;)
+db.executemany(&quot;INSERT INTO price VALUES (?,?,?)&quot;, [
+    (&quot;内存&quot;, &quot;Q2&quot;, 9.5), (&quot;内存&quot;, &quot;Q3&quot;, 14.0), (&quot;SoC&quot;, &quot;Q2&quot;, 39.0), (&quot;SoC&quot;, &quot;Q3&quot;, 38.0),
+    (&quot;电池&quot;, &quot;Q2&quot;, 6.2), (&quot;电池&quot;, &quot;Q3&quot;, 6.0), (&quot;摄像头&quot;, &quot;Q2&quot;, 11.5), (&quot;摄像头&quot;, &quot;Q3&quot;, 12.3)])
+for row in db.execute(&quot;&quot;&quot;SELECT part, unit FROM price
+                         WHERE q = &#x27;Q3&#x27; AND unit &gt; 10 ORDER BY unit DESC&quot;&quot;&quot;):
+    print(row)</pre><p class="mute">运行结果：</p><pre>(&#x27;SoC&#x27;, 38.0)
+(&#x27;内存&#x27;, 14.0)
+(&#x27;摄像头&#x27;, 12.3)</pre><p><strong>用武之地：</strong>下一课用连表，算出每个物料涨了多少。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>数据库 = 规矩很严的工作簿；表、行、列、主键。</li>
@@ -2909,6 +3060,22 @@ conn.close()</pre>
 <div class="box eg"><b>AI 眼镜场景：产品毛利分析</b><p>消费电子财务 BP 最常被问的就是“这款产品赚不赚钱、哪个渠道最赚钱”。BOM 成本（sales JOIN bom）+ 渠道折扣 + 返利，就是一张渠道毛利表。下一课的项目会把它做完整。</p></div>
 <div class="box eg"><b>前沿连接：DuckDB，笔记本电脑上的分析数据库</b><p>DuckDB 是近几年很火的“嵌入式分析数据库”：像 SQLite 一样不用装服务器，但专为汇总分析设计，能直接用 SQL 查 Excel、CSV、Parquet 文件，几千万行在普通电脑上几秒出结果。2026 年 3 月发布了 1.5 版。Python 里 <code>pip install duckdb</code> 后，可以 <code>duckdb.sql("SELECT … FROM 'sales.csv'")</code> 直接查文件。<br>来源：<a href="https://duckdb.org/2026/03/09/announcing-duckdb-150.html" target="_blank" rel="noopener">DuckDB 1.5 发布公告</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：连表算出物料涨幅</b><p>同一张表自己和自己 join，把 Q2 和 Q3 放到一行，就能算涨幅。内存涨了 47%，其他基本没动。</p><pre># 连表：把季度单价表和自己 join，算每个物料涨了多少
+import sqlite3
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE price(part TEXT, q TEXT, unit REAL)&quot;)
+db.executemany(&quot;INSERT INTO price VALUES (?,?,?)&quot;, [
+    (&quot;内存&quot;, &quot;Q2&quot;, 9.5), (&quot;内存&quot;, &quot;Q3&quot;, 14.0), (&quot;SoC&quot;, &quot;Q2&quot;, 39.0), (&quot;SoC&quot;, &quot;Q3&quot;, 38.0),
+    (&quot;电池&quot;, &quot;Q2&quot;, 6.2), (&quot;电池&quot;, &quot;Q3&quot;, 6.0), (&quot;摄像头&quot;, &quot;Q2&quot;, 11.5), (&quot;摄像头&quot;, &quot;Q3&quot;, 12.3)])
+sql = &quot;&quot;&quot;SELECT a.part, a.unit AS Q2, b.unit AS Q3,
+                ROUND((b.unit - a.unit) / a.unit * 100, 1) AS 涨幅
+         FROM price a JOIN price b ON a.part = b.part
+         WHERE a.q = &#x27;Q2&#x27; AND b.q = &#x27;Q3&#x27; ORDER BY 涨幅 DESC&quot;&quot;&quot;
+for row in db.execute(sql):
+    print(row)</pre><p class="mute">运行结果：</p><pre>(&#x27;内存&#x27;, 9.5, 14.0, 47.4)
+(&#x27;摄像头&#x27;, 11.5, 12.3, 7.0)
+(&#x27;SoC&#x27;, 39.0, 38.0, -2.6)
+(&#x27;电池&#x27;, 6.2, 6.0, -3.2)</pre><p><strong>用武之地：</strong>内存涨价是 2026 年消费电子的头号成本问题，8.19 课用真实财报看它的冲击。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>GROUP BY = 透视表：先分堆，每堆算一个数；SELECT 的列要么分组、要么聚合。</li>
@@ -3320,6 +3487,19 @@ print(sigmoid(np.array([-5, 0, 5])).round(3)) <span class="cmt"># [0.007 0.5 0.9
 <div class="box eg"><b>AI 眼镜场景：唤醒词检测</b><p>眼镜一直在听你说话，判断是不是唤醒词（比如“嘿，眼镜”）。这是一个小函数：输入一小段声音（几千个数字），输出“是唤醒词的概率”。最后一步就是 sigmoid：概率超过 0.9 才唤醒。这个函数要小到能在眼镜的低功耗芯片上一直运行。</p></div>
 <div class="box eg"><b>前沿连接：大模型的参数有多少</b><p>DeepSeek-V3 这样的大模型有 6710 亿个参数（每次只启用约 370 亿个），本质上还是一个函数：输入一串文字编号，输出下一个字的概率。训练它用了 14.8 万亿个词。从你的 y = wx + b 到它，原理相同，差别在规模和结构。<br>来源：<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 技术报告（arXiv 2412.19437）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：需求是一个函数，找毛利最大的价格</b><p>模型就是函数：价格进去，销量出来。再乘上单台毛利，就能比较不同价格。</p><pre># 需求就是一个函数：输入价格，输出销量。找出毛利最大的价格
+def demand(price):                 # 价格每涨 1 美元，周销量少 8 台
+    return 3400 - 8 * price
+
+def profit(price, cost=155, channel=0.30):
+    return (price * (1 - channel) - cost) * demand(price)
+
+for p in [249, 279, 299, 319, 349]:
+    print(f&quot;零售价 {p}：销量 {demand(p):5.0f}，周毛利 {profit(p):9,.0f}&quot;)</pre><p class="mute">运行结果：</p><pre>零售价 249：销量  1408，周毛利    27,174
+零售价 279：销量  1168，周毛利    47,070
+零售价 299：销量  1008，周毛利    54,734
+零售价 319：销量   848，周毛利    57,918
+零售价 349：销量   608，周毛利    54,294</pre><p><strong>用武之地：</strong>最优价格在 299 和 349 之间。3.7 和 3.9 课会让程序自己精确找出来。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>函数：输入 → 规则 → 输出；Excel 公式、Python 的 def 都是函数。</li>
@@ -3414,6 +3594,13 @@ print(round(np.linalg.norm(A - B), 2), round(np.linalg.norm(A - C), 2))  <span c
 <div class="box eg"><b>AI 眼镜场景：“刚才那个人是谁”</b><p>眼镜拍到一张脸，模型把它变成一个 512 维向量，和通讯录里存好的人脸向量逐个算余弦相似度，最高且超过阈值的就是答案。WARM 的记忆检索也一样：你问“上周和我聊电池的是谁”，问题变成向量，去记忆库里找最相似的片段。（6.12 课 RAG 会细讲。）</p></div>
 <div class="box eg"><b>前沿连接：嵌入模型的竞争</b><p>把文字、图片变成向量的“嵌入模型”是搜索和 RAG 的核心。公开评测 MTEB 排行榜上，谷歌 Gemini Embedding、英伟达 Nemotron 嵌入模型和阿里 Qwen3 开源嵌入模型交替领先。业内也提醒：排行榜高分不代表在你自己的数据上最好，要用自己的数据测。<br>来源：<a href="https://venturebeat.com/ai/new-embedding-model-leaderboard-shakeup-google-takes-1-while-alibabas-open-source-alternative-closes-gap" target="_blank" rel="noopener">VentureBeat：嵌入模型排行榜变化</a>；<a href="https://modal.com/blog/mteb-leaderboard-article" target="_blank" rel="noopener">Modal：MTEB 排行榜上的主流嵌入模型</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：BOM 成本就是点积</b><p>用量向量 · 单价向量 = 总成本。和 Excel 的 SUMPRODUCT 一模一样。</p><pre># BOM 成本其实就是“用量”和“单价”两个向量的点积
+import numpy as np
+qty = np.array([1, 1, 2, 1, 4])                 # SoC、内存、摄像头、电池、麦克风 的用量
+price = np.array([38.0, 14.0, 6.0, 6.0, 0.8])   # 各自单价
+print(&quot;BOM 成本：&quot;, qty @ price, &quot;美元&quot;)
+print(&quot;内存涨 50% 后：&quot;, qty @ (price * np.array([1, 1.5, 1, 1, 1])), &quot;美元&quot;)</pre><p class="mute">运行结果：</p><pre>BOM 成本： 73.2 美元
+内存涨 50% 后： 80.2 美元</pre><p><strong>用武之地：</strong>8.13 课讲 BOM 和单位经济。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>向量 = 一串有顺序的数字，描述一个东西的多个特征。</li>
@@ -3513,6 +3700,16 @@ print((R @ np.array([1, 0])).round(3)) <span class="cmt"># [0. 1.]</span></pre>
 <div class="box eg"><b>AI 眼镜场景：芯片的“算力”</b><p>眼镜芯片宣传的“几 TOPS”（每秒万亿次运算），主要就是指每秒能做多少次矩阵乘法里的乘加。眼镜上要跑翻译、识别，算力不够就得交给手机或云端，这直接影响 BOM 成本和续航。</p></div>
 <div class="box eg"><b>前沿连接：AI 帮人类发现更快的矩阵乘法</b><p>2025 年，谷歌 DeepMind 的 AlphaEvolve 找到了一种 4×4 复数矩阵乘法只需 48 次乘法的新算法，打破了 1969 年以来的纪录（Strassen 算法要 49 次）。矩阵乘法太重要了，哪怕省一次乘法，放到数据中心规模都是巨大的电费。<br>来源：<a href="https://deepmind.google/discover/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noopener">DeepMind：AlphaEvolve</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：用量矩阵 × 单价 = 每款产品的料本</b><p>多款产品共用零件时，矩阵乘法一次算完。零件涨价，乘一下就知道每款受多大影响。</p><pre># 三款产品 × 四种零件的用量矩阵 @ 零件单价 = 每款产品的料本
+import numpy as np
+usage = np.array([[1, 1, 1, 1],      # G200：SoC、内存、摄像头、镜框
+                  [1, 2, 2, 1],      # G300
+                  [1, 1, 0, 0]])     # W1 手表（没摄像头、没镜框）
+price = np.array([38, 14, 12, 18])
+print(&quot;料本：&quot;, usage @ price)
+shock = np.array([0, 7, 0, 0])       # 内存每颗涨 7 美元
+print(&quot;内存涨价后每款多花：&quot;, usage @ shock)</pre><p class="mute">运行结果：</p><pre>料本： [ 82 108  52]
+内存涨价后每款多花： [ 7 14  7]</pre><p><strong>用武之地：</strong>8.19 课：同样内存涨价，手机伤得比耳机重得多。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>矩阵是数字表格，形状 m×n。</li>
@@ -3615,6 +3812,16 @@ print(vals)    # [0.5 2. ]</pre></div>
 <div class="box eg"><b>AI 眼镜场景：压缩与降噪</b><p>眼镜传感器数据维度很高，传到手机前要压缩；图片压缩、去噪也常用类似 SVD 的思路：只保留“重要的方向”，扔掉噪声。人脸识别早期的“特征脸”方法就是 PCA。</p></div>
 <div class="box eg"><b>前沿连接：LoRA，用“低秩”微调大模型</b><p>微调一个大模型，本来要改几十亿个参数。LoRA 方法发现：微调需要的“改动矩阵”其实只有少数几个重要方向（低秩，正是 SVD 的思想），于是只训练两个很小的矩阵相乘，参数量减少上万倍。现在几乎所有大模型的定制微调都用 LoRA 或它的变体（6.9 课详讲）。<br>来源：<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA 论文（arXiv 2106.09685）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：五项成本一起涨，背后其实是一股力量</b><p>PCA 能找出“藏在背后的主要原因”。这里一个主成分解释了近 99% 的波动，就是内存行情。</p><pre># 12 个月、5 项成本一起波动：其实背后主要是“一股力量”在推（PCA 的直觉）
+import numpy as np
+rng = np.random.default_rng(0)
+memory_wave = np.linspace(0, 1, 12)                       # 内存行情一路涨
+load = np.array([1.0, 0.8, 0.6, 0.1, 0.05])               # 内存、SoC、主板、镜框、包装 受它影响的程度
+costs = np.outer(memory_wave, load) + rng.normal(0, 0.03, (12, 5))
+costs -= costs.mean(axis=0)
+s = np.linalg.svd(costs, compute_uv=False)
+share = s**2 / (s**2).sum()
+print(&quot;每个“主成分”能解释的波动：&quot;, (share * 100).round(1), &quot;%&quot;)</pre><p class="mute">运行结果：</p><pre>每个“主成分”能解释的波动： [98.7  0.6  0.3  0.2  0.1] %</pre><p><strong>用武之地：</strong>做成本分析时，先找出主要驱动因素，再逐个拆解。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>特征向量：变换后方向不变的箭头；特征值：被拉长的倍数。</li>
@@ -3732,6 +3939,15 @@ print(alert.sum(), (fraud &amp; alert).sum(), round((fraud &amp; alert).sum() / 
 <div class="box eg"><b>AI 眼镜场景：唤醒词误唤醒</b><p>一天里用户说唤醒词的时间极少，其余时间都是背景说话。即使误唤醒率只有 0.1%，一天几万个声音片段也会误唤醒好几次，用户会很烦，还会耗电。所以产品指标常写成“每 24 小时误唤醒不超过 1 次”，这正是考虑了基础比例。</p></div>
 <div class="box eg"><b>前沿连接：AI 说“我有 90% 把握”可信吗？</b><p>大模型输出的“把握”（概率）经常和真实正确率对不上，叫“校准”问题：说 90% 有把握，实际可能只对 60%。这是幻觉研究的重要方向，研究者在比较各种测量和改善不确定性的方法，让模型“知道自己不知道”。<br>来源：<a href="https://arxiv.org/abs/2504.18346" target="_blank" rel="noopener">大模型不确定性测量与缓解方法综述（arXiv 2504.18346）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：报故障的退货，真坏的有多少</b><p>贝叶斯告诉你：检测报故障，真坏的只有 70%。另外 30% 其实是好的，可以翻新再卖。</p><pre># 退回来的眼镜，检测说“有故障”，它真坏了的概率是多少？（贝叶斯）
+p_bad = 0.20             # 退货里真有故障的占 20%（其余是“不喜欢”）
+p_flag_if_bad = 0.95     # 真坏的，检测 95% 能查出来
+p_flag_if_ok = 0.10      # 好的，也有 10% 被误判为故障
+p_flag = p_bad * p_flag_if_bad + (1 - p_bad) * p_flag_if_ok
+p_bad_if_flag = p_bad * p_flag_if_bad / p_flag
+print(f&quot;检测报故障的比例：{p_flag:.1%}&quot;)
+print(f&quot;报故障里真坏的：{p_bad_if_flag:.1%} → 剩下的可以翻新再卖&quot;)</pre><p class="mute">运行结果：</p><pre>检测报故障的比例：27.0%
+报故障里真坏的：70.4% → 剩下的可以翻新再卖</pre><p><strong>用武之地：</strong>退货处理是渠道成本的大头，8.18 课会算进单台贡献。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>概率 = 比例；条件概率 P(A|B) = 在 B 的范围里 A 占多少。</li>
@@ -3847,6 +4063,15 @@ print(p[loglike.argmax()].round(2))       <span class="cmt"># 0.08</span></pre>
 <div class="box eg"><b>AI 眼镜场景：续航的分布</b><p>同一款眼镜，每个用户的续航不同：有人 6 小时，有人 3 小时。产品宣传用平均值，但售后和退货率看的是分布的“左尾”：续航低于 3 小时的用户比例。财务 BP 估算退货准备金时，要看的就是这条尾巴。</p></div>
 <div class="box eg"><b>前沿连接：生成式 AI = 学会一个分布，再从中抽样</b><p>文生图的扩散模型、写文字的大模型，本质都是从海量数据中学到“图片/文字的概率分布”，生成时再从这个分布里抽样。所以同一个提示词每次生成的结果都不一样。扩散模型的奠基论文 DDPM 就是用最大似然的思路推导训练目标的（5.12 课详讲）。<br>来源：<a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">DDPM 论文（arXiv 2006.11239）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：用标准差算安全库存</b><p>均值告诉你平时卖多少，标准差告诉你波动多大。波动越大，要备的安全库存越多。</p><pre># 每周需求有波动：用均值和标准差算安全库存
+import numpy as np
+weekly = np.array([950, 1020, 880, 1100, 990, 1210, 870, 1050, 940, 1130])
+mean, std = weekly.mean(), weekly.std(ddof=1)
+lead_weeks = 4                                   # 补货要 4 周
+safety = 1.65 * std * np.sqrt(lead_weeks)        # 95% 不断货
+print(f&quot;周均需求 {mean:.0f}，标准差 {std:.0f}&quot;)
+print(f&quot;安全库存 ≈ {safety:.0f} 台，再订货点 ≈ {mean*lead_weeks + safety:.0f} 台&quot;)</pre><p class="mute">运行结果：</p><pre>周均需求 1014，标准差 110
+安全库存 ≈ 364 台，再订货点 ≈ 4420 台</pre><p><strong>用武之地：</strong>8.15 课会用这个公式算芯片的再订货点。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>分布：所有结果及其概率；正态分布由 μ、σ 决定，68–95–99.7 规则。</li>
@@ -3959,6 +4184,17 @@ print(round(loss(3.05, 50.1), 2))                    <span class="cmt"># 17.39 �
 <div class="box eg"><b>AI 眼镜场景：训练手势识别</b><p>眼镜识别“捏合”手势的模型有几百万个参数。每看一批手势图片，程序算出损失对每个参数的梯度（几百万个数），每个参数都往让损失下降的方向挪一点。重复几万次，模型就学会了。</p></div>
 <div class="box eg"><b>前沿连接：自动求导</b><p>几十亿个参数不可能用“左右挪一点”的方法一个个算导数，太慢了。PyTorch 等框架用“自动求导”（autograd）：记录下每一步计算，再用链式法则（下节课）一次性倒推出所有梯度。这是深度学习能实现的关键技术之一。<br>来源：<a href="https://docs.pytorch.org/docs/stable/autograd.html" target="_blank" rel="noopener">PyTorch 自动求导文档</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：导数就是“边际”</b><p>导数是“再涨 1 美元，毛利变多少”。正数说明还能涨，负数说明涨过头了。财务里叫边际分析。</p><pre># 导数 = 边际：价格再涨 1 美元，毛利多还是少？
+def profit(price):
+    return (price * 0.7 - 155) * (3400 - 8 * price)
+
+h = 0.01
+for p in [249, 299, 349]:
+    slope = (profit(p + h) - profit(p)) / h
+    tip = &quot;还能涨&quot; if slope &gt; 0 else &quot;该降了&quot;
+    print(f&quot;价格 {p}：每涨 1 美元，周毛利变化 {slope:+,.0f} → {tip}&quot;)</pre><p class="mute">运行结果：</p><pre>价格 249：每涨 1 美元，周毛利变化 +831 → 还能涨
+价格 299：每涨 1 美元，周毛利变化 +271 → 还能涨
+价格 349：每涨 1 美元，周毛利变化 -289 → 该降了</pre><p><strong>用武之地：</strong>8.17 课讲定价，3.9 课让程序自己找最优价。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>导数 = 坡度：输入变一点点，输出变多少；就是“边际”。</li>
@@ -4088,6 +4324,14 @@ print(round((Lw(w + h) - Lw(w - h)) / (2 * h), 4))   <span class="cmt"># -0.3549
 <div class="box eg"><b>AI 眼镜场景：端到端训练</b><p>眼镜的“看图说话”功能，图像编码器 → 连接层 → 语言模型，几十层串在一起。只要每一层都能求导，就可以用一个总损失，通过反向传播同时训练所有层，这叫“端到端训练”。</p></div>
 <div class="box eg"><b>前沿连接：用 100 行代码看懂反向传播</b><p>前特斯拉 AI 总监、OpenAI 创始成员 Andrej Karpathy 写了一个只有约 100 行的自动求导引擎 micrograd，完整实现了反向传播。PyTorch 的核心思想和它一样，只是规模和速度不同。学完 5.3 课后，推荐去读一读。<br>来源：<a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">karpathy/micrograd（GitHub）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：价格 → 销量 → 收入</b><p>链式法则把“价格影响销量、销量影响收入”串起来。这里涨价让收入减少，但前面算过毛利是增加的。</p><pre># 链式法则：价格 → 销量 → 收入。收入对价格的变化 = 两段变化相乘再相加
+price, qty = 299, 3400 - 8 * 299
+dqty_dprice = -8                         # 价格涨 1，销量少 8
+drev_dprice = qty + price * dqty_dprice  # 收入 = 价格 × 销量，用乘积法则 + 链式法则
+elasticity = dqty_dprice * price / qty   # 价格弹性
+print(f&quot;销量 {qty}，价格弹性 {elasticity:.2f}&quot;)
+print(f&quot;价格涨 1 美元，收入变化 {drev_dprice:+} 美元/周&quot;)</pre><p class="mute">运行结果：</p><pre>销量 1008，价格弹性 -2.37
+价格涨 1 美元，收入变化 -1384 美元/周</pre><p><strong>用武之地：</strong>收入和利润方向可能相反。8.17 课：销量涨了不等于赚钱了。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>链式法则：套娃函数的导数 = 各层导数连乘。</li>
@@ -4207,6 +4451,22 @@ print(np.polyfit(x, y, 1).round(2))         <span class="cmt"># [31.3 52.1] 标�
 <div class="box eg"><b>AI 眼镜场景：训练成本就是 GPU 时间</b><p>大模型训练要走几十万步梯度下降，每一步都要处理几百万个词。花的钱基本等于“GPU 数量 × 训练时间”。优化器每快 10%，就省下 10% 的算力账单。这也是消费电子公司自研模型时，财务 BP 要算的账。</p></div>
 <div class="box eg"><b>前沿连接：新一代优化器 Muon</b><p>多年来训练大模型的标准优化器是 Adam（5.5 课）。2025 年起，Muon 优化器受到关注：它把每一步更新先做“正交化”处理再走，月之暗面（Kimi）的研究显示在大模型训练中只需约一半的计算量就能达到 AdamW 的效果，英伟达也已在 Megatron 训练框架里支持这类新优化器。<br>来源：<a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Muon is Scalable for LLM Training（arXiv 2502.16982）</a>；<a href="https://developer.nvidia.com/blog/advancing-emerging-optimizers-for-accelerated-llm-training-with-nvidia-megatron/" target="_blank" rel="noopener">NVIDIA 技术博客</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：让程序自己找最优价格</b><p>梯度下降每一步都沿着坡往上（或往下）走一点，几步就找到毛利最大的价格：约 323 美元。</p><pre># 梯度下降（这里是“上山”）：让程序自己找毛利最大的价格
+def profit(p):
+    return (p * 0.7 - 155) * (3400 - 8 * p)
+
+p, lr = 249.0, 0.05
+for step in range(15):
+    grad = (profit(p + 0.01) - profit(p)) / 0.01
+    p += lr * grad                            # 沿着坡往上走一小步
+    if step % 3 == 0:
+        print(f&quot;第 {step:2d} 步：价格 {p:6.1f}，周毛利 {profit(p):9,.0f}&quot;)
+print(f&quot;最优价格约 {p:.0f} 美元&quot;)</pre><p class="mute">运行结果：</p><pre>第  0 步：价格  290.6，周毛利    52,046
+第  3 步：价格  320.4，周毛利    57,974
+第  6 步：价格  323.0，周毛利    58,018
+第  9 步：价格  323.2，周毛利    58,018
+第 12 步：价格  323.2，周毛利    58,018
+最优价格约 323 美元</pre><p><strong>用武之地：</strong>AI 模型训练用的也是这个方法，只是参数多了几十亿个。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>梯度下降：新参数 = 旧参数 − 学习率 × 梯度，重复直到损失不再下降。</li>
@@ -4334,6 +4594,20 @@ print(quat([0, 0, 1], 30).round(4))  <span class="cmt"># [0.9659 0. 0. 0.2588]</
 <div class="box eg"><b>财务 BP 视角：传感器和算力是成本</b><p>3DoF 只要 IMU，便宜省电；6DoF 要加摄像头和更强的芯片做 SLAM，BOM 成本、功耗、重量都上去。产品定义时“要不要 6DoF”，背后就是这道几何题和一笔成本账。</p></div>
 <div class="box eg"><b>前沿连接：Android XR 的设备位姿接口</b><p>谷歌 Android XR 给开发者提供的 ARCore 接口，直接返回设备位姿：一个位置向量 + 一个四元数朝向，正是本课的两样东西。开发者拿到它，就能把虚拟内容固定在真实世界里。<br>来源：<a href="https://developer.android.com/develop/xr/jetpack-xr-sdk/arcore/device-pose" target="_blank" rel="noopener">Android 开发者文档：用 ARCore for Jetpack XR 追踪设备位姿</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：仓库里拣货要走多远</b><p>3D 坐标里两点的距离，就是拣货员要走的路。路线越长，人工成本越高。</p><pre># 仓库里的 3D 坐标：拣货员走多远，就是多少人工成本
+import numpy as np
+bins = {&quot;SoC&quot;: (2, 10, 0), &quot;电池&quot;: (15, 3, 2), &quot;镜框&quot;: (8, 25, 1), &quot;摄像头&quot;: (20, 18, 3)}  # 米（x, y, 层高）
+pos, total = np.array([0, 0, 0]), 0.0
+for part, xyz in bins.items():
+    xyz = np.array(xyz)
+    d = np.linalg.norm(xyz - pos)               # 两点之间的直线距离
+    total += d; pos = xyz
+    print(f&quot;走到 {part}：{d:5.1f} 米&quot;)
+print(f&quot;一趟 {total:.0f} 米；每天 200 趟，按 0.002 美元/米，每月人工成本约 {total*200*22*0.002:,.0f} 美元&quot;)</pre><p class="mute">运行结果：</p><pre>走到 SoC： 10.2 米
+走到 电池： 14.9 米
+走到 镜框： 23.1 米
+走到 摄像头： 14.0 米
+一趟 62 米；每天 200 趟，按 0.002 美元/米，每月人工成本约 548 美元</pre><p><strong>用武之地：</strong>AI 眼镜的空间计算也是这套几何，7.11 课以后会用到。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>同一个点在不同坐标系里坐标不同；世界坐标系固定，头部坐标系跟着人动。</li>
@@ -4436,6 +4710,16 @@ print(q.round(3), round(-np.log(q[0]), 3))       <span class="cmt"># [0.643 0.14
 <div class="box eg"><b>AI 眼镜场景：语音识别训练</b><p>眼镜的语音识别模型，每一步都在预测“下一个字是什么”的概率分布，训练目标就是交叉熵。训练曲线上不断下降的 loss，就是交叉熵的平均值。它降到多少才能上线，要看在真实噪声环境（地铁、商场）里的识别错误率。</p></div>
 <div class="box eg"><b>前沿连接：交叉熵训练和“幻觉”</b><p>OpenAI 2025 年的研究指出：预训练本质是在最小化交叉熵，学的是“语言的统计规律”。对于训练数据里只出现过一次的冷门事实（比如某个人的生日），统计上无法可靠预测，模型就会自信地编一个。再加上评测只看对错、不奖励“我不知道”，模型被训练成倾向于猜。<br>来源：<a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener">OpenAI：Why language models hallucinate</a>；<a href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">论文（arXiv 2509.04664）</a></p></div>
 
+<!--bp--><div class="box eg"><b>💼 BP 实战：用熵看渠道是不是太集中</b><p>熵越高越分散，越低越集中。全压一个渠道，熵掉到 0.9，一旦这个渠道出问题，风险很大。</p><pre># 用“熵”量一量：销售是不是太依赖一个渠道？熵越低越集中、风险越高
+import numpy as np
+def entropy(shares):
+    p = np.array(shares) / sum(shares)
+    return -(p * np.log2(p)).sum()
+
+for name, s in {&quot;今年&quot;: [30, 35, 15, 5, 15], &quot;全压电商&quot;: [5, 85, 5, 2, 3], &quot;完全平均&quot;: [20, 20, 20, 20, 20]}.items():
+    print(f&quot;{name}：熵 {entropy(s):.2f} 比特（最大 {np.log2(5):.2f}）&quot;)</pre><p class="mute">运行结果：</p><pre>今年：熵 2.09 比特（最大 2.32）
+全压电商：熵 0.90 比特（最大 2.32）
+完全平均：熵 2.32 比特（最大 2.32）</pre><p><strong>用武之地：</strong>8.18 课渠道结构会讨论怎么分配。</p></div><!--/bp-->
 <h3 id="p6"><small>六</small>本节总结</h3>
 <ol>
 <li>信息量 = −log p：越意外，信息越多。</li>
